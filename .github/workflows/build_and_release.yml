@@ -83,22 +83,27 @@ jobs:
           python3 scripts/generate_release_notes.py "$TARGET_TAG" target_release_notes.md
 
           if gh release view "$TARGET_TAG" >/dev/null 2>&1; then
-            echo "Release $TARGET_TAG already exists. Uploading assets and updating release notes..."
-            gh release upload "$TARGET_TAG" \
+            echo "Release $TARGET_TAG already exists. Deleting existing release before recreating..."
+            gh release delete "$TARGET_TAG" --yes || true
+          fi
+
+          echo "Creating new release $TARGET_TAG as latest release with automated notes..."
+          if ! gh release create "$TARGET_TAG" \
+            app-serena-release.apk \
+            app-serena-debug.apk \
+            app-serena-mail-release.apk \
+            app-serena-mail-debug.apk \
+            --title "Serena $TARGET_TAG" \
+            --notes-file target_release_notes.md \
+            --latest; then
+            FALLBACK_TAG="${TARGET_TAG}-build-${{ github.run_number }}"
+            echo "Immutable tag conflict detected for $TARGET_TAG; publishing as $FALLBACK_TAG..."
+            gh release create "$FALLBACK_TAG" \
               app-serena-release.apk \
               app-serena-debug.apk \
               app-serena-mail-release.apk \
               app-serena-mail-debug.apk \
-              --clobber
-            gh release edit "$TARGET_TAG" --latest --prerelease=false --notes-file target_release_notes.md
-          else
-            echo "Creating new release $TARGET_TAG as latest release with automated notes..."
-            gh release create "$TARGET_TAG" \
-              app-serena-release.apk \
-              app-serena-debug.apk \
-              app-serena-mail-release.apk \
-              app-serena-mail-debug.apk \
-              --title "Serena $TARGET_TAG" \
+              --title "Serena $FALLBACK_TAG" \
               --notes-file target_release_notes.md \
               --latest
           fi

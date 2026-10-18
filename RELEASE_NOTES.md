@@ -3,6 +3,53 @@
 すべての更新履歴は、全盲の開発者Shinjiのこだわりと世界中の視覚障害者ユーザーのために、日本語と英語の両方で詳細に記録されています。
 All updates and changelogs are meticulously maintained in both Japanese and English for global visually impaired users.
 
+## [v2.5.7] - 2026-10-18
+### 🇯🇵 日本語
+#### 📊 プログレスバー・スライダー（ProgressBar / SeekBar / Slider）読み上げ＆操作の完全対応
+- **ラベルなしプログレスバー・スライダーの確実なフォーカス捕捉**:
+  - テキストや `contentDescription` が空の `ProgressBar`・`ProgressIndicator`・`SeekBar`・`Slider` でもフォーカスツリーから除外されず、1本指スワイプで確実に到達・読み上げできるよう修正。同一行の兄弟ノードからラベルを自動補完。
+- **1本指の上下スワイプによるスライダー5%刻み調整**:
+  - スライダー上で上下スワイプした際に `ACTION_SET_PROGRESS`（またはスクロールアクション）で5%ずつ値を増減し、即座に新しいパーセンテージを音声フィードバック。
+- **進捗更新時のフォーカス暴走防止 ＆ 10%刻み・完了アナウンスの安定化**:
+  - プログレスバー更新に伴う `TYPE_VIEW_SCROLLED` イベントで画面先頭へフォーカスが奪われる問題を解消し、10%刻みの進捗通知と100%完了通知を安定化。
+
+#### 📖 カスタム辞書・1文字粒度フォネティック読み・漢字詳細読みの完全修正
+- **カスタム辞書（読み替え・詳細説明）の登録・管理UIと自動読み替え適用**:
+  - メイン画面の音声設定セクションに「カスタム辞書（読み・詳細説明）の管理」ボタンを新設し、任意の単語や文字の読み方を登録・一覧確認・削除可能に。通常の画面読み上げ（`speak`）時にも登録語彙の読み替えを自動適用。
+- **1文字粒度移動・上下スワイプでの正確な日本語フォネティック読み上げ**:
+  - 英字や記号のフォネティック読み（例：「A、エイ、アルファ」）が英語TTSへ誤判定される問題を修正し、常に日本語音声で明瞭に読み上げるよう改善。また粒度移動直後に要素全体の読み上げで1文字読みが上書きされる不具合を解消。
+- **セレーナメニュー「漢字の詳細説明」のフォーカス保持と8,273字大辞書連携**:
+  - メニューを開く直前にフォーカスしていた要素のスナップショットを保持し、8,273字収録の `SerenaFullKanjiDetailDictionary` およびカスタム辞書から確実に詳細説明を読み上げるよう修正。
+
+#### 🛡️ システム権限ダイアログ（PermissionController）の要素展開 ＆ 連続権限プロンプト対応
+- **権限ダイアログのボタンへスワイプ移動できない問題を解消**:
+  - `grant_singleton` / `grant_dialog` コンテナが1つの要素に折り畳まれてしまう問題を修正し、「アプリの使用時のみ」「今回のみ」「許可しない」等の各ボタンへ左右スワイプで確実に移動できるよう改善。
+- **アプリ別粒度アナウンスとの競合防止 ＆ 連続権限プロンプトの自動検知**:
+  - ダイアログ出現時のリトライ読み上げがキャンセルされる問題を解消し、複数の権限が連続して表示される際（`TYPE_WINDOW_CONTENT_CHANGED`）も新しい権限メッセージと許可ボタンを自動で読み上げるよう強化。
+
+### 🇺🇸 English
+#### 📊 Full Support for ProgressBar, SeekBar & Slider Navigation and Announcements
+- **Reliable Focus & Sibling Label Inference**:
+  - Ensured unlabeled `ProgressBar`, `ProgressIndicator`, `SeekBar`, and `Slider` controls are never skipped during focus traversal, automatically inferring labels from sibling text nodes.
+- **1-Finger Up/Down Swipe Slider Adjustment**:
+  - Adjust sliders in 5% increments using 1-finger vertical swipes with immediate percentage speech feedback.
+- **Prevented Focus Stealing on Progress Updates**:
+  - Guarded `TYPE_VIEW_SCROLLED` against progress bar updates so focus is never hijacked to the top of the screen, while stabilizing 10% interval and 100% completion announcements.
+
+#### 📖 Custom Dictionary, Character Phonetic Reading & Kanji Detail Fixes
+- **Custom Dictionary Management UI & Automatic Speech Substitution**:
+  - Added a Custom Dictionary registration and management dialog in `MainActivity` and applied custom word readings automatically across all TTS utterances.
+- **Accurate Japanese Phonetic Reading on Character Granularity**:
+  - Fixed language detection so phonetic descriptions containing Japanese Kana/Kanji are always spoken with the Japanese TTS voice, and prevented full-node announcements from overwriting character-by-character traversal.
+- **Preserved Focus Snapshot for Kanji Detail Explanation**:
+  - Connected `KanjiExplainerHelper` to the 8,273-character `SerenaFullKanjiDetailDictionary` and preserved the pre-menu focused node snapshot.
+
+#### 🛡️ System Permission Dialog Traversal & Sequential Prompt Handling
+- **Uncollapsed Permission Dialog Containers**:
+  - Prevented `grant_singleton` and `grant_dialog` from collapsing into a single node so users can freely swipe between "While using the app", "Only this time", and "Don't allow" buttons.
+- **Sequential Multi-Permission Prompt Detection**:
+  - Prevented speech queue preemption on dialog appearance and added automatic detection and announcement when `GrantPermissionsActivity` transitions between multiple sequential permission requests.
+
 ## [v2.5.6] - 2026-10-13
 ### 🇯🇵 日本語
 #### 📬 Serena Mail リアルタイム双方向同期 ＆ 送信済みトレイ完全同期
