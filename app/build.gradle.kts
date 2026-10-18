@@ -10,8 +10,8 @@ android {
         applicationId = "com.shinji.serena"
         minSdk = 26
         targetSdk = 37
-        versionCode = 65
-        versionName = "2.5.7"
+        versionCode = 66
+        versionName = "2.5.8"
 
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"

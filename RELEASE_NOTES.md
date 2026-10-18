@@ -3,7 +3,7 @@
 すべての更新履歴は、全盲の開発者Shinjiのこだわりと世界中の視覚障害者ユーザーのために、日本語と英語の両方で詳細に記録されています。
 All updates and changelogs are meticulously maintained in both Japanese and English for global visually impaired users.
 
-## [v2.5.7] - 2026-10-18
+## [v2.5.8] - 2026-10-18
 ### 🇯🇵 日本語
 #### 📊 プログレスバー・スライダー（ProgressBar / SeekBar / Slider）読み上げ＆操作の完全対応
 - **ラベルなしプログレスバー・スライダーの確実なフォーカス捕捉**:
