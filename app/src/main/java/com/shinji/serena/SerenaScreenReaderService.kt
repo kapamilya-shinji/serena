@@ -993,6 +993,7 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
 
     private fun handleCharacterGranularityNext() {
         try {
+            val imeLang = getActiveImeSubtypeLocale().ifBlank { null }
             val menu = activeMenuDialog
             if (menu != null && menu.isShowing) {
                 val menuText = menu.getCurrentItemText()
@@ -1004,9 +1005,9 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
                     charOffsetInFocusedNode++
                     if (charOffsetInFocusedNode < menuText.length) {
                         val targetChar = menuText[charOffsetInFocusedNode]
-                        val phonetic = com.shinji.serena.ime.SerenaPhoneticEngine.getPhoneticReading(targetChar)
+                        val (phonetic, phoneticLocale) = com.shinji.serena.ime.SerenaPhoneticEngine.getPhoneticReadingWithLocale(targetChar, imeLang)
                         soundHelper?.playFocusMove()
-                        speak(phonetic, TextToSpeech.QUEUE_FLUSH, forcedLocale = Locale.JAPANESE)
+                        speak(phonetic, TextToSpeech.QUEUE_FLUSH, forcedLocale = phoneticLocale)
                         return
                     } else {
                         charOffsetInFocusedNode = menuText.length - 1
@@ -1026,9 +1027,9 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
                 charOffsetInFocusedNode++
                 if (charOffsetInFocusedNode < text.length) {
                     val targetChar = text[charOffsetInFocusedNode]
-                    val phonetic = com.shinji.serena.ime.SerenaPhoneticEngine.getPhoneticReading(targetChar)
+                    val (phonetic, phoneticLocale) = com.shinji.serena.ime.SerenaPhoneticEngine.getPhoneticReadingWithLocale(targetChar, imeLang)
                     soundHelper?.playFocusMove()
-                    speak(phonetic, TextToSpeech.QUEUE_FLUSH, forcedLocale = Locale.JAPANESE)
+                    speak(phonetic, TextToSpeech.QUEUE_FLUSH, forcedLocale = phoneticLocale)
                     return
                 } else {
                     charOffsetInFocusedNode = text.length - 1
@@ -1044,6 +1045,7 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
 
     private fun handleCharacterGranularityPrevious() {
         try {
+            val imeLang = getActiveImeSubtypeLocale().ifBlank { null }
             val menu = activeMenuDialog
             if (menu != null && menu.isShowing) {
                 val menuText = menu.getCurrentItemText()
@@ -1055,9 +1057,9 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
                     charOffsetInFocusedNode--
                     if (charOffsetInFocusedNode >= 0 && charOffsetInFocusedNode < menuText.length) {
                         val targetChar = menuText[charOffsetInFocusedNode]
-                        val phonetic = com.shinji.serena.ime.SerenaPhoneticEngine.getPhoneticReading(targetChar)
+                        val (phonetic, phoneticLocale) = com.shinji.serena.ime.SerenaPhoneticEngine.getPhoneticReadingWithLocale(targetChar, imeLang)
                         soundHelper?.playFocusMove()
-                        speak(phonetic, TextToSpeech.QUEUE_FLUSH, forcedLocale = Locale.JAPANESE)
+                        speak(phonetic, TextToSpeech.QUEUE_FLUSH, forcedLocale = phoneticLocale)
                         return
                     } else {
                         charOffsetInFocusedNode = 0
@@ -1077,9 +1079,9 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
                 charOffsetInFocusedNode--
                 if (charOffsetInFocusedNode >= 0 && charOffsetInFocusedNode < text.length) {
                     val targetChar = text[charOffsetInFocusedNode]
-                    val phonetic = com.shinji.serena.ime.SerenaPhoneticEngine.getPhoneticReading(targetChar)
+                    val (phonetic, phoneticLocale) = com.shinji.serena.ime.SerenaPhoneticEngine.getPhoneticReadingWithLocale(targetChar, imeLang)
                     soundHelper?.playFocusMove()
-                    speak(phonetic, TextToSpeech.QUEUE_FLUSH, forcedLocale = Locale.JAPANESE)
+                    speak(phonetic, TextToSpeech.QUEUE_FLUSH, forcedLocale = phoneticLocale)
                     return
                 } else {
                     charOffsetInFocusedNode = 0
@@ -3773,8 +3775,9 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
                     val end = if (toIndex in (fromIndex + 1)..text.length) toIndex else fromIndex + 1
                     val traversed = text.substring(fromIndex, end)
                     if (currentGranularity == GranularityMode.CHARACTERS || traversed.length == 1) {
-                        val phonetic = com.shinji.serena.ime.SerenaPhoneticEngine.getPhoneticReading(traversed[0])
-                        speak(phonetic, TextToSpeech.QUEUE_FLUSH, forcedLocale = Locale.JAPANESE)
+                        val imeLang = getActiveImeSubtypeLocale().ifBlank { null }
+                        val (phonetic, phoneticLocale) = com.shinji.serena.ime.SerenaPhoneticEngine.getPhoneticReadingWithLocale(traversed[0], imeLang)
+                        speak(phonetic, TextToSpeech.QUEUE_FLUSH, forcedLocale = phoneticLocale)
                     } else {
                         speak(traversed, TextToSpeech.QUEUE_FLUSH)
                     }
@@ -3821,8 +3824,9 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
                             text
                         }
                         if (addedText.length == 1 && currentGranularity == GranularityMode.CHARACTERS) {
-                            val phonetic = com.shinji.serena.ime.SerenaPhoneticEngine.getPhoneticReading(addedText[0])
-                            speak(phonetic, TextToSpeech.QUEUE_FLUSH, forcedLocale = Locale.JAPANESE)
+                            val imeLang = getActiveImeSubtypeLocale().ifBlank { null }
+                            val (phonetic, phoneticLocale) = com.shinji.serena.ime.SerenaPhoneticEngine.getPhoneticReadingWithLocale(addedText[0], imeLang)
+                            speak(phonetic, TextToSpeech.QUEUE_FLUSH, forcedLocale = phoneticLocale)
                         } else {
                             speak(addedText, TextToSpeech.QUEUE_FLUSH)
                         }
@@ -4749,7 +4753,18 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
         soundHelper?.requestDuckAudioFocus()
 
         val customSubstituted = com.shinji.serena.ime.SerenaFullKanjiDetailDictionary.applyCustomReadings(text)
-        val targetLocale = forcedLocale ?: detectLanguage(customSubstituted)
+        val rawTargetLocale = forcedLocale ?: detectLanguage(customSubstituted)
+        val targetLocale = if (rawTargetLocale.language == "fil" || rawTargetLocale.language == "tl") {
+            val filPh = Locale.forLanguageTag("fil-PH")
+            val tlPh = Locale.forLanguageTag("tl-PH")
+            when {
+                (tts?.isLanguageAvailable(filPh) ?: TextToSpeech.LANG_NOT_SUPPORTED) >= TextToSpeech.LANG_AVAILABLE -> filPh
+                (tts?.isLanguageAvailable(tlPh) ?: TextToSpeech.LANG_NOT_SUPPORTED) >= TextToSpeech.LANG_AVAILABLE -> tlPh
+                else -> rawTargetLocale
+            }
+        } else {
+            rawTargetLocale
+        }
         val processedText = emojiHelper?.translateEmojiAndKaomoji(customSubstituted, targetLocale) ?: customSubstituted
         lastSpokenText = processedText
         lastSpokenTime = System.currentTimeMillis()

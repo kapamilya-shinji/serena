@@ -1,15 +1,25 @@
 package com.shinji.serena.ime
 
+import java.util.Locale
+
 /**
- * Serena IME / ScreenReader - クアッド言語フォネティック読み専門エンジン
- * 🇯🇵 日本語 (漢字詳細説明 / ひらがな・カタカナ・半角カナ完全識別 / 和文通話表)
- * 🇺🇸 英語 (NATOフォネティックコード: Alpha, Bravo...)
- * 🇵🇭 タガログ語 (Tagalog / Filipino Phonetic: Araw, Bahay, Maganda, Mahal, Puso...)
- * 🏝️ ビサヤ語 (Bisaya / Cebuano Phonetic: Balay, Dako, Gwapa, Gugma, Palangga...)
+ * Serena IME / ScreenReader - クアッド言語＆全角半角ハイブリッド・フォネティック読み専門エンジン
+ * - 全角文字・日本語文字（漢字・ひらがな・カタカナ・全角英数字・全角記号）: 常に日本語で「全角」「かな種別」を明確に識別して詳細読み
+ * - 半角文字（A-Z, a-z, Ñ/ñ, ₱, 0-9, 半角記号）:
+ *   - 🇯🇵 日本語環境: NATO通話表 ＋ タガログ語 ＋ ビサヤ語のマルチガイド（日本語TTS）
+ *   - 🇵🇭 タガログ語/フィリピン語環境 (tl / fil): ネイティブ・タガログ語＆ビサヤ語フォネティック（Malaking titik / Maliit na titik / Bilang...）（フィリピン語TTS）
+ *   - 🇺🇸 英語環境 (en): NATO Phonetic（Capital / Lowercase...）（英語TTS）
  */
 object SerenaPhoneticEngine {
 
-    // NATO 欧文フォネティックコード (アルファベット A-Z)
+    /**
+     * Serena IME 側で現在選択されている言語コード（"ja", "tl", "en" など）。
+     * null の場合はシステムのデフォルト言語または呼び出し元の言語設定に従う。
+     */
+    @Volatile
+    var activeImeLanguageCode: String? = null
+
+    // NATO 欧文フォネティックコード (日本語カタカナ併記)
     private val natoPhoneticMap = mapOf(
         'A' to "Alpha（アルファ）",
         'B' to "Bravo（ブラボー）",
@@ -39,7 +49,17 @@ object SerenaPhoneticEngine {
         'Z' to "Zulu（ズールー）"
     )
 
-    // タガログ語 (Tagalog / Filipino) フォネティック辞書
+    // NATO 英語ネイティブ用マップ
+    private val natoEnglishMap = mapOf(
+        'A' to "Alpha", 'B' to "Bravo", 'C' to "Charlie", 'D' to "Delta", 'E' to "Echo",
+        'F' to "Foxtrot", 'G' to "Golf", 'H' to "Hotel", 'I' to "India", 'J' to "Juliet",
+        'K' to "Kilo", 'L' to "Lima", 'M' to "Mike", 'N' to "November", 'O' to "Oscar",
+        'P' to "Papa", 'Q' to "Quebec", 'R' to "Romeo", 'S' to "Sierra", 'T' to "Tango",
+        'U' to "Uniform", 'V' to "Victor", 'W' to "Whiskey", 'X' to "X-ray", 'Y' to "Yankee",
+        'Z' to "Zulu"
+    )
+
+    // タガログ語 (Tagalog / Filipino) フォネティック辞書（日本語解説付き）
     private val tagalogPhoneticMap = mapOf(
         'A' to "Araw（太陽）のA",
         'B' to "Bahay（家）のB",
@@ -69,7 +89,37 @@ object SerenaPhoneticEngine {
         'Z' to "ZamboangaのZ"
     )
 
-    // ビサヤ語 / セブアノ語 (Bisaya / Cebuano) フォネティック辞書
+    // タガログ語ネイティブ音声用マップ (Filipino TTS 用)
+    private val tagalogNativeWordMap = mapOf(
+        'A' to "Araw",
+        'B' to "Bahay",
+        'C' to "Caloocan",
+        'D' to "Dagat",
+        'E' to "Eroplano",
+        'F' to "Filipino",
+        'G' to "Gatas",
+        'H' to "Halaman",
+        'I' to "Ibon",
+        'J' to "Jeepney",
+        'K' to "Kamay",
+        'L' to "Langit",
+        'M' to "Mahal kita",
+        'N' to "Nanay",
+        'O' to "Oras",
+        'P' to "Puso",
+        'Q' to "Quezon",
+        'R' to "Rosas",
+        'S' to "Salamat",
+        'T' to "Tao",
+        'U' to "Ulan",
+        'V' to "Vinta",
+        'W' to "Watawat",
+        'X' to "X-ray",
+        'Y' to "Yakap",
+        'Z' to "Zamboanga"
+    )
+
+    // ビサヤ語 / セブアノ語 (Bisaya / Cebuano) フォネティック辞書（日本語解説付き）
     private val bisayaPhoneticMap = mapOf(
         'A' to "Adlaw（太陽・日）のA",
         'B' to "Balay（家）のB",
@@ -99,6 +149,22 @@ object SerenaPhoneticEngine {
         'Z' to "ZeroのZ"
     )
 
+    // ビサヤ語ネイティブ音声用マップ
+    private val bisayaNativeWordMap = mapOf(
+        'A' to "Adlaw", 'B' to "Balay", 'C' to "Cebu", 'D' to "Dako", 'E' to "Eskwela",
+        'F' to "Fiesta", 'G' to "Gwapa", 'H' to "Higugma", 'I' to "Iro", 'J' to "Jollibee",
+        'K' to "Kasingkasing", 'L' to "Lami", 'M' to "Maayo", 'N' to "Nindot", 'O' to "Ospital",
+        'P' to "Palangga", 'Q' to "Quick", 'R' to "Radyo", 'S' to "Salamat", 'T' to "Tubig",
+        'U' to "Ulan", 'V' to "Victory", 'W' to "Wala", 'X' to "Xylophone", 'Y' to "Yuta",
+        'Z' to "Zero"
+    )
+
+    // タガログ語数字読みマップ
+    private val tagalogDigitMap = mapOf(
+        '0' to "Sero", '1' to "Isa", '2' to "Dalawa", '3' to "Tatlo", '4' to "Apat",
+        '5' to "Lima", '6' to "Anim", '7' to "Pito", '8' to "Walo", '9' to "Siyam"
+    )
+
     // 和文通話表ベースのカナルーツ
     private val kanaBaseDescMap = mapOf(
         'ア' to "朝のあ", 'イ' to "いろはのい", 'ウ' to "上野のう", 'エ' to "英語のえ", 'オ' to "大阪のお",
@@ -124,110 +190,267 @@ object SerenaPhoneticEngine {
     )
 
     /**
-     * 文字のクアッド言語フォネティック詳細読みを取得
-     * ひらがな・カタカナ・漢字・英字・数字を完全に聞き分けられるように識別詞を付与！
+     * 文字のフォネティック詳細読みテキストを取得
      */
-    fun getPhoneticReading(char: Char): String {
+    fun getPhoneticReading(char: Char, preferredLang: String? = null): String {
+        return getPhoneticReadingWithLocale(char, preferredLang).first
+    }
+
+    /**
+     * 文字のフォネティック詳細読みテキストと最適なTTS Localeのペアを取得
+     * - 全角文字・日本語文字（漢字・かな・全角英数字・全角記号）は常に日本語（Locale.JAPANESE）
+     * - 半角英数字・記号は、環境言語（タガログ語 / 英語 / 日本語）に合わせて自動切り替え
+     */
+    fun getPhoneticReadingWithLocale(char: Char, preferredLang: String? = null): Pair<String, Locale> {
         return try {
             val code = char.code
+            val langCode = (preferredLang ?: activeImeLanguageCode ?: Locale.getDefault().language).lowercase()
+            val isTagalogEnv = langCode == "tl" || langCode == "fil" || langCode.startsWith("tl-") || langCode.startsWith("fil-")
+            val isEnglishEnv = langCode.startsWith("en")
+            val filipinoLocale = Locale.forLanguageTag("fil-PH")
 
-            // 1. 漢字（CJK Unified Ideographs / 常用・人名・繁体字・簡体字）の完全識別
+            // =========================================================================
+            // 1. 日本語固有文字・全角文字（漢字・ひらがな・カタカナ・全角英数字・全角記号）
+            //    → 端末の言語設定に関わらず、常に日本語（Locale.JAPANESE）で正確に識別読み上げ
+            // =========================================================================
+
+            // 1-A. 漢字（CJK Unified Ideographs）
             if (isKanji(char)) {
                 val kanjiDetail = SerenaFullKanjiDetailDictionary.getKanjiDetail(char.toString())
-                return if (kanjiDetail.isNotEmpty()) {
+                val text = if (kanjiDetail.isNotEmpty()) {
                     "漢字の $char、$kanjiDetail"
                 } else {
                     "漢字の $char"
                 }
+                return Pair(text, Locale.JAPANESE)
             }
 
-            // 2. ひらがな（Hiragana: \u3041 .. \u3096）の完全識別
+            // 1-B. ひらがな（\u3041 .. \u3096）
             if (code in 0x3041..0x3096) {
                 val kata = (code + 0x60).toChar()
                 val desc = kanaBaseDescMap[char] ?: kanaBaseDescMap[kata] ?: "$char のひらがな"
-                return "ひらがなの $char（$desc）"
+                return Pair("ひらがなの $char（$desc）", Locale.JAPANESE)
             }
 
-            // 3. 全角カタカナ（Katakana: \u30A1 .. \u30FA）の完全識別
+            // 1-C. 全角カタカナ（\u30A1 .. \u30FA）
             if (code in 0x30A1..0x30FA) {
                 val desc = kanaBaseDescMap[char] ?: "$char のカタカナ"
-                return "カタカナの $char（$desc）"
+                return Pair("カタカナの $char（$desc）", Locale.JAPANESE)
             }
 
-            // 4. 半角カタカナ（Half-width Katakana: \uFF66 .. \uFF9D）
+            // 1-D. 半角カタカナ（\uFF66 .. \uFF9D）
             if (code in 0xFF66..0xFF9D) {
-                return "半角カタカナの $char"
+                return Pair("半角カタカナの $char", Locale.JAPANESE)
             }
 
-            // 5. アルファベット (A-Z, a-z) の場合、NATO ＋ タガログ語 ＋ ビサヤ語
-            val upperChar = char.uppercaseChar()
-            if (natoPhoneticMap.containsKey(upperChar)) {
+            // 1-E. 全角アルファベット（Ａ-Ｚ: \uFF21..\uFF3A, ａ-ｚ: \uFF41..\uFF5A）
+            if (code in 0xFF21..0xFF3A || code in 0xFF41..0xFF5A) {
+                val isLower = code in 0xFF41..0xFF5A
+                val asciiUpper = if (isLower) (code - 0xFF41 + 'A'.code).toChar() else (code - 0xFF21 + 'A'.code).toChar()
+                val nato = natoPhoneticMap[asciiUpper] ?: asciiUpper.toString()
+                val prefix = if (isLower) "全角小文字 " else "全角大文字 "
+                return Pair("$prefix$asciiUpper、$nato", Locale.JAPANESE)
+            }
+
+            // 1-F. 全角数字（０-９: \uFF10..\uFF19）
+            if (code in 0xFF10..0xFF19) {
+                val digitReading = getJapaneseDigitReading(char)
+                return Pair("全角数字の $char（$digitReading）", Locale.JAPANESE)
+            }
+
+            // =========================================================================
+            // 2. 半角アルファベット (A-Z, a-z) ＆ フィリピン文字 (Ñ/ñ, ₱)
+            //    → 言語（タガログ語 / 英語 / 日本語）に合わせてフォネティックとTTSを切り替え
+            // =========================================================================
+            if (code in 'A'.code..'Z'.code || code in 'a'.code..'z'.code) {
                 val isLower = char.isLowerCase()
+                val upperChar = char.uppercaseChar()
+
+                if (isTagalogEnv) {
+                    val tgWord = tagalogNativeWordMap[upperChar] ?: upperChar.toString()
+                    val bsWord = bisayaNativeWordMap[upperChar] ?: ""
+                    val casePrefix = if (isLower) "Maliit na titik" else "Malaking titik"
+                    val bsSuffix = if (bsWord.isNotEmpty() && bsWord != tgWord) ", sa Bisaya $bsWord" else ""
+                    return Pair("$casePrefix $upperChar, $tgWord$bsSuffix", filipinoLocale)
+                }
+
+                if (isEnglishEnv) {
+                    val natoEn = natoEnglishMap[upperChar] ?: upperChar.toString()
+                    val casePrefix = if (isLower) "Lowercase" else "Capital"
+                    return Pair("$casePrefix $upperChar, $natoEn", Locale.US)
+                }
+
+                // 日本語環境（半角英字: 半角であることを識別しつつ NATO + タガログ + ビサヤ）
                 val nato = natoPhoneticMap[upperChar] ?: upperChar.toString()
                 val tagalog = tagalogPhoneticMap[upperChar] ?: ""
                 val bisaya = bisayaPhoneticMap[upperChar] ?: ""
-
-                val prefix = if (isLower) "小文字 " else "大文字 "
+                val prefix = if (isLower) "半角小文字 " else "半角大文字 "
                 val tagalogBisayaDesc = if (tagalog.isNotEmpty() || bisaya.isNotEmpty()) {
                     "（タガログ: $tagalog、ビサヤ: $bisaya）"
                 } else ""
-
-                return "$prefix$upperChar、$nato $tagalogBisayaDesc"
+                return Pair("$prefix$upperChar、$nato $tagalogBisayaDesc", Locale.JAPANESE)
             }
 
-            // 6. 数字 (0-9, ０-９)
-            if (char.isDigit()) {
-                val isFullWidth = code in 0xFF10..0xFF19
-                val prefix = if (isFullWidth) "全角数字の " else "数字の "
-                val digitReading = when (char) {
-                    '0', '０' -> "ゼロ"
-                    '1', '１' -> "イチ"
-                    '2', '２' -> "ニ"
-                    '3', '３' -> "サン"
-                    '4', '４' -> "ヨン"
-                    '5', '５' -> "ゴ"
-                    '6', '６' -> "ロク"
-                    '7', '７' -> "ナナ"
-                    '8', '８' -> "ハチ"
-                    '9', '９' -> "キュウ"
+            if (char == 'Ñ' || char == 'ñ') {
+                val isLower = char == 'ñ'
+                return when {
+                    isTagalogEnv -> {
+                        val prefix = if (isLower) "Maliit na titik enye" else "Malaking titik Enye"
+                        Pair("$prefix, Niños", filipinoLocale)
+                    }
+                    isEnglishEnv -> {
+                        val prefix = if (isLower) "Lowercase enye" else "Capital Enye"
+                        Pair("$prefix, N with tilde", Locale.US)
+                    }
+                    else -> {
+                        val prefix = if (isLower) "小文字 エニェ" else "大文字 エニェ"
+                        Pair("$prefix (Eñe / NiñosのÑ)", Locale.JAPANESE)
+                    }
+                }
+            }
+
+            if (char == '₱') {
+                return when {
+                    isTagalogEnv -> Pair("Simbolo ng Piso", filipinoLocale)
+                    isEnglishEnv -> Pair("Philippine Peso sign", Locale.US)
+                    else -> Pair("記号 フィリピン・ペソ", Locale.JAPANESE)
+                }
+            }
+
+            // =========================================================================
+            // 3. 半角数字 (0-9)
+            // =========================================================================
+            if (code in '0'.code..'9'.code) {
+                if (isTagalogEnv) {
+                    val tgDigit = tagalogDigitMap[char] ?: char.toString()
+                    return Pair("Bilang $char, $tgDigit", filipinoLocale)
+                }
+                if (isEnglishEnv) {
+                    return Pair("Number $char", Locale.US)
+                }
+                val digitReading = getJapaneseDigitReading(char)
+                return Pair("半角数字の $char（$digitReading）", Locale.JAPANESE)
+            }
+
+            // =========================================================================
+            // 4. 記号・空白・改行（全角記号は日本語、半角記号は言語別）
+            // =========================================================================
+            // 全角日本語記号は常に日本語TTS
+            when (char) {
+                '＠' -> return Pair("全角記号 アットマーク", Locale.JAPANESE)
+                '＃' -> return Pair("全角記号 シャープ", Locale.JAPANESE)
+                '＄' -> return Pair("全角記号 ドル", Locale.JAPANESE)
+                '％' -> return Pair("全角記号 パーセント", Locale.JAPANESE)
+                '＆' -> return Pair("全角記号 アンド", Locale.JAPANESE)
+                '＊' -> return Pair("全角記号 アスタリスク", Locale.JAPANESE)
+                '＋' -> return Pair("全角記号 プラス", Locale.JAPANESE)
+                'ー', '―', '‐' -> return Pair("長音またはハイフン", Locale.JAPANESE)
+                '？' -> return Pair("全角クエスチョンマーク", Locale.JAPANESE)
+                '！' -> return Pair("全角ビックリマーク", Locale.JAPANESE)
+                '　' -> return Pair("全角スペース", Locale.JAPANESE)
+                '。' -> return Pair("句点（まる）", Locale.JAPANESE)
+                '、' -> return Pair("読点（てん）", Locale.JAPANESE)
+                '「', '」' -> return Pair("かぎかっこ", Locale.JAPANESE)
+                '（', '）' -> return Pair("全角まるかっこ", Locale.JAPANESE)
+                '『', '』' -> return Pair("二重かぎかっこ", Locale.JAPANESE)
+                '【', '】' -> return Pair("すみつきかっこ", Locale.JAPANESE)
+                '・' -> return Pair("中黒（なかぐろ）", Locale.JAPANESE)
+                '…' -> return Pair("三点リーダー", Locale.JAPANESE)
+                '～' -> return Pair("波ダッシュ（から）", Locale.JAPANESE)
+            }
+
+            // 半角記号は言語環境に応じて切り替え
+            if (isTagalogEnv) {
+                val tgSym = when (char) {
+                    '.' -> "Tuldok"
+                    ',' -> "Kuwit"
+                    '?' -> "Tandang pananong"
+                    '!' -> "Tandang padamdam"
+                    '@' -> "At sign"
+                    '#' -> "Hashtag"
+                    '$' -> "Simbolo ng Dolyar"
+                    '%' -> "Porsiyento"
+                    '&' -> "At"
+                    '*' -> "Asterisko"
+                    '+' -> "Plus"
+                    '-' -> "Gitling"
+                    '=' -> "Katumbas"
+                    '/' -> "Slash"
+                    '\\' -> "Backslash"
+                    '(' , ')' -> "Panaklong"
+                    ' ' -> "Espasyo"
+                    '\n' -> "Bagong linya"
                     else -> char.toString()
                 }
-                return "$prefix$char（$digitReading）"
+                return Pair(tgSym, filipinoLocale)
             }
 
-            // 7. 特殊記号・フィリピン文字 (Ñ/ñ)
-            when (char) {
-                'Ñ' -> "大文字 エニェ (Eñe / NiñosのÑ)"
-                'ñ' -> "小文字 エニェ (Eñe / Niñosのñ)"
-                '@', '＠' -> "記号 アットマーク"
-                '#', '＃' -> "記号 シャープ"
-                '$', '＄' -> "記号 ドル"
-                '%', '％' -> "記号 パーセント"
-                '&', '＆' -> "記号 アンド"
-                '*', '＊' -> "記号 アスタリスク"
-                '+', '＋' -> "記号 プラス"
-                '-', 'ー', '―', '‐' -> "長音またはハイフン"
+            if (isEnglishEnv) {
+                val enSym = when (char) {
+                    '.' -> "Period"
+                    ',' -> "Comma"
+                    '?' -> "Question mark"
+                    '!' -> "Exclamation mark"
+                    '@' -> "At sign"
+                    '#' -> "Hash"
+                    '$' -> "Dollar sign"
+                    '%' -> "Percent"
+                    '&' -> "Ampersand"
+                    '*' -> "Asterisk"
+                    '+' -> "Plus"
+                    '-' -> "Hyphen"
+                    '=' -> "Equals"
+                    '/' -> "Slash"
+                    '\\' -> "Backslash"
+                    '(', ')' -> "Parenthesis"
+                    ' ' -> "Space"
+                    '\n' -> "New line"
+                    else -> char.toString()
+                }
+                return Pair(enSym, Locale.US)
+            }
+
+            val jaSym = when (char) {
+                '.' -> "半角ピリオド"
+                ',' -> "半角カンマ"
+                '@' -> "半角記号 アットマーク"
+                '#' -> "半角記号 シャープ"
+                '$' -> "半角記号 ドル"
+                '%' -> "半角記号 パーセント"
+                '&' -> "半角記号 アンド"
+                '*' -> "半角記号 アスタリスク"
+                '+' -> "半角記号 プラス"
+                '-' -> "半角ハイフン"
                 '=' -> "記号 イコール"
                 '/' -> "記号 スラッシュ"
                 '\\' -> "記号 バックスラッシュ"
-                '?', '？' -> "クエスチョンマーク"
-                '!', '！' -> "ビックリマーク"
-                ' ' -> "スペース"
-                '　' -> "全角スペース"
+                '?' -> "半角クエスチョンマーク"
+                '!' -> "半角ビックリマーク"
+                '(', ')' -> "半角まるかっこ"
+                ' ' -> "半角スペース"
                 '\n' -> "改行"
-                '。' -> "句点（まる）"
-                '、' -> "読点（てん）"
-                '「', '」' -> "かぎかっこ"
-                '（', '）', '(', ')' -> "まるかっこ"
-                '『', '』' -> "二重かぎかっこ"
-                '【', '】' -> "すみつきかっこ"
-                '・' -> "中黒（なかぐろ）"
-                '…' -> "三点リーダー"
-                '～', '~' -> "波ダッシュ（から）"
+                '~' -> "半角チルダ"
                 else -> char.toString()
             }
+            Pair(jaSym, Locale.JAPANESE)
         } catch (e: Exception) {
-            char.toString()
+            Pair(char.toString(), Locale.getDefault())
+        }
+    }
+
+    private fun getJapaneseDigitReading(char: Char): String {
+        return when (char) {
+            '0', '０' -> "ゼロ"
+            '1', '１' -> "イチ"
+            '2', '２' -> "ニ"
+            '3', '３' -> "サン"
+            '4', '４' -> "ヨン"
+            '5', '５' -> "ゴ"
+            '6', '６' -> "ロク"
+            '7', '７' -> "ナナ"
+            '8', '８' -> "ハチ"
+            '9', '９' -> "キュウ"
+            else -> char.toString()
         }
     }
 

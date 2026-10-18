@@ -3,8 +3,15 @@
 すべての更新履歴は、全盲の開発者Shinjiのこだわりと世界中の視覚障害者ユーザーのために、日本語と英語の両方で詳細に記録されています。
 All updates and changelogs are meticulously maintained in both Japanese and English for global visually impaired users.
 
-## [v2.5.8] - 2026-10-18
+## [v2.5.9] - 2026-10-18
 ### 🇯🇵 日本語
+#### 🇵🇭🇯🇵🇺🇸 1文字フォネティック読み：言語連動 ＆ 全角・半角ハイブリッド識別エンジン搭載
+- **端末・キーボード言語に応じたネイティブ・タガログ語／英語／日本語フォネティック自動切り替え**:
+  - **タガログ語／フィリピン語環境（`tl` / `fil`）**: 半角英字・数字・記号・フィリピン文字（`Ñ/ñ`, `₱`）を1文字読みした際、純粋なタガログ語＆ビサヤ語フォネティック（例：`Malaking titik A, Araw, sa Bisaya Adlaw` / `Maliit na titik a` / 数字：`Bilang 1, Isa` / 記号：`Tuldok`, `Kuwit`, `Espasyo`）とフィリピン語TTS音声で読み上げ。
+  - **英語環境（`en`）**: NATOフォネティック（`Capital A, Alpha` / `Lowercase a, Alpha`）と英語TTSで読み上げ。
+  - **日本語環境（`ja`）**: 半角英字は「半角大文字 A、Alpha（タガログ: Araw、ビサヤ: Adlaw）」、全角英字は「全角大文字 Ａ、Alpha（アルファ）」と、**全角・半角を明確に区別**して日本語TTSで読み上げ。
+  - **漢字・ひらがな・カタカナ・全角文字**: 端末の言語設定に関わらず、日本語文字に当たった瞬間だけ自動的に日本語TTSへ切り替えて詳細読みを実行。
+
 #### 📊 プログレスバー・スライダー（ProgressBar / SeekBar / Slider）読み上げ＆操作の完全対応
 - **ラベルなしプログレスバー・スライダーの確実なフォーカス捕捉**:
   - テキストや `contentDescription` が空の `ProgressBar`・`ProgressIndicator`・`SeekBar`・`Slider` でもフォーカスツリーから除外されず、1本指スワイプで確実に到達・読み上げできるよう修正。同一行の兄弟ノードからラベルを自動補完。
@@ -28,6 +35,12 @@ All updates and changelogs are meticulously maintained in both Japanese and Engl
   - ダイアログ出現時のリトライ読み上げがキャンセルされる問題を解消し、複数の権限が連続して表示される際（`TYPE_WINDOW_CONTENT_CHANGED`）も新しい権限メッセージと許可ボタンを自動で読み上げるよう強化。
 
 ### 🇺🇸 English
+#### 🇵🇭🇯🇵🇺🇸 Hybrid Language-Aware & Full/Half-Width Character Phonetic Engine
+- **Native Tagalog/Filipino, English, and Japanese 1-Character Phonetic Switching**:
+  - **Tagalog / Filipino Locale (`tl` / `fil`)**: Speaks native Tagalog & Bisaya phonetic descriptions (`Malaking titik A, Araw, sa Bisaya Adlaw`, `Maliit na titik a`, `Bilang 1, Isa`, `Tuldok`, `Kuwit`, `Espasyo`, `Simbolo ng Piso`) using the Filipino TTS voice.
+  - **English Locale (`en`)**: Speaks NATO phonetic descriptions (`Capital A, Alpha`, `Lowercase a, Alpha`) using the English TTS voice.
+  - **Japanese Locale & Full-Width Identification**: Clearly distinguishes full-width (`全角大文字 Ａ`) and half-width (`半角大文字 A`) characters, and automatically switches to Japanese TTS whenever Kanji, Hiragana, Katakana, or full-width characters are encountered regardless of device language.
+
 #### 📊 Full Support for ProgressBar, SeekBar & Slider Navigation and Announcements
 - **Reliable Focus & Sibling Label Inference**:
   - Ensured unlabeled `ProgressBar`, `ProgressIndicator`, `SeekBar`, and `Slider` controls are never skipped during focus traversal, automatically inferring labels from sibling text nodes.

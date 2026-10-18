@@ -30,6 +30,15 @@ class SerenaLanguageEngine(private val context: Context) {
         SerenaFullKanjiDetailDictionary.init(context)
     }
 
+    fun currentLanguageCode(): String {
+        return when (currentMode) {
+            LanguageMode.JAPANESE_KANA, LanguageMode.JAPANESE_QWERTY, LanguageMode.BRAILLE -> "ja"
+            LanguageMode.ENGLISH_US, LanguageMode.ENGLISH_UK, LanguageMode.ENGLISH_AU -> "en"
+            LanguageMode.TAGALOG -> "tl"
+            LanguageMode.GLOBAL -> java.util.Locale.getDefault().language
+        }
+    }
+
     fun switchMode(): LanguageMode {
         currentMode = when (currentMode) {
             LanguageMode.JAPANESE_KANA -> LanguageMode.JAPANESE_QWERTY
@@ -41,6 +50,7 @@ class SerenaLanguageEngine(private val context: Context) {
             LanguageMode.BRAILLE -> LanguageMode.GLOBAL
             LanguageMode.GLOBAL -> LanguageMode.JAPANESE_KANA
         }
+        SerenaPhoneticEngine.activeImeLanguageCode = currentLanguageCode()
         return currentMode
     }
 
@@ -174,7 +184,7 @@ class SerenaLanguageEngine(private val context: Context) {
 
     fun getSpeechForChar(char: Char): String {
         return if (isPhoneticModeEnabled) {
-            SerenaPhoneticEngine.getPhoneticReading(char)
+            SerenaPhoneticEngine.getPhoneticReading(char, currentLanguageCode())
         } else {
             char.toString()
         }
