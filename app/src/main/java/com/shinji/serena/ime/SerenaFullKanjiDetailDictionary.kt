@@ -40,17 +40,10 @@ object SerenaFullKanjiDetailDictionary {
     private var isInitialized = false
 
     fun init(context: Context) {
+        reloadCustomDetails(context)
         if (isInitialized) return
         try {
-            // 1. SharedPreferencesからカスタム上書きをロード
-            val prefs = context.getSafeSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            prefs.all.forEach { (key, value) ->
-                if (value is String) {
-                    customDetailsMap[key] = value
-                }
-            }
-
-            // 2. assets/kanji_descriptions.json から8,200字以上の標準辞書をロード
+            // assets/kanji_descriptions.json から8,200字以上の標準辞書をロード
             context.assets.open(ASSET_FILE).use { inputStream ->
                 BufferedReader(InputStreamReader(inputStream, "UTF-8")).use { reader ->
                     val sb = StringBuilder()
@@ -75,14 +68,86 @@ object SerenaFullKanjiDetailDictionary {
         }
     }
 
+    fun reloadCustomDetails(context: Context) {
+        try {
+            // Device Protected Storage と Credential Protected Storage の両方から統合ロード
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.N) {
+                val dpPrefs = context.createDeviceProtectedStorageContext()
+                    .getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+                dpPrefs.all.forEach { (k, v) ->
+                    if (v is String && k.isNotEmpty() && v.isNotEmpty()) {
+                        customDetailsMap[k] = v
+                    }
+                }
+            }
+            val prefs = context.getSafeSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            prefs.all.forEach { (key, value) ->
+                if (value is String && key.isNotEmpty() && value.isNotEmpty()) {
+                    customDetailsMap[key] = value
+                }
+            }
+        } catch (_: Exception) { }
+    }
+
     fun setCustomDetail(context: Context, kanji: String, description: String) {
-        customDetailsMap[kanji] = description
+        val k = kanji.trim()
+        val d = description.trim()
+        if (k.isEmpty()) return
+        if (d.isEmpty()) {
+            removeCustomDetail(context, k)
+            return
+        }
+        customDetailsMap[k] = d
         try {
             context.getSafeSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
                 .edit()
-                .putString(kanji, description)
+                .putString(k, d)
                 .apply()
-        } catch (e: Exception) { }
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.N) {
+                context.createDeviceProtectedStorageContext()
+                    .getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+                    .edit()
+                    .putString(k, d)
+                    .apply()
+            }
+        } catch (_: Exception) { }
+    }
+
+    fun removeCustomDetail(context: Context, kanji: String) {
+        val k = kanji.trim()
+        customDetailsMap.remove(k)
+        try {
+            context.getSafeSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+                .edit()
+                .remove(k)
+                .apply()
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.N) {
+                context.createDeviceProtectedStorageContext()
+                    .getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+                    .edit()
+                    .remove(k)
+                    .apply()
+            }
+        } catch (_: Exception) { }
+    }
+
+    fun getAllCustomDetails(): Map<String, String> = customDetailsMap.toMap()
+
+    /**
+     * ユーザー登録した単語（2文字以上のカスタム辞書エントリ）を読み上げテキストへ適用
+     */
+    fun applyCustomReadings(text: String): String {
+        if (text.isEmpty() || customDetailsMap.isEmpty()) return text
+        var result = text
+        val entries = customDetailsMap.entries
+            .filter { it.key.length >= 2 && it.value.isNotEmpty() }
+            .sortedByDescending { it.key.length }
+        for ((word, reading) in entries) {
+            if (result.contains(word)) {
+                result = result.replace(word, reading)
+            }
+        }
+        return result
     }
 
     /**
@@ -96,14 +161,14 @@ object SerenaFullKanjiDetailDictionary {
             return customDetailsMap[kanji]!!
         }
 
-        // 2. 8,200文字フルスペック大辞書
-        if (assetDescriptionsMap.containsKey(kanji)) {
-            return assetDescriptionsMap[kanji]!!
-        }
-
-        // 3. 静的ベースマップ
+        // 2. 静的ベースマップ（Shinjiさん特選読みを優先！）
         if (staticBaseMap.containsKey(kanji)) {
             return staticBaseMap[kanji]!!
+        }
+
+        // 3. 8,200文字フルスペック大辞書
+        if (assetDescriptionsMap.containsKey(kanji)) {
+            return assetDescriptionsMap[kanji]!!
         }
 
         // 複数文字の場合

@@ -190,7 +190,9 @@ class SerenaFocusNavigator(
             if (rect.bottom <= 0 || rect.top >= screenH) return@filter false
 
             // isVisibleToUser チェック: 画面矩形内に存在する場合、Composeやダイアログの false 誤判定を緩和
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN) {
+            val pkg = node.packageName?.toString() ?: ""
+            val isDialogPkg = SystemDialogHelper.isPermissionPackage(pkg) || SystemDialogHelper.isSpecialSystemDialogPackage(pkg)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN && !isDialogPkg) {
                 if (!node.isVisibleToUser && (rect.width() < 10 || rect.height() < 10)) return@filter false
             }
             true
@@ -258,6 +260,18 @@ class SerenaFocusNavigator(
     private fun traverseTree(node: AccessibilityNodeInfo, list: MutableList<AccessibilityNodeInfo>) {
         val viewId = node.viewIdResourceName?.lowercase() ?: ""
         val className = node.className?.toString() ?: ""
+
+        val isDialogContainer = evaluator.isDialogStructuralContainer(node) ||
+                (node.childCount > 0 && className.contains("ScrollView", ignoreCase = true))
+
+        if (isDialogContainer) {
+            for (i in 0 until node.childCount) {
+                val child = node.getChild(i) ?: continue
+                traverseTree(child, list)
+            }
+            return
+        }
+
         val isPinOrPassField = node.isPassword || className.contains("PasswordTextView", ignoreCase = true) ||
                                viewId.contains("pinentry") || viewId.contains("passwordentry") ||
                                viewId.contains("pin_entry") || viewId.contains("password_entry") ||
@@ -273,7 +287,7 @@ class SerenaFocusNavigator(
                            viewId.contains("pin_pad") ||
                            viewId.contains("numpad")
 
-        // 0. 自己充足コントロール（自身がクリック可能でラベルを持つアカウントボタン、各種アクション等）なら子要素に潜らず即時登録！
+        // 0. 自己充足コントロール（自身がクリック可能でラベルを持つアカウントボタン、各種アクション、スライダー、プログレスバー等）なら子要素に潜らず即時登録！
         if (evaluator.isSelfContainedControl(node)) {
             if (list.none { it == node || (it.windowId == node.windowId && evaluator.isSameNode(it, node)) }) {
                 list.add(node)

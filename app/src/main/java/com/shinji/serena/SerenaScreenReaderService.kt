@@ -883,11 +883,23 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
     }
 
     fun getAccessibilityFocusedNode(): AccessibilityNodeInfo? {
-        val root = rootInActiveWindow ?: return findFocus(AccessibilityNodeInfo.FOCUS_ACCESSIBILITY)
-        return root.findFocus(AccessibilityNodeInfo.FOCUS_ACCESSIBILITY)
+        try {
+            val topDialog = com.shinji.serena.navigation.SystemDialogHelper.findTopDialogWindow(this)
+            val dialogFocus = topDialog?.second?.findFocus(AccessibilityNodeInfo.FOCUS_ACCESSIBILITY)
+            if (dialogFocus != null) return dialogFocus
+        } catch (_: Exception) {}
+
+        val root = rootInActiveWindow
+        val a11yFocus = root?.findFocus(AccessibilityNodeInfo.FOCUS_ACCESSIBILITY)
             ?: findFocus(AccessibilityNodeInfo.FOCUS_ACCESSIBILITY)
-            ?: root.findFocus(AccessibilityNodeInfo.FOCUS_INPUT)
+        if (a11yFocus != null) return a11yFocus
+
+        val inputFocus = root?.findFocus(AccessibilityNodeInfo.FOCUS_INPUT)
             ?: findFocus(AccessibilityNodeInfo.FOCUS_INPUT)
+        if (inputFocus != null && (inputFocus.isEditable || inputFocus.isPassword)) {
+            return inputFocus
+        }
+        return null
     }
 
     fun handleVerticalSwipe(up: Boolean): Boolean {
@@ -955,12 +967,12 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
         when (currentGranularity) {
             GranularityMode.ACTIONS -> navigateCustomActions(forward = true)
             GranularityMode.HEADINGS -> navigateFilteredFocus(forward = true) { it.isHeading || getNodeRole(it) == "見出し" }
-            GranularityMode.CONTROLS -> navigateFilteredFocus(forward = true) { it.isClickable || it.isCheckable || it.isFocusable }
+            GranularityMode.CONTROLS -> navigateFilteredFocus(forward = true) { it.isClickable || it.isCheckable || it.isFocusable || it.rangeInfo != null }
             GranularityMode.LINKS -> navigateFilteredFocus(forward = true) { isLinkNode(it) }
             GranularityMode.LINES -> moveByGranularity(AccessibilityNodeInfo.MOVEMENT_GRANULARITY_LINE, forward = true)
             GranularityMode.PARAGRAPHS -> moveByGranularity(AccessibilityNodeInfo.MOVEMENT_GRANULARITY_PARAGRAPH, forward = true)
             GranularityMode.WORDS -> moveByGranularity(AccessibilityNodeInfo.MOVEMENT_GRANULARITY_WORD, forward = true)
-            GranularityMode.CHARACTERS -> moveByGranularity(AccessibilityNodeInfo.MOVEMENT_GRANULARITY_CHARACTER, forward = true)
+            GranularityMode.CHARACTERS -> handleCharacterGranularityNext()
             GranularityMode.DEFAULT -> handleDefaultGranularityNext()
         }
     }
@@ -969,19 +981,18 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
         when (currentGranularity) {
             GranularityMode.ACTIONS -> navigateCustomActions(forward = false)
             GranularityMode.HEADINGS -> navigateFilteredFocus(forward = false) { it.isHeading || getNodeRole(it) == "見出し" }
-            GranularityMode.CONTROLS -> navigateFilteredFocus(forward = false) { it.isClickable || it.isCheckable || it.isFocusable }
+            GranularityMode.CONTROLS -> navigateFilteredFocus(forward = false) { it.isClickable || it.isCheckable || it.isFocusable || it.rangeInfo != null }
             GranularityMode.LINKS -> navigateFilteredFocus(forward = false) { isLinkNode(it) }
             GranularityMode.LINES -> moveByGranularity(AccessibilityNodeInfo.MOVEMENT_GRANULARITY_LINE, forward = false)
             GranularityMode.PARAGRAPHS -> moveByGranularity(AccessibilityNodeInfo.MOVEMENT_GRANULARITY_PARAGRAPH, forward = false)
             GranularityMode.WORDS -> moveByGranularity(AccessibilityNodeInfo.MOVEMENT_GRANULARITY_WORD, forward = false)
-            GranularityMode.CHARACTERS -> moveByGranularity(AccessibilityNodeInfo.MOVEMENT_GRANULARITY_CHARACTER, forward = false)
+            GranularityMode.CHARACTERS -> handleCharacterGranularityPrevious()
             GranularityMode.DEFAULT -> handleDefaultGranularityPrevious()
         }
     }
 
-    private fun handleDefaultGranularityNext() {
+    private fun handleCharacterGranularityNext() {
         try {
-            // 0. Serenaメニュー表示中の場合: 現在選択中メニュー項目のテキストを確実に文字送り！
             val menu = activeMenuDialog
             if (menu != null && menu.isShowing) {
                 val menuText = menu.getCurrentItemText()
@@ -995,83 +1006,44 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
                         val targetChar = menuText[charOffsetInFocusedNode]
                         val phonetic = com.shinji.serena.ime.SerenaPhoneticEngine.getPhoneticReading(targetChar)
                         soundHelper?.playFocusMove()
-                        speak(phonetic, TextToSpeech.QUEUE_FLUSH)
+                        speak(phonetic, TextToSpeech.QUEUE_FLUSH, forcedLocale = Locale.JAPANESE)
                         return
                     } else {
-                        charOffsetInFocusedNode = -1
-                        lastCharNavText = ""
-                        menu.navigateMenuNext()
+                        charOffsetInFocusedNode = menuText.length - 1
+                        soundHelper?.playLastItemEdgeSound()
                         return
                     }
                 }
             }
 
             val focused = getAccessibilityFocusedNode() ?: lastHoveredNode
-            if (focused == null) {
-                navigateLinearFocus(forward = true)
-                return
-            }
-
-            val className = focused.className?.toString() ?: ""
-            // 1. スライダー (SeekBar / Slider)
-            if (className.contains("SeekBar", ignoreCase = true) || className.contains("Slider", ignoreCase = true)) {
-                val success = focused.performAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_SCROLL_BACKWARD.id) ||
-                              focused.performAction(AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD)
-                if (success) {
-                    soundHelper?.playActionDone()
-                    val currentRange = focused.rangeInfo
-                    if (currentRange != null && (currentRange.max - currentRange.min) > 0) {
-                        val pct = ((currentRange.current - currentRange.min) * 100 / (currentRange.max - currentRange.min)).toInt().coerceIn(0, 100)
-                        speak(getString(R.string.progress_percent, pct), TextToSpeech.QUEUE_FLUSH)
-                    }
-                    return
-                }
-            }
-
-            // 2. カスタムアクションを持つ要素（ホーム画面アイコンなど）
-            val customActions = focused.actionList.filter { 
-                it.id != AccessibilityNodeInfo.ACTION_CLICK && 
-                it.id != AccessibilityNodeInfo.ACTION_FOCUS && 
-                it.id != AccessibilityNodeInfo.ACTION_CLEAR_ACCESSIBILITY_FOCUS &&
-                !it.label.isNullOrEmpty()
-            }
-            if (customActions.isNotEmpty()) {
-                navigateCustomActions(forward = true)
-                return
-            }
-
-            // 3. 通常の場所: 1文字ずつフォネティック詳細送り
-            val text = getNodeText(focused)
+            val text = if (focused != null) getNodeText(focused) else (lastSpokenText ?: "")
             if (text.isNotEmpty()) {
                 if (text != lastCharNavText) {
                     lastCharNavText = text
                     charOffsetInFocusedNode = -1
                 }
-
                 charOffsetInFocusedNode++
                 if (charOffsetInFocusedNode < text.length) {
                     val targetChar = text[charOffsetInFocusedNode]
                     val phonetic = com.shinji.serena.ime.SerenaPhoneticEngine.getPhoneticReading(targetChar)
                     soundHelper?.playFocusMove()
-                    speak(phonetic, TextToSpeech.QUEUE_FLUSH)
+                    speak(phonetic, TextToSpeech.QUEUE_FLUSH, forcedLocale = Locale.JAPANESE)
                     return
                 } else {
-                    charOffsetInFocusedNode = -1
-                    lastCharNavText = ""
-                    navigateLinearFocus(forward = true)
+                    charOffsetInFocusedNode = text.length - 1
+                    soundHelper?.playLastItemEdgeSound()
                     return
                 }
             }
-
-            navigateLinearFocus(forward = true)
-        } catch (e: Exception) {
+            moveByGranularity(AccessibilityNodeInfo.MOVEMENT_GRANULARITY_CHARACTER, forward = true)
+        } catch (_: Exception) {
             navigateLinearFocus(forward = true)
         }
     }
 
-    private fun handleDefaultGranularityPrevious() {
+    private fun handleCharacterGranularityPrevious() {
         try {
-            // 0. Serenaメニュー表示中の場合: 現在選択中メニュー項目のテキストを確実に文字戻し！
             val menu = activeMenuDialog
             if (menu != null && menu.isShowing) {
                 val menuText = menu.getCurrentItemText()
@@ -1081,19 +1053,140 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
                         charOffsetInFocusedNode = menuText.length
                     }
                     charOffsetInFocusedNode--
-                    if (charOffsetInFocusedNode >= 0) {
+                    if (charOffsetInFocusedNode >= 0 && charOffsetInFocusedNode < menuText.length) {
                         val targetChar = menuText[charOffsetInFocusedNode]
                         val phonetic = com.shinji.serena.ime.SerenaPhoneticEngine.getPhoneticReading(targetChar)
                         soundHelper?.playFocusMove()
-                        speak(phonetic, TextToSpeech.QUEUE_FLUSH)
+                        speak(phonetic, TextToSpeech.QUEUE_FLUSH, forcedLocale = Locale.JAPANESE)
                         return
                     } else {
-                        charOffsetInFocusedNode = -1
-                        lastCharNavText = ""
-                        menu.navigateMenuPrev()
+                        charOffsetInFocusedNode = 0
+                        soundHelper?.playFirstItemEdgeSound()
                         return
                     }
                 }
+            }
+
+            val focused = getAccessibilityFocusedNode() ?: lastHoveredNode
+            val text = if (focused != null) getNodeText(focused) else (lastSpokenText ?: "")
+            if (text.isNotEmpty()) {
+                if (text != lastCharNavText) {
+                    lastCharNavText = text
+                    charOffsetInFocusedNode = text.length
+                }
+                charOffsetInFocusedNode--
+                if (charOffsetInFocusedNode >= 0 && charOffsetInFocusedNode < text.length) {
+                    val targetChar = text[charOffsetInFocusedNode]
+                    val phonetic = com.shinji.serena.ime.SerenaPhoneticEngine.getPhoneticReading(targetChar)
+                    soundHelper?.playFocusMove()
+                    speak(phonetic, TextToSpeech.QUEUE_FLUSH, forcedLocale = Locale.JAPANESE)
+                    return
+                } else {
+                    charOffsetInFocusedNode = 0
+                    soundHelper?.playFirstItemEdgeSound()
+                    return
+                }
+            }
+            moveByGranularity(AccessibilityNodeInfo.MOVEMENT_GRANULARITY_CHARACTER, forward = false)
+        } catch (_: Exception) {
+            navigateLinearFocus(forward = false)
+        }
+    }
+
+    private fun adjustSliderNode(node: AccessibilityNodeInfo, increase: Boolean): Boolean {
+        val target = findProgressOrRangeNode(node) ?: node
+        val cls = target.className?.toString() ?: ""
+        val isSlider = cls.contains("SeekBar", ignoreCase = true) ||
+                cls.contains("Slider", ignoreCase = true) ||
+                (target.rangeInfo != null && (target.isFocusable || target.isClickable ||
+                        target.actionList.any {
+                            it.id == AccessibilityNodeInfo.ACTION_SCROLL_FORWARD ||
+                            it.id == AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD ||
+                            it.id == android.R.id.accessibilityActionSetProgress
+                        }))
+        if (!isSlider) return false
+
+        val scrollAction = if (increase) {
+            AccessibilityNodeInfo.ACTION_SCROLL_FORWARD
+        } else {
+            AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD
+        }
+        var success = target.performAction(scrollAction)
+
+        if (!success && Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            val r = target.rangeInfo
+            if (r != null && (r.max - r.min) > 0f) {
+                val step = (r.max - r.min) * 0.05f
+                val nextVal = (if (increase) r.current + step else r.current - step).coerceIn(r.min, r.max)
+                val args = Bundle().apply {
+                    putFloat(AccessibilityNodeInfo.ACTION_ARGUMENT_PROGRESS_VALUE, nextVal)
+                }
+                success = target.performAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_SET_PROGRESS.id, args)
+            }
+        }
+
+        if (success) {
+            soundHelper?.playActionDone()
+            android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
+                try { target.refresh() } catch (_: Exception) {}
+                val updatedRange = target.rangeInfo
+                val stateDesc = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) target.stateDescription?.toString()?.trim() else null
+                if (!stateDesc.isNullOrEmpty()) {
+                    speak(stateDesc, TextToSpeech.QUEUE_FLUSH)
+                } else if (updatedRange != null && (updatedRange.max - updatedRange.min) > 0f) {
+                    val pct = ((updatedRange.current - updatedRange.min) * 100f / (updatedRange.max - updatedRange.min)).toInt().coerceIn(0, 100)
+                    speak(getString(R.string.progress_percent, pct), TextToSpeech.QUEUE_FLUSH)
+                }
+            }, 60L)
+            return true
+        }
+        return false
+    }
+
+    private fun handleDefaultGranularityNext() {
+        try {
+            val menu = activeMenuDialog
+            if (menu != null && menu.isShowing) {
+                handleCharacterGranularityNext()
+                return
+            }
+
+            val focused = getAccessibilityFocusedNode() ?: lastHoveredNode
+            if (focused == null) {
+                navigateLinearFocus(forward = true)
+                return
+            }
+
+            // 1. スライダー (SeekBar / Slider): 1本指下スワイプで減少
+            if (adjustSliderNode(focused, increase = false)) {
+                return
+            }
+
+            // 2. カスタムアクションを持つ要素
+            val customActions = focused.actionList.filter {
+                it.id != AccessibilityNodeInfo.ACTION_CLICK &&
+                it.id != AccessibilityNodeInfo.ACTION_FOCUS &&
+                it.id != AccessibilityNodeInfo.ACTION_CLEAR_ACCESSIBILITY_FOCUS &&
+                !it.label.isNullOrEmpty()
+            }
+            if (customActions.isNotEmpty()) {
+                navigateCustomActions(forward = true)
+                return
+            }
+
+            // 3. 1文字ずつフォネティック詳細送り（日本語TTS強制）
+            handleCharacterGranularityNext()
+        } catch (e: Exception) {
+            navigateLinearFocus(forward = true)
+        }
+    }
+
+    private fun handleDefaultGranularityPrevious() {
+        try {
+            val menu = activeMenuDialog
+            if (menu != null && menu.isShowing) {
+                handleCharacterGranularityPrevious()
+                return
             }
 
             val focused = getAccessibilityFocusedNode() ?: lastHoveredNode
@@ -1102,26 +1195,15 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
                 return
             }
 
-            val className = focused.className?.toString() ?: ""
-            // 1. スライダー (SeekBar / Slider)
-            if (className.contains("SeekBar", ignoreCase = true) || className.contains("Slider", ignoreCase = true)) {
-                val success = focused.performAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_SCROLL_FORWARD.id) ||
-                              focused.performAction(AccessibilityNodeInfo.ACTION_SCROLL_FORWARD)
-                if (success) {
-                    soundHelper?.playActionDone()
-                    val currentRange = focused.rangeInfo
-                    if (currentRange != null && (currentRange.max - currentRange.min) > 0) {
-                        val pct = ((currentRange.current - currentRange.min) * 100 / (currentRange.max - currentRange.min)).toInt().coerceIn(0, 100)
-                        speak(getString(R.string.progress_percent, pct), TextToSpeech.QUEUE_FLUSH)
-                    }
-                    return
-                }
+            // 1. スライダー (SeekBar / Slider): 1本指上スワイプで増加
+            if (adjustSliderNode(focused, increase = true)) {
+                return
             }
 
             // 2. カスタムアクションを持つ要素
-            val customActions = focused.actionList.filter { 
-                it.id != AccessibilityNodeInfo.ACTION_CLICK && 
-                it.id != AccessibilityNodeInfo.ACTION_FOCUS && 
+            val customActions = focused.actionList.filter {
+                it.id != AccessibilityNodeInfo.ACTION_CLICK &&
+                it.id != AccessibilityNodeInfo.ACTION_FOCUS &&
                 it.id != AccessibilityNodeInfo.ACTION_CLEAR_ACCESSIBILITY_FOCUS &&
                 !it.label.isNullOrEmpty()
             }
@@ -1130,30 +1212,8 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
                 return
             }
 
-            // 3. 通常の場所: 1文字ずつフォネティック詳細戻り
-            val text = getNodeText(focused)
-            if (text.isNotEmpty()) {
-                if (text != lastCharNavText) {
-                    lastCharNavText = text
-                    charOffsetInFocusedNode = text.length
-                }
-
-                charOffsetInFocusedNode--
-                if (charOffsetInFocusedNode >= 0) {
-                    val targetChar = text[charOffsetInFocusedNode]
-                    val phonetic = com.shinji.serena.ime.SerenaPhoneticEngine.getPhoneticReading(targetChar)
-                    soundHelper?.playFocusMove()
-                    speak(phonetic, TextToSpeech.QUEUE_FLUSH)
-                    return
-                } else {
-                    charOffsetInFocusedNode = -1
-                    lastCharNavText = ""
-                    navigateLinearFocus(forward = false)
-                    return
-                }
-            }
-
-            navigateLinearFocus(forward = false)
+            // 3. 1文字ずつフォネティック詳細戻し（日本語TTS強制）
+            handleCharacterGranularityPrevious()
         } catch (e: Exception) {
             navigateLinearFocus(forward = false)
         }
@@ -1902,8 +1962,6 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
         val success = focusNode.performAction(action, args)
         if (!success) {
             navigateLinearFocus(forward)
-        } else {
-            announceNode(focusNode)
         }
     }
 
@@ -2251,7 +2309,7 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
                 launchBarcodeDocScanner()
             },
             serenaMenuItem("📖", getString(R.string.menu_item_kanji_detail)) {
-                explainCurrentFocusedKanji()
+                explainCurrentFocusedKanji(snapshotFocused)
             },
             serenaMenuItem("⚡", getString(R.string.menu_item_speech_rate)) {
                 toggleSpeechRateQuick()
@@ -2831,17 +2889,17 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
         }
     }
 
-    fun explainCurrentFocusedKanji() {
+    fun explainCurrentFocusedKanji(targetNode: AccessibilityNodeInfo? = null) {
         soundHelper?.playClick()
-        val text = lastHoveredNode?.text?.toString()
-            ?: lastHoveredNode?.contentDescription?.toString()
-            ?: rootInActiveWindow?.findFocus(AccessibilityNodeInfo.FOCUS_ACCESSIBILITY)?.text?.toString()
-            ?: ""
+        val node = targetNode
+            ?: lastHoveredNode
+            ?: getAccessibilityFocusedNode()
+        val text = if (node != null) getNodeText(node) else (lastSpokenText ?: "")
         if (text.isNotBlank()) {
             val explanation = com.shinji.serena.ai.KanjiExplainerHelper.explainWord(text)
-            speak(getString(R.string.service_kanji_detail_fmt, explanation), TextToSpeech.QUEUE_FLUSH)
+            speak(getString(R.string.service_kanji_detail_fmt, explanation), TextToSpeech.QUEUE_FLUSH, forcedLocale = Locale.JAPANESE)
         } else {
-            speak(getString(R.string.service_focused_kanji_not_found), TextToSpeech.QUEUE_FLUSH)
+            speak(getString(R.string.service_focused_kanji_not_found), TextToSpeech.QUEUE_FLUSH, forcedLocale = Locale.JAPANESE)
         }
     }
 
@@ -3449,21 +3507,6 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
                     ?: event.text.joinToString(" ").trim()
                 val className = event.className?.toString() ?: ""
 
-                val suggestedGranularity = appProfileHelper?.getSuggestedGranularity(pkgName)
-                if (suggestedGranularity != null && suggestedGranularity != currentGranularity) {
-                    currentGranularity = suggestedGranularity
-                    speak(getString(R.string.app_switch_granularity_fmt, suggestedGranularity.getDisplayName(this)), TextToSpeech.QUEUE_FLUSH)
-                }
-
-                if (isCallRelatedPackage(pkgName)) {
-                    val callerInfo = parseCallerFromRootNode()
-                    if (callerInfo.isNotEmpty() && !isCallActive) {
-                        val appName = getMessagingAppName(pkgName)
-                        speak(getString(R.string.call_app_incoming_fmt, appName, callerInfo), TextToSpeech.QUEUE_FLUSH)
-                        return
-                    }
-                }
-
                 val eventSource = event.source
                 val isPermission = com.shinji.serena.navigation.SystemDialogHelper.isPermissionPackage(pkgName)
                 val isSpecial = com.shinji.serena.navigation.SystemDialogHelper.isSpecialSystemDialogPackage(pkgName)
@@ -3479,6 +3522,23 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
                         com.shinji.serena.navigation.SystemDialogHelper.isSystemUiDialog(eventSource ?: rootInActiveWindow) ||
                         com.shinji.serena.navigation.SystemDialogHelper.isSettingsConfirmationDialog(eventSource ?: rootInActiveWindow, className) ||
                         com.shinji.serena.navigation.SystemDialogHelper.isGeneralDialog(eventSource ?: rootInActiveWindow, className)
+
+                if (!isDialog) {
+                    val suggestedGranularity = appProfileHelper?.getSuggestedGranularity(pkgName)
+                    if (suggestedGranularity != null && suggestedGranularity != currentGranularity) {
+                        currentGranularity = suggestedGranularity
+                        speak(getString(R.string.app_switch_granularity_fmt, suggestedGranularity.getDisplayName(this)), TextToSpeech.QUEUE_FLUSH)
+                    }
+                }
+
+                if (isCallRelatedPackage(pkgName)) {
+                    val callerInfo = parseCallerFromRootNode()
+                    if (callerInfo.isNotEmpty() && !isCallActive) {
+                        val appName = getMessagingAppName(pkgName)
+                        speak(getString(R.string.call_app_incoming_fmt, appName, callerInfo), TextToSpeech.QUEUE_FLUSH)
+                        return
+                    }
+                }
 
                 if (isDialog) {
                     if (isKeyguardLocked()) {
@@ -3499,6 +3559,10 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
 
             AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED -> {
                 // コンテンツ動的更新時はフォーカス奪取を行わない（誤爆・ループ防止）
+                val evtPkg = event.packageName?.toString() ?: ""
+                if (com.shinji.serena.navigation.SystemDialogHelper.isPermissionPackage(evtPkg)) {
+                    com.shinji.serena.navigation.SystemDialogHelper.onPermissionContentChanged(this, event.source)
+                }
                 handleProgressBarProgressChanged(event)
             }
 
@@ -3625,6 +3689,18 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
             }
 
             AccessibilityEvent.TYPE_VIEW_SCROLLED -> {
+                val scrolledNode = try { event.source } catch (_: Exception) { null }
+                val scrolledClass = event.className?.toString() ?: scrolledNode?.className?.toString() ?: ""
+                if (scrolledClass.contains("ProgressBar", ignoreCase = true) ||
+                    scrolledClass.contains("ProgressIndicator", ignoreCase = true) ||
+                    scrolledClass.contains("SeekBar", ignoreCase = true) ||
+                    scrolledClass.contains("Slider", ignoreCase = true) ||
+                    scrolledNode?.rangeInfo != null
+                ) {
+                    handleProgressBarProgressChanged(event)
+                    return
+                }
+
                 val now = System.currentTimeMillis()
                 if (now - lastScrollEventTime < 400) return
                 lastScrollEventTime = now
@@ -3683,7 +3759,9 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
             AccessibilityEvent.TYPE_ANNOUNCEMENT -> {
                 val text = event.text.joinToString(" ").trim()
                 if (text.isNotEmpty() && isTtsReady) {
-                    speak(text, TextToSpeech.QUEUE_FLUSH)
+                    val isDialogRecent = com.shinji.serena.navigation.SystemDialogHelper.isDialogHandlingActive()
+                    val queueMode = if (isDialogRecent) TextToSpeech.QUEUE_ADD else TextToSpeech.QUEUE_FLUSH
+                    speak(text, queueMode)
                 }
             }
 
@@ -3694,13 +3772,9 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
                 if (text.isNotEmpty() && fromIndex >= 0 && fromIndex < text.length && isTtsReady) {
                     val end = if (toIndex in (fromIndex + 1)..text.length) toIndex else fromIndex + 1
                     val traversed = text.substring(fromIndex, end)
-                    if (currentGranularity == GranularityMode.CHARACTERS) {
-                        val detail = com.shinji.serena.ime.SerenaFullKanjiDetailDictionary.getKanjiDetail(traversed)
-                        if (detail.isNotEmpty() && detail != traversed) {
-                            speak("$traversed ($detail)", TextToSpeech.QUEUE_FLUSH)
-                        } else {
-                            speak(traversed, TextToSpeech.QUEUE_FLUSH)
-                        }
+                    if (currentGranularity == GranularityMode.CHARACTERS || traversed.length == 1) {
+                        val phonetic = com.shinji.serena.ime.SerenaPhoneticEngine.getPhoneticReading(traversed[0])
+                        speak(phonetic, TextToSpeech.QUEUE_FLUSH, forcedLocale = Locale.JAPANESE)
                     } else {
                         speak(traversed, TextToSpeech.QUEUE_FLUSH)
                     }
@@ -3747,12 +3821,8 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
                             text
                         }
                         if (addedText.length == 1 && currentGranularity == GranularityMode.CHARACTERS) {
-                            val detail = com.shinji.serena.ime.SerenaFullKanjiDetailDictionary.getKanjiDetail(addedText)
-                            if (detail.isNotEmpty() && detail != addedText) {
-                                speak("$addedText ($detail)", TextToSpeech.QUEUE_FLUSH)
-                            } else {
-                                speak(addedText, TextToSpeech.QUEUE_FLUSH)
-                            }
+                            val phonetic = com.shinji.serena.ime.SerenaPhoneticEngine.getPhoneticReading(addedText[0])
+                            speak(phonetic, TextToSpeech.QUEUE_FLUSH, forcedLocale = Locale.JAPANESE)
                         } else {
                             speak(addedText, TextToSpeech.QUEUE_FLUSH)
                         }
@@ -4047,6 +4117,25 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
         return null
     }
 
+    private fun findProgressOrRangeNode(node: AccessibilityNodeInfo, depth: Int = 0): AccessibilityNodeInfo? {
+        if (depth > 4) return null
+        val className = node.className?.toString() ?: ""
+        if (node.rangeInfo != null ||
+            className.contains("ProgressBar", ignoreCase = true) ||
+            className.contains("ProgressIndicator", ignoreCase = true) ||
+            className.contains("SeekBar", ignoreCase = true) ||
+            className.contains("Slider", ignoreCase = true)
+        ) {
+            return node
+        }
+        for (i in 0 until node.childCount) {
+            val child = node.getChild(i) ?: continue
+            val found = findProgressOrRangeNode(child, depth + 1)
+            if (found != null) return found
+        }
+        return null
+    }
+
     fun getNodeText(node: AccessibilityNodeInfo): String {
         try {
             // 1. ノード自体の direct text
@@ -4085,9 +4174,10 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
                 }
             }
 
-            // 4. スイッチやチェックボックス単体でラベルがない場合、同一親行内の兄弟ノードからラベルを探索
+            // 4. スイッチやチェックボックス、プログレスバー・スライダー単体でラベルがない場合、同一親行内の兄弟ノードからラベルを探索
             val target = findCheckableOrSwitchNode(node)
-            if (target != null || node.isClickable || node.isCheckable) {
+            val progressTarget = findProgressOrRangeNode(node)
+            if (target != null || progressTarget != null || node.isClickable || node.isCheckable) {
                 val parent = node.parent
                 if (parent != null && parent.childCount in 2..8) {
                     val siblingTexts = mutableListOf<String>()
@@ -4098,6 +4188,7 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
                     for (i in 0 until parent.childCount) {
                         val sibling = parent.getChild(i) ?: continue
                         if (sibling == node || isSameNode(sibling, node)) continue
+                        if (progressTarget != null && sibling.isClickable) continue
                         val st = sibling.contentDescription?.toString()?.trim() ?: sibling.text?.toString()?.trim()
                         if (!st.isNullOrEmpty() && !siblingTexts.contains(st)) {
                             siblingTexts.add(st)
@@ -4119,6 +4210,10 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
             val inferred = inferLabelFromViewId(node.viewIdResourceName)
             if (inferred.isNotEmpty()) {
                 return inferred
+            }
+
+            if (progressTarget != null) {
+                return ""
             }
 
             if (node.isClickable || node.isCheckable || target != null) {
@@ -4199,36 +4294,74 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
     private fun handleProgressBarProgressChanged(event: AccessibilityEvent) {
         val source = event.source ?: return
         try {
-            val className = source.className?.toString() ?: ""
-            val isProgress = className.contains("ProgressBar", ignoreCase = true) || className.contains("SeekBar", ignoreCase = true)
-            val rangeInfo = source.rangeInfo
+            val progressNode = findProgressOrRangeNode(source) ?: source
+            val className = progressNode.className?.toString() ?: event.className?.toString() ?: ""
+            val isProgress = className.contains("ProgressBar", ignoreCase = true) ||
+                className.contains("ProgressIndicator", ignoreCase = true) ||
+                className.contains("SeekBar", ignoreCase = true) ||
+                className.contains("Slider", ignoreCase = true) ||
+                progressNode.rangeInfo != null
+            val rangeInfo = progressNode.rangeInfo
             if (isProgress && rangeInfo != null && (rangeInfo.max - rangeInfo.min) > 0) {
                 val currentPct = ((rangeInfo.current - rangeInfo.min) * 100 / (rangeInfo.max - rangeInfo.min)).toInt().coerceIn(0, 100)
-                val nodeHash = source.hashCode()
+                val rect = android.graphics.Rect()
+                progressNode.getBoundsInScreen(rect)
+                val stableId = "${progressNode.windowId}:${progressNode.viewIdResourceName ?: className}:${rect.top}:${rect.left}".hashCode()
                 val now = System.currentTimeMillis()
 
-                if (nodeHash == lastProgressNodeHash) {
+                if (stableId == lastProgressNodeHash) {
                     val delta = kotlin.math.abs(currentPct - lastProgressPercent)
                     val isComplete = currentPct >= 100 && lastProgressPercent < 100
-                    val isSignificantProgress = delta >= 10 && (now - lastProgressAnnounceTimeMs > 2500L)
+                    val isSignificantProgress = delta >= 10 && (now - lastProgressAnnounceTimeMs > 2000L)
 
                     if (isComplete) {
                         lastProgressPercent = 100
                         lastProgressAnnounceTimeMs = now
                         soundHelper?.playActionDone()
-                        val label = getNodeText(source)
+                        val label = getNodeText(progressNode)
                         val msg = if (label.isNotEmpty()) "$label ${getString(R.string.progress_complete)}" else getString(R.string.progress_complete)
                         speak(msg, TextToSpeech.QUEUE_ADD)
                     } else if (isSignificantProgress) {
                         lastProgressPercent = currentPct
                         lastProgressAnnounceTimeMs = now
                         soundHelper?.playScroll()
-                        speak(getString(R.string.progress_percent, currentPct), TextToSpeech.QUEUE_ADD)
+                        val label = getNodeText(progressNode)
+                        val pctStr = getString(R.string.progress_percent, currentPct)
+                        val msg = if (label.isNotEmpty()) "$label $pctStr" else pctStr
+                        speak(msg, TextToSpeech.QUEUE_ADD)
                     }
                 } else {
-                    lastProgressNodeHash = nodeHash
+                    lastProgressNodeHash = stableId
                     lastProgressPercent = currentPct
                     lastProgressAnnounceTimeMs = now
+                }
+            } else if (isProgress && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                val stateDesc = progressNode.stateDescription?.toString()?.trim() ?: ""
+                val pctMatch = Regex("(\\d{1,3})\\s*%").find(stateDesc)
+                val currentPct = pctMatch?.groupValues?.getOrNull(1)?.toIntOrNull()?.coerceIn(0, 100)
+                if (currentPct != null) {
+                    val rect = android.graphics.Rect()
+                    progressNode.getBoundsInScreen(rect)
+                    val stableId = "${progressNode.windowId}:${progressNode.viewIdResourceName ?: className}:${rect.top}:${rect.left}".hashCode()
+                    val now = System.currentTimeMillis()
+                    if (stableId == lastProgressNodeHash) {
+                        val delta = kotlin.math.abs(currentPct - lastProgressPercent)
+                        if (currentPct >= 100 && lastProgressPercent < 100) {
+                            lastProgressPercent = 100
+                            lastProgressAnnounceTimeMs = now
+                            soundHelper?.playActionDone()
+                            speak(getString(R.string.progress_complete), TextToSpeech.QUEUE_ADD)
+                        } else if (delta >= 10 && (now - lastProgressAnnounceTimeMs > 2000L)) {
+                            lastProgressPercent = currentPct
+                            lastProgressAnnounceTimeMs = now
+                            soundHelper?.playScroll()
+                            speak(getString(R.string.progress_percent, currentPct), TextToSpeech.QUEUE_ADD)
+                        }
+                    } else {
+                        lastProgressNodeHash = stableId
+                        lastProgressPercent = currentPct
+                        lastProgressAnnounceTimeMs = now
+                    }
                 }
             }
         } catch (_: Exception) {
@@ -4242,7 +4375,7 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
         if (isKeyboardNode(node)) {
             return ""
         }
-        val target = findCheckableOrSwitchNode(node) ?: node
+        val target = findCheckableOrSwitchNode(node) ?: findProgressOrRangeNode(node) ?: node
         val className = target.className?.toString() ?: ""
         val viewId = node.viewIdResourceName?.lowercase() ?: ""
         val hasExpand = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP_MR1) {
@@ -4250,6 +4383,9 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
         } else false
         val hasCollapse = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP_MR1) {
             node.actionList.any { it.id == AccessibilityNodeInfo.AccessibilityAction.ACTION_COLLAPSE.id }
+        } else false
+        val hasSetProgress = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            target.actionList.any { it.id == AccessibilityNodeInfo.AccessibilityAction.ACTION_SET_PROGRESS.id }
         } else false
 
         val isPin = viewId.contains("pin") || className.contains("pin", ignoreCase = true) ||
@@ -4267,6 +4403,9 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
             className.contains("Switch", ignoreCase = true) || className.contains("ToggleButton", ignoreCase = true) -> getString(R.string.role_switch)
             className.contains("CheckBox", ignoreCase = true) -> getString(R.string.role_checkbox)
             className.contains("RadioButton", ignoreCase = true) -> getString(R.string.role_radio_button)
+            className.contains("SeekBar", ignoreCase = true) || className.contains("Slider", ignoreCase = true) -> getString(R.string.role_slider)
+            className.contains("ProgressBar", ignoreCase = true) || className.contains("ProgressIndicator", ignoreCase = true) -> getString(R.string.role_progress_bar)
+            target.rangeInfo != null -> if (hasSetProgress || target.isScrollable) getString(R.string.role_slider) else getString(R.string.role_progress_bar)
             className.contains("Button", ignoreCase = true) -> getString(R.string.role_button)
             node.isPassword || isPass || className.contains("PasswordTextView", ignoreCase = true) ||
             className.contains("EditText", ignoreCase = true) || node.isEditable -> {
@@ -4282,8 +4421,6 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
                 }
             }
             className.contains("ImageView", ignoreCase = true) || className.contains("Image", ignoreCase = true) -> if (node.isClickable) getString(R.string.role_button) else getString(R.string.role_image)
-            className.contains("ProgressBar", ignoreCase = true) -> getString(R.string.role_progress_bar)
-            className.contains("SeekBar", ignoreCase = true) || className.contains("Slider", ignoreCase = true) -> getString(R.string.role_slider)
             className.contains("Spinner", ignoreCase = true) -> getString(R.string.role_dropdown_list)
             className.contains("Tab", ignoreCase = true) || className.contains("TabItem", ignoreCase = true) || viewId.contains("tab") -> getString(R.string.role_tab)
             target.isCheckable -> getString(R.string.role_switch)
@@ -4295,12 +4432,18 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
 
     @Suppress("DEPRECATION")
     private fun getNodeState(node: AccessibilityNodeInfo): String {
-        val target = findCheckableOrSwitchNode(node) ?: node
+        val target = findCheckableOrSwitchNode(node) ?: findProgressOrRangeNode(node) ?: node
         val states = mutableListOf<String>()
         val className = target.className?.toString() ?: ""
         val isSwitch = className.contains("Switch", ignoreCase = true) || className.contains("ToggleButton", ignoreCase = true)
         val isCheckBox = className.contains("CheckBox", ignoreCase = true)
         val isRadio = className.contains("RadioButton", ignoreCase = true)
+
+        // 0. Android 11+ (API 30) stateDescription が明示的に設定されている場合は優先取得
+        val explicitStateDesc = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            target.stateDescription?.toString()?.trim()?.takeIf { it.isNotEmpty() }
+                ?: node.stateDescription?.toString()?.trim()?.takeIf { it.isNotEmpty() }
+        } else null
 
         // 1. 開閉・展開状態の判定（通知シェード、クイック設定、アコーディオンなど）
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP_MR1) {
@@ -4328,20 +4471,28 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
 
         // 3. プログレスバー / スライダーの進行状況・進捗率（Determinate / Indeterminate）判定
         val isProgress = className.contains("ProgressBar", ignoreCase = true) ||
-                node.className?.toString()?.contains("ProgressBar", ignoreCase = true) == true
+                className.contains("ProgressIndicator", ignoreCase = true) ||
+                node.className?.toString()?.contains("ProgressBar", ignoreCase = true) == true ||
+                node.className?.toString()?.contains("ProgressIndicator", ignoreCase = true) == true
         val isSlider = className.contains("SeekBar", ignoreCase = true) ||
                 className.contains("Slider", ignoreCase = true) ||
                 node.className?.toString()?.contains("SeekBar", ignoreCase = true) == true ||
                 node.className?.toString()?.contains("Slider", ignoreCase = true) == true
         val rangeInfo = target.rangeInfo ?: node.rangeInfo
         if (isProgress || isSlider || rangeInfo != null) {
-            if (rangeInfo != null && (rangeInfo.max - rangeInfo.min) > 0) {
+            if (!explicitStateDesc.isNullOrEmpty()) {
+                states.add(explicitStateDesc)
+            } else if (rangeInfo != null && (rangeInfo.max - rangeInfo.min) > 0) {
                 val pct = ((rangeInfo.current - rangeInfo.min) * 100 / (rangeInfo.max - rangeInfo.min)).toInt().coerceIn(0, 100)
                 states.add(getString(R.string.progress_percent, pct))
+            } else if (rangeInfo != null) {
+                states.add("${rangeInfo.current.toInt()}")
             } else if (isProgress) {
                 // 不確定（Indeterminate / くるくるローディング）のプログレスバー
                 states.add(getString(R.string.state_in_progress))
             }
+        } else if (!explicitStateDesc.isNullOrEmpty() && states.isEmpty()) {
+            states.add(explicitStateDesc)
         }
 
         // 4. 選択状態（タブなど）
@@ -4361,7 +4512,7 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
         }
 
         // 5. 有効/無効の判定（クリック可能・展開可能・進行中要素に対して誤って「無効」と言わないよう防御）
-        val isInteractive = node.isClickable || node.isCheckable || target.isClickable || target.isCheckable || isProgress || isSlider
+        val isInteractive = node.isClickable || node.isCheckable || target.isClickable || target.isCheckable || isProgress || isSlider || rangeInfo != null
         if (!node.isEnabled && !target.isEnabled && !isInteractive) {
             states.add(getString(R.string.state_disabled))
         }
@@ -4597,15 +4748,20 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
 
         soundHelper?.requestDuckAudioFocus()
 
-        val targetLocale = forcedLocale ?: detectLanguage(text)
-        val processedText = emojiHelper?.translateEmojiAndKaomoji(text, targetLocale) ?: text
+        val customSubstituted = com.shinji.serena.ime.SerenaFullKanjiDetailDictionary.applyCustomReadings(text)
+        val targetLocale = forcedLocale ?: detectLanguage(customSubstituted)
+        val processedText = emojiHelper?.translateEmojiAndKaomoji(customSubstituted, targetLocale) ?: customSubstituted
         lastSpokenText = processedText
         lastSpokenTime = System.currentTimeMillis()
         currentSpeakingUtterance = processedText
         isSpeechPaused = false
 
         try {
-            if (tts?.language?.language != targetLocale.language || tts?.language?.country != targetLocale.country) {
+            val currentLang = tts?.language
+            val needLangSwitch = currentLang == null ||
+                currentLang.language != targetLocale.language ||
+                (targetLocale.country.isNotEmpty() && currentLang.country != targetLocale.country)
+            if (needLangSwitch) {
                 tts?.language = targetLocale
             }
             AlphaTelemetryHelper.getInstance(this).incrementTtsCount(targetLocale)

@@ -72,6 +72,7 @@ class MainActivity : AppCompatActivity() {
         }
 
         prefs = getSafeSharedPreferences(SerenaScreenReaderService.PREFS_NAME, Context.MODE_PRIVATE)
+        safeRun("initCustomDictionary") { com.shinji.serena.ime.SerenaFullKanjiDetailDictionary.init(this) }
 
         safeRun("initLocalTts") { initLocalTts() }
         safeRun("setupStatusSection") { setupStatusSection() }
@@ -89,7 +90,6 @@ class MainActivity : AppCompatActivity() {
         safeRun("setupTranslationSection") { setupTranslationSection() }
 
         safeRun("checkPreviousCrashOnStart") { checkPreviousCrashOnStart() }
-        safeRun("checkPermissionsOnStart") { checkPermissionsOnStart() }
         safeRun("checkTelemetryConsentOnStart") { checkTelemetryConsentOnStart() }
         safeRun("handleGemmaDownloadIntent") { handleGemmaDownloadIntent(intent) }
         safeRun("checkForUpdatesOnStart") {
@@ -468,10 +468,13 @@ class MainActivity : AppCompatActivity() {
 
         binding.tvSpeedLabel.text = getString(R.string.label_speech_rate_format, binding.sliderSpeed.value)
         binding.tvPitchLabel.text = getString(R.string.label_pitch_format, binding.sliderPitch.value)
+        binding.sliderSpeed.contentDescription = binding.tvSpeedLabel.text
+        binding.sliderPitch.contentDescription = binding.tvPitchLabel.text
 
         binding.sliderSpeed.addOnChangeListener { _, value, _ ->
             val snapped = String.format(Locale.US, "%.1f", value).toFloat()
             binding.tvSpeedLabel.text = getString(R.string.label_speech_rate_format, snapped)
+            binding.sliderSpeed.contentDescription = binding.tvSpeedLabel.text
             prefs.edit().putFloat(SerenaScreenReaderService.KEY_SPEECH_RATE, snapped).apply()
             SerenaScreenReaderService.instance?.updateTtsSettings()
             localTts?.setSpeechRate(snapped)
@@ -480,6 +483,7 @@ class MainActivity : AppCompatActivity() {
         binding.sliderPitch.addOnChangeListener { _, value, _ ->
             val snapped = String.format(Locale.US, "%.1f", value).toFloat()
             binding.tvPitchLabel.text = getString(R.string.label_pitch_format, snapped)
+            binding.sliderPitch.contentDescription = binding.tvPitchLabel.text
             prefs.edit().putFloat(SerenaScreenReaderService.KEY_SPEECH_PITCH, snapped).apply()
             SerenaScreenReaderService.instance?.updateTtsSettings()
             localTts?.setPitch(snapped)
@@ -503,6 +507,10 @@ class MainActivity : AppCompatActivity() {
                 val intent = Intent(Settings.ACTION_SETTINGS)
                 startActivity(intent)
             }
+        }
+
+        binding.btnManageCustomDictionary.setOnClickListener {
+            showCustomDictionaryDialog()
         }
     }
 
@@ -840,6 +848,8 @@ class MainActivity : AppCompatActivity() {
         val hideWelcome = prefs.getBoolean(KEY_HIDE_WELCOME_DIALOG, false)
         if (!hideWelcome) {
             showWelcomeDialog(isUserTriggered = false)
+        } else {
+            checkPermissionsOnStart()
         }
     }
 
@@ -940,6 +950,9 @@ class MainActivity : AppCompatActivity() {
                 localTts?.stop()
                 isWelcomeTtsPlaying = false
             }
+            if (!isUserTriggered) {
+                checkPermissionsOnStart()
+            }
         }
 
         dialog.show()
@@ -984,13 +997,86 @@ class MainActivity : AppCompatActivity() {
                 binding.switchTelemetryOptIn.isChecked = true
                 Toast.makeText(this, getString(R.string.main_telemetry_thanks), Toast.LENGTH_SHORT).show()
                 dialog.dismiss()
+                checkAiEthicsConsentOnStart()
             }
             .setNegativeButton(R.string.dialog_telemetry_refuse) { dialog, _ ->
                 telemetry.setConsentStatus(false)
                 binding.switchTelemetryOptIn.isChecked = false
                 dialog.dismiss()
+                checkAiEthicsConsentOnStart()
             }
             .setCancelable(false)
+            .show()
+    }
+
+    private fun showCustomDictionaryDialog() {
+        com.shinji.serena.ime.SerenaFullKanjiDetailDictionary.init(this)
+        val entries = com.shinji.serena.ime.SerenaFullKanjiDetailDictionary.getAllCustomDetails()
+        val container = android.widget.LinearLayout(this).apply {
+            orientation = android.widget.LinearLayout.VERTICAL
+            val pad = (20 * resources.displayMetrics.density).toInt()
+            setPadding(pad, pad / 2, pad, 0)
+        }
+
+        val etWord = android.widget.EditText(this).apply {
+            hint = "登録する単語または文字（例: 崎山、Serena）"
+            contentDescription = "登録する単語または文字の入力欄"
+        }
+        val etReading = android.widget.EditText(this).apply {
+            hint = "読み方または詳細説明（例: さきやま、セレーナ）"
+            contentDescription = "読み方または詳細説明の入力欄"
+        }
+        container.addView(etWord)
+        container.addView(etReading)
+
+        if (entries.isNotEmpty()) {
+            val tvListTitle = android.widget.TextView(this).apply {
+                text = "\n登録済み辞書一覧（${entries.size}件）:"
+                textSize = 14f
+            }
+            container.addView(tvListTitle)
+            entries.entries.take(10).forEach { (k, v) ->
+                val tvItem = android.widget.TextView(this).apply {
+                    text = "・$k → $v"
+                    textSize = 14f
+                    setPadding(0, 6, 0, 6)
+                    isClickable = true
+                    isFocusable = true
+                    contentDescription = "$k の読みは $v。ダブルタップで削除します"
+                    setOnClickListener {
+                        com.shinji.serena.ime.SerenaFullKanjiDetailDictionary.removeCustomDetail(this@MainActivity, k)
+                        val msg = "$k を辞書から削除しました"
+                        Toast.makeText(this@MainActivity, msg, Toast.LENGTH_SHORT).show()
+                        SerenaScreenReaderService.instance?.speak(msg, TextToSpeech.QUEUE_FLUSH, forcedLocale = Locale.JAPANESE)
+                    }
+                }
+                container.addView(tvItem)
+            }
+        }
+
+        AlertDialog.Builder(this)
+            .setTitle("📖 カスタム辞書（読み・詳細説明）の登録")
+            .setMessage("画面読み上げや1文字読み・詳細読みで使用する単語の読み方を登録できます。")
+            .setView(container)
+            .setPositiveButton("登録・保存") { _, _ ->
+                val word = etWord.text?.toString()?.trim() ?: ""
+                val reading = etReading.text?.toString()?.trim() ?: ""
+                if (word.isNotEmpty() && reading.isNotEmpty()) {
+                    com.shinji.serena.ime.SerenaFullKanjiDetailDictionary.setCustomDetail(this, word, reading)
+                    val msg = "辞書に「$word」の読み「$reading」を登録しました"
+                    Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
+                    if (SerenaScreenReaderService.isServiceRunning()) {
+                        SerenaScreenReaderService.instance?.speak(msg, TextToSpeech.QUEUE_FLUSH, forcedLocale = Locale.JAPANESE)
+                    } else {
+                        localTts?.speak(msg, TextToSpeech.QUEUE_FLUSH, null, "dictSaved")
+                    }
+                } else {
+                    val err = "単語と読み方の両方を入力してください"
+                    Toast.makeText(this, err, Toast.LENGTH_SHORT).show()
+                    SerenaScreenReaderService.instance?.speak(err, TextToSpeech.QUEUE_FLUSH, forcedLocale = Locale.JAPANESE)
+                }
+            }
+            .setNegativeButton(android.R.string.cancel, null)
             .show()
     }
 

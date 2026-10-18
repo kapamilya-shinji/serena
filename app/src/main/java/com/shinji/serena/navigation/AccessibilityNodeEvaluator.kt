@@ -29,14 +29,42 @@ class AccessibilityNodeEvaluator {
                 className.contains("CompoundButton", ignoreCase = true)
     }
 
+    fun isDialogStructuralContainer(node: AccessibilityNodeInfo?): Boolean {
+        if (node == null || node.childCount == 0) return false
+        val viewId = node.viewIdResourceName?.lowercase() ?: ""
+        return viewId.contains("grant_singleton") ||
+                viewId.contains("grant_dialog") ||
+                viewId.contains("permission_grant_dialog") ||
+                viewId.contains("parentpanel") ||
+                viewId.contains("contentpanel") ||
+                viewId.contains("buttonpanel") ||
+                viewId.contains("toppanel") ||
+                viewId.contains("custompanel") ||
+                viewId.contains("button_group") ||
+                viewId.contains("content_container") ||
+                viewId.contains("design_bottom_sheet") ||
+                viewId.contains("scrim")
+    }
+
     fun isSelfContainedControl(node: AccessibilityNodeInfo?): Boolean {
         if (node == null) return false
+        if (isDialogStructuralContainer(node)) return false
+
+        val className = node.className?.toString() ?: ""
+        if (node.rangeInfo != null ||
+            className.contains("SeekBar", ignoreCase = true) ||
+            className.contains("Slider", ignoreCase = true) ||
+            className.contains("ProgressBar", ignoreCase = true) ||
+            className.contains("ProgressIndicator", ignoreCase = true)
+        ) {
+            return true
+        }
+
         val isActionable = node.isClickable || node.isCheckable || (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P && node.isScreenReaderFocusable)
         if (!isActionable) return false
 
         // コンテナ（CardView, Layout, ViewGroup, Dialog, RecyclerView等）で、配下にインタラクティブな子要素がある場合は
         // 自己充足コントロールとみなさず、子要素（ボタン、スイッチ等）を必ず個別に探索させる！
-        val className = node.className?.toString() ?: ""
         if (className.contains("Layout", ignoreCase = true) ||
             className.contains("ViewGroup", ignoreCase = true) ||
             className.contains("CardView", ignoreCase = true) ||
@@ -123,7 +151,8 @@ class AccessibilityNodeEvaluator {
             }
         }
 
-        if (className.contains("TextView", ignoreCase = true) ||
+        if (node.rangeInfo != null ||
+            className.contains("TextView", ignoreCase = true) ||
             className.contains("ImageView", ignoreCase = true) ||
             className.contains("Button", ignoreCase = true) ||
             className.contains("EditText", ignoreCase = true) ||
@@ -133,7 +162,9 @@ class AccessibilityNodeEvaluator {
             className.contains("CompoundButton", ignoreCase = true) ||
             className.contains("ToggleButton", ignoreCase = true) ||
             className.contains("SeekBar", ignoreCase = true) ||
+            className.contains("Slider", ignoreCase = true) ||
             className.contains("ProgressBar", ignoreCase = true) ||
+            className.contains("ProgressIndicator", ignoreCase = true) ||
             className.contains("Spinner", ignoreCase = true)
         ) {
             return false
@@ -144,6 +175,10 @@ class AccessibilityNodeEvaluator {
 
     fun isFocusableTarget(node: AccessibilityNodeInfo): Boolean {
         try {
+            if (isDialogStructuralContainer(node)) {
+                return false
+            }
+
             val className = node.className?.toString() ?: ""
             val pkgName = node.packageName?.toString() ?: ""
             val viewId = node.viewIdResourceName?.lowercase() ?: ""
@@ -206,13 +241,13 @@ class AccessibilityNodeEvaluator {
 
             val rect = Rect()
             node.getBoundsInScreen(rect)
-            if (rect.width() <= 0 && rect.height() <= 0 && !node.isClickable && !node.isFocusable && !node.isCheckable) return false
+            if (rect.width() <= 0 && rect.height() <= 0 && !node.isClickable && !node.isFocusable && !node.isCheckable && node.rangeInfo == null) return false
 
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P && node.isScreenReaderFocusable) {
                 return true
             }
 
-            val isProgressBar = className.contains("ProgressBar", ignoreCase = true)
+            val isProgressBar = className.contains("ProgressBar", ignoreCase = true) || className.contains("ProgressIndicator", ignoreCase = true)
             val isSeekBar = className.contains("SeekBar", ignoreCase = true) || className.contains("Slider", ignoreCase = true)
             val isActionable = node.isClickable || node.isCheckable || node.isFocusable || node.isLongClickable ||
                     node.safeIsHeading || isSwitchOrToggle(node) || isCheckableOrCompound(node) ||
@@ -250,16 +285,22 @@ class AccessibilityNodeEvaluator {
     }
 
     fun hasInteractiveChild(node: AccessibilityNodeInfo, depth: Int = 0): Boolean {
-        if (depth > 6) return false
+        if (depth > 12) return false
         for (i in 0 until node.childCount.coerceAtMost(25)) {
             val child = node.getChild(i) ?: continue
             val childClass = child.className?.toString() ?: ""
-            if (child.isClickable || child.isCheckable || child.isFocusable || isSwitchOrToggle(child) ||
+            if (!isDialogStructuralContainer(child) && (
+                child.isClickable || child.isCheckable || child.isFocusable || isSwitchOrToggle(child) ||
+                child.rangeInfo != null ||
                 childClass.contains("Button", ignoreCase = true) ||
                 childClass.contains("EditText", ignoreCase = true) ||
                 childClass.contains("SeekBar", ignoreCase = true) ||
+                childClass.contains("Slider", ignoreCase = true) ||
+                childClass.contains("ProgressBar", ignoreCase = true) ||
+                childClass.contains("ProgressIndicator", ignoreCase = true) ||
                 childClass.contains("QuickContactBadge", ignoreCase = true) ||
                 childClass.contains("Switch", ignoreCase = true)
+                )
             ) {
                 return true
             }
@@ -277,6 +318,8 @@ class AccessibilityNodeEvaluator {
         if (!txt.isNullOrEmpty() && txt.toString().trim().isNotEmpty()) return true
         val hint = node.hintText
         if (!hint.isNullOrEmpty() && hint.toString().trim().isNotEmpty()) return true
+        if (node.rangeInfo != null) return true
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && !node.stateDescription.isNullOrBlank()) return true
         return false
     }
 
@@ -293,7 +336,7 @@ class AccessibilityNodeEvaluator {
     }
 
     fun hasFocusableChildren(node: AccessibilityNodeInfo, depth: Int = 0): Boolean {
-        if (depth > 6) return false
+        if (depth > 12) return false
         for (i in 0 until node.childCount.coerceAtMost(25)) {
             val child = node.getChild(i) ?: continue
             val rect = Rect()
@@ -301,9 +344,17 @@ class AccessibilityNodeEvaluator {
             if (!child.isVisibleToUser && (rect.isEmpty || rect.width() <= 0 || rect.height() <= 0)) continue
 
             val childClass = child.className?.toString() ?: ""
-            val childActionable = child.isClickable || child.isCheckable || child.isFocusable ||
+            val childActionable = !isDialogStructuralContainer(child) && (
+                    child.isClickable || child.isCheckable || child.isFocusable ||
                     child.isLongClickable || child.safeIsHeading || isSwitchOrToggle(child) || isCheckableOrCompound(child) ||
-                    childClass.contains("Button", ignoreCase = true) || childClass.contains("QuickContactBadge", ignoreCase = true)
+                    child.rangeInfo != null ||
+                    childClass.contains("Button", ignoreCase = true) ||
+                    childClass.contains("SeekBar", ignoreCase = true) ||
+                    childClass.contains("Slider", ignoreCase = true) ||
+                    childClass.contains("ProgressBar", ignoreCase = true) ||
+                    childClass.contains("ProgressIndicator", ignoreCase = true) ||
+                    childClass.contains("QuickContactBadge", ignoreCase = true)
+                    )
             val childDirectText = hasDirectTextOrLabel(child)
 
             if (childActionable || childDirectText) {
@@ -378,6 +429,7 @@ class AccessibilityNodeEvaluator {
             val isSeekBarOrProgress = className.contains("SeekBar", ignoreCase = true) ||
                     className.contains("Slider", ignoreCase = true) ||
                     className.contains("ProgressBar", ignoreCase = true) ||
+                    className.contains("ProgressIndicator", ignoreCase = true) ||
                     node.rangeInfo != null
 
             if (isSeekBarOrProgress) {
@@ -402,7 +454,7 @@ class AccessibilityNodeEvaluator {
                 return if (len > 0) "黒丸 ${len}文字" else "未入力"
             }
 
-            if (!text.isNullOrEmpty()) {
+            if (!text.isNullOrEmpty() && !isSeekBarOrProgress) {
                 return text
             }
 
@@ -426,15 +478,15 @@ class AccessibilityNodeEvaluator {
 
             // 5. Jetpack Compose 親コンテナからのラベル継承（自身が空のComposeサブ要素の場合）
             val parent = node.parent
-            if (parent != null) {
+            if (parent != null && !isDialogStructuralContainer(parent)) {
                 val parentText = parent.contentDescription?.toString()?.trim() ?: parent.text?.toString()?.trim()
                 if (!parentText.isNullOrEmpty() && !parentText.contains("android", ignoreCase = true)) {
                     return parentText
                 }
             }
 
-            // 6. スイッチやチェックボックス単体でラベルがない場合、同一親行内の兄弟ノードからラベルを探索
-            if (isSwitchOrToggle(node) || isCheckableOrCompound(node)) {
+            // 6. スイッチ・チェックボックス・プログレスバー・スライダー単体でラベルがない場合、同一親行内の兄弟ノードからラベルを探索
+            if (isSwitchOrToggle(node) || isCheckableOrCompound(node) || isSeekBarOrProgress) {
                 if (parent != null && parent.childCount in 2..8) {
                     val siblingTexts = mutableListOf<String>()
                     val parentDirectText = parent.contentDescription?.toString()?.trim() ?: parent.text?.toString()?.trim()
@@ -467,7 +519,7 @@ class AccessibilityNodeEvaluator {
             if (node.isCheckable) {
                 return "チェックボックス"
             }
-            if (node.isClickable) {
+            if (node.isClickable && !isDialogStructuralContainer(node)) {
                 return "ボタン"
             }
 

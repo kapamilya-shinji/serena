@@ -131,12 +131,21 @@ class SerenaKeyboardView @JvmOverloads constructor(
 
         candidateScrollView.visibility = View.VISIBLE
         candidates.forEachIndexed { index, (word, detail) ->
+            val resolvedDetail = if (detail.isNotBlank()) {
+                detail
+            } else {
+                SerenaFullKanjiDetailDictionary.getKanjiDetail(word)
+            }
             val btn = Button(context).apply {
                 text = word
                 textSize = 17f
                 setTextColor(Color.WHITE)
                 setBackgroundColor(Color.parseColor("#2C2C2C"))
-                contentDescription = context.getString(R.string.ime_candidate_desc_fmt, index + 1, word, detail)
+                contentDescription = if (resolvedDetail.isNotBlank()) {
+                    context.getString(R.string.ime_candidate_desc_fmt, index + 1, word, resolvedDetail)
+                } else {
+                    "${index + 1}番: $word"
+                }
                 layoutParams = LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT).apply {
                     setMargins(6, 0, 6, 0)
                 }

@@ -154,22 +154,24 @@ object SystemDialogHelper {
         if (id.contains("alerttitle") || id.contains("alert_title") ||
             id.contains("permission_message") || id.contains("permission_grant_title") ||
             id.contains("permission_grant_dialog") || id.contains("grant_dialog") ||
+            id.contains("grant_singleton") ||
             id.contains("permission_icon") || id.contains("permission_rationale") ||
-            id.contains("dialog_title") || id.contains("header_title") ||
-            id.contains("title_template") ||
+            id.contains("dialog_title") ||
             id.endsWith(":id/button1") || id.endsWith(":id/button2") || id.endsWith(":id/button3") ||
             id.contains("permission_allow_button") ||
             id.contains("permission_allow_foreground_only_button") ||
             id.contains("permission_allow_one_time_button") ||
             id.contains("permission_allow_always_button") ||
+            id.contains("permission_allow_all_button") ||
+            id.contains("permission_allow_selected_button") ||
             id.contains("permission_deny_button") ||
+            id.contains("permission_dont_allow_button") ||
             id.contains("button_start") || id.contains("btn_confirm") ||
             id.contains("btn_positive") || id.contains("btn_negative") ||
-            id.contains("parentpanel") || id.contains("contentpanel") || id.contains("buttonpanel") ||
+            id.contains("buttonpanel") ||
             id.contains("media_projection") || id.contains("remember_choice") ||
             cls.contains("AlertDialog", ignoreCase = true) ||
-            cls.contains("DialogTitle", ignoreCase = true) ||
-            cls.contains("BottomSheet", ignoreCase = true)
+            cls.contains("DialogTitle", ignoreCase = true)
         ) {
             return true
         }
@@ -191,6 +193,7 @@ object SystemDialogHelper {
             className.contains("PopupWindow", ignoreCase = true) ||
             className.contains("AlertActivity", ignoreCase = true) ||
             className.contains("PermissionActivity", ignoreCase = true) ||
+            className.contains("GrantPermissionsActivity", ignoreCase = true) ||
             className.contains("ConfirmActivity", ignoreCase = true)
         ) {
             return true
@@ -200,7 +203,7 @@ object SystemDialogHelper {
             return true
         }
         val id = node.viewIdResourceName?.lowercase() ?: ""
-        if (id.contains("parentpanel") || id.contains("contentpanel") || id.contains("alerttitle") || id.contains("dialog_root")) {
+        if (id.contains("alerttitle") || id.contains("dialog_root") || id.contains("grant_dialog") || id.contains("grant_singleton")) {
             return true
         }
         return hasDialogIndicators(node, depth = 0)
@@ -209,6 +212,18 @@ object SystemDialogHelper {
     fun isDialogHandlingActive(): Boolean {
         val now = System.currentTimeMillis()
         return pendingDialogRunnable != null || (now - lastHandledTimeMs) < 2500L
+    }
+
+    private fun getRootAndRefresh(node: AccessibilityNodeInfo?): AccessibilityNodeInfo? {
+        if (node == null) return null
+        var curr: AccessibilityNodeInfo = node
+        var guard = 0
+        while (curr.parent != null && guard < 30) {
+            curr = curr.parent ?: break
+            guard++
+        }
+        try { curr.refresh() } catch (_: Exception) {}
+        return curr
     }
 
     /**
@@ -226,6 +241,7 @@ object SystemDialogHelper {
                 // 1. 純粋な権限確認・特殊システムダイアログのウィンドウを最優先
                 for (w in sortedWins) {
                     val root = try { w.root } catch (_: Exception) { null } ?: continue
+                    try { root.refresh() } catch (_: Exception) {}
                     val pkg = root.packageName?.toString() ?: ""
                     if (isPurePermissionPackage(pkg) || isSpecialSystemDialogPackage(pkg)) {
                         return Pair(w, root)
@@ -267,8 +283,10 @@ object SystemDialogHelper {
             Log.w(TAG, "findTopDialogWindow error: ${e.message}")
         }
 
-        // 5. fallbackSource または rootInActiveWindow による直接フォールバック捕捉
-        val candidates = listOfNotNull(fallbackSource, service.rootInActiveWindow)
+        // 5. rootInActiveWindow および fallbackSource（ルート昇格＆リフレッシュ済み）による直接フォールバック捕捉
+        val activeRoot = service.rootInActiveWindow?.also { try { it.refresh() } catch (_: Exception) {} }
+        val fallbackRoot = getRootAndRefresh(fallbackSource)
+        val candidates = listOfNotNull(activeRoot, fallbackRoot)
         for (cand in candidates) {
             val pkg = cand.packageName?.toString() ?: ""
             if (isPurePermissionPackage(pkg) ||
@@ -297,8 +315,9 @@ object SystemDialogHelper {
                 t == "開く" || t == "同意する" || t == "同意して続行" || t == "ペア設定" ||
                 t == "インストール" || t == "更新" || t == "接続" || t == "ok" || t == "はい" ||
                 t == "開始" || t == "決定" || t == "今すぐ開始" || t == "続行" ||
+                t.contains("選択した写真") || t.contains("すべて許可") ||
                 t.contains("正確な位置情報") || t.contains("おおよその位置情報") ||
-                t == "allow" || t == "while using the app" || t == "only this time" ||
+                t == "allow" || t == "allow all" || t == "while using the app" || t == "only this time" ||
                 t == "always allow" || t == "always" || t == "yes" || t == "start now" ||
                 t == "confirm" || t == "continue" || t == "grant" || t == "enable" ||
                 t == "install" || t == "update" || t == "agree" || t == "pair" || t == "connect" ||
@@ -310,10 +329,49 @@ object SystemDialogHelper {
                 t == "altijd toestaan" || t == "akkoord" || t == "ja" || t == "nu starten"
     }
 
+    private fun isDialogContainerNode(n: AccessibilityNodeInfo): Boolean {
+        val id = n.viewIdResourceName?.lowercase() ?: ""
+        val cls = n.className?.toString() ?: ""
+        if (id.contains("grant_singleton") || id.contains("grant_dialog") ||
+            id.contains("permission_grant_dialog") ||
+            id.contains("parentpanel") || id.contains("contentpanel") ||
+            id.contains("buttonpanel") || id.contains("toppanel") ||
+            id.contains("custompanel") || id.contains("scrim") ||
+            id.contains("content_container") || id.contains("button_group") ||
+            id.contains("design_bottom_sheet")
+        ) {
+            return true
+        }
+        if (n.childCount > 0 && (
+                cls.contains("FrameLayout", ignoreCase = true) ||
+                cls.contains("LinearLayout", ignoreCase = true) ||
+                cls.contains("RelativeLayout", ignoreCase = true) ||
+                cls.contains("ConstraintLayout", ignoreCase = true) ||
+                cls.contains("ScrollView", ignoreCase = true) ||
+                cls.contains("ViewGroup", ignoreCase = true)
+            )
+        ) {
+            // もしクラスがレイアウトコンテナで、配下にクリック可能な子ボタンがあるなら自身はボタンではない
+            for (i in 0 until n.childCount.coerceAtMost(15)) {
+                val c = n.getChild(i) ?: continue
+                if (c.isClickable || c.className?.toString()?.contains("Button", ignoreCase = true) == true) {
+                    return true
+                }
+            }
+            // viewIdがボタン系でなくテキストも直接持たない大枠コンテナは除外
+            val hasDirectText = !n.text.isNullOrBlank() || !n.contentDescription.isNullOrBlank()
+            if (!hasDirectText && !id.contains("button") && !id.contains("btn")) {
+                return true
+            }
+        }
+        return false
+    }
+
     /**
      * ダイアログノード群を解析し、タイトル・本文・主要アクションボタンを精密抽出
      */
     fun inspectDialog(dialogRoot: AccessibilityNodeInfo, service: SerenaScreenReaderService): DialogInfo {
+        try { dialogRoot.refresh() } catch (_: Exception) {}
         val pkg = dialogRoot.packageName?.toString() ?: ""
         val isPerm = isPurePermissionPackage(pkg) ||
                 (isOemSecurityPackage(pkg) && (isGeneralDialog(dialogRoot) || hasDialogIndicators(dialogRoot)))
@@ -329,18 +387,21 @@ object SystemDialogHelper {
         // 優先度A: alertTitle, permission_message (Android 11-16で質問文が設定されるID), dialog_title, title
         val titleNode = allNodes.find { n ->
             val id = n.viewIdResourceName?.lowercase() ?: ""
-            id.contains("alerttitle") || id.contains("alert_title") ||
+            (id.contains("alerttitle") || id.contains("alert_title") ||
                     id.contains("permission_message") || id.contains("permission_grant_title") ||
                     id.contains("dialog_title") || id.contains("header_title") ||
                     id.contains("title_template") ||
-                    id.endsWith(":id/title")
+                    id.endsWith(":id/title")) &&
+                    service.getNodeText(n).trim().isNotEmpty()
         } ?: allNodes.find { n ->
             // 優先度B: 見出し(Heading)属性 または DialogTitle クラス
-            (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P && n.isHeading) ||
-                    (!n.isClickable && n.className?.toString()?.contains("DialogTitle", ignoreCase = true) == true)
+            ((Build.VERSION.SDK_INT >= Build.VERSION_CODES.P && n.isHeading) ||
+                    (!n.isClickable && n.className?.toString()?.contains("DialogTitle", ignoreCase = true) == true)) &&
+                    service.getNodeText(n).trim().isNotEmpty()
         } ?: allNodes.find { n ->
-            // 優先度C: クリック・チェック不能な先頭のテキストノード
-            !n.isClickable && !n.isCheckable && service.getNodeText(n).isNotEmpty()
+            // 優先度C: クリック・チェック不能な先頭のテキストノード（コンテナは除外）
+            !n.isClickable && !n.isCheckable && !isDialogContainerNode(n) &&
+                    n.childCount == 0 && service.getNodeText(n).trim().isNotEmpty()
         }
 
         if (titleNode != null) {
@@ -349,7 +410,7 @@ object SystemDialogHelper {
 
         if (titleText.isEmpty() && Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
             val pane = dialogRoot.paneTitle?.toString()?.trim()
-            if (!pane.isNullOrEmpty()) {
+            if (!pane.isNullOrEmpty() && !pane.equals(" alert", ignoreCase = true)) {
                 titleText = pane
             }
         }
@@ -361,9 +422,12 @@ object SystemDialogHelper {
                     id.contains("permission_rationale_message") || id.contains("permission_detail_message") ||
                     id.contains("desc") || id.contains("description") ||
                     id.contains("summary") || id.contains("body")) &&
-                    n != titleNode && service.getNodeText(n).trim() != titleText
+                    n != titleNode &&
+                    service.getNodeText(n).trim().isNotEmpty() &&
+                    service.getNodeText(n).trim() != titleText
         } ?: allNodes.find { n ->
-            !n.isClickable && !n.isCheckable && n != titleNode &&
+            !n.isClickable && !n.isCheckable && !isDialogContainerNode(n) &&
+                    n.childCount == 0 && n != titleNode &&
                     service.getNodeText(n).trim().isNotEmpty() &&
                     service.getNodeText(n).trim() != titleText
         }
@@ -372,23 +436,28 @@ object SystemDialogHelper {
             messageText = service.getNodeText(msgNode).trim()
         }
 
-        // 3. 主要アクションボタンの決定（ユーザー主導の許可・決定ボタンを最優先捕捉）
-        // 優先度A: 権限許可（「アプリの使用中のみ」「常に許可」「許可」「今回のみ」）
-        val rawPrimaryBtn = allNodes.find { n ->
+        // 3. 主要アクションボタンの決定（grant_singleton や grant_dialog 等の外側枠は完全除外！）
+        val candidateButtons = allNodes.filter { !isDialogContainerNode(it) }
+
+        // 優先度A: 権限許可（「アプリの使用中のみ」「常に許可」「許可」「すべて許可」「今回のみ」）
+        val rawPrimaryBtn = candidateButtons.find { n ->
             val id = n.viewIdResourceName?.lowercase() ?: ""
-            (n.isClickable || hasClickableAncestor(n)) && (
+            (n.isClickable || hasClickableButtonAncestor(n)) && (
                     id.contains("permission_allow_foreground_only_button") ||
                     id.contains("permission_allow_always_button") ||
                     id.contains("permission_allow_button") ||
+                    id.contains("permission_allow_all_button") ||
+                    id.contains("permission_allow_selected_button") ||
                     id.contains("allow_foreground") ||
                     id.contains("allow_always") ||
+                    id.contains("allow_all") ||
                     id.contains("allow_button") ||
                     id.contains("permission_allow_one_time_button")
             )
-        } ?: allNodes.find { n ->
+        } ?: candidateButtons.find { n ->
             // 優先度B: 標準ダイアログ button1 (OK / Positive / 開始)
             val id = n.viewIdResourceName?.lowercase() ?: ""
-            (n.isClickable || hasClickableAncestor(n)) && (
+            (n.isClickable || hasClickableButtonAncestor(n)) && (
                     id.endsWith(":id/button1") ||
                     id.contains("button_start") ||
                     id.contains("btn_confirm") ||
@@ -396,23 +465,26 @@ object SystemDialogHelper {
                     id.contains("btn_positive") ||
                     id.contains("confirm_button")
             )
-        } ?: allNodes.find { n ->
-            // 優先度C: テキスト内容によるポジティブボタン推論（全6言語完全対応）
+        } ?: candidateButtons.find { n ->
+            // 優先度C: テキスト内容によるポジティブボタン推論
             val t = service.getNodeText(n)
-            (n.isClickable || hasClickableAncestor(n)) && isPositiveActionText(t)
-        } ?: allNodes.find { n ->
-            // 優先度D: その他のクリック可能ボタン
-            n.isClickable && (n.className?.toString()?.contains("Button", ignoreCase = true) == true)
-        } ?: allNodes.find { n ->
-            n.isClickable || n.isCheckable
+            (n.isClickable || hasClickableButtonAncestor(n)) && isPositiveActionText(t)
+        } ?: candidateButtons.find { n ->
+            // 優先度D: その他のクリック可能なButtonクラス要素（否定ボタンしか無い場合でもボタンへフォーカス）
+            val id = n.viewIdResourceName?.lowercase() ?: ""
+            n.isClickable && (
+                n.className?.toString()?.contains("Button", ignoreCase = true) == true ||
+                id.contains("permission_deny") || id.contains("permission_dont_allow") ||
+                id.endsWith(":id/button2") || id.endsWith(":id/button3")
+            )
         }
 
-        // 子テキストノードが選ばれた場合、クリック可能な親ノードへと昇格
+        // 子テキストノードが選ばれた場合、クリック可能なボタン親ノードへと昇格（ただし grant_singleton 等の大枠には昇格させない）
         var primaryBtn = rawPrimaryBtn
         if (primaryBtn != null && !primaryBtn.isClickable) {
             var parent = primaryBtn.parent
             while (parent != null) {
-                if (parent.isClickable) {
+                if (parent.isClickable && !isDialogContainerNode(parent)) {
                     primaryBtn = parent
                     break
                 }
@@ -431,10 +503,10 @@ object SystemDialogHelper {
         )
     }
 
-    private fun hasClickableAncestor(node: AccessibilityNodeInfo): Boolean {
+    private fun hasClickableButtonAncestor(node: AccessibilityNodeInfo): Boolean {
         var p = node.parent
         while (p != null) {
-            if (p.isClickable) return true
+            if (p.isClickable && !isDialogContainerNode(p)) return true
             p = p.parent
         }
         return false
@@ -450,6 +522,27 @@ object SystemDialogHelper {
     }
 
     /**
+     * 権限ダイアログ内で連続して次の権限確認へ切り替わった際（TYPE_WINDOW_CONTENT_CHANGED）のハンドラ
+     */
+    fun onPermissionContentChanged(
+        service: SerenaScreenReaderService,
+        sourceNode: AccessibilityNodeInfo?
+    ) {
+        if (pendingDialogRunnable != null) return
+        val topDialog = findTopDialogWindow(service, sourceNode)
+        val dialogRoot = topDialog?.second ?: getRootAndRefresh(sourceNode) ?: service.rootInActiveWindow ?: return
+        val pkg = dialogRoot.packageName?.toString() ?: ""
+        if (!isPermissionPackage(pkg) && !isSpecialSystemDialogPackage(pkg)) return
+
+        val info = inspectDialog(dialogRoot, service)
+        if (info.title.isEmpty() && info.message.isEmpty()) return
+        val dialogKey = "${info.packageName}:${info.title}:${info.message}"
+        if (dialogKey != lastHandledDialogKey) {
+            announceDialogWithRetry(service, attempt = 1, fallbackNode = dialogRoot)
+        }
+    }
+
+    /**
      * バックオフリトライ付きのダイアログ検知・読み上げ・フォーカス実行
      * (Attempt 1: 80ms, Attempt 2: 220ms, Attempt 3: 400ms, Attempt 4: 650ms)
      */
@@ -458,10 +551,8 @@ object SystemDialogHelper {
         attempt: Int = 1,
         fallbackNode: AccessibilityNodeInfo? = null
     ) {
-        if (pendingDialogRunnable != null && attempt == 1) {
-            // すでに直近で実行待機中の場合は重複スケジュールを抑制し既存の実行に委ねる
-            return
-        }
+        pendingDialogRunnable?.let { mainHandler.removeCallbacks(it) }
+        pendingDialogRunnable = null
 
         val delays = longArrayOf(80L, 220L, 400L, 650L)
         val delayMs = if (attempt - 1 in delays.indices) delays[attempt - 1] else 250L
@@ -469,9 +560,9 @@ object SystemDialogHelper {
         val runnable = Runnable {
             pendingDialogRunnable = null
             try {
-                // 最前面ダイアログウィンドウを探索（fallbackNodeを優先精査）
+                // 最前面ダイアログウィンドウを探索
                 val topDialog = findTopDialogWindow(service, fallbackNode)
-                val dialogRoot = topDialog?.second ?: fallbackNode ?: service.rootInActiveWindow
+                val dialogRoot = topDialog?.second ?: getRootAndRefresh(fallbackNode) ?: service.rootInActiveWindow
 
                 if (dialogRoot != null) {
                     val pkg = dialogRoot.packageName?.toString() ?: ""
@@ -482,9 +573,15 @@ object SystemDialogHelper {
 
                     if (isPerm || isSpecial || isGen) {
                         val info = inspectDialog(dialogRoot, service)
-                        val hasContent = info.title.isNotEmpty() || info.message.isNotEmpty() || info.primaryButton != null
+                        val hasTextContent = info.title.isNotEmpty() || info.message.isNotEmpty()
+                        // 権限ダイアログでは、ViewModelによる非同期バインド完了（質問テキスト＋許可ボタンの両方）を最大Attempt 3まで待つ！
+                        val isReady = if (isPerm && attempt < 4) {
+                            hasTextContent && info.primaryButton != null
+                        } else {
+                            hasTextContent || info.primaryButton != null
+                        }
 
-                        if (hasContent) {
+                        if (isReady) {
                             val now = System.currentTimeMillis()
                             val dialogKey = "${info.packageName}:${info.title}:${info.message}"
                             if (dialogKey == lastHandledDialogKey && (now - lastHandledTimeMs) < 1500L) {
@@ -531,12 +628,12 @@ object SystemDialogHelper {
                             if (targetBtn != null) {
                                 service.focusNavigator?.setFocusAndShowOnScreen(targetBtn)
 
-                                // 安全策: 500ms経過してもアクセシビリティフォーカスイベントが届いていない場合は直接追加アナウンス
+                                // 安全策: 450ms経過してもアクセシビリティフォーカスイベントが届いていない場合は直接追加アナウンス
                                 mainHandler.postDelayed({
                                     if (service.lastFocusTimeMs < now && service.isTtsReady) {
                                         service.announceNode(targetBtn, TextToSpeech.QUEUE_ADD)
                                     }
-                                }, 500L)
+                                }, 450L)
                             }
                             return@Runnable
                         }

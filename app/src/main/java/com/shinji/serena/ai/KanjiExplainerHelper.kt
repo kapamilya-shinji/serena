@@ -426,8 +426,14 @@ object KanjiExplainerHelper {
             '$', '＄' -> "ドル記号"
             '~', '〜' -> "波ダッシュ（から）"
             else -> {
-                if (ch.isWhitespace()) "空白文字"
-                else "文字「$ch」"
+                val fullDictDetail = com.shinji.serena.ime.SerenaFullKanjiDetailDictionary.getKanjiDetail(ch.toString())
+                if (fullDictDetail.isNotEmpty()) {
+                    fullDictDetail
+                } else if (ch.isWhitespace()) {
+                    "空白文字"
+                } else {
+                    "文字「$ch」"
+                }
             }
         }
     }
@@ -440,7 +446,8 @@ object KanjiExplainerHelper {
         val sb = StringBuilder()
         for (i in text.indices) {
             val c = text[i]
-            val explanation = explainChar(c)
+            val fullDictDetail = com.shinji.serena.ime.SerenaFullKanjiDetailDictionary.getKanjiDetail(c.toString())
+            val explanation = if (fullDictDetail.isNotEmpty()) fullDictDetail else explainChar(c)
             sb.append(c).append("、").append(explanation)
             if (i < text.length - 1) {
                 sb.append("。次に、")
