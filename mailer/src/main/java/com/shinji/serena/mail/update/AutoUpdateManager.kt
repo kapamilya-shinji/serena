@@ -1,4 +1,4 @@
-package com.shinji.serena.mail.update
+﻿package com.shinji.serena.mail.update
 
 import android.app.Activity
 import android.app.AlertDialog
@@ -529,7 +529,7 @@ class AutoUpdateManager private constructor(private val context: Context) {
                 setPackage(appContext.packageName)
             }
             val flags = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE or PendingIntent.FLAG_ALLOW_UNSAFE_IMPLICIT_INTENTS
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE
             } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE
             } else {
