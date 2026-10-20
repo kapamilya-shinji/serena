@@ -1,4 +1,4 @@
-plugins {
+﻿plugins {
     id("com.android.application")
 }
 
@@ -10,15 +10,15 @@ android {
         applicationId = "com.shinji.serena.mail"
         minSdk = 26
         targetSdk = 37
-        versionCode = 4
-        versionName = "1.0.3"
+        versionCode = 5
+        versionName = "1.0.4"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         buildConfigField("String", "DEVELOPER_NAME", "\"Shinji\"")
         buildConfigField("String", "DEVELOPER_EMAIL", "\"shinjisakiyama@gmail.com\"")
         buildConfigField("String", "COPYRIGHT_NOTICE", "\"Copyright © 2026 Shinji. All Rights Reserved.\"")
-        buildConfigField("String", "REPO_RELEASE_TAG", "\"v2.5.9\"")
+        buildConfigField("String", "REPO_RELEASE_TAG", "\"v2.6.0\"")
 
     }
 

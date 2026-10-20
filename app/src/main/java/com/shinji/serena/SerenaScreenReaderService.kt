@@ -1,4 +1,4 @@
-package com.shinji.serena
+﻿package com.shinji.serena
 
 import android.accessibilityservice.AccessibilityGestureEvent
 import android.accessibilityservice.AccessibilityService
@@ -2338,8 +2338,7 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
                 speak(getString(R.string.update_checking), TextToSpeech.QUEUE_FLUSH)
                 com.shinji.serena.update.AutoUpdateManager.getInstance(this).checkForUpdate { info ->
                     if (info != null && info.isUpdateAvailable) {
-                        speak(getString(R.string.update_dialog_title, info.latestVersion), TextToSpeech.QUEUE_FLUSH)
-                        com.shinji.serena.update.AutoUpdateManager.getInstance(this).startDownloadAndInstall(info.downloadUrl)
+                        com.shinji.serena.update.AutoUpdateManager.getInstance(this).showUpdateDialog(this, info)
                     } else if (info != null) {
                         speak(getString(R.string.update_already_latest, BuildConfig.VERSION_NAME), TextToSpeech.QUEUE_FLUSH)
                     } else {

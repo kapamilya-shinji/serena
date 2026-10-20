@@ -9,6 +9,7 @@ import android.content.pm.PackageInstaller
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
+import android.os.Environment
 import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
@@ -20,8 +21,10 @@ import com.shinji.serena.mail.BuildConfig
 import com.shinji.serena.mail.R
 import org.json.JSONObject
 import java.io.File
+import java.lang.ref.WeakReference
 import java.net.HttpURLConnection
 import java.net.URL
+import java.util.Locale
 import kotlin.concurrent.thread
 
 /**
@@ -36,8 +39,10 @@ class AutoUpdateManager private constructor(private val context: Context) {
     companion object {
         private const val TAG = "MailAutoUpdate"
         private const val GITHUB_LATEST_RELEASE_API = "https://api.github.com/repos/shinji5683/cocoa/releases/latest"
+        private const val EXPECTED_APK_NAME = "app-serena-mail-release.apk"
         const val PREFS_NAME = "serena_mail_update_prefs"
         const val KEY_LAST_CHECK_TIME = "last_update_check_time"
+        private const val KEY_PENDING_APK_PATH = "pending_install_apk_path"
 
         @Volatile
         private var instance: AutoUpdateManager? = null
@@ -45,7 +50,20 @@ class AutoUpdateManager private constructor(private val context: Context) {
         @Volatile
         var pendingInstallApkFile: File? = null
 
+        @Volatile
+        var isWaitingForUnknownSourcesPermission: Boolean = false
+
+        @Volatile
+        private var activeActivityRef: WeakReference<Activity>? = null
+
+        fun setActiveActivity(activity: Activity?) {
+            activeActivityRef = if (activity != null) WeakReference(activity) else null
+        }
+
         fun getInstance(context: Context): AutoUpdateManager {
+            if (context is Activity) {
+                setActiveActivity(context)
+            }
             return instance ?: synchronized(this) {
                 instance ?: AutoUpdateManager(context.applicationContext).also { instance = it }
             }
@@ -60,6 +78,36 @@ class AutoUpdateManager private constructor(private val context: Context) {
         val downloadUrl: String,
         val releaseDate: String
     )
+
+    private fun savePendingApkPath(file: File?) {
+        pendingInstallApkFile = file
+        try {
+            val prefs = context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            if (file != null) {
+                prefs.edit().putString(KEY_PENDING_APK_PATH, file.absolutePath).apply()
+            } else {
+                prefs.edit().remove(KEY_PENDING_APK_PATH).apply()
+            }
+        } catch (_: Exception) {}
+    }
+
+    private fun getSavedPendingApkFile(): File? {
+        pendingInstallApkFile?.let {
+            if (it.exists() && it.length() > 100_000L) return it
+        }
+        try {
+            val prefs = context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            val path = prefs.getString(KEY_PENDING_APK_PATH, null)
+            if (!path.isNullOrEmpty()) {
+                val f = File(path)
+                if (f.exists() && f.length() > 100_000L) {
+                    pendingInstallApkFile = f
+                    return f
+                }
+            }
+        } catch (_: Exception) {}
+        return null
+    }
 
     /**
      * GitHub Releases API を照会し、Serena Mail の最新リリース情報を取得します。
@@ -76,8 +124,8 @@ class AutoUpdateManager private constructor(private val context: Context) {
                 val url = URL(GITHUB_LATEST_RELEASE_API)
                 val connection = (url.openConnection() as HttpURLConnection).apply {
                     requestMethod = "GET"
-                    connectTimeout = 10000
-                    readTimeout = 10000
+                    connectTimeout = 12000
+                    readTimeout = 12000
                     setRequestProperty("Accept", "application/vnd.github.v3+json")
                     setRequestProperty("User-Agent", "Serena-Mail/${BuildConfig.VERSION_NAME}")
                 }
@@ -98,18 +146,30 @@ class AutoUpdateManager private constructor(private val context: Context) {
                 var downloadUrl = ""
                 val assets = json.optJSONArray("assets")
                 if (assets != null) {
+                    // 第1優先: 完全一致 "app-serena-mail-release.apk"
                     for (i in 0 until assets.length()) {
                         val asset = assets.getJSONObject(i)
                         val name = asset.optString("name", "")
-                        if (name.contains("mail") && name.endsWith(".apk") && !name.contains("debug")) {
+                        if (name.equals(EXPECTED_APK_NAME, ignoreCase = true)) {
                             downloadUrl = asset.optString("browser_download_url", "")
                             break
+                        }
+                    }
+                    // 第2優先: mail を含み debug を含まない .apk
+                    if (downloadUrl.isEmpty()) {
+                        for (i in 0 until assets.length()) {
+                            val asset = assets.getJSONObject(i)
+                            val name = asset.optString("name", "").lowercase(Locale.ROOT)
+                            if (name.contains("mail") && name.endsWith(".apk") && !name.contains("debug")) {
+                                downloadUrl = asset.optString("browser_download_url", "")
+                                break
+                            }
                         }
                     }
                 }
 
                 if (downloadUrl.isEmpty()) {
-                    downloadUrl = "https://github.com/shinji5683/cocoa/releases/latest/download/app-serena-mail-release.apk"
+                    downloadUrl = "https://github.com/shinji5683/cocoa/releases/latest/download/$EXPECTED_APK_NAME"
                 }
 
                 val latestClean = tagName.removePrefix("v").trim()
@@ -134,12 +194,14 @@ class AutoUpdateManager private constructor(private val context: Context) {
     }
 
     /**
-     * セマンティックバージョニング比較 (例: 2.5.2 > 2.5.1)
+     * セマンティックバージョニング比較 (例: 2.6.0 > 2.5.9)
      */
     private fun isNewerVersion(latest: String, current: String): Boolean {
         try {
-            val latestParts = latest.split(".").map { it.toIntOrNull() ?: 0 }
-            val currentParts = current.split(".").map { it.toIntOrNull() ?: 0 }
+            val latestBase = latest.substringBefore("-")
+            val currentBase = current.substringBefore("-")
+            val latestParts = latestBase.split(".").map { it.toIntOrNull() ?: 0 }
+            val currentParts = currentBase.split(".").map { it.toIntOrNull() ?: 0 }
             val length = maxOf(latestParts.size, currentParts.size)
             for (i in 0 until length) {
                 val l = latestParts.getOrElse(i) { 0 }
@@ -155,21 +217,37 @@ class AutoUpdateManager private constructor(private val context: Context) {
      * 不明なアプリのインストール許可後に復帰した際、保留中の更新インストールを即座に再開します。
      */
     fun checkAndResumePendingInstall(): Boolean {
-        val pending = pendingInstallApkFile ?: return false
-        if (!pending.exists() || pending.length() == 0L) {
-            pendingInstallApkFile = null
-            return false
-        }
+        val pending = getSavedPendingApkFile() ?: return false
         val appContext = context.applicationContext
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             if (appContext.packageManager.canRequestPackageInstalls()) {
                 Log.i(TAG, "Permission granted! Resuming pending install: ${pending.absolutePath}")
-                pendingInstallApkFile = null
-                installApk(pending)
+                isWaitingForUnknownSourcesPermission = false
+                savePendingApkPath(null)
+                Handler(Looper.getMainLooper()).post {
+                    installApk(pending)
+                }
                 return true
             }
         }
         return false
+    }
+
+    private fun getUpdateStorageDirectory(appContext: Context): File {
+        val extDir = try {
+            appContext.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS)
+        } catch (_: Exception) {
+            null
+        }
+        val targetDir = if (extDir != null) {
+            File(extDir, "updates")
+        } else {
+            File(appContext.filesDir, "updates")
+        }
+        if (!targetDir.exists()) {
+            targetDir.mkdirs()
+        }
+        return targetDir
     }
 
     /**
@@ -177,12 +255,12 @@ class AutoUpdateManager private constructor(private val context: Context) {
      */
     fun startDownloadAndInstall(downloadUrl: String, onStatus: ((String) -> Unit)? = null) {
         val appContext = context.applicationContext
-        val fileName = "app-serena-mail-release.apk"
-        val updateDir = File(appContext.cacheDir, "updates").apply { mkdirs() }
-        val destinationFile = File(updateDir, fileName)
-        if (destinationFile.exists()) {
-            destinationFile.delete()
-        }
+        val updateDir = getUpdateStorageDirectory(appContext)
+        val destinationFile = File(updateDir, EXPECTED_APK_NAME)
+        val tempFile = File(updateDir, "$EXPECTED_APK_NAME.tmp")
+        try {
+            if (tempFile.exists()) tempFile.delete()
+        } catch (_: Exception) {}
 
         val startMsg = appContext.getString(R.string.update_download_started)
         onStatus?.invoke(startMsg)
@@ -190,27 +268,59 @@ class AutoUpdateManager private constructor(private val context: Context) {
 
         thread(name = "SerenaMailApkDownloader") {
             try {
-                val url = URL(downloadUrl)
-                var conn = url.openConnection() as HttpURLConnection
-                conn.instanceFollowRedirects = true
-                conn.connectTimeout = 15000
-                conn.readTimeout = 30000
-
-                var status = conn.responseCode
+                var currentUrl = downloadUrl
+                var conn: HttpURLConnection? = null
                 var redirects = 0
-                while ((status == HttpURLConnection.HTTP_MOVED_TEMP || status == HttpURLConnection.HTTP_MOVED_PERM || status == 307 || status == 308) && redirects < 5) {
-                    val location = conn.getHeaderField("Location")
-                    conn = URL(location).openConnection() as HttpURLConnection
-                    conn.connectTimeout = 15000
-                    conn.readTimeout = 30000
-                    status = conn.responseCode
-                    redirects++
+
+                while (redirects < 8) {
+                    val u = URL(currentUrl)
+                    conn = (u.openConnection() as HttpURLConnection).apply {
+                        instanceFollowRedirects = true
+                        connectTimeout = 20000
+                        readTimeout = 60000
+                        setRequestProperty("User-Agent", "Serena-Mail/${BuildConfig.VERSION_NAME}")
+                        setRequestProperty("Accept", "application/octet-stream, application/vnd.android.package-archive, */*")
+                    }
+                    val status = conn.responseCode
+                    if (status == HttpURLConnection.HTTP_MOVED_TEMP ||
+                        status == HttpURLConnection.HTTP_MOVED_PERM ||
+                        status == HttpURLConnection.HTTP_SEE_OTHER ||
+                        status == 307 ||
+                        status == 308
+                    ) {
+                        val location = conn.getHeaderField("Location")
+                        conn.disconnect()
+                        if (location.isNullOrEmpty()) break
+                        currentUrl = location
+                        redirects++
+                    } else {
+                        break
+                    }
                 }
 
-                conn.inputStream.use { input ->
-                    destinationFile.outputStream().use { output ->
-                        input.copyTo(output)
+                val finalConn = conn ?: throw Exception("Connection could not be established")
+                if (finalConn.responseCode != HttpURLConnection.HTTP_OK) {
+                    throw Exception("HTTP ${finalConn.responseCode}")
+                }
+
+                finalConn.inputStream.buffered(64 * 1024).use { input ->
+                    tempFile.outputStream().buffered(64 * 1024).use { output ->
+                        input.copyTo(output, 64 * 1024)
+                        output.flush()
                     }
+                }
+
+                if (tempFile.length() < 100_000L) {
+                    tempFile.delete()
+                    throw Exception("Downloaded APK is incomplete (${tempFile.length()} bytes)")
+                }
+
+                if (destinationFile.exists()) {
+                    destinationFile.delete()
+                }
+                if (!tempFile.renameTo(destinationFile)) {
+                    tempFile.copyTo(destinationFile, overwrite = true)
+                    tempFile.delete()
                 }
                 destinationFile.setReadable(true, false)
 
@@ -223,7 +333,7 @@ class AutoUpdateManager private constructor(private val context: Context) {
                     installApk(destinationFile)
                 }
             } catch (e: Exception) {
-                Log.e(TAG, "Failed to download update APK: ${e.message}")
+                Log.e(TAG, "Failed to download update APK: ${e.message}", e)
                 Handler(Looper.getMainLooper()).post {
                     val errorMsg = appContext.getString(R.string.update_download_failed, e.message ?: "")
                     onStatus?.invoke(errorMsg)
@@ -234,7 +344,7 @@ class AutoUpdateManager private constructor(private val context: Context) {
     }
 
     /**
-     * PackageInstaller セッション API または FileProvider フォールバックでインストール画面を起動
+     * Android 8.0+ 不明なアプリのインストール許可確認とシステム標準 PackageInstaller の強制起動
      */
     fun installApk(file: File) {
         val appContext = context.applicationContext
@@ -247,28 +357,150 @@ class AutoUpdateManager private constructor(private val context: Context) {
 
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                 if (!appContext.packageManager.canRequestPackageInstalls()) {
-                    pendingInstallApkFile = file
-                    val manageIntent = Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES).apply {
-                        data = Uri.parse("package:${appContext.packageName}")
-                        flags = Intent.FLAG_ACTIVITY_NEW_TASK
-                    }
-                    val permMsg = appContext.getString(R.string.update_permission_required)
-                    Toast.makeText(appContext, permMsg, Toast.LENGTH_LONG).show()
-                    appContext.startActivity(manageIntent)
+                    savePendingApkPath(file)
+                    isWaitingForUnknownSourcesPermission = true
+                    showUnknownSourcesPermissionDialog()
                     return
                 }
             }
 
-            pendingInstallApkFile = null
+            isWaitingForUnknownSourcesPermission = false
+            savePendingApkPath(null)
+
             val launchMsg = appContext.getString(R.string.update_launching_installer)
             Toast.makeText(appContext, launchMsg, Toast.LENGTH_SHORT).show()
 
-            // Android標準インストーラー画面を直接・最前面に確実に起動
-            installViaFileProvider(appContext, file)
+            launchSystemPackageInstaller(appContext, file)
         } catch (e: Exception) {
             Log.e(TAG, "Error launching package installer: ${e.message}", e)
             val failMsg = appContext.getString(R.string.update_install_failed, e.message ?: "")
             Toast.makeText(appContext, failMsg, Toast.LENGTH_LONG).show()
+        }
+    }
+
+    private fun showUnknownSourcesPermissionDialog() {
+        val appContext = context.applicationContext
+        val permMsg = appContext.getString(R.string.update_permission_required)
+        Toast.makeText(appContext, permMsg, Toast.LENGTH_LONG).show()
+
+        val openSettingsAction = {
+            try {
+                val manageIntent = Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES).apply {
+                    data = Uri.parse("package:${appContext.packageName}")
+                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                }
+                startActivitySafely(manageIntent)
+            } catch (e: Exception) {
+                val fallbackIntent = Intent(Settings.ACTION_SECURITY_SETTINGS).apply {
+                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                }
+                startActivitySafely(fallbackIntent)
+            }
+        }
+
+        val act = activeActivityRef?.get()
+        if (act != null && !act.isFinishing && !act.isDestroyed) {
+            AlertDialog.Builder(act)
+                .setTitle(act.getString(R.string.update_dialog_title, ""))
+                .setMessage(permMsg)
+                .setCancelable(false)
+                .setPositiveButton(android.R.string.ok) { _, _ ->
+                    openSettingsAction()
+                }
+                .setNegativeButton(android.R.string.cancel) { _, _ ->
+                    isWaitingForUnknownSourcesPermission = false
+                }
+                .show()
+            return
+        }
+
+        openSettingsAction()
+    }
+
+    private fun startActivitySafely(intent: Intent) {
+        val act = activeActivityRef?.get()
+        if (act != null && !act.isFinishing && !act.isDestroyed) {
+            act.startActivity(intent)
+            return
+        }
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        context.applicationContext.startActivity(intent)
+    }
+
+    @Suppress("DEPRECATION")
+    private fun launchSystemPackageInstaller(appContext: Context, file: File) {
+        val apkUri = FileProvider.getUriForFile(
+            appContext,
+            "${appContext.packageName}.fileprovider",
+            file
+        )
+
+        val viewIntent = Intent(Intent.ACTION_VIEW).apply {
+            setDataAndType(apkUri, "application/vnd.android.package-archive")
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            putExtra(Intent.EXTRA_NOT_UNKNOWN_SOURCE, true)
+            putExtra(Intent.EXTRA_RETURN_RESULT, true)
+            putExtra(Intent.EXTRA_INSTALLER_PACKAGE_NAME, appContext.packageName)
+        }
+
+        grantUriPermissionToInstallers(appContext, viewIntent, apkUri)
+
+        try {
+            startActivitySafely(viewIntent)
+            Log.i(TAG, "Launched PackageInstaller via ACTION_VIEW for ${file.name}")
+            return
+        } catch (e: Exception) {
+            Log.w(TAG, "ACTION_VIEW PackageInstaller failed: ${e.message}, trying ACTION_INSTALL_PACKAGE")
+        }
+
+        val installPkgIntent = Intent(Intent.ACTION_INSTALL_PACKAGE).apply {
+            data = apkUri
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            putExtra(Intent.EXTRA_NOT_UNKNOWN_SOURCE, true)
+            putExtra(Intent.EXTRA_RETURN_RESULT, true)
+            putExtra(Intent.EXTRA_INSTALLER_PACKAGE_NAME, appContext.packageName)
+        }
+
+        grantUriPermissionToInstallers(appContext, installPkgIntent, apkUri)
+
+        try {
+            startActivitySafely(installPkgIntent)
+            Log.i(TAG, "Launched PackageInstaller via ACTION_INSTALL_PACKAGE for ${file.name}")
+            return
+        } catch (e: Exception) {
+            Log.w(TAG, "ACTION_INSTALL_PACKAGE failed: ${e.message}, trying PackageInstaller.Session")
+        }
+
+        if (!tryInstallViaPackageInstallerSession(appContext, file)) {
+            throw Exception("All PackageInstaller launch methods failed")
+        }
+    }
+
+    private fun grantUriPermissionToInstallers(appContext: Context, intent: Intent, apkUri: Uri) {
+        try {
+            val resInfoList = appContext.packageManager.queryIntentActivities(
+                intent,
+                PackageManager.MATCH_DEFAULT_ONLY
+            )
+            for (resolveInfo in resInfoList) {
+                val pkg = resolveInfo.activityInfo.packageName
+                appContext.grantUriPermission(pkg, apkUri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            }
+            val knownInstallers = listOf(
+                "com.google.android.packageinstaller",
+                "com.android.packageinstaller",
+                "com.samsung.android.packageinstaller",
+                "com.miui.packageinstaller"
+            )
+            for (pkg in knownInstallers) {
+                try {
+                    appContext.grantUriPermission(pkg, apkUri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                } catch (_: Exception) {}
+            }
+        } catch (e: Exception) {
+            Log.w(TAG, "grantUriPermissionToInstallers warning: ${e.message}")
         }
     }
 
@@ -285,17 +517,20 @@ class AutoUpdateManager private constructor(private val context: Context) {
             val sessionId = packageInstaller.createSession(params)
             val session = packageInstaller.openSession(sessionId)
 
-            file.inputStream().use { input ->
+            file.inputStream().buffered(64 * 1024).use { input ->
                 session.openWrite("package", 0, file.length()).use { output ->
-                    input.copyTo(output)
+                    input.copyTo(output, 64 * 1024)
                     session.fsync(output)
                 }
             }
 
             val intent = Intent(appContext, AutoUpdateInstallReceiver::class.java).apply {
                 action = AutoUpdateInstallReceiver.ACTION_INSTALL_STATUS
+                setPackage(appContext.packageName)
             }
-            val flags = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            val flags = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE or PendingIntent.FLAG_ALLOW_UNSAFE_IMPLICIT_INTENTS
+            } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE
             } else {
                 PendingIntent.FLAG_UPDATE_CURRENT
@@ -305,39 +540,16 @@ class AutoUpdateManager private constructor(private val context: Context) {
             session.close()
             return true
         } catch (e: Exception) {
-            Log.w(TAG, "PackageInstaller session failed: ${e.message}, falling back to FileProvider")
+            Log.w(TAG, "PackageInstaller session failed: ${e.message}")
             return false
         }
-    }
-
-    private fun installViaFileProvider(appContext: Context, file: File) {
-        val apkUri = FileProvider.getUriForFile(
-            appContext,
-            "${appContext.packageName}.fileprovider",
-            file
-        )
-
-        val installIntent = Intent(Intent.ACTION_VIEW).apply {
-            setDataAndType(apkUri, "application/vnd.android.package-archive")
-            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP)
-            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-            putExtra(Intent.EXTRA_NOT_UNKNOWN_SOURCE, true)
-        }
-
-        val resInfoList = appContext.packageManager.queryIntentActivities(installIntent, PackageManager.MATCH_DEFAULT_ONLY)
-        for (resolveInfo in resInfoList) {
-            val pkg = resolveInfo.activityInfo.packageName
-            appContext.grantUriPermission(pkg, apkUri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
-        }
-
-        appContext.startActivity(installIntent)
     }
 
     /**
      * アプリ内更新案内ダイアログの表示
      */
     fun showUpdateDialog(activity: Activity, info: UpdateInfo) {
+        setActiveActivity(activity)
         val title = activity.getString(R.string.update_dialog_title, info.latestVersion)
         val message = activity.getString(
             R.string.update_dialog_message,

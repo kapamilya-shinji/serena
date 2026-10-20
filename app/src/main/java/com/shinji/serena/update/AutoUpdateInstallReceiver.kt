@@ -5,7 +5,11 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageInstaller
 import android.os.Build
+import android.speech.tts.TextToSpeech
 import android.util.Log
+import android.widget.Toast
+import com.shinji.serena.R
+import com.shinji.serena.SerenaScreenReaderService
 
 /**
  * Android 標準 PackageInstaller セッション API のコールバックを受信し、
@@ -35,7 +39,16 @@ class AutoUpdateInstallReceiver : BroadcastReceiver() {
 
                 if (confirmIntent != null) {
                     confirmIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                    context.startActivity(confirmIntent)
+                    try {
+                        val service = SerenaScreenReaderService.instance
+                        if (service != null) {
+                            service.startActivity(confirmIntent)
+                        } else {
+                            context.startActivity(confirmIntent)
+                        }
+                    } catch (e: Exception) {
+                        Log.e(TAG, "Failed to start confirmIntent: ${e.message}", e)
+                    }
                 } else {
                     Log.w(TAG, "EXTRA_INTENT was null in STATUS_PENDING_USER_ACTION")
                 }
@@ -45,6 +58,11 @@ class AutoUpdateInstallReceiver : BroadcastReceiver() {
             }
             else -> {
                 Log.e(TAG, "Installation session completed with non-success status: $status ($message)")
+                val failMsg = context.getString(R.string.update_install_failed, message.ifEmpty { "Status $status" })
+                Toast.makeText(context, failMsg, Toast.LENGTH_LONG).show()
+                if (SerenaScreenReaderService.isServiceRunning()) {
+                    SerenaScreenReaderService.instance?.speak(failMsg, TextToSpeech.QUEUE_FLUSH)
+                }
             }
         }
     }

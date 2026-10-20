@@ -1,4 +1,4 @@
-package com.shinji.serena
+﻿package com.shinji.serena
 
 import android.Manifest
 import android.content.Context
@@ -169,6 +169,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        com.shinji.serena.update.AutoUpdateManager.setActiveActivity(this)
         if (::binding.isInitialized) {
             try {
                 updateServiceStatusDisplay()

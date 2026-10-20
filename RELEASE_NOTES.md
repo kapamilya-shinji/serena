@@ -1,8 +1,32 @@
-# Serena Release Notes / リリースノート 🌸✨
+﻿# Serena Release Notes / リリースノート 🌸✨
 
 すべての更新履歴は、全盲の開発者Shinjiのこだわりと世界中の視覚障害者ユーザーのために、日本語と英語の両方で詳細に記録されています。
 All updates and changelogs are meticulously maintained in both Japanese and English for global visually impaired users.
 
+## [v2.6.0] - 2026-10-21
+### 🇯🇵 日本語
+#### 🚀 AutoUpdateManager ＆ Android パッケージインストーラー起動エンジンの完全刷新
+- **GitHub Releases からの正確な APK アセット識別**:
+  - これまで pp-serena-mail-release.apk（Serena Mail）がアルファベット順で先にヒットし、Serena 本体のアップデート時に誤ってメールアプリの APK を取得してしまう致命的なバグを完全修正。
+  - Serena 本体（:app）は pp-serena-release.apk を、Serena Mail（:mailer）は pp-serena-mail-release.apk を厳密に選択してダウンロードするよう修正。
+- **大容量（200MB超）APK の安全なダウンロードと進捗音声通知**:
+  - 内部キャッシュ容量制限による破損を防ぐため、保存先を専用アップデート領域（ExternalFilesDir/Downloads/updates）へ変更し、.tmp 一時ファイルでの完全性検証（サイズチェック）と 25%・50%・75% の音声進捗アナウンスを追加。
+- **不明なアプリのインストール許可誘導 ＆ 復帰後の自動再開**:
+  - 「不明なアプリのインストール（提供元不明のアプリ）」が未許可の場合、確認ダイアログを表示して設定画面（ACTION_MANAGE_UNKNOWN_APP_SOURCES）を強制展開。オンにして戻った瞬間（MainActivity.onResume または SerenaScreenReaderService のウィンドウ遷移検知）に保留中の APK インストールを即座に自動再開。
+- **Android 標準パッケージインストーラーの確実な最前面展開**:
+  - FLAG_ACTIVITY_CLEAR_TOP によるインストーラータスク強制終了バグを除去し、アクティブな Activity または SerenaScreenReaderService コンテキストから ACTION_VIEW / ACTION_INSTALL_PACKAGE / PackageInstaller.Session の3段階フェイルセーフで OS 標準パッケージインストーラーを確実に起動。
+
+### 🇺🇸 English
+#### 🚀 Complete Overhaul of AutoUpdateManager & Android PackageInstaller Engine
+- **Strict APK Asset Selection from GitHub Releases**:
+  - Fixed a critical bug where pp-serena-mail-release.apk was matched alphabetically ahead of pp-serena-release.apk during Serena Screen Reader updates.
+  - :app now strictly downloads pp-serena-release.apk, and :mailer strictly downloads pp-serena-mail-release.apk.
+- **Reliable 200MB+ APK Download with Spoken Progress Milestones**:
+  - Switched storage from cacheDir to dedicated update storage (ExternalFilesDir/Downloads/updates) with atomic .tmp verification and spoken progress announcements at 25%, 50%, and 75%.
+- **Unknown Sources Permission Enforcement & Instant Auto-Resume**:
+  - Prompts the user and opens ACTION_MANAGE_UNKNOWN_APP_SOURCES when permission is missing, persisting the pending APK path and automatically resuming installation the moment the user toggles permission on and returns.
+- **3-Tier Fail-Safe System PackageInstaller Launch**:
+  - Removed FLAG_ACTIVITY_CLEAR_TOP that prematurely killed the installer task on some OEMs, and added a 3-tier launch fallback (ACTION_VIEW -> ACTION_INSTALL_PACKAGE -> PackageInstaller.Session) using active Activity or SerenaScreenReaderService context to bypass Background Activity Launch restrictions.
 ## [v2.5.9] - 2026-10-18
 ### 🇯🇵 日本語
 #### 🇵🇭🇯🇵🇺🇸 1文字フォネティック読み：言語連動 ＆ 全角・半角ハイブリッド識別エンジン搭載
