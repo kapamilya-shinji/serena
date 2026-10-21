@@ -82,7 +82,7 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0")
 
     // Google Sign-In & Google Auth (Play Services Latest)
-    implementation("com.google.android.gms:play-services-auth:22.0.0")
+    implementation("com.google.android.gms:play-services-auth:21.3.0")
 
     // JavaMail API for Android (IMAP / SMTP for Gmail)
     implementation("com.sun.mail:android-mail:1.6.7")
