@@ -90,8 +90,8 @@ dependencies {
 
     // Google AI Edge / Gemma 4 / LiteRT 2.3.0 / AICore / ML Kit GenAI Early-Access Beta
     implementation("com.google.mediapipe:tasks-genai:0.10.35")
-    implementation("com.google.ai.edge.litert:litert:2.3.0")
-    implementation("com.google.ai.edge.litert:litert-gpu:2.3.0")
+    implementation("com.google.ai.edge.litert:litert:2.1.1")
+    implementation("com.google.ai.edge.litert:litert-gpu:2.1.1")
     implementation("com.google.ai.edge.aicore:aicore:0.0.1-exp02")
     implementation("com.google.mlkit:genai-summarization:1.0.0-beta1")
     implementation("com.google.mlkit:genai-rewriting:1.0.0-beta1")
