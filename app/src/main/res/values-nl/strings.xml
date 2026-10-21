@@ -436,7 +436,7 @@
     <string name="eyes_mode_barcode_doc">Barcode- en documentscanner</string>
     <string name="eyes_mode_fashion">Mode- en kleurstemmingsscanner</string>
     <string name="eyes_mode_sonar">Obstakel- en sonarradar</string>
-    <string name="eyes_mode_live">Serena Eyes realtime AI-visie</string>
+    <string name="eyes_mode_live">Mata ng Kapamilya realtime AI-visie</string>
 
     <string name="eyes_start_ocr">Tekstleescamera gestart.</string>
     <string name="eyes_start_face">Gezichts- en personenherkenningscamera gestart.</string>
@@ -446,7 +446,7 @@
     <string name="eyes_start_barcode_doc">Barcode- en documentscanner gestart. Richt op barcodes of facturen.</string>
     <string name="eyes_start_fashion">Mode- en kleurscanner gestart. Richt op kleding om kleur en sfeer te horen.</string>
     <string name="eyes_start_sonar">Obstakelsonar gestart. Afstand wordt begeleid met 3D-audio en spraak.</string>
-    <string name="eyes_start_live">Serena Eyes realtime AI-visie gestart. Beweeg uw apparaat rustig rond.</string>
+    <string name="eyes_start_live">Mata ng Kapamilya realtime AI-visie gestart. Beweeg uw apparaat rustig rond.</string>
 
     <string name="eyes_end_ocr">Tekstleescamera gesloten.</string>
     <string name="eyes_end_face">Personenherkenningscamera gesloten.</string>
@@ -493,8 +493,8 @@
     <string name="eyes_obj_item">voorwerp</string>
 
     <!-- Serena Sentinel Eyes -->
-    <string name="sentinel_started">Serena Sentinel Eyes gestart. Let realtime op personen voor u.</string>
-    <string name="sentinel_stopped">Serena Sentinel Eyes gestopt.</string>
+    <string name="sentinel_started">Mata ng Kapamilya Sentinel gestart. Let realtime op personen voor u.</string>
+    <string name="sentinel_stopped">Mata ng Kapamilya Sentinel gestopt.</string>
     <string name="sentinel_camera_error">Kan camera niet starten. Controleer cameratoestemming.</string>
     <string name="sentinel_bind_error">Kan bewakingscamera niet koppelen.</string>
     <string name="sentinel_person_left_view">Persoon heeft het beeld verlaten.</string>
@@ -515,7 +515,7 @@
 
     <!-- Service Feature Launchers & Toggles -->
     <string name="service_launch_realtime_camera">Realtime live AI-commentaarcamera starten</string>
-    <string name="service_launch_eyes">Serena Eyes realtime AI-visie starten</string>
+    <string name="service_launch_eyes">Mata ng Kapamilya realtime AI-visie starten</string>
     <string name="service_launch_indoor_nav">Binnenshuis ruimtelijke navigatie starten</string>
     <string name="service_launch_food_scanner">Voedsel- en houdbaarheidsscanner starten</string>
     <string name="service_launch_transit_nav">Wandel- en transitnavigatie starten</string>
@@ -606,7 +606,7 @@
     <string name="uninstall_settings_opened">Instellingen geopend. Selecteer een app om te verwijderen.</string>
     <string name="uninstall_settings_failed">Kan app-instellingen niet openen</string>
     <string name="mode_talkback_compat">TalkBack-compatibiliteitsmodus</string>
-    <string name="mode_serena_original">Serena Originele modus</string>
+    <string name="mode_serena_original">Kapamilya Serena Originele modus</string>
     <string name="action_clipboard_preview_history_fmt">Geschiedenis: %1$s</string>
     <string name="notification_speech_level_fmt">Aankondiging van meldingen en oproepen: %1$s</string>
 

@@ -397,7 +397,7 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
             val welcomeMsg = "Maligayang pagdating sa ating tahanan! Narito na ang iyong Kapamilya Serena. Kahit nasaan ka man, pamilya tayo! Mahal ka namin, ingat lagi at Mabuhay!"
             soundHelper?.playActionDone()
             try {
-                tts?.language = detectLanguage(welcomeMsg)
+                val filPh = Locale.forLanguageTag("fil-PH"); val tlPh = Locale.forLanguageTag("tl-PH"); tts?.language = when { (tts?.isLanguageAvailable(filPh) ?: -2) >= 0 -> filPh; (tts?.isLanguageAvailable(tlPh) ?: -2) >= 0 -> tlPh; else -> detectLanguage(welcomeMsg) }
             } catch (_: Exception) {}
             tts?.speak(welcomeMsg, TextToSpeech.QUEUE_FLUSH, null, "serena_startup_greeting")
             Log.i(TAG, "TTS initialized successfully. Spoke Tagalog startup greeting.")
@@ -4985,7 +4985,7 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
         try {
             val farewell = "Hanggang sa muli, aking Kapamilya! Lagi lang nandito ang Kapamilya Serena para sa iyo. Maraming salamat, mahal kita, at mag-ingat ka palagi!"
             try {
-                tts?.language = detectLanguage(farewell)
+                val filPh = Locale.forLanguageTag("fil-PH"); val tlPh = Locale.forLanguageTag("tl-PH"); tts?.language = when { (tts?.isLanguageAvailable(filPh) ?: -2) >= 0 -> filPh; (tts?.isLanguageAvailable(tlPh) ?: -2) >= 0 -> tlPh; else -> detectLanguage(farewell) }
             } catch (_: Exception) {}
             tts?.speak(farewell, TextToSpeech.QUEUE_FLUSH, null, "serena_shutdown_greeting")
             Thread.sleep(2600)

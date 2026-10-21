@@ -2,6 +2,7 @@ package com.shinji.serena.mail.ui
 
 import android.content.Intent
 import android.os.Bundle
+import android.speech.tts.TextToSpeech
 import android.text.Editable
 import android.text.TextWatcher
 import android.view.View
@@ -20,14 +21,18 @@ import com.shinji.serena.mail.service.GmailService
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import java.util.Locale
 
 /**
  * MailListActivity
- * 受信トレイ画面（メイン画面）
- * 
- * Google EmbeddingGemma 2 オンデバイス意味検索（セマンティック検索）搭載
- */
+ * Kapamilya Serena Mail 蜿嶺ｿ｡繝医Ξ繧､逕ｻ髱｢・医Γ繧､繝ｳ逕ｻ髱｢・・ * 
+ * Bayanihan 窶｢ Magna Carta 窶｢ Kapamilya
+ * 襍ｷ蜍輔＠縺溽椪髢薙↓縺昴・繧ｹ繝槭・繝医ヵ繧ｩ繝ｳ繧偵梧擲豢九・逵溽匠・・earl of the Orient・峨阪・貂ｩ縺九＞螳ｶ譌上・螳ｶ縺ｸ縺ｨ螟峨∴繧・ * 繧ｿ繧ｬ繝ｭ繧ｰ隱杁TS繧ｦ繧ｧ繝ｫ繧ｫ繝謖ｨ諡ｶ ・・Google EmbeddingGemma 2 繧ｪ繝ｳ繝・ヰ繧､繧ｹ諢丞袖讀懃ｴ｢謳ｭ霈・ */
 class MailListActivity : AppCompatActivity() {
+
+    companion object {
+        private var hasSpokenSessionGreeting = false
+    }
 
     private lateinit var accountPrefs: AccountPreferences
     private val gmailService = GmailService()
@@ -43,12 +48,16 @@ class MailListActivity : AppCompatActivity() {
 
     private var allMails: List<MailMessage> = emptyList()
     private var searchJob: Job? = null
+    private var kapamilyaTts: TextToSpeech? = null
+    private var isKapamilyaTtsReady = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_mail_list)
+        title = getString(R.string.mail_list_title)
 
         accountPrefs = AccountPreferences(this)
+        initKapamilyaTagalogTts()
 
         tvStatus = findViewById(R.id.tvStatus)
         btnRefresh = findViewById(R.id.btnRefresh)
@@ -80,7 +89,7 @@ class MailListActivity : AppCompatActivity() {
             startActivity(Intent(this, AccountSettingsActivity::class.java))
         }
 
-        // EmbeddingGemma 2 によるリアルタイム意味検索
+        // EmbeddingGemma 2 縺ｫ繧医ｋ繝ｪ繧｢繝ｫ繧ｿ繧､繝諢丞袖讀懃ｴ｢
         etSearchQuery.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
@@ -95,12 +104,52 @@ class MailListActivity : AppCompatActivity() {
             etSearchQuery.setText("")
         }
 
-        // 起動時にサイレントでアップデートを確認し、最新版があれば案内ダイアログを表示
+        // 襍ｷ蜍墓凾縺ｫ繧ｵ繧､繝ｬ繝ｳ繝医〒繧｢繝・・繝・・繝医ｒ遒ｺ隱阪＠縲∵怙譁ｰ迚医′縺ゅｌ縺ｰ譯亥・繝繧､繧｢繝ｭ繧ｰ繧定｡ｨ遉ｺ
         com.shinji.serena.mail.update.AutoUpdateManager.getInstance(this).checkForUpdate(silent = true) { info ->
             if (!isFinishing && !isDestroyed && info != null && info.isUpdateAvailable) {
                 com.shinji.serena.mail.update.AutoUpdateManager.getInstance(this).showUpdateDialog(this, info)
             }
         }
+    }
+
+    private fun initKapamilyaTagalogTts() {
+        try {
+            kapamilyaTts = TextToSpeech(applicationContext) { status ->
+                if (status == TextToSpeech.SUCCESS) {
+                    val filPh = Locale.forLanguageTag("fil-PH")
+                    val tlPh = Locale.forLanguageTag("tl-PH")
+                    val ttsEngine = kapamilyaTts
+                    if (ttsEngine != null) {
+                        when {
+                            ttsEngine.isLanguageAvailable(filPh) >= TextToSpeech.LANG_AVAILABLE -> ttsEngine.language = filPh
+                            ttsEngine.isLanguageAvailable(tlPh) >= TextToSpeech.LANG_AVAILABLE -> ttsEngine.language = tlPh
+                            else -> ttsEngine.language = filPh
+                        }
+                        isKapamilyaTtsReady = true
+                        if (!hasSpokenSessionGreeting) {
+                            hasSpokenSessionGreeting = true
+                            val welcomeMsg = "Maligayang pagdating sa ating tahanan! Narito na ang iyong Kapamilya Serena Mail. Kahit nasaan ka man, pamilya tayo! Mahal ka namin, ingat lagi at Mabuhay!"
+                            ttsEngine.speak(welcomeMsg, TextToSpeech.QUEUE_FLUSH, null, "kapamilya_mail_startup")
+                        }
+                    }
+                }
+            }
+        } catch (_: Exception) {}
+    }
+
+    override fun onDestroy() {
+        try {
+            if (isFinishing && isKapamilyaTtsReady) {
+                val farewell = "Hanggang sa muli, aking Kapamilya! Lagi lang nandito ang Kapamilya Serena Mail para sa iyo. Maraming salamat, mahal kita, at mag-ingat ka palagi!"
+                kapamilyaTts?.speak(farewell, TextToSpeech.QUEUE_FLUSH, null, "kapamilya_mail_shutdown")
+                hasSpokenSessionGreeting = false
+                Thread.sleep(2400)
+            }
+            kapamilyaTts?.stop()
+            kapamilyaTts?.shutdown()
+            kapamilyaTts = null
+        } catch (_: Exception) {}
+        super.onDestroy()
     }
 
     override fun onResume() {
@@ -152,7 +201,7 @@ class MailListActivity : AppCompatActivity() {
         }
 
         searchJob = lifecycleScope.launch {
-            delay(150) // デバウンス
+            delay(150) // 繝・ヰ繧ｦ繝ｳ繧ｹ
             val scored = EmbeddingGemma2Engine.getInstance(this@MailListActivity).searchMails(query, allMails)
             val filtered = scored.filter { it.similarityScore > 0.05f }.map { it.mail }
             mailAdapter.submitList(filtered)

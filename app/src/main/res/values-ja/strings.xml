@@ -436,7 +436,7 @@
     <string name="eyes_mode_barcode_doc">バーコード＆書類スキャナー</string>
     <string name="eyes_mode_fashion">ファッション＆衣服カラースキャナー</string>
     <string name="eyes_mode_sonar">空間障害物＆ソナー</string>
-    <string name="eyes_mode_live">Serena Eyes リアルタイムAI視覚</string>
+    <string name="eyes_mode_live">Mata ng Kapamilya リアルタイムAI視覚</string>
 
     <string name="eyes_start_ocr">文字読み取りカメラを起動しました。</string>
     <string name="eyes_start_face">表情・人物認識カメラを起動しました。</string>
@@ -446,7 +446,7 @@
     <string name="eyes_start_barcode_doc">バーコードおよび書類スキャナーを起動しました。商品バーコードやレシート、請求書を映してください。</string>
     <string name="eyes_start_fashion">ファッション＆衣服カラースキャナーを起動しました。服や靴下、身の回りのものをカメラに映してください。色や温度感、雰囲気を実況します。</string>
     <string name="eyes_start_sonar">空間障害物およびドア、段差ソナーを起動しました。歩行中の障害物やドアまでの距離を立体音響と音声で案内します。</string>
-    <string name="eyes_start_live">Serena Eyes（リアルタイムAI視覚）を起動しました。周囲をゆっくり映してください。</string>
+    <string name="eyes_start_live">Mata ng Kapamilya（リアルタイムAI視覚）を起動しました。周囲をゆっくり映してください。</string>
 
     <string name="eyes_end_ocr">文字読み取りカメラを終了しました。</string>
     <string name="eyes_end_face">表情・人物認識カメラを終了しました。</string>
@@ -493,8 +493,8 @@
     <string name="eyes_obj_item">身の回りの物</string>
 
     <!-- 常駐見守りアイズ (Serena Sentinel Eyes) -->
-    <string name="sentinel_started">Serena 常駐見守りアイズを開始しました。目の前に人が現れたら、性別や表情、距離をリアルタイムにお知らせします。</string>
-    <string name="sentinel_stopped">Serena 常駐見守りアイズを停止しました。</string>
+    <string name="sentinel_started">Mata ng Kapamilya 常駐見守りアイズを開始しました。目の前に人が現れたら、性別や表情、距離をリアルタイムにお知らせします。</string>
+    <string name="sentinel_stopped">Mata ng Kapamilya 常駐見守りアイズを停止しました。</string>
     <string name="sentinel_camera_error">カメラの起動に失敗しました。カメラ権限を確認してください。</string>
     <string name="sentinel_bind_error">見守りカメラのバインドに失敗しました。</string>
     <string name="sentinel_person_left_view">人が視野から外れました。</string>
@@ -515,7 +515,7 @@
 
     <!-- サービス内ランチャー＆トグル音声 -->
     <string name="service_launch_realtime_camera">リアルタイム実況AIカメラを起動します</string>
-    <string name="service_launch_eyes">Serena Eyes（リアルタイムAI視覚）を起動します</string>
+    <string name="service_launch_eyes">Mata ng Kapamilya（リアルタイムAI視覚）を起動します</string>
     <string name="service_launch_indoor_nav">インドア空間ナビを起動します</string>
     <string name="service_launch_food_scanner">食品および賞味期限スキャナーを起動します</string>
     <string name="service_launch_transit_nav">歩行・信号および点字ブロックナビを起動します</string>
@@ -606,7 +606,7 @@
     <string name="uninstall_settings_opened">設定画面を開きました。アンインストールするアプリを選択してください</string>
     <string name="uninstall_settings_failed">アプリ設定画面を開けませんでした</string>
     <string name="mode_talkback_compat">TalkBack互換モード</string>
-    <string name="mode_serena_original">serenaオリジナルモード</string>
+    <string name="mode_serena_original">Kapamilya Serena オリジナルモード</string>
     <string name="action_clipboard_preview_history_fmt">履歴: %1$s</string>
     <string name="notification_speech_level_fmt">通知・着信読み上げ: %1$s</string>
 

@@ -420,7 +420,7 @@
     <string name="eyes_mode_barcode_doc">Scanner ng barcode at dokumento</string>
     <string name="eyes_mode_fashion">Scanner ng moda at kulay</string>
     <string name="eyes_mode_sonar">Sonar radar para sa balakid</string>
-    <string name="eyes_mode_live">Real-time AI vision ng Serena Eyes</string>
+    <string name="eyes_mode_live">Mata ng Kapamilya Realtime AI Vision</string>
 
     <string name="eyes_start_ocr">Sinimulan ang camera sa pagbasa ng teksto.</string>
     <string name="eyes_start_face">Sinimulan ang camera sa pagkilala ng mukha at tao.</string>
@@ -430,7 +430,7 @@
     <string name="eyes_start_barcode_doc">Sinimulan ang scanner ng barcode at dokumento. Itutok sa barcode o resibo.</string>
     <string name="eyes_start_fashion">Sinimulan ang scanner ng moda at kulay. Itutok sa damit o gamit para malaman ang kulay at vibe.</string>
     <string name="eyes_start_sonar">Sinimulan ang sonar radar. Ginagabayan ang distansya gamit ang 3D audio at boses.</string>
-    <string name="eyes_start_live">Sinimulan ang real-time AI vision ng Serena Eyes. Dahan-dahang igalaw ang device sa paligid.</string>
+    <string name="eyes_start_live">Sinimulan ang real-time AI vision ng Mata ng Kapamilya. Dahan-dahang igalaw ang device sa paligid.</string>
 
     <string name="eyes_end_ocr">Isinara ang camera sa pagbasa ng teksto.</string>
     <string name="eyes_end_face">Isinara ang camera sa pagkilala ng tao.</string>
@@ -477,8 +477,8 @@
     <string name="eyes_obj_item">bagay</string>
 
     <!-- Serena Sentinel Eyes -->
-    <string name="sentinel_started">Sinimulan ang Serena Sentinel Eyes. Nagbabantay ng mga tao sa harap mo nang real-time.</string>
-    <string name="sentinel_stopped">Itinigil ang Serena Sentinel Eyes.</string>
+    <string name="sentinel_started">Sinimulan ang Mata ng Kapamilya Sentinel. Nagbabantay ng mga tao sa harap mo nang real-time.</string>
+    <string name="sentinel_stopped">Itinigil ang Mata ng Kapamilya Sentinel.</string>
     <string name="sentinel_camera_error">Nabigong simulan ang camera. Pakisuri ang pahintulot sa camera.</string>
     <string name="sentinel_bind_error">Nabigong ikonekta ang sentinel camera.</string>
     <string name="sentinel_person_left_view">Umalis ang tao sa paningin ng camera.</string>
@@ -499,7 +499,7 @@
 
     <!-- Service Feature Launchers & Toggles -->
     <string name="service_launch_realtime_camera">Sinisimulan ang real-time live commentary AI camera</string>
-    <string name="service_launch_eyes">Sinisimulan ang Serena Eyes real-time AI vision</string>
+    <string name="service_launch_eyes">Sinisimulan ang Mata ng Kapamilya real-time AI vision</string>
     <string name="service_launch_indoor_nav">Sinisimulan ang indoor spatial navigation</string>
     <string name="service_launch_food_scanner">Sinisimulan ang scanner ng pagkain at expiration</string>
     <string name="service_launch_transit_nav">Sinisimulan ang navigation sa paglakad at transit</string>
@@ -590,7 +590,7 @@
     <string name="uninstall_settings_opened">Binuksan ang mga setting. Pumili ng app na ia-uninstall.</string>
     <string name="uninstall_settings_failed">Hindi mabuksan ang mga setting ng app</string>
     <string name="mode_talkback_compat">Mode ng Pagkakatugma sa TalkBack</string>
-    <string name="mode_serena_original">Orihinal na Mode ng Serena</string>
+    <string name="mode_serena_original">Orihinal na Mode ng Kapamilya Serena</string>
     <string name="action_clipboard_preview_history_fmt">Kasaysayan: %1$s</string>
     <string name="notification_speech_level_fmt">Pahayag ng Notipikasyon at Tawag: %1$s</string>
 

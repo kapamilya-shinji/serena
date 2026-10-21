@@ -435,7 +435,7 @@
     <string name="eyes_mode_barcode_doc">Barcode and Document Scanner</string>
     <string name="eyes_mode_fashion">Fashion and Color Mood Scanner</string>
     <string name="eyes_mode_sonar">Obstacle and Sonar Radar</string>
-    <string name="eyes_mode_live">Serena Eyes Realtime AI Vision</string>
+    <string name="eyes_mode_live">Mata ng Kapamilya Realtime AI Vision</string>
 
     <string name="eyes_start_ocr">Text reading camera started.</string>
     <string name="eyes_start_face">Face and person recognition camera started.</string>
@@ -445,7 +445,7 @@
     <string name="eyes_start_barcode_doc">Barcode and document scanner started. Point the camera at barcodes or documents.</string>
     <string name="eyes_start_fashion">Fashion and color scanner started. Point the camera at clothing or items to hear color and atmosphere.</string>
     <string name="eyes_start_sonar">Obstacle and sonar radar started. Guiding obstacles and distance with 3D audio and speech.</string>
-    <string name="eyes_start_live">Serena Eyes real-time AI vision started. Move your device around gently.</string>
+    <string name="eyes_start_live">Mata ng Kapamilya real-time AI vision started. Move your device around gently.</string>
 
     <string name="eyes_end_ocr">Text reading camera closed.</string>
     <string name="eyes_end_face">Face and person recognition camera closed.</string>
@@ -492,8 +492,8 @@
     <string name="eyes_obj_item">item</string>
 
     <!-- Serena Sentinel Eyes -->
-    <string name="sentinel_started">Serena Sentinel Eyes started. Watching for people in front of you in real-time.</string>
-    <string name="sentinel_stopped">Serena Sentinel Eyes stopped.</string>
+    <string name="sentinel_started">Mata ng Kapamilya Sentinel started. Watching for people in front of you in real-time.</string>
+    <string name="sentinel_stopped">Mata ng Kapamilya Sentinel stopped.</string>
     <string name="sentinel_camera_error">Failed to start camera. Please verify camera permissions.</string>
     <string name="sentinel_bind_error">Failed to bind sentinel camera.</string>
     <string name="sentinel_person_left_view">Person left view.</string>
@@ -514,7 +514,7 @@
 
     <!-- Service Feature Launchers & Toggles -->
     <string name="service_launch_realtime_camera">Starting real-time live commentary AI camera</string>
-    <string name="service_launch_eyes">Starting Serena Eyes real-time AI vision</string>
+    <string name="service_launch_eyes">Starting Mata ng Kapamilya real-time AI vision</string>
     <string name="service_launch_indoor_nav">Starting indoor spatial navigation</string>
     <string name="service_launch_food_scanner">Starting food and expiration scanner</string>
     <string name="service_launch_transit_nav">Starting walk and transit navigation</string>
@@ -605,7 +605,7 @@
     <string name="uninstall_settings_opened">Settings opened. Select an app to uninstall.</string>
     <string name="uninstall_settings_failed">Failed to open app settings</string>
     <string name="mode_talkback_compat">TalkBack Compatibility Mode</string>
-    <string name="mode_serena_original">Serena Original Mode</string>
+    <string name="mode_serena_original">Kapamilya Serena Original Mode</string>
     <string name="action_clipboard_preview_history_fmt">History: %1$s</string>
     <string name="notification_speech_level_fmt">Notification &amp; Call Announcement: %1$s</string>
 

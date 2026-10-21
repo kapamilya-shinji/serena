@@ -467,7 +467,7 @@ Todo el análisis de imágenes por IA y el reconocimiento de voz se realiza de f
     <string name="eyes_mode_barcode_doc">Escáner de códigos de barras y documentos</string>
     <string name="eyes_mode_fashion">Escáner de moda y colores</string>
     <string name="eyes_mode_sonar">Radar sonar y obstáculos</string>
-    <string name="eyes_mode_live">Visión de IA en tiempo real Serena Eyes</string>
+    <string name="eyes_mode_live">Visión de IA en tiempo real Mata ng Kapamilya</string>
 
     <string name="eyes_start_ocr">Cámara de lectura de texto iniciada.</string>
     <string name="eyes_start_face">Cámara de reconocimiento de rostros y personas iniciada.</string>
@@ -477,7 +477,7 @@ Todo el análisis de imágenes por IA y el reconocimiento de voz se realiza de f
     <string name="eyes_start_barcode_doc">Escáner de códigos y documentos iniciado. Apunta a códigos de barras o facturas.</string>
     <string name="eyes_start_fashion">Escáner de moda y colores iniciado. Apunta a ropa o prendas para conocer el color y la atmósfera.</string>
     <string name="eyes_start_sonar">Radar sonar de obstáculos iniciado. Guiando distancia con audio 3D y voz.</string>
-    <string name="eyes_start_live">Visión de IA en tiempo real Serena Eyes iniciada. Mueve el dispositivo suavemente.</string>
+    <string name="eyes_start_live">Visión de IA en tiempo real Mata ng Kapamilya iniciada. Mueve el dispositivo suavemente.</string>
 
     <string name="eyes_end_ocr">Cámara de lectura de texto cerrada.</string>
     <string name="eyes_end_face">Cámara de reconocimiento de personas cerrada.</string>
@@ -524,8 +524,8 @@ Todo el análisis de imágenes por IA y el reconocimiento de voz se realiza de f
     <string name="eyes_obj_item">objeto</string>
 
     <!-- Serena Sentinel Eyes -->
-    <string name="sentinel_started">Serena Sentinel Eyes iniciado. Vigila personas frente a ti en tiempo real.</string>
-    <string name="sentinel_stopped">Serena Sentinel Eyes detenido.</string>
+    <string name="sentinel_started">Mata ng Kapamilya Centinela iniciado. Vigila personas frente a ti en tiempo real.</string>
+    <string name="sentinel_stopped">Mata ng Kapamilya Centinela detenido.</string>
     <string name="sentinel_camera_error">Error al iniciar la cámara. Verifica los permisos de cámara.</string>
     <string name="sentinel_bind_error">Error al vincular la cámara de vigilancia.</string>
     <string name="sentinel_person_left_view">La persona salió del campo de visión.</string>
@@ -546,7 +546,7 @@ Todo el análisis de imágenes por IA y el reconocimiento de voz se realiza de f
 
     <!-- Service Feature Launchers & Toggles -->
     <string name="service_launch_realtime_camera">Iniciando cámara de narración en vivo con IA</string>
-    <string name="service_launch_eyes">Iniciando visión de IA en tiempo real Serena Eyes</string>
+    <string name="service_launch_eyes">Iniciando visión de IA en tiempo real Mata ng Kapamilya</string>
     <string name="service_launch_indoor_nav">Iniciando navegación espacial en interiores</string>
     <string name="service_launch_food_scanner">Iniciando escáner de alimentos y caducidad</string>
     <string name="service_launch_transit_nav">Iniciando navegación peatonal y de tránsito</string>
@@ -637,7 +637,7 @@ Todo el análisis de imágenes por IA y el reconocimiento de voz se realiza de f
     <string name="uninstall_settings_opened">Ajustes abiertos. Selecciona una app para desinstalar.</string>
     <string name="uninstall_settings_failed">No se pudo abrir los ajustes de la app</string>
     <string name="mode_talkback_compat">Modo compatibilidad TalkBack</string>
-    <string name="mode_serena_original">Modo original Serena</string>
+    <string name="mode_serena_original">Modo Original Kapamilya Serena</string>
     <string name="action_clipboard_preview_history_fmt">Historial: %1$s</string>
     <string name="notification_speech_level_fmt">Anuncio de notificaciones y llamadas: %1$s</string>
 
