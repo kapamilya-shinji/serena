@@ -1,11 +1,11 @@
-# 🚀 Kapamilya Serena v2.8.0 & Kapamilya Serena Mail v1.1.0 — Official Release Notes
+# 🚀 Kapamilya Serena v2.8.1 & Kapamilya Serena Mail v1.1.1 — Official Release Notes
 
 **Bayanihan • Magna Carta • Kapamilya**  
 *Under the Banner of the Commission on Human Rights (CHR), the Sword of Japanese Makoto (誠), and One Axe*
 
 ---
 
-## 🌟 Highlights of v2.8.0 (`Kapamilya Serena` v2.8.0 / `Kapamilya Serena Mail` v1.1.0)
+## 🌟 Highlights of v2.8.1 (`Kapamilya Serena` v2.8.1 / `Kapamilya Serena Mail` v1.1.1)
 
 ### 1. 🇵🇭🇯🇵 Complete Rebranding to **Kapamilya Serena** & **Kapamilya Serena Mail**
 - **Screen Reader (`:app`)**:

@@ -10,15 +10,15 @@ android {
         applicationId = "com.kapamilya.serena.mail"
         minSdk = 26
         targetSdk = 37
-        versionCode = 7
-        versionName = "1.1.0"
+        versionCode = 8
+        versionName = "1.1.1"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         buildConfigField("String", "DEVELOPER_NAME", "\"Shinji\"")
         buildConfigField("String", "DEVELOPER_EMAIL", "\"shinjisakiyama@gmail.com\"")
         buildConfigField("String", "COPYRIGHT_NOTICE", "\"Copyright © 2026 Shinji. All Rights Reserved. Bayanihan • Magna Carta • Kapamilya\"")
-        buildConfigField("String", "REPO_RELEASE_TAG", "\"v2.8.0\"")
+        buildConfigField("String", "REPO_RELEASE_TAG", "\"v2.8.1\"")
 
     }
 
