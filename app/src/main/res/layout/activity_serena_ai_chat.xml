@@ -21,9 +21,20 @@
             android:layout_weight="1"
             android:text="@string/chat_title"
             android:textColor="#FFFFFF"
-            android:textSize="20sp"
+            android:textSize="18sp"
             android:textStyle="bold"
             android:accessibilityHeading="true" />
+
+        <Button
+            android:id="@+id/btnDownloadModel"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:minHeight="48dp"
+            android:text="AIモデル"
+            android:contentDescription="オンデバイスAIモデル（Gemma 4 / Gemini Nano）の自動ダウンロードとインストール管理"
+            android:backgroundTint="#5E35B1"
+            android:textColor="#FFFFFF"
+            android:layout_marginEnd="6dp" />
 
         <Button
             android:id="@+id/btnExplainScreen"
@@ -56,7 +67,7 @@
         android:clipToPadding="false"
         android:padding="8dp" />
 
-    <!-- AI 思考・応答中ステータス -->
+    <!-- AI 思考・応答中・ダウンロード進捗ステータス -->
     <TextView
         android:id="@+id/tvChatStatus"
         android:layout_width="match_parent"

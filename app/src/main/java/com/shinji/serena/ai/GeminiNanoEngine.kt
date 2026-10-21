@@ -3,6 +3,13 @@ package com.shinji.serena.ai
 import android.content.Context
 import android.os.Build
 import android.util.Log
+import com.google.ai.edge.aicore.DownloadCallback
+import com.google.ai.edge.aicore.DownloadConfig
+import com.google.ai.edge.aicore.GenerativeAIException
+import com.google.ai.edge.aicore.GenerativeModel
+import com.google.ai.edge.aicore.generationConfig
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import java.util.Locale
 
 /**
@@ -25,6 +32,226 @@ class GeminiNanoEngine(private val context: Context) {
         fun isAvailable(context: Context): Boolean {
             return GeminiNanoEngine(context).isNanoAvailable()
         }
+    }
+
+    @Volatile
+    private var aiCoreModel: GenerativeModel? = null
+    @Volatile
+    private var totalNanoBytesToDownload: Long = 0L
+    @Volatile
+    private var lastNanoMilestone: Int = 0
+
+    private fun getOrCreateAiCoreModel(onStatus: ((String) -> Unit)? = null): GenerativeModel? {
+        if (!isNanoAvailable()) return null
+        aiCoreModel?.let { return it }
+        return synchronized(this) {
+            aiCoreModel ?: try {
+                val cfg = generationConfig {
+                    context = this@GeminiNanoEngine.context.applicationContext
+                    temperature = 0.4f
+                    topK = 20
+                    maxOutputTokens = 512
+                }
+                val dlCallback = object : DownloadCallback {
+                    override fun onDownloadStarted(bytesToDownload: Long) {
+                        totalNanoBytesToDownload = bytesToDownload
+                        lastNanoMilestone = 0
+                        onStatus?.invoke("Gemini Nano オンデバイスAIモデルの自動ダウンロードを開始しました。")
+                    }
+
+                    override fun onDownloadProgress(totalBytesDownloaded: Long) {
+                        if (totalNanoBytesToDownload > 0) {
+                            val pct = ((totalBytesDownloaded * 100L) / totalNanoBytesToDownload).toInt().coerceIn(0, 100)
+                            val milestone = when {
+                                pct >= 75 && lastNanoMilestone < 75 -> 75
+                                pct >= 50 && lastNanoMilestone < 50 -> 50
+                                pct >= 25 && lastNanoMilestone < 25 -> 25
+                                else -> 0
+                            }
+                            if (milestone > 0) {
+                                lastNanoMilestone = milestone
+                                onStatus?.invoke("Gemini Nano モデルのダウンロードが ${milestone}% 完了しました。")
+                            }
+                        }
+                    }
+
+                    override fun onDownloadCompleted() {
+                        onStatus?.invoke("Gemini Nano オンデバイスAIモデルのダウンロードと準備が完了しました！")
+                    }
+
+                    override fun onDownloadFailed(failureStatus: String, e: GenerativeAIException) {
+                        Log.w(TAG, "Gemini Nano download failed ($failureStatus): ${e.message}")
+                    }
+                }
+                val dlConfig = DownloadConfig(dlCallback)
+                GenerativeModel(cfg, dlConfig).also { aiCoreModel = it }
+            } catch (e: Throwable) {
+                Log.w(TAG, "Failed to initialize AICore GenerativeModel: ${e.message}")
+                null
+            }
+        }
+    }
+
+    /**
+     * Gemini Nano (AICore) のエンジン準備＆未導入時の自動バックグラウンドダウンロードを実行
+     */
+    suspend fun prepareAndDownloadNanoIfNeeded(onStatus: ((String) -> Unit)? = null): Boolean = withContext(Dispatchers.IO) {
+        val model = getOrCreateAiCoreModel(onStatus) ?: return@withContext false
+        return@withContext try {
+            model.prepareInferenceEngine()
+            true
+        } catch (e: Throwable) {
+            Log.w(TAG, "prepareInferenceEngine failed or not ready: ${e.message}")
+            false
+        }
+    }
+
+    /**
+     * Gemini Nano (AICore GenerativeModel) による本格オンデバイス対話チャット＆自由推論
+     * マルチターン会話履歴や画面コンテキストを受け取り、Android OS内蔵の Gemini Nano で直接回答を生成。
+     */
+    suspend fun generateChatOrPromptViaAiCore(
+        prompt: String,
+        contextText: String = "",
+        onPartialChunk: ((String) -> Unit)? = null
+    ): String = withContext(Dispatchers.Default) {
+        val cleanPrompt = prompt.trim()
+        if (cleanPrompt.isEmpty()) return@withContext ""
+
+        val model = getOrCreateAiCoreModel()
+        if (model != null) {
+            try {
+                val fullPrompt = if (contextText.isNotEmpty()) {
+                    "文脈:\n$contextText\n\n$cleanPrompt"
+                } else {
+                    cleanPrompt
+                }
+                val response = model.generateContent(fullPrompt)
+                val reply = response.text?.trim().orEmpty()
+                if (reply.isNotEmpty()) {
+                    onPartialChunk?.invoke(reply)
+                    return@withContext reply
+                }
+            } catch (e: Throwable) {
+                Log.w(TAG, "AICore Gemini Nano generateContent fallback: ${e.message}")
+            }
+        }
+
+        val fallback = executePromptOnDevice(cleanPrompt, contextText)
+        if (fallback.isNotEmpty()) {
+            onPartialChunk?.invoke(fallback)
+        }
+        fallback
+    }
+
+    @Volatile
+    private var aiCoreModel: GenerativeModel? = null
+    @Volatile
+    private var totalNanoBytesToDownload: Long = 0L
+    @Volatile
+    private var lastNanoMilestone: Int = 0
+
+    private fun getOrCreateAiCoreModel(onStatus: ((String) -> Unit)? = null): GenerativeModel? {
+        if (!isNanoAvailable()) return null
+        aiCoreModel?.let { return it }
+        return synchronized(this) {
+            aiCoreModel ?: try {
+                val cfg = generationConfig {
+                    context = this@GeminiNanoEngine.context.applicationContext
+                    temperature = 0.4f
+                    topK = 20
+                    maxOutputTokens = 512
+                }
+                val dlCallback = object : DownloadCallback {
+                    override fun onDownloadStarted(bytesToDownload: Long) {
+                        totalNanoBytesToDownload = bytesToDownload
+                        lastNanoMilestone = 0
+                        onStatus?.invoke("Gemini Nano オンデバイスAIモデルの自動ダウンロードを開始しました。")
+                    }
+
+                    override fun onDownloadProgress(totalBytesDownloaded: Long) {
+                        if (totalNanoBytesToDownload > 0) {
+                            val pct = ((totalBytesDownloaded * 100L) / totalNanoBytesToDownload).toInt().coerceIn(0, 100)
+                            val milestone = when {
+                                pct >= 75 && lastNanoMilestone < 75 -> 75
+                                pct >= 50 && lastNanoMilestone < 50 -> 50
+                                pct >= 25 && lastNanoMilestone < 25 -> 25
+                                else -> 0
+                            }
+                            if (milestone > 0) {
+                                lastNanoMilestone = milestone
+                                onStatus?.invoke("Gemini Nano モデルのダウンロードが ${milestone}% 完了しました。")
+                            }
+                        }
+                    }
+
+                    override fun onDownloadCompleted() {
+                        onStatus?.invoke("Gemini Nano オンデバイスAIモデルのダウンロードと準備が完了しました！")
+                    }
+
+                    override fun onDownloadFailed(failureStatus: String, e: GenerativeAIException) {
+                        Log.w(TAG, "Gemini Nano download failed ($failureStatus): ${e.message}")
+                    }
+                }
+                val dlConfig = DownloadConfig(dlCallback)
+                GenerativeModel(cfg, dlConfig).also { aiCoreModel = it }
+            } catch (e: Throwable) {
+                Log.w(TAG, "Failed to initialize AICore GenerativeModel: ${e.message}")
+                null
+            }
+        }
+    }
+
+    /**
+     * Gemini Nano (AICore) のエンジン準備＆未導入時の自動バックグラウンドダウンロードを実行
+     */
+    suspend fun prepareAndDownloadNanoIfNeeded(onStatus: ((String) -> Unit)? = null): Boolean = withContext(Dispatchers.IO) {
+        val model = getOrCreateAiCoreModel(onStatus) ?: return@withContext false
+        return@withContext try {
+            model.prepareInferenceEngine()
+            true
+        } catch (e: Throwable) {
+            Log.w(TAG, "prepareInferenceEngine failed or not ready: ${e.message}")
+            false
+        }
+    }
+
+    /**
+     * Gemini Nano (AICore GenerativeModel) による本格オンデバイス対話チャット＆自由推論
+     * マルチターン会話履歴や画面コンテキストを受け取り、Android OS内蔵の Gemini Nano で直接回答を生成。
+     */
+    suspend fun generateChatOrPromptViaAiCore(
+        prompt: String,
+        contextText: String = "",
+        onPartialChunk: ((String) -> Unit)? = null
+    ): String = withContext(Dispatchers.Default) {
+        val cleanPrompt = prompt.trim()
+        if (cleanPrompt.isEmpty()) return@withContext ""
+
+        val model = getOrCreateAiCoreModel()
+        if (model != null) {
+            try {
+                val fullPrompt = if (contextText.isNotEmpty()) {
+                    "文脈:\n$contextText\n\n$cleanPrompt"
+                } else {
+                    cleanPrompt
+                }
+                val response = model.generateContent(fullPrompt)
+                val reply = response.text?.trim().orEmpty()
+                if (reply.isNotEmpty()) {
+                    onPartialChunk?.invoke(reply)
+                    return@withContext reply
+                }
+            } catch (e: Throwable) {
+                Log.w(TAG, "AICore Gemini Nano generateContent fallback: ${e.message}")
+            }
+        }
+
+        val fallback = executePromptOnDevice(cleanPrompt, contextText)
+        if (fallback.isNotEmpty()) {
+            onPartialChunk?.invoke(fallback)
+        }
+        fallback
     }
 
     /**

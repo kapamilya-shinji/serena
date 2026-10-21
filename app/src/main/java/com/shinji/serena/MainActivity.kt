@@ -1,4 +1,4 @@
-﻿package com.shinji.serena
+package com.shinji.serena
 
 import android.Manifest
 import android.content.Context
@@ -116,12 +116,10 @@ class MainActivity : AppCompatActivity() {
 
     private fun handleGemmaDownloadIntent(intent: Intent?) {
         if (intent != null && (intent.action == "com.shinji.serena.ACTION_DOWNLOAD_GEMMA" || intent.getBooleanExtra("DOWNLOAD_GEMMA", false))) {
-            val success = com.shinji.serena.ai.GeminiNanoEngine.isAvailable(this)
-            if (success) {
-                Toast.makeText(this, "Gemini Nano on-device AIが利用可能です！", Toast.LENGTH_LONG).show()
-            } else {
-                Toast.makeText(this, "Gemini Nano AIの準備中または非対応端末です。", Toast.LENGTH_SHORT).show()
+            val chatIntent = Intent(this, com.shinji.serena.ai.SerenaAiChatActivity::class.java).apply {
+                putExtra(com.shinji.serena.ai.SerenaAiChatActivity.EXTRA_OPEN_MODEL_MANAGER, true)
             }
+            startActivity(chatIntent)
         }
     }
 

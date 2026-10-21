@@ -1,4 +1,4 @@
-﻿plugins {
+plugins {
     id("com.android.application")
 }
 
@@ -10,8 +10,8 @@ android {
         applicationId = "com.shinji.serena"
         minSdk = 26
         targetSdk = 37
-        versionCode = 68
-        versionName = "2.6.0"
+        versionCode = 69
+        versionName = "2.7.0"
 
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -73,25 +73,33 @@ android {
 
 dependencies {
     // AndroidX & Jetpack Core Latest (Preview / Bleeding-Edge Alpha/Beta Phase)
-    implementation("androidx.core:core-ktx:1.15.0")
-    implementation("androidx.appcompat:appcompat:1.7.0")
-    implementation("com.google.android.material:material:1.13.0-alpha09")
-    implementation("androidx.constraintlayout:constraintlayout:2.2.1")
+    implementation("androidx.core:core-ktx:1.18.0")
+    implementation("androidx.appcompat:appcompat:1.8.0")
+    implementation("com.google.android.material:material:1.14.0")
+    implementation("androidx.constraintlayout:constraintlayout:2.2.2")
     implementation("androidx.preference:preference-ktx:1.2.1")
-    implementation("androidx.activity:activity-ktx:1.10.1")
-    implementation("androidx.fragment:fragment-ktx:1.8.6")
-    implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.7")
-    implementation("androidx.lifecycle:lifecycle-viewmodel-ktx:2.8.7")
-    implementation("androidx.lifecycle:lifecycle-livedata-ktx:2.8.7")
+    implementation("androidx.activity:activity-ktx:1.14.0-alpha03")
+    implementation("androidx.fragment:fragment-ktx:1.9.1")
+    implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.10.0")
+    implementation("androidx.lifecycle:lifecycle-viewmodel-ktx:2.10.0")
+    implementation("androidx.lifecycle:lifecycle-livedata-ktx:2.10.0")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0")
 
     // Jetpack Compose & Material 3 (M3) Latest Preview & Beta Phase
-    implementation("androidx.compose.material3:material3:1.3.1")
-    implementation("androidx.compose.ui:ui:1.7.8")
-    implementation("androidx.compose.ui:ui-tooling-preview:1.7.8")
+    implementation("androidx.compose.material3:material3:1.4.0")
+    implementation("androidx.compose.ui:ui:1.10.0")
+    implementation("androidx.compose.ui:ui-tooling-preview:1.10.0")
 
-    // Google Play Services & ML Kit on-device Vision & NLP Latest
+    // Google Play Services & ML Kit On-Device Multi-Script OCR, Vision, & GenAI Early Access
+    implementation("com.google.mlkit:text-recognition:16.0.1")
     implementation("com.google.mlkit:text-recognition-japanese:16.0.1")
+    implementation("com.google.mlkit:text-recognition-chinese:16.0.1")
+    implementation("com.google.mlkit:text-recognition-devanagari:16.0.1")
+    implementation("com.google.mlkit:text-recognition-korean:16.0.1")
+    implementation("com.google.android.gms:play-services-mlkit-document-scanner:16.0.0")
+    implementation("com.google.android.gms:play-services-mlkit-subject-segmentation:16.0.0-beta1")
     implementation("com.google.android.gms:play-services-mlkit-face-detection:17.1.0")
+    implementation("com.google.mlkit:face-mesh-detection:16.0.0-beta3")
     implementation("com.google.mlkit:object-detection:17.0.2")
     implementation("com.google.mlkit:object-detection-custom:17.0.2")
     implementation("com.google.mlkit:barcode-scanning:17.3.0")
@@ -99,22 +107,35 @@ dependencies {
     implementation("com.google.mlkit:image-labeling-custom:17.0.3")
     implementation("com.google.mlkit:translate:17.0.3")
     implementation("com.google.mlkit:language-id:17.0.6")
-    implementation("com.google.mlkit:digital-ink-recognition:18.1.0")
+    implementation("com.google.mlkit:digital-ink-recognition:19.0.0")
     implementation("com.google.mlkit:smart-reply:17.0.4")
     implementation("com.google.mlkit:pose-detection:18.0.0-beta5")
     implementation("com.google.mlkit:pose-detection-accurate:18.0.0-beta5")
     implementation("com.google.mlkit:segmentation-selfie:16.0.0-beta6")
 
-    // Google AI / Gemini Nano & Generative AI Prompt API Latest
-    implementation("com.google.ai.client.generativeai:generativeai:0.9.0")
-    implementation("com.google.mediapipe:tasks-genai:0.10.35")
+    // ML Kit GenAI Early-Access Beta (Gemini Nano On-Device Summarization, Proofreading, Rewriting, Image Description)
+    implementation("com.google.mlkit:genai-summarization:1.0.0-beta1")
+    implementation("com.google.mlkit:genai-proofreading:1.0.0-beta1")
+    implementation("com.google.mlkit:genai-rewriting:1.0.0-beta1")
+    implementation("com.google.mlkit:genai-image-description:1.0.0-beta1")
 
-    // CameraX for Live Vision and Camera Capture Latest (v1.6.2)
-    implementation("androidx.camera:camera-core:1.6.2")
-    implementation("androidx.camera:camera-camera2:1.6.2")
-    implementation("androidx.camera:camera-lifecycle:1.6.2")
-    implementation("androidx.camera:camera-view:1.6.2")
-    implementation("androidx.camera:camera-extensions:1.6.2")
+    // Google AI Edge / Gemma 4 / LiteRT 2.3.0 GPU / AICore Experimental / MediaPipe Tasks Latest
+    implementation("com.google.ai.client.generativeai:generativeai:0.9.0")
+    implementation("com.google.ai.edge.aicore:aicore:0.0.1-exp02")
+    implementation("com.google.ai.edge.litert:litert:2.3.0")
+    implementation("com.google.ai.edge.litert:litert-gpu:2.3.0")
+    implementation("com.google.mediapipe:tasks-genai:0.10.35")
+    implementation("com.google.mediapipe:tasks-vision:1.1.1")
+    implementation("com.google.mediapipe:tasks-text:1.1.1")
+    implementation("com.google.mediapipe:tasks-audio:1.1.1")
+
+    // CameraX for Live Vision and Camera Capture Bleeding-Edge Alpha (v1.7.0-alpha03)
+    implementation("androidx.camera:camera-core:1.7.0-alpha03")
+    implementation("androidx.camera:camera-camera2:1.7.0-alpha03")
+    implementation("androidx.camera:camera-lifecycle:1.7.0-alpha03")
+    implementation("androidx.camera:camera-view:1.7.0-alpha03")
+    implementation("androidx.camera:camera-extensions:1.7.0-alpha03")
+    implementation("androidx.camera:camera-mlkit-vision:1.7.0-alpha03")
 
     // Unit Testing
     testImplementation("junit:junit:4.13.2")

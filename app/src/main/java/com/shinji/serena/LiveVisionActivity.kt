@@ -252,7 +252,7 @@ class LiveVisionActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
             "OCR" -> {
                 textRecognizer.process(image)
                     .addOnSuccessListener { visionText ->
-                        val text = visionText.text.trim().replace("\n", " ")
+                        val text = OcrCameraHelper.formatVisionTextInReadingOrder(visionText).replace("\n", " ")
                         if (text.isNotEmpty() && text != lastSpokenText) {
                             lastSpokenText = text
                             lastSpokenTime = currentTime
@@ -304,7 +304,7 @@ class LiveVisionActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
             "FOOD_EXPIRATION" -> {
                 textRecognizer.process(image)
                     .addOnSuccessListener { visionText ->
-                        val rawText = visionText.text.trim()
+                        val rawText = OcrCameraHelper.formatVisionTextInReadingOrder(visionText)
                         if (rawText.isNotEmpty()) {
                             val foodResult = FoodAndExpirationScannerHelper.analyzeFoodItem(rawText)
                             val expirationResult = FoodAndExpirationScannerHelper.extractExpirationDate(rawText)
@@ -442,7 +442,7 @@ class LiveVisionActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
                             // バーコードがない場合は書類・レシートOCR解析
                             textRecognizer.process(image)
                                 .addOnSuccessListener { visionText ->
-                                    val rawText = visionText.text.trim()
+                                    val rawText = OcrCameraHelper.formatVisionTextInReadingOrder(visionText)
                                     if (rawText.isNotEmpty()) {
                                         val docSummary = FoodAndExpirationScannerHelper.summarizeDocument(rawText)
                                         val msg = docSummary.summarySpokenText

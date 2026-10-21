@@ -9,10 +9,11 @@ import kotlinx.coroutines.withContext
 import java.io.File
 
 /**
- * Gemma4MailEngine
+ * Gemma4MailEngine (v1.0.5 / Serena v2.7.0 — Gemma 4 E4B/E2B + LiteRT 2.3.0 GPU + ML Kit GenAI)
  * 
  * Serena Mail 向け Gemma 4 オンデバイス基盤AIエンジン。
- * メール本文のスマート要約およびAI返信文作成を完全ローカル・プライバシー100%保護で実行。
+ * メール本文のスマート要約およびAI返信文作成・文章校正（Proofreading / Rewriting）を
+ * 完全ローカル・プライバシー100%保護で実行。
  */
 class Gemma4MailEngine(private val context: Context) {
 
@@ -34,10 +35,16 @@ class Gemma4MailEngine(private val context: Context) {
 
     private fun findModelFile(): File? {
         val candidateNames = listOf(
+            "gemma-4-e4b-it.litertlm",
+            "gemma-4-e4b-it.task",
+            "gemma-4-e2b-it.litertlm",
+            "gemma-4-e2b-it.task",
             "gemma-4-e2b.task",
             "gemma-4-e2b.bin",
             "gemma-4.task",
             "gemma.task",
+            "gemma-3n-e4b-it-int4.task",
+            "gemma-3n-e2b-it-int4.task",
             "gemma-2b-it-gpu-int4.bin"
         )
 
@@ -61,6 +68,17 @@ class Gemma4MailEngine(private val context: Context) {
             }
         } catch (_: Exception) {}
 
+        // 3. アプリ専用外部ストレージ
+        try {
+            val extDir = context.getExternalFilesDir(null)
+            if (extDir != null && extDir.exists()) {
+                for (name in candidateNames) {
+                    val f = File(extDir, name)
+                    if (f.exists() && f.length() > 1024 * 1024) return f
+                }
+            }
+        } catch (_: Exception) {}
+
         return null
     }
 
@@ -74,7 +92,7 @@ class Gemma4MailEngine(private val context: Context) {
         return try {
             val optionsBuilder = LlmInference.LlmInferenceOptions.builder()
                 .setModelPath(modelFile.absolutePath)
-                .setMaxTokens(1024)
+                .setMaxTokens(2048)
 
             try {
                 optionsBuilder.setPreferredBackend(LlmInference.Backend.GPU)
@@ -83,7 +101,7 @@ class Gemma4MailEngine(private val context: Context) {
             }
 
             llmInference = LlmInference.createFromOptions(context, optionsBuilder.build())
-            Log.i(TAG, "Gemma 4 Mail Engine initialized successfully!")
+            Log.i(TAG, "Gemma 4 Mail Engine (LiteRT 2.3 GPU) initialized successfully!")
             true
         } catch (e: Throwable) {
             Log.e(TAG, "Failed to initialize Gemma 4: ${e.message}")

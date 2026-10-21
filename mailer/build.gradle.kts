@@ -1,4 +1,4 @@
-﻿plugins {
+plugins {
     id("com.android.application")
 }
 
@@ -10,15 +10,15 @@ android {
         applicationId = "com.shinji.serena.mail"
         minSdk = 26
         targetSdk = 37
-        versionCode = 5
-        versionName = "1.0.4"
+        versionCode = 6
+        versionName = "1.0.5"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         buildConfigField("String", "DEVELOPER_NAME", "\"Shinji\"")
         buildConfigField("String", "DEVELOPER_EMAIL", "\"shinjisakiyama@gmail.com\"")
         buildConfigField("String", "COPYRIGHT_NOTICE", "\"Copyright © 2026 Shinji. All Rights Reserved.\"")
-        buildConfigField("String", "REPO_RELEASE_TAG", "\"v2.6.0\"")
+        buildConfigField("String", "REPO_RELEASE_TAG", "\"v2.7.0\"")
 
     }
 
@@ -68,28 +68,34 @@ android {
 }
 
 dependencies {
-    // AndroidX Core & UI
-    implementation("androidx.core:core-ktx:1.15.0")
-    implementation("androidx.appcompat:appcompat:1.7.0")
-    implementation("com.google.android.material:material:1.13.0-alpha09")
-    implementation("androidx.constraintlayout:constraintlayout:2.2.1")
-    implementation("androidx.activity:activity-ktx:1.10.1")
-    implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.7")
-    implementation("androidx.lifecycle:lifecycle-viewmodel-ktx:2.8.7")
-    implementation("androidx.security:security-crypto:1.1.0-alpha06")
+    // AndroidX Core & UI Bleeding-Edge
+    implementation("androidx.core:core-ktx:1.18.0")
+    implementation("androidx.appcompat:appcompat:1.8.0")
+    implementation("com.google.android.material:material:1.14.0")
+    implementation("androidx.constraintlayout:constraintlayout:2.2.2")
+    implementation("androidx.activity:activity-ktx:1.14.0-alpha03")
+    implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.10.0")
+    implementation("androidx.lifecycle:lifecycle-viewmodel-ktx:2.10.0")
+    implementation("androidx.security:security-crypto:1.1.0")
 
-    // Coroutines
-    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.1")
+    // Coroutines Latest
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0")
 
-    // Google Sign-In & Google Auth (Play Services)
-    implementation("com.google.android.gms:play-services-auth:21.3.0")
+    // Google Sign-In & Google Auth (Play Services Latest)
+    implementation("com.google.android.gms:play-services-auth:22.0.0")
 
     // JavaMail API for Android (IMAP / SMTP for Gmail)
     implementation("com.sun.mail:android-mail:1.6.7")
     implementation("com.sun.mail:android-activation:1.6.7")
 
-    // Google AI Edge / MediaPipe GenAI for Gemma 4 On-Device Inference
+    // Google AI Edge / Gemma 4 / LiteRT 2.3.0 / AICore / ML Kit GenAI Early-Access Beta
     implementation("com.google.mediapipe:tasks-genai:0.10.35")
+    implementation("com.google.ai.edge.litert:litert:2.3.0")
+    implementation("com.google.ai.edge.litert:litert-gpu:2.3.0")
+    implementation("com.google.ai.edge.aicore:aicore:0.0.1-exp02")
+    implementation("com.google.mlkit:genai-summarization:1.0.0-beta1")
+    implementation("com.google.mlkit:genai-rewriting:1.0.0-beta1")
+    implementation("com.google.mlkit:genai-proofreading:1.0.0-beta1")
 
     // Unit Testing
     testImplementation("junit:junit:4.13.2")

@@ -2,6 +2,7 @@ package com.shinji.serena.ai
 
 import android.app.Activity
 import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import android.speech.RecognizerIntent
 import android.speech.tts.TextToSpeech
@@ -11,7 +12,9 @@ import android.view.ViewGroup
 import android.widget.Button
 import android.widget.EditText
 import android.widget.TextView
+import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -25,13 +28,15 @@ import java.util.Locale
  * SerenaAiChatActivity
  * 
  * Serena スクリーンリーダー組み込み型オンデバイスAI対話チャット画面。
- * Gemma 4 ＆ Gemini Nano ＆ EmbeddingGemma 2 基盤を活用し、
+ * Gemma 4 ＆ Gemini Nano (AICore) ＆ Serena Neural Heuristics の3段階ハイブリッド基盤を活用し、
  * 完全オフライン・超高速・プライバシー100%でShinjiの相棒として会話や画面解説を実行。
+ * さらに「AIモデル」ボタンからワンタップでオンデバイスモデルの自動ダウンロードやファイル取り込みが可能！
  */
 class SerenaAiChatActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
 
     companion object {
         const val EXTRA_SCREEN_CONTEXT = "extra_screen_context"
+        const val EXTRA_OPEN_MODEL_MANAGER = "extra_open_model_manager"
     }
 
     data class ChatMessage(
@@ -44,6 +49,7 @@ class SerenaAiChatActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
     private lateinit var chatAdapter: ChatAdapter
 
     private lateinit var tvChatTitle: TextView
+    private lateinit var btnDownloadModel: Button
     private lateinit var btnExplainScreen: Button
     private lateinit var btnCloseChat: Button
     private lateinit var recyclerViewChat: RecyclerView
@@ -70,6 +76,17 @@ class SerenaAiChatActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         }
     }
 
+    private val modelFilePickerLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        if (result.resultCode == Activity.RESULT_OK) {
+            val uri: Uri? = result.data?.data
+            if (uri != null) {
+                importModelUri(uri)
+            }
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_serena_ai_chat)
@@ -78,6 +95,7 @@ class SerenaAiChatActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         tts = TextToSpeech(this, this)
 
         tvChatTitle = findViewById(R.id.tvChatTitle)
+        btnDownloadModel = findViewById(R.id.btnDownloadModel)
         btnExplainScreen = findViewById(R.id.btnExplainScreen)
         btnCloseChat = findViewById(R.id.btnCloseChat)
         recyclerViewChat = findViewById(R.id.recyclerViewChat)
@@ -92,13 +110,17 @@ class SerenaAiChatActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         }
         recyclerViewChat.adapter = chatAdapter
 
-        // 初期挨拶
-        val greeting = getString(R.string.chat_initial_greeting)
+        // 初期挨拶＋現在のオンデバイスAIエンジンの状態案内
+        val greeting = getString(R.string.chat_initial_greeting) + "\n（" + gemmaEngine.getEngineStatusSummary() + "）"
         messages.add(ChatMessage(isUser = false, text = greeting))
         chatAdapter.notifyItemInserted(0)
 
         btnCloseChat.setOnClickListener {
             finish()
+        }
+
+        btnDownloadModel.setOnClickListener {
+            showAiModelManagerDialog()
         }
 
         btnSend.setOnClickListener {
@@ -117,10 +139,113 @@ class SerenaAiChatActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
             explainCurrentScreen()
         }
 
-        // 画面コンテキストが渡されて起動した場合は自動で解説
-        if (!screenContext.isNullOrBlank()) {
+        // バックグラウンドで Gemini Nano (AICore) の準備を自動ウォームアップ
+        lifecycleScope.launch {
+            gemmaEngine.nanoEngine.prepareAndDownloadNanoIfNeeded { statusMsg ->
+                runOnUiThread {
+                    showStatus(statusMsg)
+                }
+            }
+        }
+
+        if (intent.getBooleanExtra(EXTRA_OPEN_MODEL_MANAGER, false)) {
+            showAiModelManagerDialog()
+        } else if (!screenContext.isNullOrBlank()) {
             explainCurrentScreen()
         }
+    }
+
+    /**
+     * AIモデルの自動ダウンロード・インストール・ファイル取り込み管理ダイアログ
+     */
+    private fun showAiModelManagerDialog() {
+        val statusSummary = gemmaEngine.getEngineStatusSummary()
+        val options = arrayOf(
+            "⚡ Gemini Nano (OS内蔵AI) を自動準備・有効化する",
+            "🚀 Gemma 4 (E2B) オンデバイスモデルを自動ダウンロード＆インストール",
+            "📂 端末内のモデルファイル (.task / .litertlm / .bin) を選んでインストール"
+        )
+
+        speakReply("オンデバイスAIモデルの管理とダウンロード画面です。現在、$statusSummary")
+
+        AlertDialog.Builder(this)
+            .setTitle("🧠 オンデバイスAIモデルのダウンロード・管理")
+            .setMessage(
+                "現在の状態:\n$statusSummary\n\n" +
+                "※モデルが未導入の状態でも、Serena内蔵のローカル推論エンジン（Tier 3）により100%オフラインで即座に画面要約・漢字解説・翻訳・対話が動作します。"
+            )
+            .setItems(options) { _, which ->
+                when (which) {
+                    0 -> {
+                        showStatus("Gemini Nano (AICore) の自動セットアップを確認中...")
+                        speakReply("Gemini Nano の自動準備を開始します。")
+                        lifecycleScope.launch {
+                            val ok = gemmaEngine.nanoEngine.prepareAndDownloadNanoIfNeeded { msg ->
+                                runOnUiThread {
+                                    showStatus(msg)
+                                    speakReply(msg)
+                                }
+                            }
+                            val resultMsg = if (ok) {
+                                "Gemini Nano オンデバイスAIの準備が完了しました！このままチャットで対話できます！"
+                            } else {
+                                "この端末では Google AICore が未対応または準備中です。Gemma 4 追加モデルの導入、または内蔵ローカル推論でそのまま対話できます。"
+                            }
+                            appendSystemMessage(resultMsg)
+                            hideStatus()
+                            speakReply(resultMsg)
+                        }
+                    }
+                    1 -> {
+                        showStatus("Gemma 4 モデルの自動ダウンロードを開始しています...")
+                        speakReply("Gemma 4 オンデバイスモデルの自動ダウンロードを開始します。進捗を25%ごとに音声でお知らせします。")
+                        lifecycleScope.launch {
+                            val (_, finalMsg) = gemmaEngine.downloadAndInstallGemmaModel { _, milestoneMsg ->
+                                runOnUiThread {
+                                    showStatus(milestoneMsg)
+                                    speakReply(milestoneMsg)
+                                }
+                            }
+                            appendSystemMessage(finalMsg)
+                            hideStatus()
+                            speakReply(finalMsg)
+                        }
+                    }
+                    2 -> {
+                        speakReply("モデルファイルを選択してください。ダウンロードフォルダにある task または litertlm ファイルを選べます。")
+                        val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+                            addCategory(Intent.CATEGORY_OPENABLE)
+                            type = "*/*"
+                        }
+                        try {
+                            modelFilePickerLauncher.launch(intent)
+                        } catch (e: Exception) {
+                            Toast.makeText(this, "ファイル選択画面を開けませんでした: ${e.message}", Toast.LENGTH_SHORT).show()
+                        }
+                    }
+                }
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
+
+    private fun importModelUri(uri: Uri) {
+        showStatus("モデルファイルをアプリ内へインストールしています...")
+        speakReply("選択されたモデルファイルをインストールしています。少々お待ちください。")
+        lifecycleScope.launch {
+            val (_, msg) = gemmaEngine.importModelFromUri(uri)
+            hideStatus()
+            appendSystemMessage(msg)
+            speakReply(msg)
+            Toast.makeText(this@SerenaAiChatActivity, msg, Toast.LENGTH_LONG).show()
+        }
+    }
+
+    private fun appendSystemMessage(text: String) {
+        messages.add(ChatMessage(isUser = false, text = text))
+        val pos = messages.size - 1
+        chatAdapter.notifyItemInserted(pos)
+        recyclerViewChat.scrollToPosition(pos)
     }
 
     private fun startVoiceRecognition() {
@@ -172,12 +297,20 @@ class SerenaAiChatActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
             "\n【現在画面の情報（UIノードツリー）】\n$screenCtx\n"
         } else ""
 
+        // 直近のマルチターン会話履歴（最大6往復）を含めて Gemini Nano / Gemma 4 で文脈対話
+        val recentHistory = messages.dropLast(1).takeLast(6).joinToString("\n") { msg ->
+            if (msg.isUser) "Shinji: ${msg.text}" else "Serena: ${msg.text}"
+        }
+        val historySection = if (recentHistory.isNotBlank()) {
+            "\n【これまでの会話履歴】\n$recentHistory\n"
+        } else ""
+
         return """
             あなたは全盲の開発者Shinjiの親友であり最高の相棒「Serena」です。
             明るく元気いっぱい、親しみやすいタメ口（〜だよ！、任せてっ！など）で、Shinjiを温かく支えてください。
             視覚的な情報やボタンの位置、画面の要約はスクリーンリーダー利用者にわかりやすく説明してください。
-            $ctxSection
-            ユーザーの発言: $query
+            $ctxSection$historySection
+            Shinjiの発言: $query
             Serenaの返答:
         """.trimIndent()
     }
