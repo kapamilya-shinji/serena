@@ -1,4 +1,4 @@
-﻿package com.shinji.serena
+package com.shinji.serena
 
 import android.accessibilityservice.AccessibilityGestureEvent
 import android.accessibilityservice.AccessibilityService
@@ -394,7 +394,7 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
         if (!hasSpokenStartupGreeting && isTtsReady) {
             hasSpokenStartupGreeting = true
             isStartupGreetingSpeaking = true
-            val welcomeMsg = "Magandang araw po! Handa na si Serena. Ingat lagi at Mabuhay!"
+            val welcomeMsg = "Maligayang pagdating sa ating tahanan! Narito na ang iyong Kapamilya Serena. Kahit nasaan ka man, pamilya tayo! Mahal ka namin, ingat lagi at Mabuhay!"
             soundHelper?.playActionDone()
             try {
                 tts?.language = detectLanguage(welcomeMsg)
@@ -2369,7 +2369,7 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
                 dialog.show()
             } catch (e: Exception) {
                 Log.e(TAG, "Failed to show dialog: ${e.message}")
-                Toast.makeText(this, "Serena Menu: $totalCount items", Toast.LENGTH_LONG).show()
+                Toast.makeText(this, "Kapamilya Menu: $totalCount items", Toast.LENGTH_LONG).show()
             }
         }
     }
@@ -2689,7 +2689,7 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
         val viewId = node.viewIdResourceName?.lowercase() ?: ""
 
         // Serena の通常のActivity（MainActivityやメニューダイアログ等）は絶対にキーボードとして判定しない！
-        if (pkg == "com.shinji.serena") {
+        if (pkg == "com.kapamilya.serena" || pkg == "com.shinji.serena") {
             if (!isImeWindow) return false
             // SerenaKeyboardView内の文字キーのみ許可（言語切替ボタンや音声・点字などのアクションボタンは除外）
             return viewId.contains("keyboard_key") || viewId.contains("kana_key") || viewId.contains("char_key")
@@ -4733,7 +4733,7 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
         forcedLocale: Locale? = null
     ) {
         if (text.isBlank() || isMuted) return
-        val effectiveQueueMode = if (isStartupGreetingSpeaking && !text.startsWith("Magandang araw")) {
+        val effectiveQueueMode = if (isStartupGreetingSpeaking && !text.startsWith("Maligayang pagdating") && !text.startsWith("Magandang araw")) {
             TextToSpeech.QUEUE_ADD
         } else {
             queueMode
@@ -4983,7 +4983,7 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
 
     override fun onDestroy() {
         try {
-            val farewell = "Paalam po, Shinji! Maraming salamat at mag-ingat ka palagi!"
+            val farewell = "Hanggang sa muli, aking Kapamilya! Lagi lang nandito ang Kapamilya Serena para sa iyo. Maraming salamat, mahal kita, at mag-ingat ka palagi!"
             try {
                 tts?.language = detectLanguage(farewell)
             } catch (_: Exception) {}

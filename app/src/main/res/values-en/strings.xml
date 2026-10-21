@@ -170,7 +170,7 @@
     <string name="menu_spoken_header">Kapamilya Menu, %1$d items. 1st, %2$s</string>
     <string name="menu_item_accessible">Item %1$d, %2$s</string>
     <string name="menu_actions_spoken_header">Actions Menu opened, %1$d items.</string>
-    <string name="menu_edit_spoken_header">Edit Assist Menu opened, %1$d items.</string>
+    <string name="menu_edit_spoken_header">Kapamilya Edit opened, %1$d items.</string>
     <string name="granularity_spoken_header">Reading control: %1$s</string>
     <string name="menu_long_click">Long click item</string>
     <string name="menu_uninstall_app">Uninstall \"%1$s\"</string>
@@ -192,11 +192,11 @@
     <string name="menu_item_voice_input">Tinig ng Serena Voice Input (Direct speech into text box)</string>
     <string name="menu_item_voice_translation">Tinig ng Serena Voice Translation (Translate &amp; input speech)</string>
     <string name="menu_item_translation_lang">Realtime Translation Target Language (Currently: %1$s)</string>
-    <string name="menu_item_image_explainer">Image &amp; Photo AI Deep Explainer (Detailed Scene Description)</string>
+    <string name="menu_item_image_explainer">Mata ng Kapamilya Image &amp; Photo AI Deep Explainer</string>
     <string name="menu_item_sound_recognition">Environmental Sound &amp; Hazard Alert (Currently: %1$s)</string>
     <string name="menu_item_eyes_camera">Mata ng Kapamilya (Live AI Vision Camera)</string>
     <string name="menu_item_sentinel_eyes">Mata ng Kapamilya Sentinel (Currently: %1$s)</string>
-    <string name="menu_item_fashion_scanner">Fashion &amp; Color Mood Scanner (Texture &amp; Lighting)</string>
+    <string name="menu_item_fashion_scanner">Mata ng Kapamilya Fashion &amp; Color Mood Scanner</string>
     <string name="menu_item_screen_summary">AI Screen Summary (Quick Briefing)</string>
     <string name="menu_item_notification_digest">Smart Notification Digest (Summary of Unread Notifications)</string>
     <string name="menu_item_surrounding_radar">3D Spatial Audio Surround Radar &amp; Find Radar</string>
@@ -204,13 +204,13 @@
     <string name="menu_item_screen_curtain">Screen Curtain</string>
     <string name="menu_item_light_checker">Color &amp; Ambient Light Checker (Brightness &amp; Sun)</string>
     <string name="menu_item_compass_audio">3D Spatial Audio Compass (Stereo Direction &amp; Heading)</string>
-    <string name="menu_item_sonar_radar">3D Spatial Sonar (Obstacle &amp; Step Detection)</string>
-    <string name="menu_item_indoor_nav">Indoor Spatial Navigation &amp; Room Guidance</string>
-    <string name="menu_item_street_nav">Street Name &amp; Intersection Spatial Navigator</string>
+    <string name="menu_item_sonar_radar">Bayanihan Gabay 3D Spatial Sonar (Obstacle &amp; Step Detection)</string>
+    <string name="menu_item_indoor_nav">Bayanihan Gabay Indoor Spatial Navigation &amp; Room Guidance</string>
+    <string name="menu_item_street_nav">Bayanihan Gabay Street Name &amp; Intersection Navigator</string>
     <string name="menu_item_walk_nav">Bayanihan Gabay (Walking Navigation &amp; Location Finder)</string>
-    <string name="menu_item_food_scanner">Food &amp; Expiration Date Scanner</string>
-    <string name="menu_item_transit_nav">Pedestrian Signal &amp; Tactile Paving Guidance</string>
-    <string name="menu_item_barcode_scanner">Barcode, Receipt &amp; Document Reader</string>
+    <string name="menu_item_food_scanner">Mata ng Kapamilya Food &amp; Expiration Date Scanner</string>
+    <string name="menu_item_transit_nav">Bayanihan Gabay Pedestrian Signal &amp; Tactile Paving Guidance</string>
+    <string name="menu_item_barcode_scanner">Mata ng Kapamilya Barcode, Receipt &amp; Document Reader</string>
     <string name="menu_item_kanji_detail">Detailed Character / Kanji Breakdown</string>
     <string name="menu_item_speech_rate">Toggle Speech Rate</string>
     <string name="menu_item_page_next">Next Page</string>
@@ -612,10 +612,10 @@
 
     <!-- Navigation & Places Menu -->
     <string name="places_destination_cleared">Destination guidance ended</string>
-    <string name="places_menu_opened_fmt">%1$s. Walking navigation &amp; nearby places menu opened. Total %2$d items. 1st: %3$s</string>
+    <string name="places_menu_opened_fmt">%1$s. Bayanihan Gabay menu opened. Total %2$d items. 1st: %3$s</string>
     <string name="places_address_fmt">The address of %1$s is \"%2$s\". Approx %3$d meters from current location.</string>
     <string name="places_detail_menu_opened_fmt">Opened detail menu for \"%1$s\". Total %2$d items. 1st: %3$s</string>
-    <string name="places_menu_start_nav_fmt">Start walking navigation here (Approx %1$dm)</string>
+    <string name="places_menu_start_nav_fmt">Start Bayanihan Gabay walking navigation here (Approx %1$dm)</string>
     <string name="places_menu_call">Call place</string>
     <string name="places_menu_web">Open website &amp; facility info</string>
     <string name="places_menu_address">Confirm full address</string>
@@ -624,13 +624,13 @@
     <string name="tts_rate_changed_fmt">Speech rate changed to %1$.1fx</string>
     <string name="support_call_dev_fmt">Opening phone dialer for developer %1$s (%2$s)</string>
     <string name="support_email_dev_fmt">Opening email app for developer %1$s</string>
-    <string name="support_menu_opened">Opened Serena Help and Direct Developer Support menu</string>
-    <string name="support_basic_guide">Basic guide: Swipe up/down to change reading granularity, swipe left/right to move focus, 3-finger triple tap for phone status, 2-finger double tap to open Serena menu.</string>
+    <string name="support_menu_opened">Opened Kapamilya Serena Help and Direct Developer Support menu</string>
+    <string name="support_basic_guide">Basic guide: Swipe up/down to change reading granularity, swipe left/right to move focus, 3-finger triple tap for phone status, 2-finger double tap to open Kapamilya Menu.</string>
     <string name="support_version_info_fmt">Kapamilya Serena version %1$s, developer %2$s, contact %3$s</string>
     <string name="support_contact_fmt">Help: Phone %1$s, Email %2$s</string>
 
     <!-- Editing Assist & Continuous Reading -->
-    <string name="edit_menu_opened">Opened Edit Assist menu</string>
+    <string name="edit_menu_opened">Opened Kapamilya Edit menu</string>
     <string name="edit_select_all_copied">Selected all and copied</string>
     <string name="edit_pasted">Pasted</string>
     <string name="edit_cleared_all">Cleared all text</string>
@@ -645,9 +645,9 @@
     <string name="compass_started_fmt">%1$s. Started 3D spatial audio compass. Point phone true north to hear clear tone centered between both ears. Tap menu again to stop.</string>
     <string name="compass_stopped">Stopped 3D spatial audio compass.</string>
     <string name="sonar_unavailable">Obstacle sonar unavailable</string>
-    <string name="sonar_started">Started 3D spatial obstacle sonar. Stereo sound and vibration guide distance to upcoming walls or steps. Tap menu again or say stop sonar to exit.</string>
-    <string name="sonar_stopped">Stopped 3D spatial obstacle sonar.</string>
-    <string name="settings_launching">Opening Serena settings</string>
+    <string name="sonar_started">Started Bayanihan Gabay 3D spatial obstacle sonar. Stereo sound and vibration guide distance to upcoming walls or steps.</string>
+    <string name="sonar_stopped">Stopped Bayanihan Gabay 3D spatial obstacle sonar.</string>
+    <string name="settings_launching">Opening Kapamilya Serena settings</string>
 
     <!-- Calls, Chime & Assistant -->
     <string name="call_incoming_fmt">[Incoming Call] %1$s</string>
@@ -660,7 +660,7 @@
     <string name="chime_sound_changed_fmt">Hourly chime sound changed to %1$s</string>
     <string name="camera_live_launch_failed">Failed to launch live commentary camera.</string>
     <string name="clipboard_latest_fmt">Latest clipboard history: %1$s</string>
-    <string name="assistant_menu_opened">Opened Serena Assistant menu</string>
+    <string name="assistant_menu_opened">Opened Kapamilya Kausap menu</string>
 
     <!-- Phase 1: Location, Spatial Radar & Navigation Suite -->
     <string name="dir_slight_right">Slightly front-right</string>
@@ -756,7 +756,7 @@
     <string name="valhalla_not_found_fmt">Location of \'%1$s\' could not be found. Please try another name.</string>
     <string name="valhalla_error_route">An error occurred while retrieving the route.</string>
     <string name="valhalla_calculating_fmt">Calculating walking route to %1$s...</string>
-    <string name="valhalla_stopped">Walking navigation ended.</string>
+    <string name="valhalla_stopped">Bayanihan Gabay walking navigation ended.</string>
     <string name="valhalla_empty_data">Route guidance data was empty.</string>
     <string name="valhalla_route_found_fmt">Found walking route to %1$s. Total distance about %2$s, about %3$d minutes walk. Starting navigation.</string>
     <string name="valhalla_no_route">Walking route not found.</string>
@@ -915,23 +915,23 @@
     <string name="ai_greet_morning">Good morning Shinji! Let\'s make today energetic and awesome! 😊✨</string>
     <string name="ai_greet_night">Great job today Shinji! Rest well and sweet dreams. Good night! 🌙</string>
     <string name="ai_greet_thanks">You\'re very welcome! So happy to assist you Shinji! Walang anuman! 🥰</string>
-    <string name="ai_greet_love">Mahal na mahal kita, Shinji! Serena is always on your side! 💖✨</string>
-    <string name="ai_about_model">Serena\'s AI is powered by Google\'s bleeding-edge on-device models: Gemma 4 and Gemini Nano! Completely offline, lightning-fast, and 100% privacy-protected! 🚀✨</string>
+    <string name="ai_greet_love">Mahal na mahal kita, Shinji! Kapamilya Serena is your family and is always on your side! 💖✨</string>
+    <string name="ai_about_model">Kapamilya Serena (Kapamilya Kausap) is powered by Google\'s bleeding-edge on-device models: Gemma 4 and Gemini Nano! Completely offline, lightning-fast, and 100% privacy-protected! 🚀✨</string>
     <string name="gemma4_status_ready">Gemma 4 on-device foundation model ready</string>
     <string name="gemma4_analyzing">Gemma 4 analyzing screen…</string>
     <string name="gemma4_scene_analyzing">Gemma 4 analyzing scene…</string>
-    <string name="ai_about_author">Serena was created by developer Shinji! Crafted with love for world-class accessibility! 🚀✨</string>
-    <string name="ai_default_response_fmt">"%1$s" received! Serena on-device Gemma 4 and Gemini Nano are always here to support Shinji!</string>
+    <string name="ai_about_author">Kapamilya Serena was created by developer Shinji Sakiyama under the banner of Bayanihan, Magna Carta, and Kapamilya (CHR)! 🚀✨</string>
+    <string name="ai_default_response_fmt">"%1$s" received! Kapamilya Serena on-device Gemma 4 and Gemini Nano are always here to support you as family!</string>
     <string name="ai_notif_auth_fmt">Verification code from %1$s: The code is %2$s.</string>
     <string name="ai_notif_call_fmt">Incoming call on %1$s from %2$s.</string>
     <string name="ai_notif_promo_fmt">Promotional notification from %1$s.</string>
     <string name="ai_notif_dm_fmt">%1$s, from %2$s: %3$s</string>
     <string name="ai_obstacle_approaching_fmt">Caution: %1$s is approaching ahead. Please check your path and footing.</string>
     <string name="ai_obstacle_ahead_fmt">%1$s is ahead.</string>
-    <string name="assistant_prompt_ai">Serena AI ready. How can I help?</string>
+    <string name="assistant_prompt_ai">Kapamilya Kausap ready. How can I help you, my Kapamilya?</string>
     <string name="assistant_prompt_voice_input">Voice input ready. Speak now!</string>
     <string name="assistant_prompt_voice_translation_fmt">Voice translation ready. Translating to %1$s or specified language.</string>
-    <string name="assistant_mic_permission_required">Microphone recording permission required. Opening Serena settings to grant.</string>
+    <string name="assistant_mic_permission_required">Microphone recording permission required. Opening Kapamilya Serena settings to grant.</string>
     <string name="assistant_speech_not_available">Speech recognition is not available on this device.</string>
     <string name="assistant_start_failed">Failed to start voice feature.</string>
     <string name="assistant_unrecognized">Could not understand. Please speak again.</string>
@@ -1154,7 +1154,7 @@
     <string name="telemetry_copied_to_clipboard">Diagnostic report copied to clipboard</string>
     <string name="morning_greeting_fmt">Good morning, Shinji! Wonderful morning. Battery is at %1$d percent. Have a great day!</string>
     <string name="chrome_auth_launch_failed">Could not launch browser</string>
-    <string name="braille_status_connected">Serena Braille Connected</string>
+    <string name="braille_status_connected">Kapamilya Serena Braille Connected</string>
     <string name="main_bg_location_granted">Background location (Allow all the time) is now enabled</string>
     <string name="main_permissions_updated_fmt">Permissions updated (%1$d/%2$d)</string>
     <string name="main_bg_location_dialog_title">📍 Background Location Permission</string>
@@ -1239,8 +1239,8 @@ Sharing this log with developer Shinji helps diagnose and fix the issue quickly.
     <string name="service_menu_support_call_fmt">Direct phone consultation with developer %1$s (%2$s)</string>
     <string name="service_menu_support_diag">Send diagnostics and log via email</string>
     <string name="service_menu_support_mail">Contact developer via email</string>
-    <string name="service_menu_support_guide">Serena audio user guide</string>
-    <string name="service_menu_support_about">App info (v1.0.0-alpha01)</string>
+    <string name="service_menu_support_guide">Kapamilya Serena audio user guide</string>
+    <string name="service_menu_support_about">Kapamilya Serena App Info (v2.8.0)</string>
     <string name="service_phrase_moving">Template: "On the move"</string>
     <string name="service_phrase_moving_text">I\'m currently on the move.</string>
     <string name="service_phrase_call_back">Template: "Will call back later"</string>
@@ -1276,12 +1276,12 @@ Sharing this log with developer Shinji helps diagnose and fix the issue quickly.
     <string name="service_menu_assistant_summary">Smart AI screen summary (on-device analysis)</string>
     <string name="service_menu_assistant_heartful">Heartwarming message &amp; greeting</string>
     <string name="service_menu_assistant_voice">Voice command input</string>
-    <string name="service_menu_assistant_ocr">Camera text recognition (OCR)</string>
-    <string name="service_menu_assistant_scenery">AI camera object &amp; warm scenery description</string>
+    <string name="service_menu_assistant_ocr">Mata ng Kapamilya Camera Text Recognition (OCR)</string>
+    <string name="service_menu_assistant_scenery">Mata ng Kapamilya AI Camera Object &amp; Warm Scenery Description</string>
     <string name="service_menu_assistant_status">Device status &amp; battery announcement</string>
     <string name="service_page_index_fmt">%1$d - %2$d of %3$d items</string>
     <string name="service_page_index_single_fmt">%1$d of %2$d items</string>
-    <string name="service_street_nav_preparing">Preparing street navigation</string>
+    <string name="service_street_nav_preparing">Preparing Bayanihan Gabay street navigation</string>
     <string name="service_power_menu">Power menu</string>
     <string name="service_hourly_chime_half_announcement_fmt">It is %2$d:30 %1$s.</string>
     <string name="main_hourly_chime_test_half_fmt">It is %2$d:30 %1$s. (Test)</string>
@@ -1377,12 +1377,12 @@ Sharing this log with developer Shinji helps diagnose and fix the issue quickly.
     <string name="chat_title">Kapamilya Kausap (AI Chat)</string>
     <string name="chat_btn_explain_screen">Explain Screen</string>
     <string name="chat_btn_close">Close</string>
-    <string name="chat_hint_input">Talk to Serena…</string>
+    <string name="chat_hint_input">Talk to Kapamilya Serena (Kapamilya Kausap)…</string>
     <string name="chat_btn_voice">Voice Input</string>
     <string name="chat_btn_send">Send</string>
-    <string name="chat_initial_greeting">Shinji! Feel free to talk to me anytime! Ask me anything or let me explain your screen! ✨</string>
-    <string name="chat_voice_prompt">Speak to Serena…</string>
-    <string name="chat_status_thinking">Serena is thinking…</string>
+    <string name="chat_initial_greeting">Maligayang pagdating, Shinji! I am your Kapamilya Serena (Kapamilya Kausap)! Talk to me anytime like family, or let me explain your screen! ✨</string>
+    <string name="chat_voice_prompt">Speak to Kapamilya Serena…</string>
+    <string name="chat_status_thinking">Kapamilya Serena is thinking…</string>
     <string name="chat_no_screen_context">Could not capture screen context.</string>
     <string name="chat_prompt_explain_screen_query">Please explain and summarize what is on the current screen!</string>
     <string name="chat_sender_user">Shinji</string>

@@ -170,7 +170,7 @@
     <string name="menu_spoken_header">Kapamilya Menu, %1$d items. 1e, %2$s</string>
     <string name="menu_item_accessible">Item %1$d, %2$s</string>
     <string name="menu_actions_spoken_header">Actiemenu geopend, %1$d items.</string>
-    <string name="menu_edit_spoken_header">Bewerkingsassistent-menu geopend, %1$d items.</string>
+    <string name="menu_edit_spoken_header">Kapamilya Edit geopend, %1$d items.</string>
     <string name="granularity_spoken_header">Leesbediening: %1$s</string>
     <string name="menu_long_click">Item lang indrukken</string>
     <string name="menu_uninstall_app">\"%1$s\" verwijderen</string>
@@ -192,11 +192,11 @@
     <string name="menu_item_voice_input">Tinig ng Serena Spraakinvoer</string>
     <string name="menu_item_voice_translation">Tinig ng Serena Spraakvertaling</string>
     <string name="menu_item_translation_lang">Doeltaal voor realtime vertaling (Huidig: %1$s)</string>
-    <string name="menu_item_image_explainer">AI Beelduitlegger (Gedetailleerde scènebeschrijving)</string>
+    <string name="menu_item_image_explainer">Mata ng Kapamilya AI Beelduitlegger (Gedetailleerde scènebeschrijving)</string>
     <string name="menu_item_sound_recognition">Omgevingsgeluid &amp; Gevarenwaarschuwing (Huidig: %1$s)</string>
     <string name="menu_item_eyes_camera">Mata ng Kapamilya (Live AI Vision-camera)</string>
     <string name="menu_item_sentinel_eyes">Mata ng Kapamilya Sentinel (Huidig: %1$s)</string>
-    <string name="menu_item_fashion_scanner">Mode- &amp; Kleurstemmingsscanner (Textuur en licht)</string>
+    <string name="menu_item_fashion_scanner">Mata ng Kapamilya Mode- &amp; Kleurstemmingsscanner</string>
     <string name="menu_item_screen_summary">AI Schermoverzicht (Korte samenvatting)</string>
     <string name="menu_item_notification_digest">Slim meldingenoverzicht (Samenvatting van ongelezen meldingen)</string>
     <string name="menu_item_surrounding_radar">3D Ruimtelijke auditieve omgevingsradar</string>
@@ -204,13 +204,13 @@
     <string name="menu_item_screen_curtain">Schermgordijn</string>
     <string name="menu_item_light_checker">Kleur- en omgevingslichtcontrole</string>
     <string name="menu_item_compass_audio">3D Ruimtelijk audiokompas</string>
-    <string name="menu_item_sonar_radar">3D Ruimtelijke obstakel- &amp; opstapjessonar</string>
-    <string name="menu_item_indoor_nav">Binnenshuis navigatie en kamerbegeleiding</string>
-    <string name="menu_item_street_nav">Straatnaam- en kruispuntnavigator</string>
+    <string name="menu_item_sonar_radar">Bayanihan Gabay 3D Ruimtelijke obstakel- &amp; opstapjessonar</string>
+    <string name="menu_item_indoor_nav">Bayanihan Gabay Binnenshuis navigatie en kamerbegeleiding</string>
+    <string name="menu_item_street_nav">Bayanihan Gabay Straatnaam- en kruispuntnavigator</string>
     <string name="menu_item_walk_nav">Bayanihan Gabay (Wandelnavigatie en locatiezoeker)</string>
-    <string name="menu_item_food_scanner">Voedsel- en houdbaarheidsdatumscanner</string>
-    <string name="menu_item_transit_nav">Voetgangersverkeerslichten en geleidelijnen</string>
-    <string name="menu_item_barcode_scanner">Barcode-, kassabon- en documentlezer</string>
+    <string name="menu_item_food_scanner">Mata ng Kapamilya Voedsel- en houdbaarheidsdatumscanner</string>
+    <string name="menu_item_transit_nav">Bayanihan Gabay Voetgangersverkeerslichten en geleidelijnen</string>
+    <string name="menu_item_barcode_scanner">Mata ng Kapamilya Barcode-, kassabon- en documentlezer</string>
     <string name="menu_item_kanji_detail">Gedetailleerde tekenontleding</string>
     <string name="menu_item_speech_rate">Spraaksnelheid schakelen</string>
     <string name="menu_item_page_next">Volgende pagina</string>
@@ -612,10 +612,10 @@
 
     <!-- Navigatie &amp; Locaties Menu -->
     <string name="places_destination_cleared">Bestemmingsbegeleiding beëindigd</string>
-    <string name="places_menu_opened_fmt">%1$s. Wandelnavigatie- en nabijgelegen locatiesmenu geopend. Totaal %2$d items. 1e: %3$s</string>
+    <string name="places_menu_opened_fmt">%1$s. Bayanihan Gabay-menu geopend. %2$d items. 1e: %3$s</string>
     <string name="places_address_fmt">Het adres van %1$s is \"%2$s\". Ongeveer %3$d meter van huidige locatie.</string>
     <string name="places_detail_menu_opened_fmt">Detailmenu geopend voor \"%1$s\". Totaal %2$d items. 1e: %3$s</string>
-    <string name="places_menu_start_nav_fmt">Wandelnavigatie hierheen starten (ongeveer %1$dm)</string>
+    <string name="places_menu_start_nav_fmt">Start Bayanihan Gabay wandelnavigatie hierheen (ca. %1$dm)</string>
     <string name="places_menu_call">Locatie bellen</string>
     <string name="places_menu_web">Website &amp; info openen</string>
     <string name="places_menu_address">Volledig adres bevestigen</string>
@@ -624,13 +624,13 @@
     <string name="tts_rate_changed_fmt">Spraaksnelheid gewijzigd naar %1$.1fx</string>
     <string name="support_call_dev_fmt">Telefoonkiezer openen voor ontwikkelaar %1$s (%2$s)</string>
     <string name="support_email_dev_fmt">E-mailapp openen voor ontwikkelaar %1$s</string>
-    <string name="support_menu_opened">Serena Help- en directe ontwikkelaarsondersteuningsmenu geopend</string>
-    <string name="support_basic_guide">Basisgids: Veeg omhoog/omlaag voor leesgranulariteit, veeg links/rechts om focus te verplaatsen, 3 vingers driemaal tikken voor telefoonstatus, 2 vingers dubbeltikken voor Serena-menu.</string>
-    <string name="support_version_info_fmt">Serena Schermlezer versie %1$s, ontwikkelaar %2$s, contact %3$s</string>
+    <string name="support_menu_opened">Kapamilya Serena Help- en ondersteuningsmenu geopend</string>
+    <string name="support_basic_guide">Basisgids: Veeg omhoog/omlaag voor leesniveau, links/rechts voor focus, 2-vinger dubbeltik voor Kapamilya Menu.</string>
+    <string name="support_version_info_fmt">Kapamilya Serena versie %1$s, ontwikkelaar %2$s, contact %3$s</string>
     <string name="support_contact_fmt">Help: Telefoon %1$s, E-mail %2$s</string>
 
     <!-- Bewerkingshulp &amp; Continu Lezen -->
-    <string name="edit_menu_opened">Bewerkingshulpmenu geopend</string>
+    <string name="edit_menu_opened">Kapamilya Edit geopend</string>
     <string name="edit_select_all_copied">Alles geselecteerd en gekopieerd</string>
     <string name="edit_pasted">Geplakt</string>
     <string name="edit_cleared_all">Alle tekst gewist</string>
@@ -645,9 +645,9 @@
     <string name="compass_started_fmt">%1$s. 3D ruimtelijk audiokompas gestart. Richt de telefoon op het ware noorden om een heldere toon tussen beide oren te horen. Tik nogmaals op het menu om te stoppen.</string>
     <string name="compass_stopped">3D ruimtelijk audiokompas gestopt.</string>
     <string name="sonar_unavailable">Obstakelsonar niet beschikbaar</string>
-    <string name="sonar_started">3D ruimtelijke obstakelsonar gestart. Stereogeluid en trillingen geven de afstand aan tot muren of treden. Tik nogmaals op het menu of zeg sonar stoppen om af te sluiten.</string>
-    <string name="sonar_stopped">3D ruimtelijke obstakelsonar gestopt.</string>
-    <string name="settings_launching">Serena-instellingen openen</string>
+    <string name="sonar_started">Bayanihan Gabay 3D obstakelsonar gestart.</string>
+    <string name="sonar_stopped">Bayanihan Gabay 3D obstakelsonar gestopt.</string>
+    <string name="settings_launching">Kapamilya Serena-instellingen openen</string>
 
     <!-- Oproepen, Klok &amp; Assistent -->
     <string name="call_incoming_fmt">[Inkomende oproep] %1$s</string>
@@ -660,7 +660,7 @@
     <string name="chime_sound_changed_fmt">Uursignaalgeluid gewijzigd naar %1$s</string>
     <string name="camera_live_launch_failed">Kan live commentaarcamera niet starten.</string>
     <string name="clipboard_latest_fmt">Meest recente klembordgeschiedenis: %1$s</string>
-    <string name="assistant_menu_opened">Serena Assistent-menu geopend</string>
+    <string name="assistant_menu_opened">Kapamilya Kausap-menu geopend</string>
 
     <!-- Phase 1: Location, Spatial Radar & Navigation Suite -->
     <string name="dir_slight_right">Iets schuin rechtsvoor</string>
@@ -756,7 +756,7 @@
     <string name="valhalla_not_found_fmt">Locatie \'%1$s\' niet gevonden. Probeer een andere naam.</string>
     <string name="valhalla_error_route">Fout opgetreden bij het ophalen van de route.</string>
     <string name="valhalla_calculating_fmt">Wandelroute naar %1$s berekenen...</string>
-    <string name="valhalla_stopped">Wandelnavigatie beëindigd.</string>
+    <string name="valhalla_stopped">Bayanihan Gabay wandelnavigatie beëindigd.</string>
     <string name="valhalla_empty_data">Routebegeleidingsgegevens waren leeg.</string>
     <string name="valhalla_route_found_fmt">Wandelroute naar %1$s gevonden. Totale afstand ongeveer %2$s, ongeveer %3$d minuten lopen. Navigatie starten.</string>
     <string name="valhalla_no_route">Geen wandelroute gevonden.</string>
@@ -915,23 +915,23 @@
     <string name="ai_greet_morning">Goedemorgen Shinji! Laten we er een energieke dag van maken! 😊✨</string>
     <string name="ai_greet_night">Goed gewerkt vandaag Shinji! Rust lekker uit en slaap zacht. Goedenacht! 🌙</string>
     <string name="ai_greet_thanks">Graag gedaan! Heel fijn om je te helpen Shinji! Walang anuman! 🥰</string>
-    <string name="ai_greet_love">Mahal na mahal kita, Shinji! Serena staat altijd aan jouw zijde! 💖✨</string>
-    <string name="ai_about_model">Serena\'s AI wordt aangedreven door Google\'s on-device modellen: Gemma 4 en Gemini Nano! Volledig offline, razendsnel en 100% privacybescherming! 🚀✨</string>
+    <string name="ai_greet_love">Mahal na mahal kita, Shinji! Kapamilya Serena staat als familie altijd aan jouw zijde! 💖✨</string>
+    <string name="ai_about_model">De AI van Kapamilya Serena (Kapamilya Kausap) wordt aangedreven door Google Gemma 4 en Gemini Nano op je apparaat! 🚀✨</string>
     <string name="gemma4_status_ready">Gemma 4 on-device model gereed</string>
     <string name="gemma4_analyzing">Gemma 4 analyseert scherm…</string>
     <string name="gemma4_scene_analyzing">Gemma 4 analyseert visuele scène…</string>
-    <string name="ai_about_author">Serena is ontwikkeld door Shinji! Met toewijding gebouwd voor toonaangevende toegankelijkheid! 🚀✨</string>
-    <string name="ai_default_response_fmt">"%1$s" begrepen! Serena met Gemma 4 en Gemini Nano ondersteunt Shinji altijd op het apparaat!</string>
+    <string name="ai_about_author">Kapamilya Serena is ontwikkeld door Shinji Sakiyama onder de vlag van Bayanihan, Magna Carta en Kapamilya (CHR)! 🚀✨</string>
+    <string name="ai_default_response_fmt">"%1$s" begrepen! Kapamilya Serena met Gemma 4 en Gemini Nano staat altijd als familie voor je klaar!</string>
     <string name="ai_notif_auth_fmt">Verificatiecode van %1$s: De code is %2$s.</string>
     <string name="ai_notif_call_fmt">Inkomende oproep via %1$s van %2$s.</string>
     <string name="ai_notif_promo_fmt">Promotiemelding van %1$s.</string>
     <string name="ai_notif_dm_fmt">%1$s, van %2$s: %3$s</string>
     <string name="ai_obstacle_approaching_fmt">Let op: %1$s nadert voor u. Let op uw stappen.</string>
     <string name="ai_obstacle_ahead_fmt">%1$s voor u.</string>
-    <string name="assistant_prompt_ai">Serena AI gereed. Waar kan ik mee helpen?</string>
+    <string name="assistant_prompt_ai">Kapamilya Kausap gereed. Waar kan ik je als familie mee helpen?</string>
     <string name="assistant_prompt_voice_input">Spraakinvoer gereed. Spreek nu!</string>
     <string name="assistant_prompt_voice_translation_fmt">Spraakvertaling gereed. Vertaalt naar %1$s of de gekozen taal.</string>
-    <string name="assistant_mic_permission_required">Microfoontoestemming vereist. Instellingen worden geopend.</string>
+    <string name="assistant_mic_permission_required">Microfoontoestemming vereist. Kapamilya Serena-instellingen worden geopend.</string>
     <string name="assistant_speech_not_available">Spraakherkenning is niet beschikbaar op dit apparaat.</string>
     <string name="assistant_start_failed">Kon spraakfunctie niet starten.</string>
     <string name="assistant_unrecognized">Niet verstaan. Spreek opnieuw.</string>
@@ -1154,7 +1154,7 @@
     <string name="telemetry_copied_to_clipboard">Diagnostisch rapport gekopieerd naar klembord</string>
     <string name="morning_greeting_fmt">Goedemorgen, Shinji! Prachtige ochtend. De batterij is %1$d procent. Fijne dag!</string>
     <string name="chrome_auth_launch_failed">Kan browser niet starten</string>
-    <string name="braille_status_connected">Serena Braille Verbonden</string>
+    <string name="braille_status_connected">Kapamilya Serena Braille verbonden</string>
     <string name="main_bg_location_granted">Locatie op de achtergrond (Altijd toestaan) is nu ingeschakeld</string>
     <string name="main_permissions_updated_fmt">Machtigingen bijgewerkt (%1$d/%2$d)</string>
     <string name="main_bg_location_dialog_title">📍 Machtiging voor locatie op de achtergrond</string>
@@ -1239,8 +1239,8 @@ Het delen van dit logboek met ontwikkelaar Shinji helpt het probleem snel op te 
     <string name="service_menu_support_call_fmt">Direct telefonisch overleg met ontwikkelaar %1$s (%2$s)</string>
     <string name="service_menu_support_diag">Diagnostiek en logboek verzenden via e-mail</string>
     <string name="service_menu_support_mail">Contact opnemen met ontwikkelaar via e-mail</string>
-    <string name="service_menu_support_guide">Serena gesproken gebruikershandleiding</string>
-    <string name="service_menu_support_about">App-informatie (v1.0.0-alpha01)</string>
+    <string name="service_menu_support_guide">Kapamilya Serena gesproken gebruikersgids</string>
+    <string name="service_menu_support_about">Kapamilya Serena app-info (v2.8.0)</string>
     <string name="service_phrase_moving">Sjabloon: "Onderweg"</string>
     <string name="service_phrase_moving_text">Ik ben momenteel onderweg.</string>
     <string name="service_phrase_call_back">Sjabloon: "Bel later terug"</string>
@@ -1276,12 +1276,12 @@ Het delen van dit logboek met ontwikkelaar Shinji helpt het probleem snel op te 
     <string name="service_menu_assistant_summary">Slim AI-schermoverzicht (op apparaat)</string>
     <string name="service_menu_assistant_heartful">Hartverwarmend bericht &amp; begroeting</string>
     <string name="service_menu_assistant_voice">Spraakopdrachtinvoer</string>
-    <string name="service_menu_assistant_ocr">Cameratekstherkenning (OCR)</string>
-    <string name="service_menu_assistant_scenery">AI-camera object- &amp; warme scèneherkenning</string>
+    <string name="service_menu_assistant_ocr">Mata ng Kapamilya Cameratekstherkenning (OCR)</string>
+    <string name="service_menu_assistant_scenery">Mata ng Kapamilya AI-camera object- en scènebeschrijving</string>
     <string name="service_menu_assistant_status">Apparaatstatus &amp; batterijaankondiging</string>
     <string name="service_page_index_fmt">%1$d - %2$d van %3$d items</string>
     <string name="service_page_index_single_fmt">%1$d van %2$d items</string>
-    <string name="service_street_nav_preparing">Straatnavigatie voorbereiden</string>
+    <string name="service_street_nav_preparing">Bayanihan Gabay straatnavigatie voorbereiden</string>
     <string name="service_power_menu">Aan/uit-menu</string>
     <string name="service_hourly_chime_half_announcement_fmt">Het is %2$d uur dertig %1$s.</string>
     <string name="main_hourly_chime_test_half_fmt">Het is %2$d uur dertig %1$s. (Testweergave)</string>
@@ -1377,12 +1377,12 @@ Het delen van dit logboek met ontwikkelaar Shinji helpt het probleem snel op te 
     <string name="chat_title">Kapamilya Kausap (AI Chat)</string>
     <string name="chat_btn_explain_screen">Scherm uitleggen</string>
     <string name="chat_btn_close">Sluiten</string>
-    <string name="chat_hint_input">Praat met Serena…</string>
+    <string name="chat_hint_input">Praat met Kapamilya Serena (Kapamilya Kausap)…</string>
     <string name="chat_btn_voice">Spraakinvoer</string>
     <string name="chat_btn_send">Verzenden</string>
-    <string name="chat_initial_greeting">Shinji! Praat gerust met me! Vraag me alles of laat me je scherm uitleggen! ✨</string>
-    <string name="chat_voice_prompt">Spreek met Serena…</string>
-    <string name="chat_status_thinking">Serena denkt na…</string>
+    <string name="chat_initial_greeting">Maligayang pagdating, Shinji! Ik ben je familie Kapamilya Serena (Kapamilya Kausap)! Vraag me alles of laat me je scherm uitleggen! ✨</string>
+    <string name="chat_voice_prompt">Spreek tegen Kapamilya Serena…</string>
+    <string name="chat_status_thinking">Kapamilya Serena denkt na…</string>
     <string name="chat_no_screen_context">Kon schermcontext niet vastleggen.</string>
     <string name="chat_prompt_explain_screen_query">Leg alsjeblieft uit en vat samen wat er op het huidige scherm staat!</string>
     <string name="chat_sender_user">Shinji</string>

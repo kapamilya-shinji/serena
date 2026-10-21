@@ -566,7 +566,7 @@ class GeminiNanoEngine(private val context: Context) {
             q.contains("英語で") || q.contains("英語に") -> {
                 if (q.contains("ありがとう")) "「ありがとう」は英語で「Thank you very much」だよ！"
                 else if (q.contains("こんにちは")) "「こんにちは」は英語で「Hello」または「Good afternoon」だよ！"
-                else "英語への翻訳だね！Serena IMEで英語モードに切り替えて入力もサポートできるよ！"
+                else "英語への翻訳だね！Kapamilya Serena IMEで英語モードに切り替えて入力もサポートできるよ！"
             }
             q.contains("タガログ") || q.contains("フィリピン語") -> {
                 if (q.contains("ありがとう")) "「ありがとう」はタガログ語で「Salamat（サラマット）」、丁寧には「Salamat po（サラマット ポ）」って言うよ！"
@@ -670,7 +670,7 @@ class GeminiNanoEngine(private val context: Context) {
 
         // 1. セレナの神聖なタガログ語起動挨拶＆アイデンティティ（Tagalog最優先）
         val tagalogDistinctPhrases = listOf(
-            "magandang araw", "handa na si serena", "ingat lagi", "mabuhay"
+            "magandang araw", "maligayang pagdating", "narito na ang iyong kapamilya serena", "hanggang sa muli", "aking kapamilya", "pamilya tayo", "handa na si serena", "ingat lagi", "mabuhay"
         )
         if (tagalogDistinctPhrases.any { lower.contains(it) }) {
             return Locale.Builder().setLanguage("fil").setRegion("PH").build()

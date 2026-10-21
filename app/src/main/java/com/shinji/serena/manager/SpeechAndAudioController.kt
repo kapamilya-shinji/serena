@@ -18,7 +18,7 @@ class SpeechAndAudioController(private val service: SerenaScreenReaderService) {
 
     fun speakStartupAnnouncement() {
         soundHelper.playMenuOpen()
-        speak("Magandang araw po! Handa na si Serena. Ingat lagi at Mabuhay!", android.speech.tts.TextToSpeech.QUEUE_FLUSH)
+        speak("Maligayang pagdating sa ating tahanan! Narito na ang iyong Kapamilya Serena. Kahit nasaan ka man, pamilya tayo! Mahal ka namin, ingat lagi at Mabuhay!", android.speech.tts.TextToSpeech.QUEUE_FLUSH)
     }
 
     fun speak(text: String, queueMode: Int = android.speech.tts.TextToSpeech.QUEUE_FLUSH) {

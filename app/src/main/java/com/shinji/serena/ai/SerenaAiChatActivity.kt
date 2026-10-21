@@ -299,7 +299,7 @@ class SerenaAiChatActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
 
         // 直近のマルチターン会話履歴（最大6往復）を含めて Gemini Nano / Gemma 4 で文脈対話
         val recentHistory = messages.dropLast(1).takeLast(6).joinToString("\n") { msg ->
-            if (msg.isUser) "Shinji: ${msg.text}" else "Serena: ${msg.text}"
+            if (msg.isUser) "Shinji: ${msg.text}" else "Kapamilya Serena: ${msg.text}"
         }
         val historySection = if (recentHistory.isNotBlank()) {
             "\n【これまでの会話履歴】\n$recentHistory\n"

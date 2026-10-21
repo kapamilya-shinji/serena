@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="mail_app_name">Kapamilya Serena Mail</string>
-    <string name="mail_list_title">Inbox</string>
+    <string name="mail_list_title">🌸 Kapamilya Serena Mail Inbox</string>
     <string name="mail_detail_title">Detalye ng Mensahe</string>
     <string name="mail_compose_title">Sumulat ng Email</string>
     <string name="mail_settings_title">Mga Setting ng Account</string>

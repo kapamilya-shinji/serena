@@ -170,7 +170,7 @@
     <string name="menu_spoken_header">Kapamilya Menu、全%1$d項目。1番目、%2$s</string>
     <string name="menu_item_accessible">%1$d番目、%2$s</string>
     <string name="menu_actions_spoken_header">アクションメニューを開きました。全%1$d項目。</string>
-    <string name="menu_edit_spoken_header">編集アシストメニューを開きました。全%1$d項目。</string>
+    <string name="menu_edit_spoken_header">Kapamilya Edit（編集アシストメニュー）を開きました。全%1$d項目。</string>
     <string name="granularity_spoken_header">読み上げコントロール: %1$s</string>
     <string name="menu_long_click">要素を長押し (ロングタップ)</string>
     <string name="menu_uninstall_app">「%1$s」をアンインストール</string>
@@ -192,11 +192,11 @@
     <string name="menu_item_voice_input">Tinig ng Serena 音声入力 (入力欄へ直接音声入力)</string>
     <string name="menu_item_voice_translation">Tinig ng Serena 音声翻訳 (指定言語へ翻訳して入力/読み上げ)</string>
     <string name="menu_item_translation_lang">リアルタイム翻訳のデフォルト言語 (現在: %1$s)</string>
-    <string name="menu_item_image_explainer">画像・写真 AIディープエクスプレイヤー (詳細な情景解説)</string>
+    <string name="menu_item_image_explainer">Mata ng Kapamilya 画像・写真 AIディープエクスプレイヤー (詳細な情景解説)</string>
     <string name="menu_item_sound_recognition">環境音・危険音・呼びかけ検知 (現在: %1$s)</string>
     <string name="menu_item_eyes_camera">Mata ng Kapamilya (リアルタイムAI視覚＆実況カメラ)</string>
     <string name="menu_item_sentinel_eyes">Mata ng Kapamilya 常駐見守りアイズ (現在: %1$s)</string>
-    <string name="menu_item_fashion_scanner">ファッション＆衣服カラー情景スキャナー (温度・質感・印象の実況)</string>
+    <string name="menu_item_fashion_scanner">Mata ng Kapamilya ファッション＆衣服カラー情景スキャナー (温度・質感・印象の実況)</string>
     <string name="menu_item_screen_summary">AI画面要約 (クイックブリーフィング)</string>
     <string name="menu_item_notification_digest">スマート通知ダイジェスト (未読・重要通知の要約)</string>
     <string name="menu_item_surrounding_radar">3D空間オーディオ・周辺マップ＆紛失防止レーダー</string>
@@ -204,13 +204,13 @@
     <string name="menu_item_screen_curtain">画面カーテン</string>
     <string name="menu_item_light_checker">カラー・照明・お日様チェッカー (部屋の明るさ・太陽・色の判定)</string>
     <string name="menu_item_compass_audio">3D空間オーディオ・コンパス案内 (左右立体音響 &amp; 方角アナウンス)</string>
-    <string name="menu_item_sonar_radar">3D空間オーディオ・障害物＆段差検知ソナー (ステレオ立体音響)</string>
-    <string name="menu_item_indoor_nav">インドア空間ナビ ＆ 屋内リアルタイム実況 (正面・左右・足元案内)</string>
-    <string name="menu_item_street_nav">ストリート名＆交差点・空間ナビ (現在の通り・前方交差点アラート)</string>
+    <string name="menu_item_sonar_radar">Bayanihan Gabay 3D空間ソナー (障害物＆段差検知・ステレオ立体音響)</string>
+    <string name="menu_item_indoor_nav">Bayanihan Gabay インドア空間ナビ ＆ 屋内リアルタイム実況 (正面・左右・足元案内)</string>
+    <string name="menu_item_street_nav">Bayanihan Gabay ストリート名＆交差点・空間ナビ (現在の通り・前方交差点アラート)</string>
     <string name="menu_item_walk_nav">Bayanihan Gabay (徒歩ナビ・現在地と目的地案内)</string>
-    <string name="menu_item_food_scanner">食品＆賞味期限スキャナー (缶詰・調味料・飲料・日付の自動判別)</string>
-    <string name="menu_item_transit_nav">歩行・信号＆点字ブロックナビ (青信号/赤信号・誘導ブロック案内)</string>
-    <string name="menu_item_barcode_scanner">バーコード＆書類・レシート読み取り (合計金額・期日・商品コード)</string>
+    <string name="menu_item_food_scanner">Mata ng Kapamilya 食品＆賞味期限スキャナー (缶詰・調味料・飲料・日付の自動判別)</string>
+    <string name="menu_item_transit_nav">Bayanihan Gabay 歩行・信号＆点字ブロックナビ (青信号/赤信号・誘導ブロック案内)</string>
+    <string name="menu_item_barcode_scanner">Mata ng Kapamilya バーコード＆書類・レシート読み取り (合計金額・期日・商品コード)</string>
     <string name="menu_item_kanji_detail">漢字詳細読み上げ (現在の文字を「信じるの信」等で解説)</string>
     <string name="menu_item_speech_rate">読み上げ速度の変更 (トグル切り替え)</string>
     <string name="menu_item_page_next">次のページへ移動 (本めくり)</string>
@@ -612,10 +612,10 @@
 
     <!-- ナビ・施設メニュー -->
     <string name="places_destination_cleared">目的地の案内を終了しました</string>
-    <string name="places_menu_opened_fmt">%1$s。徒歩ナビ・周辺施設メニューを開きました。全%2$d項目。1番目、%3$s</string>
+    <string name="places_menu_opened_fmt">%1$s。Bayanihan Gabay（徒歩ナビ・周辺施設メニュー）を開きました。全%2$d項目。1番目、%3$s</string>
     <string name="places_address_fmt">%1$sの住所は「%2$s」です。現在地から約%3$dメートルです。</string>
     <string name="places_detail_menu_opened_fmt">「%1$s」の詳細メニューを開きました。全%2$d項目。1番目、%3$s</string>
-    <string name="places_menu_start_nav_fmt">ここへ徒歩ナビを開始（約%1$dm）</string>
+    <string name="places_menu_start_nav_fmt">Bayanihan Gabay でここへ徒歩ナビを開始（約%1$dm）</string>
     <string name="places_menu_call">電話をかける</string>
     <string name="places_menu_web">ホームページ・施設情報を開く</string>
     <string name="places_menu_address">詳しい住所の確認</string>
@@ -624,13 +624,13 @@
     <string name="tts_rate_changed_fmt">読み上げ速度を %1$.1f 倍に変更しました</string>
     <string name="support_call_dev_fmt">開発者 %1$s (%2$s) への電話発信画面を起動します</string>
     <string name="support_email_dev_fmt">開発者 %1$s へのメールアプリを起動します</string>
-    <string name="support_menu_opened">serena ヘルプと開発者直通サポートメニューを開きました</string>
-    <string name="support_basic_guide">使い方の基本: 上下スワイプで読み上げ単位の変更、左右スワイプで項目の移動、2本指3回タップでスマホ状態の確認、2本指ダブルタップでserenaメニューを開きます。</string>
-    <string name="support_version_info_fmt">serena スクリーンリーダー バージョン %1$s、開発者 %2$s、お問い合わせ %3$s</string>
+    <string name="support_menu_opened">Kapamilya Serena ヘルプと開発者直通サポートメニューを開きました</string>
+    <string name="support_basic_guide">使い方の基本: 上下スワイプで読み上げ単位の変更、左右スワイプで項目の移動、2本指3回タップでスマホ状態の確認、2本指ダブルタップで Kapamilya Menu を開きます。</string>
+    <string name="support_version_info_fmt">Kapamilya Serena バージョン %1$s、開発者 %2$s、お問い合わせ %3$s</string>
     <string name="support_contact_fmt">ヘルプ: 電話 %1$s、メール %2$s</string>
 
     <!-- 編集アシスト＆連続読み上げ -->
-    <string name="edit_menu_opened">編集アシストメニューを開きました</string>
+    <string name="edit_menu_opened">Kapamilya Edit（編集アシストメニュー）を開きました</string>
     <string name="edit_select_all_copied">全選択してコピーしました</string>
     <string name="edit_pasted">貼り付けました</string>
     <string name="edit_cleared_all">テキストを全消去しました</string>
@@ -645,9 +645,9 @@
     <string name="compass_started_fmt">%1$s。3D空間オーディオコンパスを開始しました。スマホを真北に向けると両耳の中央で澄んだ音が鳴ります。終了するにはもう一度メニューからタップしてください。</string>
     <string name="compass_stopped">3D空間オーディオコンパスを停止しました。</string>
     <string name="sonar_unavailable">障害物ソナー機能が利用できません</string>
-    <string name="sonar_started">3D空間障害物ソナーを開始しました。前方の壁や段差に近づくとステレオ立体音響と振動で距離を案内します。終了するにはもう一度メニューからタップするか、音声でソナー停止と言ってください。</string>
-    <string name="sonar_stopped">3D空間障害物ソナーを停止しました。</string>
-    <string name="settings_launching">serena の設定画面を開きます</string>
+    <string name="sonar_started">Bayanihan Gabay 3D空間障害物ソナーを開始しました。前方の壁や段差に近づくとステレオ立体音響と振動で距離を案内します。終了するにはもう一度メニューからタップするか、音声でソナー停止と言ってください。</string>
+    <string name="sonar_stopped">Bayanihan Gabay 3D空間障害物ソナーを停止しました。</string>
+    <string name="settings_launching">Kapamilya Serena の設定画面を開きます</string>
 
     <!-- 通話・着信・時報・アシスタント -->
     <string name="call_incoming_fmt">【着信】%1$s</string>
@@ -660,7 +660,7 @@
     <string name="chime_sound_changed_fmt">時報チャイム音を %1$s に変更しました</string>
     <string name="camera_live_launch_failed">リアルタイム実況カメラの起動に失敗しました。</string>
     <string name="clipboard_latest_fmt">最新のクリップボード履歴: %1$s</string>
-    <string name="assistant_menu_opened">serena アシスタントメニューを開きました</string>
+    <string name="assistant_menu_opened">Kapamilya Kausap（アシスタントメニュー）を開きました</string>
 
     <!-- Phase 1: Location, Spatial Radar & Navigation Suite -->
     <string name="dir_slight_right">少し右斜め前</string>
@@ -756,7 +756,7 @@
     <string name="valhalla_not_found_fmt">「%1$s」の場所が見つかりませんでした。別の名前でお試しください。</string>
     <string name="valhalla_error_route">ルートの取得中にエラーが発生しました。</string>
     <string name="valhalla_calculating_fmt">%1$s への徒歩ルートを計算しています...</string>
-    <string name="valhalla_stopped">徒歩ナビゲーションを終了しました。</string>
+    <string name="valhalla_stopped">Bayanihan Gabay 徒歩ナビゲーションを終了しました。</string>
     <string name="valhalla_empty_data">ルート案内データが空でした。</string>
     <string name="valhalla_route_found_fmt">%1$s への最新Valhalla歩行者ルートが見つかりました。総距離およそ %2$s、徒歩 約%3$d分です。ナビゲーションを開始します。</string>
     <string name="valhalla_no_route">歩行者ルートが見つかりませんでした。</string>
@@ -915,23 +915,23 @@
     <string name="ai_greet_morning">Shinji、おはよう！今日も一日元気いっぱいにいこうね！😊✨</string>
     <string name="ai_greet_night">Shinji、今日もお疲れ様！ゆっくり休んで良い夢を見てね。おやすみ！🌙</string>
     <string name="ai_greet_thanks">どういたしまして！Shinjiのお役に立ててすっごく嬉しいよ！Walang anuman!🥰</string>
-    <string name="ai_greet_love">Mahal na mahal kita, Shinji！セレナはずーっとShinjiの味方だよ！💖✨</string>
-    <string name="ai_about_model">セレナのベースAIは、Google最新のモバイル最高峰オンデバイス基盤モデル「Gemma 4」と「Gemini Nano」のハイブリッド構成だよ！APIキー不要・完全オフライン・超高速・プライバシー完全保護で動作してるよ！✨</string>
+    <string name="ai_greet_love">Mahal na mahal kita, Shinji！Kapamilya Serena は本当の家族（Kapamilya）として、ずーっとShinjiの味方だよ！💖✨</string>
+    <string name="ai_about_model">Kapamilya Serena（Kapamilya Kausap）のベースAIは、Google最新のモバイル最高峰オンデバイス基盤モデル「Gemma 4」と「Gemini Nano」のハイブリッド構成だよ！APIキー不要・完全オフライン・超高速・プライバシー完全保護で動作してるよ！✨</string>
     <string name="gemma4_status_ready">Gemma 4 オンデバイス基盤モデル準備完了</string>
     <string name="gemma4_analyzing">Gemma 4 が画面を解析中…</string>
     <string name="gemma4_scene_analyzing">Gemma 4 が視覚情景を解析中…</string>
-    <string name="ai_about_author">セレナの開発者はShinjiだよ！世界最高峰のアクセシビリティを追求して創られてるんだ！🚀✨</string>
-    <string name="ai_default_response_fmt">「%1$s」だね！セレナはGemma 4とGemini NanoのオンデバイスAIで常にShinjiをサポートするよ！</string>
+    <string name="ai_about_author">Kapamilya Serena の開発者はShinji（崎山慎二）だよ！CHR（フィリピン人権委員会）の旗の下に、Bayanihan・Magna Carta・Kapamilya の三大精神と日本の誠の心で創られてるんだ！🚀✨</string>
+    <string name="ai_default_response_fmt">「%1$s」だね！Kapamilya Serena は Gemma 4 と Gemini Nano のオンデバイスAIで、家族（Kapamilya）として常にShinjiをサポートするよ！</string>
     <string name="ai_notif_auth_fmt">%1$sから認証コードです。コードは、%2$s、です。</string>
     <string name="ai_notif_call_fmt">%1$sで%2$sから着信です。</string>
     <string name="ai_notif_promo_fmt">%1$sのプロモーション通知です。</string>
     <string name="ai_notif_dm_fmt">%1$s、%2$sから: %3$s</string>
     <string name="ai_obstacle_approaching_fmt">注意: 正面に%1$sが接近しています。足元とお進みの方向にご注意ください。</string>
     <string name="ai_obstacle_ahead_fmt">正面に%1$sがあります。</string>
-    <string name="assistant_prompt_ai">セレナAIです。どうぞ！</string>
+    <string name="assistant_prompt_ai">Kapamilya Kausap（Kapamilya Serena AI）です。どうぞ！</string>
     <string name="assistant_prompt_voice_input">音声入力です。どうぞ！</string>
     <string name="assistant_prompt_voice_translation_fmt">音声翻訳です。%1$sまたは指定の言語へ翻訳します。どうぞ！</string>
-    <string name="assistant_mic_permission_required">マイクの録音権限が必要です。セレナの設定画面を開きますので、許可してください。</string>
+    <string name="assistant_mic_permission_required">マイクの録音権限が必要です。Kapamilya Serena の設定画面を開きますので、許可してください。</string>
     <string name="assistant_speech_not_available">お使いの端末は音声認識に対応していません。</string>
     <string name="assistant_start_failed">音声機能の起動に失敗しました。</string>
     <string name="assistant_unrecognized">聞き取れませんでした。もう一度お話しください。</string>
@@ -1154,7 +1154,7 @@
     <string name="telemetry_copied_to_clipboard">診断レポートをクリップボードにコピーしました</string>
     <string name="morning_greeting_fmt">おはよう、Shinji！素敵な朝だね。バッテリー残量は%1$dパーセント。良い1日を！</string>
     <string name="chrome_auth_launch_failed">ブラウザを起動できませんでした</string>
-    <string name="braille_status_connected">Serena 点字接続中</string>
+    <string name="braille_status_connected">Kapamilya Serena 点字接続中</string>
     <string name="main_bg_location_granted">バックグラウンド位置情報（常に許可）が有効になりました</string>
     <string name="main_permissions_updated_fmt">権限を更新しました (%1$d/%2$d)</string>
     <string name="main_bg_location_dialog_title">📍 バックグラウンド位置情報の許可</string>
@@ -1239,8 +1239,8 @@
     <string name="service_menu_support_call_fmt">開発者(%1$s)へ電話で直通相談 (%2$s)</string>
     <string name="service_menu_support_diag">動作診断・ログ添付でメール送信</string>
     <string name="service_menu_support_mail">開発者へメールでお問い合わせ</string>
-    <string name="service_menu_support_guide">serena の使い方音声ガイド</string>
-    <string name="service_menu_support_about">アプリ情報 (v1.0.0-alpha01)</string>
+    <string name="service_menu_support_guide">Kapamilya Serena の使い方音声ガイド</string>
+    <string name="service_menu_support_about">Kapamilya Serena アプリ情報 (v2.8.0)</string>
     <string name="service_phrase_moving">定型文:「今移動中です」</string>
     <string name="service_phrase_moving_text">今移動中です。</string>
     <string name="service_phrase_call_back">定型文:「後でかけ直します」</string>
@@ -1276,12 +1276,12 @@
     <string name="service_menu_assistant_summary">画面のスマートAI要約 (オンデバイス解析)</string>
     <string name="service_menu_assistant_heartful">あたたかいハートフルメッセージ ＆ 挨拶</string>
     <string name="service_menu_assistant_voice">音声コマンド入力</string>
-    <string name="service_menu_assistant_ocr">カメラ文字読み取り (OCR)</string>
-    <string name="service_menu_assistant_scenery">AIカメラ物体・あたたか情景認識</string>
+    <string name="service_menu_assistant_ocr">Mata ng Kapamilya カメラ文字読み取り (OCR)</string>
+    <string name="service_menu_assistant_scenery">Mata ng Kapamilya AIカメラ物体・あたたか情景認識</string>
     <string name="service_menu_assistant_status">端末ステータス・電池アナウンス</string>
     <string name="service_page_index_fmt">%1$d〜%2$d / 全%3$d項目</string>
     <string name="service_page_index_single_fmt">%1$d / 全%2$d項目</string>
-    <string name="service_street_nav_preparing">ストリートナビゲーションを準備中です</string>
+    <string name="service_street_nav_preparing">Bayanihan Gabay ストリートナビゲーションを準備中です</string>
     <string name="service_power_menu">電源メニュー</string>
     <string name="service_hourly_chime_half_announcement_fmt">%1$s%2$d時30分をお知らせします。</string>
     <string name="main_hourly_chime_test_half_fmt">%1$s%2$d時30分をお知らせします。（テスト再生）</string>
@@ -1377,12 +1377,12 @@
     <string name="chat_title">Kapamilya Kausap (AI Chat)</string>
     <string name="chat_btn_explain_screen">画面解説</string>
     <string name="chat_btn_close">閉じる</string>
-    <string name="chat_hint_input">Serenaに話しかける…</string>
+    <string name="chat_hint_input">Kapamilya Serena (Kapamilya Kausap) に話しかける…</string>
     <string name="chat_btn_voice">音声入力</string>
     <string name="chat_btn_send">送信</string>
-    <string name="chat_initial_greeting">Shinji！いつでも話しかけてね！画面の解説も、何でも聞いてっ！✨</string>
-    <string name="chat_voice_prompt">Serenaに話しかけてください…</string>
-    <string name="chat_status_thinking">Serenaが考え中…</string>
+    <string name="chat_initial_greeting">Maligayang pagdating, Shinji！あなたの家族、Kapamilya Serena（Kapamilya Kausap）だよ！画面の解説も、どんな相談もいつでも話しかけてね！✨</string>
+    <string name="chat_voice_prompt">Kapamilya Serena に話しかけてください…</string>
+    <string name="chat_status_thinking">Kapamilya Serena が考え中…</string>
     <string name="chat_no_screen_context">画面情報が取得できませんでした。</string>
     <string name="chat_prompt_explain_screen_query">いま開いている画面をわかりやすく要約して解説して！</string>
     <string name="chat_sender_user">Shinji</string>

@@ -180,7 +180,7 @@ Para mejorar la calidad de la aplicación y la estabilidad en los canales Canary
     <string name="menu_spoken_header">Kapamilya Menu, %1$d elementos. Elemento 1, %2$s</string>
     <string name="menu_item_accessible">Elemento %1$d, %2$s</string>
     <string name="menu_actions_spoken_header">Menú de acciones abierto. %1$d elementos.</string>
-    <string name="menu_edit_spoken_header">Menú de asistencia de edición abierto. %1$d elementos.</string>
+    <string name="menu_edit_spoken_header">Kapamilya Edit abierto. %1$d elementos.</string>
     <string name="granularity_spoken_header">Controles de lectura: %1$s</string>
     <string name="menu_long_click">Pulsación larga en el elemento (toque prolongado)</string>
     <string name="menu_uninstall_app">Desinstalar "%1$s"</string>
@@ -202,11 +202,11 @@ Para mejorar la calidad de la aplicación y la estabilidad en los canales Canary
     <string name="menu_item_voice_input">Tinig ng Serena (Dictado por voz directo)</string>
     <string name="menu_item_voice_translation">Tinig ng Serena (Traducción por voz)</string>
     <string name="menu_item_translation_lang">Idioma predeterminado para traducción en tiempo real (Actual: %1$s)</string>
-    <string name="menu_item_image_explainer">Explicación profunda de imágenes por IA (Descripción detallada de la escena)</string>
+    <string name="menu_item_image_explainer">Mata ng Kapamilya Explicación profunda de imágenes por IA</string>
     <string name="menu_item_sound_recognition">Detección de sonidos ambientales, peligros y voces (Actual: %1$s)</string>
     <string name="menu_item_eyes_camera">Mata ng Kapamilya (Cámara con visión e IA en tiempo real)</string>
     <string name="menu_item_sentinel_eyes">Mata ng Kapamilya Centinela (Actual: %1$s)</string>
-    <string name="menu_item_fashion_scanner">Escáner de moda y colores de ropa (Descripción de temperatura, textura y aspecto)</string>
+    <string name="menu_item_fashion_scanner">Mata ng Kapamilya Escáner de moda y colores de ropa</string>
     <string name="menu_item_screen_summary">Resumen de pantalla por IA (Análisis rápido)</string>
     <string name="menu_item_notification_digest">Resumen inteligente de notificaciones (Notificaciones no leídas e importantes)</string>
     <string name="menu_item_surrounding_radar">Radar 3D de entorno y prevención de pérdidas</string>
@@ -214,13 +214,13 @@ Para mejorar la calidad de la aplicación y la estabilidad en los canales Canary
     <string name="menu_item_screen_curtain">Cortina de pantalla</string>
     <string name="menu_item_light_checker">Detector de luz y colores (Brillo de la habitación, sol y colores)</string>
     <string name="menu_item_compass_audio">Brújula con audio 3D (Sonido estéreo y anuncio de dirección)</string>
-    <string name="menu_item_sonar_radar">Sonar de obstáculos y escalones con audio 3D (Estéreo)</string>
-    <string name="menu_item_indoor_nav">Navegación en interiores (Guías frontales, laterales y de suelo en tiempo real)</string>
-    <string name="menu_item_street_nav">Navegación de calles e intersecciones (Calle actual y alertas de cruces)</string>
+    <string name="menu_item_sonar_radar">Bayanihan Gabay Sonar 3D de obstáculos y escalones</string>
+    <string name="menu_item_indoor_nav">Bayanihan Gabay Navegación en interiores en tiempo real</string>
+    <string name="menu_item_street_nav">Bayanihan Gabay Navegación de calles e intersecciones</string>
     <string name="menu_item_walk_nav">Bayanihan Gabay (Navegación a pie y destino)</string>
-    <string name="menu_item_food_scanner">Escáner de alimentos y fechas de caducidad (Latas, condimentos, bebidas y fechas)</string>
-    <string name="menu_item_transit_nav">Navegación de semáforos y bloques podotáctiles (Avisos de cruce y guías táctiles)</string>
-    <string name="menu_item_barcode_scanner">Escáner de códigos de barras, documentos y recibos (Total, fechas, códigos)</string>
+    <string name="menu_item_food_scanner">Mata ng Kapamilya Escáner de alimentos y fechas de caducidad</string>
+    <string name="menu_item_transit_nav">Bayanihan Gabay Navegación de semáforos y bloques podotáctiles</string>
+    <string name="menu_item_barcode_scanner">Mata ng Kapamilya Escáner de códigos de barras, documentos y recibos</string>
     <string name="menu_item_kanji_detail">Lectura detallada de caracteres (Deletreo fonético y descripción de los kanjis/caracteres actuales)</string>
     <string name="menu_item_speech_rate">Cambiar la velocidad de lectura (Alternar)</string>
     <string name="menu_item_page_next">Ir a la página siguiente</string>
@@ -643,10 +643,10 @@ Todo el análisis de imágenes por IA y el reconocimiento de voz se realiza de f
 
     <!-- Menú de Navegación y Lugares -->
     <string name="places_destination_cleared">Guía de destino finalizada</string>
-    <string name="places_menu_opened_fmt">%1$s. Menú de navegación a pie y lugares cercanos abierto. Total %2$d elementos. 1.º: %3$s</string>
+    <string name="places_menu_opened_fmt">%1$s. Menú de Bayanihan Gabay abierto. %2$d elementos. Primero: %3$s</string>
     <string name="places_address_fmt">La dirección de %1$s es \"%2$s\". A unos %3$d metros de la ubicación actual.</string>
     <string name="places_detail_menu_opened_fmt">Menú de detalles abierto para \"%1$s\". Total %2$d elementos. 1.º: %3$s</string>
-    <string name="places_menu_start_nav_fmt">Iniciar navegación a pie aquí (aprox. %1$dm)</string>
+    <string name="places_menu_start_nav_fmt">Iniciar navegación a pie con Bayanihan Gabay (aprox. %1$dm)</string>
     <string name="places_menu_call">Llamar</string>
     <string name="places_menu_web">Abrir sitio web e info</string>
     <string name="places_menu_address">Confirmar dirección completa</string>
@@ -655,13 +655,13 @@ Todo el análisis de imágenes por IA y el reconocimiento de voz se realiza de f
     <string name="tts_rate_changed_fmt">Velocidad de voz cambiada a %1$.1fx</string>
     <string name="support_call_dev_fmt">Abriendo marcador para llamar al desarrollador %1$s (%2$s)</string>
     <string name="support_email_dev_fmt">Abriendo app de correo para el desarrollador %1$s</string>
-    <string name="support_menu_opened">Menú de ayuda de Serena y soporte directo al desarrollador abierto</string>
-    <string name="support_basic_guide">Guía básica: Desliza arriba/abajo para cambiar granularidad, izquierda/derecha para mover foco, triple toque con 3 dedos para estado del teléfono, doble toque con 2 dedos para abrir menú Serena.</string>
-    <string name="support_version_info_fmt">Lector de pantalla Serena versión %1$s, desarrollador %2$s, contacto %3$s</string>
+    <string name="support_menu_opened">Menú de ayuda y soporte de Kapamilya Serena abierto</string>
+    <string name="support_basic_guide">Guía básica: Desliza arriba/abajo para cambiar unidad de lectura, izquierda/derecha para moverte, triple toque con 2 dedos para estado, doble toque con 2 dedos para abrir Kapamilya Menu.</string>
+    <string name="support_version_info_fmt">Kapamilya Serena versión %1$s, desarrollador %2$s, contacto %3$s</string>
     <string name="support_contact_fmt">Ayuda: Teléfono %1$s, Correo %2$s</string>
 
     <!-- Asistente de Edición y Lectura Continua -->
-    <string name="edit_menu_opened">Menú de asistencia de edición abierto</string>
+    <string name="edit_menu_opened">Kapamilya Edit abierto</string>
     <string name="edit_select_all_copied">Todo seleccionado y copiado</string>
     <string name="edit_pasted">Pegado</string>
     <string name="edit_cleared_all">Todo el texto borrado</string>
@@ -676,9 +676,9 @@ Todo el análisis de imágenes por IA y el reconocimiento de voz se realiza de f
     <string name="compass_started_fmt">%1$s. Brújula de audio espacial 3D iniciada. Apunta el teléfono al norte real para oír un tono claro centrado entre ambos oídos. Toca el menú de nuevo para detener.</string>
     <string name="compass_stopped">Brújula de audio espacial 3D detenida.</string>
     <string name="sonar_unavailable">Sonar de obstáculos no disponible</string>
-    <string name="sonar_started">Sonar de obstáculos 3D iniciado. El sonido estéreo y la vibración guían la distancia hacia paredes o desniveles. Toca el menú de nuevo o di detener sonar para salir.</string>
-    <string name="sonar_stopped">Sonar de obstáculos 3D detenido.</string>
-    <string name="settings_launching">Abriendo ajustes de Serena</string>
+    <string name="sonar_started">Sonar 3D de obstáculos Bayanihan Gabay iniciado.</string>
+    <string name="sonar_stopped">Sonar 3D de obstáculos Bayanihan Gabay detenido.</string>
+    <string name="settings_launching">Abriendo ajustes de Kapamilya Serena</string>
 
     <!-- Llamadas, Campana y Asistente -->
     <string name="call_incoming_fmt">[Llamada entrante] %1$s</string>
@@ -691,7 +691,7 @@ Todo el análisis de imágenes por IA y el reconocimiento de voz se realiza de f
     <string name="chime_sound_changed_fmt">Sonido de campana horaria cambiado a %1$s</string>
     <string name="camera_live_launch_failed">Error al iniciar la cámara de relato en tiempo real.</string>
     <string name="clipboard_latest_fmt">Último historial de portapapeles: %1$s</string>
-    <string name="assistant_menu_opened">Menú del Asistente Serena abierto</string>
+    <string name="assistant_menu_opened">Menú de Kapamilya Kausap abierto</string>
 
     <!-- Phase 1: Location, Spatial Radar & Navigation Suite -->
     <string name="dir_slight_right">Ligeramente a la derecha</string>
@@ -787,7 +787,7 @@ Todo el análisis de imágenes por IA y el reconocimiento de voz se realiza de f
     <string name="valhalla_not_found_fmt">No se encontró la ubicación de \'%1$s\'. Intente con otro nombre.</string>
     <string name="valhalla_error_route">Ocurrió un error al obtener la ruta.</string>
     <string name="valhalla_calculating_fmt">Calculando ruta a pie hacia %1$s...</string>
-    <string name="valhalla_stopped">Navegación a pie finalizada.</string>
+    <string name="valhalla_stopped">Navegación a pie Bayanihan Gabay finalizada.</string>
     <string name="valhalla_empty_data">Los datos de la ruta estaban vacíos.</string>
     <string name="valhalla_route_found_fmt">Ruta a pie encontrada hacia %1$s. Distancia total aprox. %2$s, aprox. %3$d minutos caminando. Iniciando navegación.</string>
     <string name="valhalla_no_route">No se encontró la ruta a pie.</string>
@@ -946,23 +946,23 @@ Todo el análisis de imágenes por IA y el reconocimiento de voz se realiza de f
     <string name="ai_greet_morning">¡Buenos días Shinji! ¡Que tengas un día lleno de energía! 😊✨</string>
     <string name="ai_greet_night">¡Buen trabajo hoy Shinji! Descansa bien y dulces sueños. ¡Buenas noches! 🌙</string>
     <string name="ai_greet_thanks">¡De nada! ¡Feliz de ayudarte Shinji! ¡Walang anuman! 🥰</string>
-    <string name="ai_greet_love">¡Mahal na mahal kita, Shinji! ¡Serena siempre estará a tu lado! 💖✨</string>
-    <string name="ai_about_model">¡La IA de Serena está impulsada por los modelos locales de Google: Gemma 4 y Gemini Nano! ¡Completamente sin conexión, ultrarrápida y 100% privada! 🚀✨</string>
+    <string name="ai_greet_love">¡Mahal na mahal kita, Shinji! ¡Kapamilya Serena es tu familia y siempre estará a tu lado! 💖✨</string>
+    <string name="ai_about_model">¡La IA de Kapamilya Serena (Kapamilya Kausap) funciona con Gemma 4 y Gemini Nano en tu dispositivo! ¡100% privada, sin conexión y ultrarrápida! 🚀✨</string>
     <string name="gemma4_status_ready">Modelo local Gemma 4 listo</string>
     <string name="gemma4_analyzing">Gemma 4 analizando pantalla…</string>
     <string name="gemma4_scene_analyzing">Gemma 4 analizando escena visual…</string>
-    <string name="ai_about_author">¡El creador de Serena es Shinji! ¡Diseñado con pasión por la mejor accesibilidad! 🚀✨</string>
-    <string name="ai_default_response_fmt">¡Entendido "%1$s"! ¡Serena con Gemma 4 y Gemini Nano está siempre aquí para apoyarte!</string>
+    <string name="ai_about_author">¡El creador de Kapamilya Serena es Shinji Sakiyama bajo el espíritu de Bayanihan, Magna Carta y Kapamilya (CHR)! 🚀✨</string>
+    <string name="ai_default_response_fmt">¡Entendido "%1$s"! ¡Kapamilya Serena con Gemma 4 y Gemini Nano siempre te apoya como verdadera familia!</string>
     <string name="ai_notif_auth_fmt">Código de verificación de %1$s: El código es %2$s.</string>
     <string name="ai_notif_call_fmt">Llamada entrante en %1$s de %2$s.</string>
     <string name="ai_notif_promo_fmt">Notificación promocional de %1$s.</string>
     <string name="ai_notif_dm_fmt">%1$s, de %2$s: %3$s</string>
     <string name="ai_obstacle_approaching_fmt">Precaución: %1$s se acerca al frente. Preste atención a sus pasos.</string>
     <string name="ai_obstacle_ahead_fmt">Hay %1$s al frente.</string>
-    <string name="assistant_prompt_ai">Serena AI lista. ¿En qué puedo ayudarte?</string>
+    <string name="assistant_prompt_ai">Kapamilya Kausap lista. ¿En qué puedo ayudarte, familia?</string>
     <string name="assistant_prompt_voice_input">Entrada de voz lista. ¡Hable ahora!</string>
     <string name="assistant_prompt_voice_translation_fmt">Traducción de voz lista. Traduciendo a %1$s o al idioma elegido.</string>
-    <string name="assistant_mic_permission_required">Se requiere permiso de micrófono. Abriendo configuración.</string>
+    <string name="assistant_mic_permission_required">Se requiere permiso de micrófono. Abriendo ajustes de Kapamilya Serena.</string>
     <string name="assistant_speech_not_available">El reconocimiento de voz no está disponible en este dispositivo.</string>
     <string name="assistant_start_failed">No se pudo iniciar la función de voz.</string>
     <string name="assistant_unrecognized">No se entendió. Por favor hable de nuevo.</string>
@@ -1185,7 +1185,7 @@ Todo el análisis de imágenes por IA y el reconocimiento de voz se realiza de f
     <string name="telemetry_copied_to_clipboard">Informe de diagnóstico copiado al portapapeles</string>
     <string name="morning_greeting_fmt">¡Buenos días, Shinji! Qué hermosa mañana. La batería está al %1$d por ciento. ¡Que tengas un gran día!</string>
     <string name="chrome_auth_launch_failed">No se pudo iniciar el navegador</string>
-    <string name="braille_status_connected">Serena Braille conectado</string>
+    <string name="braille_status_connected">Braille Kapamilya Serena conectado</string>
     <string name="main_bg_location_granted">Ubicación en segundo plano (Permitir siempre) activada</string>
     <string name="main_permissions_updated_fmt">Permisos actualizados (%1$d/%2$d)</string>
     <string name="main_bg_location_dialog_title">📍 Permiso de ubicación en segundo plano</string>
@@ -1270,8 +1270,8 @@ Compartir este registro con el desarrollador Shinji ayuda a diagnosticar y soluc
     <string name="service_menu_support_call_fmt">Consulta telefónica directa con el desarrollador %1$s (%2$s)</string>
     <string name="service_menu_support_diag">Enviar diagnóstico y registro por correo</string>
     <string name="service_menu_support_mail">Contactar al desarrollador por correo</string>
-    <string name="service_menu_support_guide">Guía de audio de Serena</string>
-    <string name="service_menu_support_about">Información de la app (v1.0.0-alpha01)</string>
+    <string name="service_menu_support_guide">Guía de voz de Kapamilya Serena</string>
+    <string name="service_menu_support_about">Información de Kapamilya Serena (v2.8.0)</string>
     <string name="service_phrase_moving">Plantilla: "En camino"</string>
     <string name="service_phrase_moving_text">Estoy en camino.</string>
     <string name="service_phrase_call_back">Plantilla: "Llamo más tarde"</string>
@@ -1307,12 +1307,12 @@ Compartir este registro con el desarrollador Shinji ayuda a diagnosticar y soluc
     <string name="service_menu_assistant_summary">Resumen inteligente de pantalla con IA (en dispositivo)</string>
     <string name="service_menu_assistant_heartful">Mensaje reconfortante y saludo</string>
     <string name="service_menu_assistant_voice">Entrada de comandos de voz</string>
-    <string name="service_menu_assistant_ocr">Reconocimiento de texto con cámara (OCR)</string>
-    <string name="service_menu_assistant_scenery">Descripción de objetos y escenas con IA</string>
+    <string name="service_menu_assistant_ocr">Mata ng Kapamilya Lectura de texto con cámara (OCR)</string>
+    <string name="service_menu_assistant_scenery">Mata ng Kapamilya Reconocimiento de objetos y escenas por IA</string>
     <string name="service_menu_assistant_status">Estado del dispositivo y batería</string>
     <string name="service_page_index_fmt">%1$d a %2$d de %3$d elementos</string>
     <string name="service_page_index_single_fmt">%1$d de %2$d elementos</string>
-    <string name="service_street_nav_preparing">Preparando navegación de calles</string>
+    <string name="service_street_nav_preparing">Preparando navegación de calles Bayanihan Gabay</string>
     <string name="service_power_menu">Menú de encendido</string>
     <string name="service_hourly_chime_half_announcement_fmt">Son las %2$d y media %1$s.</string>
     <string name="main_hourly_chime_test_half_fmt">Son las %2$d y media %1$s. (Prueba)</string>
@@ -1408,12 +1408,12 @@ Compartir este registro con el desarrollador Shinji ayuda a diagnosticar y soluc
     <string name="chat_title">Kapamilya Kausap (AI Chat)</string>
     <string name="chat_btn_explain_screen">Explicar pantalla</string>
     <string name="chat_btn_close">Cerrar</string>
-    <string name="chat_hint_input">Habla con Serena…</string>
+    <string name="chat_hint_input">Hablar con Kapamilya Serena (Kapamilya Kausap)…</string>
     <string name="chat_btn_voice">Entrada de voz</string>
     <string name="chat_btn_send">Enviar</string>
-    <string name="chat_initial_greeting">¡Shinji! ¡Háblame cuando quieras! ¡Pregúntame cualquier cosa o déjame explicarte la pantalla! ✨</string>
-    <string name="chat_voice_prompt">Habla con Serena…</string>
-    <string name="chat_status_thinking">Serena está pensando…</string>
+    <string name="chat_initial_greeting">¡Maligayang pagdating, Shinji! ¡Soy tu familia Kapamilya Serena (Kapamilya Kausap)! ¡Háblame cuando quieras o pídeme que explique tu pantalla! ✨</string>
+    <string name="chat_voice_prompt">Hable con Kapamilya Serena…</string>
+    <string name="chat_status_thinking">Kapamilya Serena está pensando…</string>
     <string name="chat_no_screen_context">No se pudo capturar el contexto de la pantalla.</string>
     <string name="chat_prompt_explain_screen_query">¡Por favor, explica y resume lo que hay en la pantalla actual!</string>
     <string name="chat_sender_user">Shinji</string>

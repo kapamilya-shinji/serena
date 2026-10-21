@@ -87,13 +87,13 @@ class SerenaLanguageEngine(private val context: Context) {
                     results.add(Pair("Hello", "US Greeting: Hello"))
                     results.add(Pair("Thank you", "US Expression: Thank you"))
                     results.add(Pair("Awesome", "US Expression: Awesome"))
-                    results.add(Pair("Serena IME", "App Name: Serena IME"))
+                    results.add(Pair("Kapamilya Serena IME", "App Name: Kapamilya Serena IME"))
                 }
                 LanguageMode.ENGLISH_UK -> {
                     results.add(Pair("Good morning", "UK Greeting: Good morning"))
                     results.add(Pair("Cheers", "UK Expression: Cheers (ありがとう)"))
                     results.add(Pair("Brilliant", "UK Expression: Brilliant (素晴らしい)"))
-                    results.add(Pair("Serena IME", "App Name: Serena IME"))
+                    results.add(Pair("Kapamilya Serena IME", "App Name: Kapamilya Serena IME"))
                 }
                 LanguageMode.ENGLISH_AU -> {
                     results.add(Pair("G'day", "AU Greeting: G'day mate!"))

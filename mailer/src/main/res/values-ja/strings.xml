@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="mail_app_name">Kapamilya Serena Mail</string>
-    <string name="mail_list_title">受信トレイ</string>
+    <string name="mail_list_title">🌸 Kapamilya Serena Mail 受信トレイ</string>
     <string name="mail_detail_title">メール詳細</string>
     <string name="mail_compose_title">メール作成</string>
     <string name="mail_settings_title">アカウント設定</string>
