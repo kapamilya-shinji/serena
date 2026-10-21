@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">serena Screen Reader</string>
-    <string name="accessibility_service_name">serena Screen Reader</string>
-    <string name="ime_name">Serena IME (マルチリンガル・フォネティックキーボード)</string>
+    <string name="app_name">Kapamilya Serena</string>
+    <string name="accessibility_service_name">Kapamilya Serena</string>
+    <string name="ime_name">Kapamilya Serena IME (マルチリンガル・フォネティックキーボード)</string>
     <string name="accessibility_service_description">画面上の文字やボタン、電話・LINE・各種メッセージアプリの着信相手、通話時間（○時間○分○秒）を自動音声で読み上げ、視覚障害者や操作の補助をサポートする高機能スクリーンリーダーサービスです。</string>
     
     <string name="status_label">サービス動作状況</string>
@@ -12,7 +12,7 @@
     <string name="btn_open_accessibility">アクセシビリティ設定を開く</string>
     <string name="btn_test_speech">音声読み上げテスト</string>
 
-    <string name="title_tts_settings">読み上げ設定</string>
+    <string name="title_tts_settings">Tinig ng Serena (読み上げ設定)</string>
     <string name="label_speech_rate">読み上げ速度</string>
     <string name="label_pitch">音声の高さ (ピッチ)</string>
 
@@ -28,7 +28,7 @@
     <string name="btn_request_overlay">重ねて表示（オーバーレイ）の許可設定</string>
     <string name="btn_request_notification">通知の受信許可を設定</string>
 
-    <string name="title_features">serena Screen Reader の主な機能と操作方法</string>
+    <string name="title_features">Kapamilya Serena の主な機能と操作方法 (Bayanihan • Magna Carta • Kapamilya)</string>
     <string name="feature_1">・【フォーカス移動】1本指で左右スワイプ（前後の要素に移動）</string>
     <string name="feature_2">・【タップ実行】1本指で画面をダブルタップ（選択項目をクリック）</string>
     <string name="feature_3">・【ジェスチャーナビ】下→左で戻る、上→左でホーム、下→右で通知センター</string>
@@ -43,8 +43,8 @@
     <string name="btn_copy_telemetry">診断レポートをクリップボードにコピー</string>
     <string name="label_telemetry_optin">動作改善・レポート送信に協力する</string>
 
-    <string name="dialog_telemetry_title">🌸 serena Screen Reader アルファ版 動作改善ご協力のお願い</string>
-    <string name="dialog_telemetry_message">serena Screen Reader アルファ版をご利用いただきありがとうございます。\n\nアプリの品質向上および Canary / QPR Beta / Stable 各OSチャンネルでの動作安定化のため、端末の動作統計データを Shinji (shinjisakiyama@gmail.com) へ送信する機能を提供しています。\n\n【送信される情報】\n・OSバージョン、APIレベル、端末モデル名\n・ジェスチャー操作回数、TTS使用言語数、通話アナウンス件数\n\n⚠️ 電話番号、連絡先名、メッセージ本文、発声音声などの個人情報は一切収集・送信されません。\n\n動作改善にご協力いただけますでしょうか？（後から設定でいつでも変更可能です）</string>
+    <string name="dialog_telemetry_title">🌸 Kapamilya Serena アルファ版 動作改善ご協力のお願い</string>
+    <string name="dialog_telemetry_message">Kapamilya Serena アルファ版をご利用いただきありがとうございます。\n\nアプリの品質向上および Canary / QPR Beta / Stable 各OSチャンネルでの動作安定化のため、端末の動作統計データを Shinji (shinjisakiyama@gmail.com) へ送信する機能を提供しています。\n\n【送信される情報】\n・OSバージョン、APIレベル、端末モデル名\n・ジェスチャー操作回数、TTS使用言語数、通話アナウンス件数\n\n⚠️ 電話番号、連絡先名、メッセージ本文、発声音声などの個人情報は一切収集・送信されません。\n\n動作改善にご協力いただけますでしょうか？（後から設定でいつでも変更可能です）</string>
     <string name="dialog_telemetry_agree">同意して協力する</string>
     <string name="dialog_telemetry_refuse">今回は見送る</string>
 
@@ -78,11 +78,11 @@
     <string name="btn_email_developer">📧 開発者へメールを送る (shinjisakiyama@gmail.com)</string>
     <string name="btn_message_developer">💬 LINE / WhatsApp / メッセージで相談する</string>
     <string name="signature_label">公式デジタル署名: 認証済み (Shinji Official / serena-release-key)</string>
-    <string name="copyright_label">Copyright © 2026 Shinji. All Rights Reserved.</string>
+    <string name="copyright_label">Copyright © 2026 Shinji. All Rights Reserved. • Bayanihan • Magna Carta • Kapamilya</string>
 
     <!-- About Serena & Contributors -->
-    <string name="title_about_serena">🌸 セレナについて ＆ 開発コミュニティ</string>
-    <string name="about_serena_desc">最愛の妻セレナへ捧げるプロジェクト。全盲のインディーズ歌手・主任エンジニアShinjiが、世界中の視覚障害者のために創り上げた次世代スクリーンリーダー。</string>
+    <string name="title_about_serena">🌸 Kapamilya Serena ＆ 三大精神 (Bayanihan • Magna Carta • Kapamilya)</string>
+    <string name="about_serena_desc">Bayanihan • Magna Carta • Kapamilya — CHR（フィリピン人権委員会）の旗の下に、日本の誠の剣と1本の斧を掲げ、最愛の妻セレナへ捧げるプロジェクト。全盲のインディーズ歌手・主任エンジニアShinjiが世界中の視覚障害者のために創り上げた次世代スクリーンリーダー。</string>
     <string name="developer_role_label">原作者・主任開発者：崎山 慎二 (Shinji Sakiyama)</string>
     <string name="developer_role_desc">担当：基本設計、多言語音声エンジン、空間ナビゲーション、オンデバイスAI統合</string>
     <string name="title_contributors_section">🌍 グローバル貢献者 ＆ 翻訳者一覧</string>
@@ -157,17 +157,17 @@
     <string name="whisper_mode_always">常時ささやき</string>
     <string name="whisper_mode_off">オフ</string>
     <string name="whisper_mode_changed_fmt">ささやきモード: %1$s</string>
-    <string name="mode_serena">セレナ</string>
+    <string name="mode_serena">Kapamilya Serena</string>
     <string name="mode_talkback">TalkBack</string>
 
 
-    <!-- Serena Menu & Navigation Dialogs -->
-    <string name="menu_serena_title">🌸 serena メニュー</string>
-    <string name="menu_edit_title">✏️ serena 編集アシスト</string>
+    <!-- Kapamilya Menu & Navigation Dialogs -->
+    <string name="menu_serena_title">🌸 Kapamilya Menu</string>
+    <string name="menu_edit_title">✏️ Kapamilya Edit</string>
     <string name="menu_actions_title">⚡ アクションメニュー</string>
     <string name="menu_close">閉じる</string>
     <string name="menu_closed">メニューを閉じました</string>
-    <string name="menu_spoken_header">セレナメニュー、全%1$d項目。1番目、%2$s</string>
+    <string name="menu_spoken_header">Kapamilya Menu、全%1$d項目。1番目、%2$s</string>
     <string name="menu_item_accessible">%1$d番目、%2$s</string>
     <string name="menu_actions_spoken_header">アクションメニューを開きました。全%1$d項目。</string>
     <string name="menu_edit_spoken_header">編集アシストメニューを開きました。全%1$d項目。</string>
@@ -177,7 +177,7 @@
     <string name="menu_app_info">「%1$s」のアプリ情報を開く</string>
     <string name="menu_uninstall_from_settings">アプリのアンインストール (設定から選択)</string>
     <string name="menu_item_smart_summary">画面スマート要約 (画面の全体構造・項目数・詳細解説)</string>
-    <string name="menu_item_ai_assistant">serena AI Voice Assistant (音声対話アシスタント)</string>
+    <string name="menu_item_ai_assistant">Kapamilya Kausap (オンデバイスAI音声対話アシスタント)</string>
     <string name="menu_item_mode_switch">モード切替 (現在: %1$s)</string>
     <string name="menu_item_phone_status">スマホ状態 &amp; 現在地 (バッテリー/電波/Wi-Fi/時刻/現在地)</string>
     <string name="menu_item_location_precision">現在地読み上げ精度 (現在: %1$s)</string>
@@ -189,13 +189,13 @@
     <string name="menu_item_audio_ducking">音楽オーディオダッキング (現在: %1$s)</string>
     <string name="menu_item_whisper_mode">深夜ささやきモード (現在: %1$s)</string>
     <string name="menu_item_keyboard_mode">キー入力方式 (現在: %1$s)</string>
-    <string name="menu_item_voice_input">Serena 音声入力 (入力欄へ直接音声入力)</string>
-    <string name="menu_item_voice_translation">Serena 音声翻訳 (指定言語へ翻訳して入力/読み上げ)</string>
+    <string name="menu_item_voice_input">Tinig ng Serena 音声入力 (入力欄へ直接音声入力)</string>
+    <string name="menu_item_voice_translation">Tinig ng Serena 音声翻訳 (指定言語へ翻訳して入力/読み上げ)</string>
     <string name="menu_item_translation_lang">リアルタイム翻訳のデフォルト言語 (現在: %1$s)</string>
     <string name="menu_item_image_explainer">画像・写真 AIディープエクスプレイヤー (詳細な情景解説)</string>
     <string name="menu_item_sound_recognition">環境音・危険音・呼びかけ検知 (現在: %1$s)</string>
-    <string name="menu_item_eyes_camera">Serena Eyes (リアルタイムAI視覚＆実況カメラ)</string>
-    <string name="menu_item_sentinel_eyes">常駐見守りアイズ (動体・性別・表情検知) (現在: %1$s)</string>
+    <string name="menu_item_eyes_camera">Mata ng Kapamilya (リアルタイムAI視覚＆実況カメラ)</string>
+    <string name="menu_item_sentinel_eyes">Mata ng Kapamilya 常駐見守りアイズ (現在: %1$s)</string>
     <string name="menu_item_fashion_scanner">ファッション＆衣服カラー情景スキャナー (温度・質感・印象の実況)</string>
     <string name="menu_item_screen_summary">AI画面要約 (クイックブリーフィング)</string>
     <string name="menu_item_notification_digest">スマート通知ダイジェスト (未読・重要通知の要約)</string>
@@ -207,7 +207,7 @@
     <string name="menu_item_sonar_radar">3D空間オーディオ・障害物＆段差検知ソナー (ステレオ立体音響)</string>
     <string name="menu_item_indoor_nav">インドア空間ナビ ＆ 屋内リアルタイム実況 (正面・左右・足元案内)</string>
     <string name="menu_item_street_nav">ストリート名＆交差点・空間ナビ (現在の通り・前方交差点アラート)</string>
-    <string name="menu_item_walk_nav">徒歩ナビ・現在地と目的地案内</string>
+    <string name="menu_item_walk_nav">Bayanihan Gabay (徒歩ナビ・現在地と目的地案内)</string>
     <string name="menu_item_food_scanner">食品＆賞味期限スキャナー (缶詰・調味料・飲料・日付の自動判別)</string>
     <string name="menu_item_transit_nav">歩行・信号＆点字ブロックナビ (青信号/赤信号・誘導ブロック案内)</string>
     <string name="menu_item_barcode_scanner">バーコード＆書類・レシート読み取り (合計金額・期日・商品コード)</string>
@@ -219,8 +219,8 @@
     <string name="menu_item_call_dev">開発者(%1$s)へ電話をかける</string>
     <string name="menu_item_email_dev">開発者(%1$s)へメールを送る</string>
     <string name="menu_item_diagnostics">開発者(%1$s)へ動作診断・ログ送信</string>
-    <string name="menu_item_settings">serenaの設定</string>
-    <string name="menu_item_help">serenaのHelp</string>
+    <string name="menu_item_settings">Kapamilya Serena の設定</string>
+    <string name="menu_item_help">Kapamilya Serena のヘルプ</string>
 
     <!-- Core Screen Reader Spoken Feedback -->
     <string name="gesture_back">戻る</string>
@@ -277,12 +277,12 @@
     <string name="translation_mode_off">翻訳オフ（原文のみ読み上げ）</string>
 
     <!-- Welcome Guide Dialog -->
-    <string name="welcome_title">🌸 Serena Screen Reader へようこそ！</string>
-    <string name="welcome_subtitle">全盲の開発者 Shinji が創り上げた、世界でいちばん優しく賢い次世代スクリーンリーダーです。</string>
+    <string name="welcome_title">🌸 Kapamilya Serena へようこそ！</string>
+    <string name="welcome_subtitle">Bayanihan • Magna Carta • Kapamilya — 全盲の開発者 Shinji が日本の誠の心で創り上げた、次世代アクセシビリティ・スクリーンリーダーです。</string>
     <string name="welcome_btn_play_tts">🔊 音声ガイドを聞く (TTS読み上げ)</string>
     <string name="welcome_btn_stop_tts">⏹️ 音声ガイドを停止</string>
-    <string name="welcome_features_title">✨ Serena の主な特徴と便利機能</string>
-    <string name="welcome_feature_1_title">🌸 1. Serena オリジナル操作 ＆ TalkBack互換</string>
+    <string name="welcome_features_title">✨ Kapamilya Serena の主な特徴と便利機能</string>
+    <string name="welcome_feature_1_title">🌸 1. Kapamilya Serena 操作 ＆ TalkBack互換</string>
     <string name="welcome_feature_1_desc">1本指左右スワイプで項目移動、ダブルタップで実行。直感的なタッチ探索と従来のTalkBackモードをいつでも自由に切り替えられます。</string>
     <string name="welcome_feature_2_title">📱 2. スマート通話アシスタント</string>
     <string name="welcome_feature_2_desc">電話やLINEの着信相手を音声でお知らせ。通話開始・終了時には通話経過時間（○時間○分○秒）を自動で読み上げます。</string>
@@ -295,35 +295,35 @@
     <string name="welcome_feature_6_title">👁️ 6. オンデバイスAI認識 ＆ 漢字詳細説明</string>
     <string name="welcome_feature_6_desc">Gemini Nano / ML Kit による情景・OCR読み上げに加え、同音異義語も迷わない「詳細な漢字の組み合わせ説明」を搭載。</string>
     <string name="welcome_dont_show_again">次回からこのようこそ画面を表示しない</string>
-    <string name="welcome_btn_start">🚀 さっそく Serena をはじめる</string>
-    <string name="welcome_tts_guide_text">Serena スクリーンリーダーへようこそ！全盲の開発者 Shinji が創り上げた、世界でいちばん優しく賢い次世代スクリーンリーダーです。主な特徴をご紹介します。1、直感的なタッチ探索とTalkBackモードの切替。2、着信相手や通話時間を自動で知らせるスマート通話アシスタント。3、毎時0分の時報チャイムと、端末を振るだけで状態がわかるシェイク通知。4、正面や右斜め前など直感的な表現で案内する高精度歩行ナビ。5、画面の外国語を自動で日本語に訳すリアルタイム翻訳と、タガログ語への対応。6、オンデバイスAIによる情景認識と、同音異義語も迷わない漢字の詳細な組み合わせ説明。Serena と一緒に、もっと自由で快適なスマートフォン体験をお楽しみください！</string>
+    <string name="welcome_btn_start">🚀 さっそく Kapamilya Serena をはじめる</string>
+    <string name="welcome_tts_guide_text">Kapamilya Serena へようこそ！Bayanihan、Magna Carta、Kapamilya の三大精神と日本の誠の心で、全盲の開発者 Shinji が創り上げた次世代スクリーンリーダーです。主な特徴をご紹介します。1、直感的なタッチ探索とTalkBackモードの切替。2、着信相手や通話時間を自動で知らせるスマート通話アシスタント。3、毎時0分の時報チャイムと、端末を振るだけで状態がわかるシェイク通知。4、正面や右斜め前など直感的な表現で案内する Bayanihan Gabay 歩行ナビ。5、画面の外国語を自動で日本語に訳すリアルタイム翻訳と、タガログ語への対応。6、Mata ng Kapamilya オンデバイスAIによる情景認識と漢字の詳細説明。Kapamilya Serena と一緒に、もっと自由で快適なスマートフォン体験をお楽しみください！</string>
 
     <!-- Disclosures & Ethics Dialogs -->
-    <string name="disclosure_title">🌸 Serena アクセシビリティ機能について</string>
-    <string name="disclosure_message">Serena スクリーンリーダーは、視覚障害者および操作補助を必要とする方のために以下の機能を提供します：\n\n・画面上の文字やボタンのリアルタイム音声読み上げ\n・電話やLINE等の着信相手・通話時間アナウンス\n・高精度徒歩ナビゲーション（正面・右斜め前等の直感案内）とカメラ情景認識\n\n【プライバシー保護方針】\n画面の内容や入力データはすべて端末内（オンデバイス）でのみ処理され、外部サーバーへ送信・収集・共有されることは一切ありません。\n\nサービスを有効にするには、次の画面で「Serena」を選択してオンにしてください。</string>
+    <string name="disclosure_title">🌸 Kapamilya Serena アクセシビリティ機能について</string>
+    <string name="disclosure_message">Kapamilya Serenaは、視覚障害者および操作補助を必要とする方のために以下の機能を提供します：\n\n・画面上の文字やボタンのリアルタイム音声読み上げ\n・電話やLINE等の着信相手・通話時間アナウンス\n・高精度徒歩ナビゲーション（正面・右斜め前等の直感案内）とカメラ情景認識\n\n【プライバシー保護方針】\n画面の内容や入力データはすべて端末内（オンデバイス）でのみ処理され、外部サーバーへ送信・収集・共有されることは一切ありません。\n\nサービスを有効にするには、次の画面で「Serena」を選択してオンにしてください。</string>
     <string name="disclosure_agree">同意して設定を開く</string>
     <string name="disclosure_cancel">キャンセル</string>
 
     <string name="ai_ethics_title">🤖 Google 責任あるAI倫理ガイドライン及びAI機能の同意</string>
-    <string name="ai_ethics_message">Serena Screen Reader は、オンデバイスAI（Gemini Nano）や機械学習を活用した空間案内・情景認識・表情認識・OCR・スマート要約機能を提供します。\n\n【1. Google 責任あるAI倫理原則の遵守】\n本アプリのAI機能は、Google の責任あるAI倫理原則 (Responsible AI Principles: https://ai.google/responsibility/principles/) に基づいて設計されています。\n\n【2. AI推論の特性と安全に関する免責事項】\n・表情認識、人物認識、物体認識、距離・位置推定などのAI機能は推論による補助情報であり、環境（暗所、逆光、カメラ角度、電波状態等）により誤認識や誤差が生じる場合があります。\n・横断歩道、階段、駅のホーム、道路など安全が最優先される場面では、必ず白杖や周囲の音、身体感覚による安全確認を併用してください。\n\n【3. 完全オンデバイス・プライバシー保護】\nAI画像解析や音声認識はすべて端末内（オンデバイス）で完結し、カメラ映像や個人データが外部サーバーに送信・収集されることはありません。\n\n上記ガイドラインおよび利用規約に同意して利用を開始しますか？</string>
+    <string name="ai_ethics_message">Kapamilya Serena は、オンデバイスAI（Gemini Nano）や機械学習を活用した空間案内・情景認識・表情認識・OCR・スマート要約機能を提供します。\n\n【1. Google 責任あるAI倫理原則の遵守】\n本アプリのAI機能は、Google の責任あるAI倫理原則 (Responsible AI Principles: https://ai.google/responsibility/principles/) に基づいて設計されています。\n\n【2. AI推論の特性と安全に関する免責事項】\n・表情認識、人物認識、物体認識、距離・位置推定などのAI機能は推論による補助情報であり、環境（暗所、逆光、カメラ角度、電波状態等）により誤認識や誤差が生じる場合があります。\n・横断歩道、階段、駅のホーム、道路など安全が最優先される場面では、必ず白杖や周囲の音、身体感覚による安全確認を併用してください。\n\n【3. 完全オンデバイス・プライバシー保護】\nAI画像解析や音声認識はすべて端末内（オンデバイス）で完結し、カメラ映像や個人データが外部サーバーに送信・収集されることはありません。\n\n上記ガイドラインおよび利用規約に同意して利用を開始しますか？</string>
     <string name="ai_ethics_agree">同意して利用する</string>
     <string name="ai_ethics_view_google">Google AI倫理原則を確認</string>
     <string name="ai_ethics_disagree">同意しない</string>
 
     <!-- Auto Update Strings -->
     <string name="menu_item_check_update">アップデートを確認</string>
-    <string name="update_dialog_title">🚀 Serenaのアップデートが利用可能です: %1$s</string>
-    <string name="update_dialog_message">Serenaの最新バージョンが公開されています！\n\n現在のバージョン: %1$s\n最新のバージョン: %2$s\n\n更新内容:\n%3$s\n\n今すぐアップデートしますか？</string>
+    <string name="update_dialog_title">🚀 Kapamilya Serena のアップデートが利用可能です: %1$s</string>
+    <string name="update_dialog_message">Kapamilya Serena の最新バージョンが公開されています！\n\n現在のバージョン: %1$s\n最新のバージョン: %2$s\n\n更新内容:\n%3$s\n\n今すぐアップデートしますか？</string>
     <string name="update_btn_install_now">今すぐアップデート</string>
     <string name="update_btn_open_github">GitHubで確認</string>
     <string name="update_btn_later">後で</string>
-    <string name="update_download_started">Serena最新版のダウンロードを開始しました...</string>
+    <string name="update_download_started">Kapamilya Serena 最新版のダウンロードを開始しました...</string>
     <string name="update_download_finished">ダウンロードが完了しました。インストーラーを開きます...</string>
     <string name="update_download_failed">アップデートのダウンロードに失敗しました: %1$s</string>
-    <string name="update_permission_required">Serenaからのアプリ更新を許可してください。設定画面を開きます。</string>
+    <string name="update_permission_required">Kapamilya Serena からのアプリ更新を許可してください。設定画面を開きます。</string>
     <string name="update_launching_installer">パッケージインストーラーを起動します</string>
     <string name="update_install_failed">インストーラーの起動に失敗しました: %1$s</string>
-    <string name="update_already_latest">Serenaは最新バージョン (v%1$s) です。</string>
+    <string name="update_already_latest">Kapamilya Serena は最新バージョン (v%1$s) です。</string>
     <string name="update_checking">アップデートを確認中...</string>
 
     <!-- Universal Externalized Spoken Announcements (Zero-Hardcoding) -->
@@ -546,7 +546,7 @@
     <string name="nav_location_unavailable">位置情報機能が利用できません</string>
 
     <!-- 自動アップデート定期チェック通知 -->
-    <string name="update_new_version_available_fmt">Serenaの新しいバージョン %1$s が公開されています。セレナメニューからいつでも更新できます。</string>
+    <string name="update_new_version_available_fmt">Kapamilya Serena の新しいバージョン %1$s が利用可能です。Kapamilya Menu からいつでもアップデートできます。</string>
 
     <!-- パーミッションダイアログ・システムダイアログ案内 -->
     <string name="permission_dialog_tag">確認</string>
@@ -975,7 +975,7 @@
     <string name="ime_candidate_selected">選択：%1$s</string>
     <string name="ime_line_start">行頭</string>
     <string name="ime_line_end">行末</string>
-    <string name="ime_status_format">Serena IME | %1$s (%2$s)</string>
+    <string name="ime_status_format">Kapamilya Serena IME | %1$s (%2$s)</string>
     <string name="ime_candidate_desc_fmt">候補%1$d: %2$s (%3$s)</string>
     <string name="ime_btn_lang_switch">言語切替</string>
     <string name="ime_btn_lang_switch_desc">言語切り替えボタン</string>
@@ -1148,7 +1148,7 @@
     <string name="clipboard_copied_address_fmt">クリップボードに住所をコピーしました。「%1$s」。ナビゲーションを開始できます。</string>
     <string name="clipboard_copied_phone_fmt">クリップボードに電話番号をコピーしました。「%1$s」。直接発信可能です。</string>
     <string name="clipboard_copied_text_fmt">クリップボードにコピーしました: %1$s</string>
-    <string name="telemetry_report_subject">[Serena Alpha] 診断・フィードバックレポート</string>
+    <string name="telemetry_report_subject">[Kapamilya Serena] 動作診断・フィードバックレポート</string>
     <string name="telemetry_chooser_title">レポートを送信するメールアプリを選択</string>
     <string name="telemetry_launch_failed_copied">メールアプリの起動に失敗したため、テキストをクリップボードにコピーしました</string>
     <string name="telemetry_copied_to_clipboard">診断レポートをクリップボードにコピーしました</string>
@@ -1171,10 +1171,10 @@
     <string name="main_crash_btn_copy">📋 診断ログをコピー</string>
     <string name="main_crash_toast_copied">クラッシュログをクリップボードにコピーしました！</string>
     <string name="main_crash_btn_mail">✉️ メール送信</string>
-    <string name="main_crash_mail_subject">【Serena クラッシュ診断ログ】</string>
+    <string name="main_crash_mail_subject">[Kapamilya Serena クラッシュ診断ログ]</string>
     <string name="main_crash_mail_chooser">エラーログ送信</string>
     <string name="main_overlay_not_needed">このOSバージョンでは重ねて表示は不要です</string>
-    <string name="main_tts_test_speech_fmt">serena スクリーンリーダーの音声テストです。速度 %1$.1f 倍速で再生中。</string>
+    <string name="main_tts_test_speech_fmt">Kapamilya Serena 音声読み上げテストです。速度 %1$.1f 倍で再生しています。</string>
     <string name="main_tts_filipino_guide">「音声データ」からフィリピン語(Filipino/Tagalog)用の音声パッケージをダウンロード・インストールしてください。</string>
     <string name="main_hourly_chime_enabled">時報機能を有効にしました</string>
     <string name="main_hourly_chime_disabled">時報機能を無効にしました</string>
@@ -1191,7 +1191,7 @@
     <string name="main_shake_firm">強め (4.3f)</string>
     <string name="main_support_call_toast_fmt">開発者(%1$s)への電話アプリを起動します</string>
     <string name="main_support_call_fail_fmt">電話アプリの起動に失敗しました: %1$s</string>
-    <string name="main_support_mail_subject">【Serena Screen Reader】お問い合わせ・フィードバック</string>
+    <string name="main_support_mail_subject">[Kapamilya Serena] お問い合わせ・フィードバック</string>
     <string name="main_support_mail_body">Shinji、こんにちは！
 
 【お問い合わせ内容】
@@ -1374,7 +1374,7 @@
     <string name="usage_hints_disabled">操作ヒントの読み上げを無効にしました</string>
 
     <!-- Serena オンデバイスAI対話チャット -->
-    <string name="chat_title">Serena AI チャット</string>
+    <string name="chat_title">Kapamilya Kausap (AI Chat)</string>
     <string name="chat_btn_explain_screen">画面解説</string>
     <string name="chat_btn_close">閉じる</string>
     <string name="chat_hint_input">Serenaに話しかける…</string>
@@ -1386,5 +1386,5 @@
     <string name="chat_no_screen_context">画面情報が取得できませんでした。</string>
     <string name="chat_prompt_explain_screen_query">いま開いている画面をわかりやすく要約して解説して！</string>
     <string name="chat_sender_user">Shinji</string>
-    <string name="chat_sender_serena">Serena</string>
+    <string name="chat_sender_serena">Kapamilya Serena</string>
 </resources>

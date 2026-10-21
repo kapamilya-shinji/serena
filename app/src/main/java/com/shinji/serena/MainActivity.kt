@@ -181,7 +181,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun setupStatusSection() {
-        binding.tvAppVersion.text = "v${BuildConfig.VERSION_NAME} (Alpha)"
+        binding.tvAppVersion.text = "Kapamilya Serena v${BuildConfig.VERSION_NAME} • Bayanihan • Magna Carta • Kapamilya"
         binding.btnOpenAccessibility.setOnClickListener {
             showAccessibilityDisclosureDialog()
         }
@@ -768,8 +768,8 @@ class MainActivity : AppCompatActivity() {
             try {
                 val intent = Intent(Intent.ACTION_SENDTO).apply {
                     data = Uri.parse("mailto:luiscarlosgonzalezmorales655@gmail.com")
-                    putExtra(Intent.EXTRA_SUBJECT, "[Serena Screen Reader] Spanish Feedback & Community")
-                    putExtra(Intent.EXTRA_TEXT, "Hi Luis Carlos,\n\nThank you for translating Serena Screen Reader into Spanish!\n\n")
+                    putExtra(Intent.EXTRA_SUBJECT, "[Kapamilya Serena] Spanish Feedback & Community")
+                    putExtra(Intent.EXTRA_TEXT, "Hi Luis Carlos,\n\nThank you for translating Kapamilya Serena into Spanish!\n\n")
                 }
                 startActivity(intent)
                 Toast.makeText(this, getString(R.string.main_support_luis_toast), Toast.LENGTH_SHORT).show()

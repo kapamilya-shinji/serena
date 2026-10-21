@@ -1,8 +1,10 @@
-name: Serena Cloud Build and Release
+name: Kapamilya Serena Cloud Build and Release
 
 on:
   workflow_dispatch:
   push:
+    branches:
+      - 'main'
     tags:
       - 'v*'
 
@@ -44,7 +46,7 @@ jobs:
               -validity 10000 \
               -storepass serena2026 \
               -keypass serena2026 \
-              -dname "CN=Shinji, OU=Serena, O=Shinji, L=Tokyo, C=JP"
+              -dname "CN=Shinji, OU=KapamilyaSerena, O=Shinji, L=Tokyo, C=JP"
           fi
 
       - name: Grant Execute Permission to Gradlew
@@ -58,12 +60,16 @@ jobs:
 
       - name: Prepare Standard Named Artifacts
         run: |
+          cp app/build/outputs/apk/release/app-release.apk app-kapamilya-serena-release.apk
+          cp app/build/outputs/apk/debug/app-debug.apk app-kapamilya-serena-debug.apk
+          cp mailer/build/outputs/apk/release/mailer-release.apk app-kapamilya-serena-mail-release.apk
+          cp mailer/build/outputs/apk/debug/mailer-debug.apk app-kapamilya-serena-mail-debug.apk
           cp app/build/outputs/apk/release/app-release.apk app-serena-release.apk
           cp app/build/outputs/apk/debug/app-debug.apk app-serena-debug.apk
           cp mailer/build/outputs/apk/release/mailer-release.apk app-serena-mail-release.apk
           cp mailer/build/outputs/apk/debug/mailer-debug.apk app-serena-mail-debug.apk
           echo "Prepared APK artifacts:"
-          ls -lh app-serena-release.apk app-serena-debug.apk app-serena-mail-release.apk app-serena-mail-debug.apk
+          ls -lh app-kapamilya-serena-*.apk app-serena-*.apk
 
       - name: Publish or Update GitHub Release
         env:
@@ -74,7 +80,7 @@ jobs:
             TARGET_TAG="$REF_NAME"
           else
             VERSION_FROM_GRADLE=$(grep 'versionName' app/build.gradle.kts | head -n 1 | sed -E 's/.*"([^"]+)".*/\1/')
-            TARGET_TAG="v${VERSION_FROM_GRADLE:-1.1.0}-build-${{ github.run_number }}"
+            TARGET_TAG="v${VERSION_FROM_GRADLE:-2.8.0}"
           fi
 
           echo "Target Release Tag: $TARGET_TAG"
@@ -89,21 +95,29 @@ jobs:
 
           echo "Creating new release $TARGET_TAG as latest release with automated notes..."
           if ! gh release create "$TARGET_TAG" \
+            app-kapamilya-serena-release.apk \
+            app-kapamilya-serena-debug.apk \
+            app-kapamilya-serena-mail-release.apk \
+            app-kapamilya-serena-mail-debug.apk \
             app-serena-release.apk \
             app-serena-debug.apk \
             app-serena-mail-release.apk \
             app-serena-mail-debug.apk \
-            --title "Serena $TARGET_TAG" \
+            --title "Kapamilya Serena $TARGET_TAG" \
             --notes-file target_release_notes.md \
             --latest; then
             FALLBACK_TAG="${TARGET_TAG}-build-${{ github.run_number }}"
             echo "Immutable tag conflict detected for $TARGET_TAG; publishing as $FALLBACK_TAG..."
             gh release create "$FALLBACK_TAG" \
+              app-kapamilya-serena-release.apk \
+              app-kapamilya-serena-debug.apk \
+              app-kapamilya-serena-mail-release.apk \
+              app-kapamilya-serena-mail-debug.apk \
               app-serena-release.apk \
               app-serena-debug.apk \
               app-serena-mail-release.apk \
               app-serena-mail-debug.apk \
-              --title "Serena $FALLBACK_TAG" \
+              --title "Kapamilya Serena $FALLBACK_TAG" \
               --notes-file target_release_notes.md \
               --latest
           fi

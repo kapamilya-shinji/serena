@@ -7,18 +7,18 @@ android {
     compileSdk = 37
 
     defaultConfig {
-        applicationId = "com.shinji.serena.mail"
+        applicationId = "com.kapamilya.serena.mail"
         minSdk = 26
         targetSdk = 37
-        versionCode = 6
-        versionName = "1.0.5"
+        versionCode = 7
+        versionName = "1.1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         buildConfigField("String", "DEVELOPER_NAME", "\"Shinji\"")
         buildConfigField("String", "DEVELOPER_EMAIL", "\"shinjisakiyama@gmail.com\"")
-        buildConfigField("String", "COPYRIGHT_NOTICE", "\"Copyright © 2026 Shinji. All Rights Reserved.\"")
-        buildConfigField("String", "REPO_RELEASE_TAG", "\"v2.7.0\"")
+        buildConfigField("String", "COPYRIGHT_NOTICE", "\"Copyright © 2026 Shinji. All Rights Reserved. Bayanihan • Magna Carta • Kapamilya\"")
+        buildConfigField("String", "REPO_RELEASE_TAG", "\"v2.8.0\"")
 
     }
 

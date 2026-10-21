@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="mail_app_name">Serena Mail</string>
+    <string name="mail_app_name">Kapamilya Serena Mail</string>
     <string name="mail_list_title">受信トレイ</string>
     <string name="mail_detail_title">メール詳細</string>
     <string name="mail_compose_title">メール作成</string>
@@ -46,19 +46,19 @@
     <string name="mail_settings_desc">Gmailを利用するには、Googleアカウントで「2段階認証」を有効にし、「アプリパスワード（16桁）」を発行して設定してください。</string>
 
     <!-- Auto Update Strings -->
-    <string name="mail_settings_check_update">Serena Mail のアップデートを確認</string>
-    <string name="update_dialog_title">🚀 Serena Mail のアップデートが利用可能です: %1$s</string>
-    <string name="update_dialog_message">Serena Mail の最新バージョンが公開されています！\n\n現在のバージョン: %1$s\n最新のバージョン: %2$s\n\n更新内容:\n%3$s\n\n今すぐアップデートしますか？</string>
+    <string name="mail_settings_check_update">Kapamilya Serena Mail のアップデートを確認</string>
+    <string name="update_dialog_title">🚀 Kapamilya Serena Mail のアップデートが利用可能です: %1$s</string>
+    <string name="update_dialog_message">Kapamilya Serena Mail の最新バージョンが公開されています！\n\n現在のバージョン: %1$s\n最新のバージョン: %2$s\n\n更新内容:\n%3$s\n\n今すぐアップデートしますか？</string>
     <string name="update_btn_install_now">今すぐアップデート</string>
     <string name="update_btn_open_github">GitHubで確認</string>
     <string name="update_btn_later">後で</string>
-    <string name="update_download_started">Serena Mail 最新版のダウンロードを開始しました…</string>
+    <string name="update_download_started">Kapamilya Serena Mail 最新版のダウンロードを開始しました…</string>
     <string name="update_download_finished">ダウンロードが完了しました。インストーラーを開きます…</string>
     <string name="update_download_failed">アップデートのダウンロードに失敗しました: %1$s</string>
-    <string name="update_permission_required">Serena Mail からのアプリ更新を許可してください。設定画面を開きます。</string>
+    <string name="update_permission_required">Kapamilya Serena Mail からのアプリ更新を許可してください。設定画面を開きます。</string>
     <string name="update_launching_installer">パッケージインストーラーを起動します…</string>
     <string name="update_install_failed">インストーラーの起動に失敗しました: %1$s</string>
-    <string name="update_already_latest">Serena Mail は最新バージョン (%1$s) です。</string>
+    <string name="update_already_latest">Kapamilya Serena Mail は最新バージョン (%1$s) です。</string>
     <string name="update_checking">アップデートを確認中…</string>
 
     <!-- Google OAuth & Simple Setup Strings -->

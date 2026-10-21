@@ -34,7 +34,7 @@
                 android:id="@+id/tvAppVersion"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="v1.5.0 (Alpha)"
+                android:text="Kapamilya Serena v2.8.0"
                 android:textColor="@color/serena_secondary"
                 android:textSize="14sp"
                 android:textStyle="bold" />
@@ -417,7 +417,7 @@
                     android:id="@+id/btnTriggerMenu"
                     android:layout_width="match_parent"
                     android:layout_height="48dp"
-                    android:text="☕ serena メニューをテスト開く"
+                    android:text="@string/menu_serena_title"
                     android:backgroundTint="@color/serena_primary"
                     app:cornerRadius="10dp" />
 

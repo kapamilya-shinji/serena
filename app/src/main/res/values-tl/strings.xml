@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">serena Screen Reader</string>
-    <string name="accessibility_service_name">serena Screen Reader</string>
-    <string name="ime_name">Serena IME (Multilingual Phonetic Keyboard)</string>
+    <string name="app_name">Kapamilya Serena</string>
+    <string name="accessibility_service_name">Kapamilya Serena</string>
+    <string name="ime_name">Kapamilya Serena IME (Multilingual Phonetic Keyboard)</string>
     <string name="accessibility_service_description">Mataas na kalidad na screen reader na nagbibigay ng boses na nababasa ang screen, pagtukoy ng tumatawag, tagal ng tawag, AI camera, at suporta sa Gemini Nano on-device AI para sa mga taong hindi nakakakita.</string>
     
     <string name="status_label">Kalagayan ng Serbisyo</string>
@@ -12,7 +12,7 @@
     <string name="btn_open_accessibility">Buksan ang Accessibility Settings</string>
     <string name="btn_test_speech">Subukan ang Boses</string>
 
-    <string name="title_tts_settings">Mga Setting ng Boses</string>
+    <string name="title_tts_settings">Tinig ng Serena (Mga Setting ng Boses)</string>
     <string name="label_speech_rate">Bilis ng Boses</string>
     <string name="label_pitch">Tono ng Boses</string>
 
@@ -28,7 +28,7 @@
     <string name="btn_request_overlay">Ibigay ang Pahintulot sa Display Over Other Apps</string>
     <string name="btn_request_notification">Ibigay ang Pahintulot sa Notification</string>
 
-    <string name="title_features">Mga Pangunahing Tampok at Kumpas</string>
+    <string name="title_features">Mga Pangunahing Tampok ng Kapamilya Serena (Bayanihan • Magna Carta • Kapamilya)</string>
     <string name="feature_1">・[Lipat ng Pokus] I-swipe ang 1 daliri pakaliwa/pakanang para lumipat</string>
     <string name="feature_2">・[Pindot] I-double tap ang 1 daliri para piliin</string>
     <string name="feature_3">・[Nav Kumpas] Baba-Kaliwa para Bumalik, Taas-Kaliwa para sa Home, Baba-Kanan para sa Notifications</string>
@@ -43,8 +43,8 @@
     <string name="btn_copy_telemetry">Kopyahin ang Report sa Clipboard</string>
     <string name="label_telemetry_optin">Lumahok sa pagpapaganda ng app</string>
 
-    <string name="dialog_telemetry_title">🌸 serena Screen Reader Alpha Tulong</string>
-    <string name="dialog_telemetry_message">Salamat sa paggamit ng serena Screen Reader Alpha.\n\nPara sa pagpapaganda ng app sa Canary, QPR Beta, at Stable OS channels, nangongolekta kami ng anonymized data na ipinapadala kay Shinji (shinjisakiyama@gmail.com).\n\n[Makukuhang Impormasyon]\n・OS version, API level, Modelo ng Telepono\n・Bilang ng kumpas, Bilang ng wika, Bilang ng tawag\n\n⚠️ Walang personal na impormasyon (numero, mensahe, boses) ang kukunin.\n\nGusto mo bang tumulong sa pagpapaganda ng serena?</string>
+    <string name="dialog_telemetry_title">🌸 Kapamilya Serena Alpha Tulong</string>
+    <string name="dialog_telemetry_message">Salamat sa paggamit ng Kapamilya Serena Alpha.\n\nPara sa pagpapaganda ng app sa Canary, QPR Beta, at Stable OS channels, nangongolekta kami ng anonymized data na ipinapadala kay Shinji (shinjisakiyama@gmail.com).\n\n[Makukuhang Impormasyon]\n・OS version, API level, Modelo ng Telepono\n・Bilang ng kumpas, Bilang ng wika, Bilang ng tawag\n\n⚠️ Walang personal na impormasyon (numero, mensahe, boses) ang kukunin.\n\nGusto mo bang tumulong sa pagpapaganda ng serena?</string>
     <string name="dialog_telemetry_agree">Pumapayag at Tumutulong</string>
     <string name="dialog_telemetry_refuse">Magpalipas muna</string>
 
@@ -65,8 +65,8 @@
     <string name="developer_email">shinjisakiyama@gmail.com</string>
 
     <!-- About Serena & Contributors -->
-    <string name="title_about_serena">🌸 Tungkol kay Serena at Komunidad</string>
-    <string name="about_serena_desc">Inihahandog sa minamahal na asawa ni Shinji na si Serena. Ginawa nang may wagas na pagmamahal ng bulag na indie singer at engineer na si Shinji para sa mga kapatid nating bulag sa buong mundo.</string>
+    <string name="title_about_serena">🌸 Tungkol sa Kapamilya Serena (Bayanihan • Magna Carta • Kapamilya)</string>
+    <string name="about_serena_desc">Bayanihan • Magna Carta • Kapamilya — Sa ilalim ng bandila ng katotohanan at katarungan (CHR), inihahandog sa minamahal na asawa ni Shinji na si Serena. Ginawa nang may wagas na pagmamahal ng bulag na indie singer at engineer na si Shinji para sa mga kapatid nating bulag sa buong mundo.</string>
     <string name="developer_role_label">Pangunahing Developer at Lumikha: Shinji Sakiyama</string>
     <string name="developer_role_desc">Gampanin: Arkitektura, Multilingual Voice Engine, Spatial Navigation at On-Device AI Vision</string>
     <string name="title_contributors_section">🌍 Mga Kontribyutor at Tagapagsalin sa Buong Mundo</string>
@@ -141,17 +141,17 @@
     <string name="whisper_mode_always">Palaging naka-on</string>
     <string name="whisper_mode_off">Naka-off</string>
     <string name="whisper_mode_changed_fmt">Whisper mode: %1$s</string>
-    <string name="mode_serena">Serena</string>
+    <string name="mode_serena">Kapamilya Serena</string>
     <string name="mode_talkback">TalkBack</string>
 
 
-    <!-- Serena Menu & Navigation Dialogs -->
-    <string name="menu_serena_title">🌸 Serena Menu</string>
-    <string name="menu_edit_title">✏️ Serena Gabay sa Pag-edit</string>
+    <!-- Kapamilya Menu & Navigation Dialogs -->
+    <string name="menu_serena_title">🌸 Kapamilya Menu</string>
+    <string name="menu_edit_title">✏️ Kapamilya Edit</string>
     <string name="menu_actions_title">⚡ Menu ng Mga Pagkilos</string>
     <string name="menu_close">Isara</string>
     <string name="menu_closed">Isinara ang menu</string>
-    <string name="menu_spoken_header">Serena Menu, %1$d mga item. Una, %2$s</string>
+    <string name="menu_spoken_header">Kapamilya Menu, %1$d mga item. Una, %2$s</string>
     <string name="menu_item_accessible">Pang-%1$d, %2$s</string>
     <string name="menu_actions_spoken_header">Binuksan ang Menu ng Mga Pagkilos, %1$d mga item.</string>
     <string name="menu_edit_spoken_header">Binuksan ang Gabay sa Pag-edit, %1$d mga item.</string>
@@ -161,7 +161,7 @@
     <string name="menu_app_info">Impormasyon ng app para sa \"%1$s\"</string>
     <string name="menu_uninstall_from_settings">I-uninstall ang app mula sa mga setting</string>
     <string name="menu_item_smart_summary">Smart Buod ng Screen (Istruktura at Detalye)</string>
-    <string name="menu_item_ai_assistant">Serena AI Voice Assistant</string>
+    <string name="menu_item_ai_assistant">Kapamilya Kausap (AI Voice Assistant)</string>
     <string name="menu_item_mode_switch">Mode ng Screen Reader (Kasalukuyan: %1$s)</string>
     <string name="menu_item_phone_status">Katayuan ng Telepono at Lokasyon (Baterya/Signal/Oras)</string>
     <string name="menu_item_location_precision">Katumpakan ng Lokasyon (Kasalukuyan: %1$s)</string>
@@ -173,13 +173,13 @@
     <string name="menu_item_audio_ducking">Audio Ducking (Kasalukuyan: %1$s)</string>
     <string name="menu_item_whisper_mode">Bulong sa Gabi Mode (Kasalukuyan: %1$s)</string>
     <string name="menu_item_keyboard_mode">Paraan ng Pag-type (Kasalukuyan: %1$s)</string>
-    <string name="menu_item_voice_input">Serena Voice Input (Direktang pagsasalita sa teksto)</string>
-    <string name="menu_item_voice_translation">Serena Voice Translation (Pagsasalin at pag-input)</string>
+    <string name="menu_item_voice_input">Tinig ng Serena Voice Input (Direktang pagsasalita sa teksto)</string>
+    <string name="menu_item_voice_translation">Tinig ng Serena Voice Translation (Pagsasalin at pag-input)</string>
     <string name="menu_item_translation_lang">Wika ng Realtime Translation (Kasalukuyan: %1$s)</string>
     <string name="menu_item_image_explainer">AI Deep Explainer ng Larawan at Litrato</string>
     <string name="menu_item_sound_recognition">Alerto sa Tunog ng Paligid at Panganib (Kasalukuyan: %1$s)</string>
-    <string name="menu_item_eyes_camera">Serena Eyes (Live AI Vision Camera)</string>
-    <string name="menu_item_sentinel_eyes">Sentinel Ambient Eyes (Kasalukuyan: %1$s)</string>
+    <string name="menu_item_eyes_camera">Mata ng Kapamilya (Live AI Vision Camera)</string>
+    <string name="menu_item_sentinel_eyes">Mata ng Kapamilya Sentinel (Kasalukuyan: %1$s)</string>
     <string name="menu_item_fashion_scanner">Scanner ng Kulay at Damit</string>
     <string name="menu_item_screen_summary">AI Buod ng Screen</string>
     <string name="menu_item_notification_digest">Buod ng Mga Notification</string>
@@ -191,7 +191,7 @@
     <string name="menu_item_sonar_radar">3D Spatial Sonar (Pagtukoy sa Harang at Hakbang)</string>
     <string name="menu_item_indoor_nav">Indoor Gabay sa Paglalakad</string>
     <string name="menu_item_street_nav">Gabay sa Kalye at Tawiran</string>
-    <string name="menu_item_walk_nav">Gabay sa Paglalakad at Lokasyon</string>
+    <string name="menu_item_walk_nav">Bayanihan Gabay (Paglalakad at Lokasyon)</string>
     <string name="menu_item_food_scanner">Scanner ng Pagkain at Expiration Date</string>
     <string name="menu_item_transit_nav">Gabay sa Signal at Tactile Paving</string>
     <string name="menu_item_barcode_scanner">Tagabasa ng Barcode, Resibo at Dokumento</string>
@@ -203,8 +203,8 @@
     <string name="menu_item_call_dev">Tawagan ang Gumawa (%1$s)</string>
     <string name="menu_item_email_dev">Mag-email sa Gumawa (%1$s)</string>
     <string name="menu_item_diagnostics">Magpadala ng Diagnostics sa Gumawa (%1$s)</string>
-    <string name="menu_item_settings">Mga Setting ng Serena</string>
-    <string name="menu_item_help">Tulong sa Serena</string>
+    <string name="menu_item_settings">Mga Setting ng Kapamilya Serena</string>
+    <string name="menu_item_help">Tulong sa Kapamilya Serena</string>
 
     <!-- Core Screen Reader Spoken Feedback -->
     <string name="gesture_back">Bumalik</string>
@@ -261,12 +261,12 @@
     <string name="translation_mode_off">Naka-off ang Pagsasalin (Orihinal lamang)</string>
 
     <!-- Welcome Guide Dialog -->
-    <string name="welcome_title">🌸 Maligayang Pagdating sa Serena Screen Reader!</string>
-    <string name="welcome_subtitle">Ginawa ng bulag na developer na si Shinji. Ang pinakamabait at matalinong bagong screen reader.</string>
+    <string name="welcome_title">🌸 Maligayang Pagdating sa Kapamilya Serena!</string>
+    <string name="welcome_subtitle">Bayanihan • Magna Carta • Kapamilya — Ginawa ng bulag na developer na si Shinji para sa buong mundo.</string>
     <string name="welcome_btn_play_tts">🔊 Pakinggan ang Spoken Guide (TTS)</string>
     <string name="welcome_btn_stop_tts">⏹️ Itigil ang Spoken Guide</string>
-    <string name="welcome_features_title">✨ Mga Tampok at Kakayahan</string>
-    <string name="welcome_feature_1_title">🌸 1. Serena Navigation at TalkBack Mode</string>
+    <string name="welcome_features_title">✨ Mga Tampok ng Kapamilya Serena</string>
+    <string name="welcome_feature_1_title">🌸 1. Kapamilya Serena Navigation at TalkBack Mode</string>
     <string name="welcome_feature_1_desc">Mag-swipe ng 1 daliri pakaliwa o pakanan para ilipat ang focus, i-double tap para buksan. Malayang lumipat sa pagitan ng touch exploration at TalkBack mode.</string>
     <string name="welcome_feature_2_title">📱 2. Smart Call Assistant</string>
     <string name="welcome_feature_2_desc">Sinasabi ang pangalan ng tumatawag sa Telepono at WhatsApp. Awtomatikong binabanggit ang tagal ng tawag pagkatapos.</string>
@@ -279,35 +279,35 @@
     <string name="welcome_feature_6_title">👁️ 6. On-Device AI Vision at Spatial Sonar</string>
     <string name="welcome_feature_6_desc">Gemini Nano at ML Kit pagkilala sa paligid, OCR, at 3D spatial sonar para sa mga harang.</string>
     <string name="welcome_dont_show_again">Huwag nang ipakita muli ang welcome screen na ito</string>
-    <string name="welcome_btn_start">🚀 Simulan na ang Serena</string>
-    <string name="welcome_tts_guide_text">Maligayang pagdating sa Serena Screen Reader! Ginawa ng bulag na developer na si Shinji. Narito ang mga pangunahing tampok: 1, Madaling touch navigation at TalkBack mode. 2, Smart call assistant na nag-aanunsyo ng tumatawag at tagal ng tawag. 3, Hourly chime at mabilis na shake status check. 4, Madaling gabay sa direksyon tulad ng sa harap at kanan. 5, Real-time translation at suporta sa Tagalog. 6, On-device AI vision at 3D spatial sonar. Masiyahan sa mas malaya at maginhawang paggamit ng smartphone kasama si Serena!</string>
+    <string name="welcome_btn_start">🚀 Simulan na ang Kapamilya Serena</string>
+    <string name="welcome_tts_guide_text">Maligayang pagdating sa Kapamilya Serena! Ginawa ng bulag na developer na si Shinji. Narito ang mga pangunahing tampok: 1, Madaling touch navigation at TalkBack mode. 2, Smart call assistant na nag-aanunsyo ng tumatawag at tagal ng tawag. 3, Hourly chime at mabilis na shake status check. 4, Madaling gabay sa direksyon tulad ng sa harap at kanan. 5, Real-time translation at suporta sa Tagalog. 6, On-device AI vision at 3D spatial sonar. Masiyahan sa mas malaya at maginhawang paggamit ng smartphone kasama si Serena!</string>
 
     <!-- Disclosures & Ethics Dialogs -->
     <string name="disclosure_title">🌸 Accessibility Service ng Serena</string>
-    <string name="disclosure_message">Nagbibigay ang Serena Screen Reader ng mahalagang tulong para sa mga bulag at may kapansanan sa paningin:\n\n・Pagbasa sa screen ng teksto, mga kontrol, at buttons\n・Pag-anunsyo ng tumatawag at tagal ng tawag\n・Madaling paggabay sa paglakad at pagkilala ng AI camera sa paligid\n\n【Patakaran sa Privacy】\nLahat ng nilalaman sa screen at input ay pinoproseso sa loob lamang ng device. Walang data na ipinapadala o kinokolekta sa panlabas na server.\n\nPara i-enable, piliin ang \"Serena\" sa susunod na screen at i-on ito.</string>
+    <string name="disclosure_message">Nagbibigay ang Kapamilya Serena ng mahalagang tulong para sa mga bulag at may kapansanan sa paningin:\n\n・Pagbasa sa screen ng teksto, mga kontrol, at buttons\n・Pag-anunsyo ng tumatawag at tagal ng tawag\n・Madaling paggabay sa paglakad at pagkilala ng AI camera sa paligid\n\n【Patakaran sa Privacy】\nLahat ng nilalaman sa screen at input ay pinoproseso sa loob lamang ng device. Walang data na ipinapadala o kinokolekta sa panlabas na server.\n\nPara i-enable, piliin ang \"Serena\" sa susunod na screen at i-on ito.</string>
     <string name="disclosure_agree">Sumang-ayon at Buksan ang Settings</string>
     <string name="disclosure_cancel">Kanselahin</string>
 
     <string name="ai_ethics_title">🤖 Google Responsible AI Guidelines at Pahintulot</string>
-    <string name="ai_ethics_message">Gumagamit ang Serena Screen Reader ng on-device AI (Gemini Nano) at machine learning para sa spatial guidance, pagkilala sa paligid, OCR, at buod.\n\n【1. Responsible AI Principles】\nDinisenyo alinsunod sa Google Responsible AI Principles (https://ai.google/responsibility/principles/).\n\n【2. Kaligtasan at Paalala】\n・Ang mga resulta ng AI ay tulong lamang at maaaring magbago depende sa liwanag at anggulo.\n・Sa mga lugar na kailangan ng kaligtasan tulad ng tawiran, hagdan, at kalsada, laging gamitin ang baston at sariling pakiramdam.\n\n【3. 100% On-Device Privacy】\nLahat ng AI ay tumatakbo lamang sa device. Hindi ina-upload ang camera o boses sa cloud.\n\nSumasang-ayon ka ba sa mga alituntuning ito para paganahin ang mga tampok ng AI?</string>
+    <string name="ai_ethics_message">Gumagamit ang Kapamilya Serena ng on-device AI (Gemini Nano) at machine learning para sa spatial guidance, pagkilala sa paligid, OCR, at buod.\n\n【1. Responsible AI Principles】\nDinisenyo alinsunod sa Google Responsible AI Principles (https://ai.google/responsibility/principles/).\n\n【2. Kaligtasan at Paalala】\n・Ang mga resulta ng AI ay tulong lamang at maaaring magbago depende sa liwanag at anggulo.\n・Sa mga lugar na kailangan ng kaligtasan tulad ng tawiran, hagdan, at kalsada, laging gamitin ang baston at sariling pakiramdam.\n\n【3. 100% On-Device Privacy】\nLahat ng AI ay tumatakbo lamang sa device. Hindi ina-upload ang camera o boses sa cloud.\n\nSumasang-ayon ka ba sa mga alituntuning ito para paganahin ang mga tampok ng AI?</string>
     <string name="ai_ethics_agree">Sumasang-ayon at Paganahin</string>
     <string name="ai_ethics_view_google">Tingnan ang Google AI Principles</string>
     <string name="ai_ethics_disagree">Tanggihan</string>
 
     <!-- Auto Update Strings -->
     <string name="menu_item_check_update">Suriin ang mga Update</string>
-    <string name="update_dialog_title">🚀 May Bagong Update ang Serena: %1$s</string>
-    <string name="update_dialog_message">May mas bagong bersyon ng Serena na magagamit!\n\nKasalukuyang Bersyon: %1$s\nPinakabagong Bersyon: %2$s\n\nMga Pagbabago:\n%3$s\n\nGusto mo bang i-install ang update ngayon?</string>
+    <string name="update_dialog_title">🚀 May Bagong Update ang Kapamilya Serena: %1$s</string>
+    <string name="update_dialog_message">May mas bagong bersyon ng Kapamilya Serena na magagamit!\n\nKasalukuyang Bersyon: %1$s\nPinakabagong Bersyon: %2$s\n\nMga Pagbabago:\n%3$s\n\nGusto mo bang i-install ang update ngayon?</string>
     <string name="update_btn_install_now">I-update Ngayon</string>
     <string name="update_btn_open_github">Tingnan sa GitHub</string>
     <string name="update_btn_later">Mamaya</string>
-    <string name="update_download_started">Sinisimulan ang pag-download ng update ng Serena...</string>
+    <string name="update_download_started">Sinisimulan ang pag-download ng update ng Kapamilya Serena...</string>
     <string name="update_download_finished">Tapos na ang pag-download. Binubuksan ang installer...</string>
     <string name="update_download_failed">Nabigong i-download ang update: %1$s</string>
-    <string name="update_permission_required">Mangyaring payagan ang \'I-install ang hindi kilalang apps\' para sa Serena upang magpatuloy.</string>
+    <string name="update_permission_required">Mangyaring payagan ang \'I-install ang hindi kilalang apps\' para sa Kapamilya Serena upang magpatuloy.</string>
     <string name="update_launching_installer">Inilulunsad ang package installer...</string>
     <string name="update_install_failed">Nabigong buksan ang installer: %1$s</string>
-    <string name="update_already_latest">Ang Serena ay napapanahon na (v%1$s).</string>
+    <string name="update_already_latest">Ang Kapamilya Serena ay napapanahon na (v%1$s).</string>
     <string name="update_checking">Sinusuri ang mga update...</string>
 
     <!-- Universal Externalized Spoken Announcements (Zero-Hardcoding) -->
@@ -530,7 +530,7 @@
     <string name="nav_location_unavailable">Hindi magamit ang mga serbisyo ng lokasyon</string>
 
     <!-- Auto Update Background Notification -->
-    <string name="update_new_version_available_fmt">May bagong bersyon ang Serena, %1$s. Maaari kang mag-update anumang oras mula sa Serena Menu.</string>
+    <string name="update_new_version_available_fmt">May bagong bersyon ng Kapamilya Serena, %1$s. Maaari kang mag-update anumang oras mula sa Kapamilya Menu.</string>
 
     <!-- Mga anunsyo sa kahon ng pahintulot at sistema -->
     <string name="permission_dialog_tag">Kumpirmasyon</string>
@@ -610,7 +610,7 @@
     <string name="support_email_dev_fmt">Binubuksan ang email app para sa developer na si %1$s</string>
     <string name="support_menu_opened">Binuksan ang Serena Tulong at Direktang Suporta ng Developer menu</string>
     <string name="support_basic_guide">Pangunahing gabay: Mag-swipe pataas/pababa para baguhin ang granularity ng pagbasa, mag-swipe pakaliwa/pakanan para ilipat ang focus, 3-daliri 3-tap para sa estado ng telepono, 2-daliri dobleng tap para buksan ang Serena menu.</string>
-    <string name="support_version_info_fmt">Serena Screen Reader bersyon %1$s, developer %2$s, kontak %3$s</string>
+    <string name="support_version_info_fmt">Kapamilya Serena bersyon %1$s, developer %2$s, kontak %3$s</string>
     <string name="support_contact_fmt">Tulong: Telepono %1$s, Email %2$s</string>
 
     <!-- Tulong sa Pag-edit at Tuloy-tuloy na Pagbasa -->
@@ -959,7 +959,7 @@
     <string name="ime_candidate_selected">Napili: %1$s</string>
     <string name="ime_line_start">Simula ng linya</string>
     <string name="ime_line_end">Dulo ng linya</string>
-    <string name="ime_status_format">Serena IME | %1$s (%2$s)</string>
+    <string name="ime_status_format">Kapamilya Serena IME | %1$s (%2$s)</string>
     <string name="ime_candidate_desc_fmt">Kandidato %1$d: %2$s (%3$s)</string>
     <string name="ime_btn_lang_switch">Wika</string>
     <string name="ime_btn_lang_switch_desc">Pindutan para lumipat ng wika</string>
@@ -1158,7 +1158,7 @@ Ang pagbabahagi ng log na ito sa developer na si Shinji ay makakatulong upang ma
     <string name="main_crash_mail_subject">[Serena Crash Diagnostic Log]</string>
     <string name="main_crash_mail_chooser">Ipadala ang log ng error</string>
     <string name="main_overlay_not_needed">Hindi kailangan ang overlay sa bersyong ito ng OS</string>
-    <string name="main_tts_test_speech_fmt">Pagsusuri ng boses ng Serena screen reader. Tumatakbo sa bilis na %1$.1f.</string>
+    <string name="main_tts_test_speech_fmt">Subok sa boses ng Kapamilya Serena. Tumatakbo sa bilis na %1$.1f.</string>
     <string name="main_tts_filipino_guide">Mangyaring i-download at i-install ang voice package para sa Filipino/Tagalog mula sa Voice Data.</string>
     <string name="main_hourly_chime_enabled">Pinagana ang hudyat ng oras</string>
     <string name="main_hourly_chime_disabled">Hindi pinagana ang hudyat ng oras</string>
@@ -1175,7 +1175,7 @@ Ang pagbabahagi ng log na ito sa developer na si Shinji ay makakatulong upang ma
     <string name="main_shake_firm">Malakas (4.3f)</string>
     <string name="main_support_call_toast_fmt">Binubuksan ang telepono para sa developer (%1$s)</string>
     <string name="main_support_call_fail_fmt">Nabigong buksan ang app ng telepono: %1$s</string>
-    <string name="main_support_mail_subject">[Serena Screen Reader] Mga Tanong at Feedback</string>
+    <string name="main_support_mail_subject">[Kapamilya Serena] Mga Tanong at Feedback</string>
     <string name="main_support_mail_body">Kumusta Shinji,
 
 [Mga detalye ng tanong / feedback]
@@ -1358,7 +1358,7 @@ Ang pagbabahagi ng log na ito sa developer na si Shinji ay makakatulong upang ma
     <string name="usage_hints_disabled">Hindi pinagana ang mga pahiwatig sa paggamit</string>
 
     <!-- Serena On-Device AI Chat -->
-    <string name="chat_title">Serena AI Chat</string>
+    <string name="chat_title">Kapamilya Kausap (AI Chat)</string>
     <string name="chat_btn_explain_screen">Ipaliwanag ang screen</string>
     <string name="chat_btn_close">Isara</string>
     <string name="chat_hint_input">Kausapin si Serena…</string>
@@ -1370,5 +1370,5 @@ Ang pagbabahagi ng log na ito sa developer na si Shinji ay makakatulong upang ma
     <string name="chat_no_screen_context">Hindi makuha ang konteksto ng screen.</string>
     <string name="chat_prompt_explain_screen_query">Pakipaliwanag at ibuod kung ano ang nasa kasalukuyang screen!</string>
     <string name="chat_sender_user">Shinji</string>
-    <string name="chat_sender_serena">Serena</string>
+    <string name="chat_sender_serena">Kapamilya Serena</string>
 </resources>

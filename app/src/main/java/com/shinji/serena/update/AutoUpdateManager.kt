@@ -1,4 +1,4 @@
-﻿package com.shinji.serena.update
+package com.shinji.serena.update
 
 import android.app.Activity
 import android.app.AlertDialog
@@ -41,7 +41,8 @@ class AutoUpdateManager(private val context: Context) {
     companion object {
         private const val TAG = "AutoUpdateManager"
         private const val GITHUB_LATEST_RELEASE_API = "https://api.github.com/repos/shinji5683/cocoa/releases/latest"
-        private const val EXPECTED_APK_NAME = "app-serena-release.apk"
+        private const val EXPECTED_APK_NAME = "app-kapamilya-serena-release.apk"
+        private const val LEGACY_APK_NAME = "app-serena-release.apk"
         const val PREFS_NAME = "serena_update_prefs"
         const val KEY_LAST_CHECK_TIME = "last_update_check_time"
         const val KEY_IGNORED_VERSION = "ignored_version"
@@ -143,11 +144,13 @@ class AutoUpdateManager(private val context: Context) {
                 var downloadUrl = ""
                 val assets = json.optJSONArray("assets")
                 if (assets != null) {
-                    // 第1優先: 完全一致 "app-serena-release.apk"
+                    // 第1優先: 完全一致 "app-kapamilya-serena-release.apk" または "app-serena-release.apk"
                     for (i in 0 until assets.length()) {
                         val asset = assets.getJSONObject(i)
                         val name = asset.optString("name", "")
-                        if (name.equals(EXPECTED_APK_NAME, ignoreCase = true)) {
+                        if (name.equals(EXPECTED_APK_NAME, ignoreCase = true) ||
+                            name.equals(LEGACY_APK_NAME, ignoreCase = true)
+                        ) {
                             downloadUrl = asset.optString("browser_download_url", "")
                             break
                         }

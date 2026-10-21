@@ -128,7 +128,7 @@ class AccountSettingsActivity : AppCompatActivity() {
         tvVersionInfo = findViewById(R.id.tvVersionInfo)
         btnCheckUpdate = findViewById(R.id.btnCheckUpdate)
 
-        tvVersionInfo.text = "Serena Mail v${com.shinji.serena.mail.BuildConfig.VERSION_NAME} (${com.shinji.serena.mail.BuildConfig.REPO_RELEASE_TAG})"
+        tvVersionInfo.text = "Kapamilya Serena Mail v${com.shinji.serena.mail.BuildConfig.VERSION_NAME} (${com.shinji.serena.mail.BuildConfig.REPO_RELEASE_TAG}) • Bayanihan • Magna Carta • Kapamilya"
 
         // 「Googleでログイン」ボタンクリック
         btnGoogleSignIn.setOnClickListener {

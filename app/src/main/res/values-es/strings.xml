@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">serena Screen Reader</string>
-    <string name="accessibility_service_name">serena Screen Reader</string>
-    <string name="ime_name">Serena IME (teclado fonético multilingüe)</string>
+    <string name="app_name">Kapamilya Serena</string>
+    <string name="accessibility_service_name">Kapamilya Serena</string>
+    <string name="ime_name">Kapamilya Serena IME (teclado fonético multilingüe)</string>
     <string name="accessibility_service_description">Este es un servicio de lector de pantalla de alto rendimiento que lee en voz alta el texto y los botones de la pantalla, los nombres de quienes llaman por teléfono, LINE y otras aplicaciones de mensajería, y la duración de las llamadas (○ horas, ○ minutos y ○ segundos), para ayudar a las personas con discapacidad visual a utilizar el dispositivo de forma accesible e independiente.</string>
     
     <string name="status_label">Estado del servicio</string>
@@ -12,7 +12,7 @@
     <string name="btn_open_accessibility">Abrir los ajustes de accesibilidad</string>
     <string name="btn_test_speech">Prueba de voz</string>
 
-    <string name="title_tts_settings">Ajustes de síntesis de voz (TTS)</string>
+    <string name="title_tts_settings">Tinig ng Serena (Ajustes de voz TTS)</string>
     <string name="label_speech_rate">Velocidad de lectura</string>
     <string name="label_pitch">Tono</string>
 
@@ -28,7 +28,7 @@
     <string name="btn_request_overlay">Permiso para mostrarse sobre otras aplicaciones (overlay)</string>
     <string name="btn_request_notification">Permiso para recibir y anunciar notificaciones</string>
 
-    <string name="title_features">Funciones principales y uso de serena Screen Reader</string>
+    <string name="title_features">Funciones principales de Kapamilya Serena (Bayanihan • Magna Carta • Kapamilya)</string>
     <string name="feature_1">・[Mover el foco] Deslizar a izquierda o derecha con un dedo (ir al elemento anterior o siguiente)</string>
     <string name="feature_2">・[Activar] Tocar dos veces la pantalla con un dedo (hacer clic en el elemento seleccionado)</string>
     <string name="feature_3">・[Gestos de navegación] Abajo y luego izquierda para Atrás; arriba y luego izquierda para Inicio; abajo y luego derecha para Notificaciones</string>
@@ -43,8 +43,8 @@
     <string name="btn_copy_telemetry">Copiar informe de diagnóstico al portapapeles</string>
     <string name="label_telemetry_optin">Participar enviando informes para mejorar el funcionamiento</string>
 
-    <string name="dialog_telemetry_title">🌸 Petición de ayuda para mejorar la versión alfa de serena Screen Reader</string>
-    <string name="dialog_telemetry_message">Gracias por usar la versión alfa de serena Screen Reader.
+    <string name="dialog_telemetry_title">🌸 Petición de ayuda para mejorar la versión alfa de Kapamilya Serena</string>
+    <string name="dialog_telemetry_message">Gracias por usar la versión alfa de Kapamilya Serena.
 
 Para mejorar la calidad de la aplicación y la estabilidad en los canales Canary, QPR Beta y Estable del sistema operativo, te ofrecemos la opción de enviar estadísticas de funcionamiento del dispositivo a Shinji (shinjisakiyama@gmail.com).
 
@@ -88,11 +88,11 @@ Para mejorar la calidad de la aplicación y la estabilidad en los canales Canary
     <string name="btn_email_developer">📧 Enviar un correo al desarrollador (shinjisakiyama@gmail.com)</string>
     <string name="btn_message_developer">💬 Consultar por LINE / WhatsApp / Mensajes</string>
     <string name="signature_label">Firma digital oficial: Verificada (Shinji Official / serena-release-key)</string>
-    <string name="copyright_label">Copyright © 2026 Shinji. Todos los derechos reservados.</string>
+    <string name="copyright_label">Copyright © 2026 Shinji. All Rights Reserved. • Bayanihan • Magna Carta • Kapamilya</string>
 
     <!-- About Serena & Contributors -->
-    <string name="title_about_serena">🌸 Acerca de Serena y la comunidad</string>
-    <string name="about_serena_desc">Dedicado a la amada esposa de Shinji, Serena. Creado con amor incondicional y desarrollado por el cantante independiente e ingeniero totalmente ciego Shinji para personas ciegas en todo el mundo.</string>
+    <string name="title_about_serena">🌸 Acerca de Kapamilya Serena (Bayanihan • Magna Carta • Kapamilya)</string>
+    <string name="about_serena_desc">Bayanihan • Magna Carta • Kapamilya — Dedicado a la amada esposa de Shinji, Serena. Creado con amor incondicional y desarrollado por el cantante independiente e ingeniero totalmente ciego Shinji para personas ciegas en todo el mundo.</string>
     <string name="developer_role_label">Desarrollador principal y creador: Shinji Sakiyama</string>
     <string name="developer_role_desc">Rol: Arquitectura, motor multilingüe, navegación espacial e integración de IA local</string>
     <string name="title_contributors_section">🌍 Contribuidores y traductores globales</string>
@@ -167,17 +167,17 @@ Para mejorar la calidad de la aplicación y la estabilidad en los canales Canary
     <string name="whisper_mode_always">Siempre activado</string>
     <string name="whisper_mode_off">Desactivado</string>
     <string name="whisper_mode_changed_fmt">Modo susurro: %1$s</string>
-    <string name="mode_serena">Serena</string>
+    <string name="mode_serena">Kapamilya Serena</string>
     <string name="mode_talkback">TalkBack</string>
 
 
-    <!-- Serena Menu & Navigation Dialogs -->
-    <string name="menu_serena_title">Menú de serena</string>
-    <string name="menu_edit_title">Asistencia de edición de serena</string>
+    <!-- Kapamilya Menu & Navigation Dialogs -->
+    <string name="menu_serena_title">🌸 Kapamilya Menu</string>
+    <string name="menu_edit_title">✏️ Kapamilya Edit</string>
     <string name="menu_actions_title">Menú de acciones</string>
     <string name="menu_close">Cerrar</string>
     <string name="menu_closed">Menú cerrado</string>
-    <string name="menu_spoken_header">Menú serena, %1$d elementos. Elemento 1, %2$s</string>
+    <string name="menu_spoken_header">Kapamilya Menu, %1$d elementos. Elemento 1, %2$s</string>
     <string name="menu_item_accessible">Elemento %1$d, %2$s</string>
     <string name="menu_actions_spoken_header">Menú de acciones abierto. %1$d elementos.</string>
     <string name="menu_edit_spoken_header">Menú de asistencia de edición abierto. %1$d elementos.</string>
@@ -187,7 +187,7 @@ Para mejorar la calidad de la aplicación y la estabilidad en los canales Canary
     <string name="menu_app_info">Información de la aplicación "%1$s"</string>
     <string name="menu_uninstall_from_settings">Desinstalar aplicación (desde los ajustes)</string>
     <string name="menu_item_smart_summary">Resumen inteligente (Estructura de la pantalla, cantidad de elementos y detalles)</string>
-    <string name="menu_item_ai_assistant">Asistente de voz por IA de serena</string>
+    <string name="menu_item_ai_assistant">Kapamilya Kausap (Asistente de voz por IA)</string>
     <string name="menu_item_mode_switch">Cambiar de modo (Actual: %1$s)</string>
     <string name="menu_item_phone_status">Estado y ubicación (Batería / Señal / Wi-Fi / Hora / Ubicación actual)</string>
     <string name="menu_item_location_precision">Precisión de la ubicación (Actual: %1$s)</string>
@@ -199,13 +199,13 @@ Para mejorar la calidad de la aplicación y la estabilidad en los canales Canary
     <string name="menu_item_audio_ducking">Atenuación de audio para música (Actual: %1$s)</string>
     <string name="menu_item_whisper_mode">Modo susurro nocturno (Actual: %1$s)</string>
     <string name="menu_item_keyboard_mode">Método de entrada del teclado (Actual: %1$s)</string>
-    <string name="menu_item_voice_input">Dictado por voz de serena (Dictar directamente al campo de edición)</string>
-    <string name="menu_item_voice_translation">Traducción por voz de serena (Traducir, dictar o leer en el idioma indicado)</string>
+    <string name="menu_item_voice_input">Tinig ng Serena (Dictado por voz directo)</string>
+    <string name="menu_item_voice_translation">Tinig ng Serena (Traducción por voz)</string>
     <string name="menu_item_translation_lang">Idioma predeterminado para traducción en tiempo real (Actual: %1$s)</string>
     <string name="menu_item_image_explainer">Explicación profunda de imágenes por IA (Descripción detallada de la escena)</string>
     <string name="menu_item_sound_recognition">Detección de sonidos ambientales, peligros y voces (Actual: %1$s)</string>
-    <string name="menu_item_eyes_camera">serena Eyes (Cámara con visión e IA en tiempo real)</string>
-    <string name="menu_item_sentinel_eyes">Ojos centinelas permanentes (Detección de movimiento, género y expresión) (Actual: %1$s)</string>
+    <string name="menu_item_eyes_camera">Mata ng Kapamilya (Cámara con visión e IA en tiempo real)</string>
+    <string name="menu_item_sentinel_eyes">Mata ng Kapamilya Centinela (Actual: %1$s)</string>
     <string name="menu_item_fashion_scanner">Escáner de moda y colores de ropa (Descripción de temperatura, textura y aspecto)</string>
     <string name="menu_item_screen_summary">Resumen de pantalla por IA (Análisis rápido)</string>
     <string name="menu_item_notification_digest">Resumen inteligente de notificaciones (Notificaciones no leídas e importantes)</string>
@@ -217,7 +217,7 @@ Para mejorar la calidad de la aplicación y la estabilidad en los canales Canary
     <string name="menu_item_sonar_radar">Sonar de obstáculos y escalones con audio 3D (Estéreo)</string>
     <string name="menu_item_indoor_nav">Navegación en interiores (Guías frontales, laterales y de suelo en tiempo real)</string>
     <string name="menu_item_street_nav">Navegación de calles e intersecciones (Calle actual y alertas de cruces)</string>
-    <string name="menu_item_walk_nav">Navegación a pie (Ubicación actual y destino)</string>
+    <string name="menu_item_walk_nav">Bayanihan Gabay (Navegación a pie y destino)</string>
     <string name="menu_item_food_scanner">Escáner de alimentos y fechas de caducidad (Latas, condimentos, bebidas y fechas)</string>
     <string name="menu_item_transit_nav">Navegación de semáforos y bloques podotáctiles (Avisos de cruce y guías táctiles)</string>
     <string name="menu_item_barcode_scanner">Escáner de códigos de barras, documentos y recibos (Total, fechas, códigos)</string>
@@ -229,8 +229,8 @@ Para mejorar la calidad de la aplicación y la estabilidad en los canales Canary
     <string name="menu_item_call_dev">Llamar al desarrollador (%1$s)</string>
     <string name="menu_item_email_dev">Enviar correo al desarrollador (%1$s)</string>
     <string name="menu_item_diagnostics">Enviar diagnóstico al desarrollador (%1$s)</string>
-    <string name="menu_item_settings">Ajustes de serena</string>
-    <string name="menu_item_help">Ayuda de serena</string>
+    <string name="menu_item_settings">Ajustes de Kapamilya Serena</string>
+    <string name="menu_item_help">Ayuda de Kapamilya Serena</string>
 
     <!-- Core Screen Reader Spoken Feedback -->
     <string name="gesture_back">Atrás</string>
@@ -287,12 +287,12 @@ Para mejorar la calidad de la aplicación y la estabilidad en los canales Canary
     <string name="translation_mode_off">Traducción desactivada (leer solo el texto original)</string>
 
     <!-- Welcome Guide Dialog -->
-    <string name="welcome_title">¡Te damos la bienvenida a serena Screen Reader!</string>
-    <string name="welcome_subtitle">El lector de pantalla de nueva generación más accesible e inteligente del mundo, creado por Shinji, un desarrollador ciego.</string>
+    <string name="welcome_title">🌸 ¡Te damos la bienvenida a Kapamilya Serena!</string>
+    <string name="welcome_subtitle">Bayanihan • Magna Carta • Kapamilya — El lector de pantalla de nueva generación creado por Shinji.</string>
     <string name="welcome_btn_play_tts">Escuchar guía de voz (Síntesis de voz)</string>
     <string name="welcome_btn_stop_tts">Detener guía de voz</string>
-    <string name="welcome_features_title">Características y funciones útiles de serena</string>
-    <string name="welcome_feature_1_title">1. Navegación original de serena y compatibilidad con TalkBack</string>
+    <string name="welcome_features_title">✨ Características de Kapamilya Serena</string>
+    <string name="welcome_feature_1_title">🌸 1. Navegación Kapamilya Serena y modo TalkBack</string>
     <string name="welcome_feature_1_desc">Desliza un dedo a izquierda o derecha para moverte, y toca dos veces para activar. Alterna libremente entre la exploración táctil intuitiva y el modo tradicional de TalkBack en cualquier momento.</string>
     <string name="welcome_feature_2_title">2. Asistente inteligente de llamadas</string>
     <string name="welcome_feature_2_desc">Anuncia quién llama por teléfono o LINE. Lee automáticamente el tiempo de la llamada (○ horas ○ minutos ○ segundos) al empezar y terminar.</string>
@@ -305,12 +305,12 @@ Para mejorar la calidad de la aplicación y la estabilidad en los canales Canary
     <string name="welcome_feature_6_title">6. Reconocimiento por IA en el dispositivo y deletreo detallado</string>
     <string name="welcome_feature_6_desc">Incluye reconocimiento de escenas y OCR impulsado por Gemini Nano/ML Kit, además de descripciones y deletreo detallado de caracteres para no confundir palabras homófonas.</string>
     <string name="welcome_dont_show_again">No volver a mostrar esta pantalla de bienvenida</string>
-    <string name="welcome_btn_start">Empezar a usar serena</string>
-    <string name="welcome_tts_guide_text">¡Te damos la bienvenida a serena Screen Reader! El lector de pantalla de nueva generación más accesible e inteligente del mundo, creado por Shinji, un desarrollador ciego. Aquí tienes sus características principales: 1. Alterna entre la exploración táctil intuitiva y el modo tradicional de TalkBack. 2. Asistente inteligente que anuncia quién te llama y cuánto ha durado la llamada. 3. Timbre horario cada hora en punto y notificaciones de estado, como la hora y la batería, con solo agitar el teléfono. 4. Navegación a pie de alta precisión utilizando referencias intuitivas como "enfrente" o "diagonal derecha". 5. Traducción en tiempo real de idiomas en pantalla, con soporte nativo para tagalo. 6. Reconocimiento de escenas por IA directamente en tu dispositivo y descripciones fonéticas detalladas de caracteres para no perder ningún detalle. ¡Disfruta de una experiencia más libre y cómoda con serena!</string>
+    <string name="welcome_btn_start">🚀 Empezar a usar Kapamilya Serena</string>
+    <string name="welcome_tts_guide_text">¡Te damos la bienvenida a Kapamilya Serena! El lector de pantalla de nueva generación más accesible e inteligente del mundo, creado por Shinji, un desarrollador ciego. Aquí tienes sus características principales: 1. Alterna entre la exploración táctil intuitiva y el modo tradicional de TalkBack. 2. Asistente inteligente que anuncia quién te llama y cuánto ha durado la llamada. 3. Timbre horario cada hora en punto y notificaciones de estado, como la hora y la batería, con solo agitar el teléfono. 4. Navegación a pie de alta precisión utilizando referencias intuitivas como "enfrente" o "diagonal derecha". 5. Traducción en tiempo real de idiomas en pantalla, con soporte nativo para tagalo. 6. Reconocimiento de escenas por IA directamente en tu dispositivo y descripciones fonéticas detalladas de caracteres para no perder ningún detalle. ¡Disfruta de una experiencia más libre y cómoda con serena!</string>
 
     <!-- Disclosures & Ethics Dialogs -->
     <string name="disclosure_title">Sobre las funciones de accesibilidad de serena</string>
-    <string name="disclosure_message">serena Screen Reader ofrece las siguientes funciones para personas con discapacidad visual o que requieren asistencia motriz:
+    <string name="disclosure_message">Kapamilya Serena ofrece las siguientes funciones para personas con discapacidad visual o que requieren asistencia motriz:
 
 Lectura en voz alta en tiempo real del texto y los botones de la pantalla.
 Anuncio de contactos entrantes (teléfono, LINE) y duración de llamadas.
@@ -324,7 +324,7 @@ Para habilitar el servicio, selecciona "serena" en la siguiente pantalla y actí
     <string name="disclosure_cancel">Cancelar</string>
 
     <string name="ai_ethics_title">Pautas éticas de IA responsable de Google y consentimiento</string>
-    <string name="ai_ethics_message">serena Screen Reader usa inteligencia artificial local (Gemini Nano) y aprendizaje automático para guiarte en el entorno, reconocer expresiones, objetos, leer texto y resumir contenido de manera inteligente.
+    <string name="ai_ethics_message">Kapamilya Serena usa inteligencia artificial local (Gemini Nano) y aprendizaje automático para guiarte en el entorno, reconocer expresiones, objetos, leer texto y resumir contenido de manera inteligente.
 
 [1. Cumplimiento de las políticas de IA responsable de Google]
 Las funciones de IA de esta aplicación están diseñadas siguiendo los Principios de IA responsable de Google (https://ai.google/responsibility/principles/).
@@ -343,18 +343,18 @@ Todo el análisis de imágenes por IA y el reconocimiento de voz se realiza de f
 
     <!-- Auto Update Strings -->
     <string name="menu_item_check_update">Buscar actualizaciones</string>
-    <string name="update_dialog_title">🚀 Actualización disponible de Serena: %1$s</string>
-    <string name="update_dialog_message">¡Hay una versión más reciente de Serena disponible!\n\nVersión actual: %1$s\nÚltima versión: %2$s\n\nNotas de la versión:\n%3$s\n\n¿Deseas instalar la actualización ahora?</string>
+    <string name="update_dialog_title">🚀 Actualización disponible de Kapamilya Serena: %1$s</string>
+    <string name="update_dialog_message">¡Hay una versión más reciente de Kapamilya Serena disponible!\n\nVersión actual: %1$s\nÚltima versión: %2$s\n\nNotas de la versión:\n%3$s\n\n¿Deseas instalar la actualización ahora?</string>
     <string name="update_btn_install_now">Instalar actualización</string>
     <string name="update_btn_open_github">Ver en GitHub</string>
     <string name="update_btn_later">Más tarde</string>
-    <string name="update_download_started">Descargando APK de actualización de Serena...</string>
+    <string name="update_download_started">Descargando APK de actualización de Kapamilya Serena...</string>
     <string name="update_download_finished">Descarga completada. Abriendo el instalador...</string>
     <string name="update_download_failed">Error al descargar la actualización: %1$s</string>
-    <string name="update_permission_required">Permite \'Instalar aplicaciones desconocidas\' para que Serena pueda continuar con la actualización.</string>
+    <string name="update_permission_required">Permite \'Instalar aplicaciones desconocidas\' para que Kapamilya Serena pueda continuar con la actualización.</string>
     <string name="update_launching_installer">Iniciando instalador de paquetes...</string>
     <string name="update_install_failed">Error al iniciar el instalador: %1$s</string>
-    <string name="update_already_latest">Serena ya está actualizada (v%1$s).</string>
+    <string name="update_already_latest">Kapamilya Serena está actualizada (v%1$s).</string>
     <string name="update_checking">Buscando actualizaciones...</string>
 
     <!-- Universal Externalized Spoken Announcements (Zero-Hardcoding) -->
@@ -577,7 +577,7 @@ Todo el análisis de imágenes por IA y el reconocimiento de voz se realiza de f
     <string name="nav_location_unavailable">Servicios de ubicación no disponibles</string>
 
     <!-- Auto Update Background Notification -->
-    <string name="update_new_version_available_fmt">Una nueva versión de Serena, %1$s, está disponible. Puede actualizar en cualquier momento desde el menú Serena.</string>
+    <string name="update_new_version_available_fmt">Hay una nueva versión de Kapamilya Serena (%1$s) disponible en Kapamilya Menu.</string>
 
     <!-- Notificaciones de diálogo de permisos y sistema -->
     <string name="permission_dialog_tag">Confirmación</string>
@@ -1006,7 +1006,7 @@ Todo el análisis de imágenes por IA y el reconocimiento de voz se realiza de f
     <string name="ime_candidate_selected">Seleccionado: %1$s</string>
     <string name="ime_line_start">Inicio de línea</string>
     <string name="ime_line_end">Fin de línea</string>
-    <string name="ime_status_format">Serena IME | %1$s (%2$s)</string>
+    <string name="ime_status_format">Kapamilya Serena IME | %1$s (%2$s)</string>
     <string name="ime_candidate_desc_fmt">Candidato %1$d: %2$s (%3$s)</string>
     <string name="ime_btn_lang_switch">Idioma</string>
     <string name="ime_btn_lang_switch_desc">Botón de cambio de idioma</string>
@@ -1205,7 +1205,7 @@ Compartir este registro con el desarrollador Shinji ayuda a diagnosticar y soluc
     <string name="main_crash_mail_subject">[Serena Registro de fallo]</string>
     <string name="main_crash_mail_chooser">Enviar registro de errores</string>
     <string name="main_overlay_not_needed">La visualización superpuesta no es necesaria en esta versión de SO</string>
-    <string name="main_tts_test_speech_fmt">Prueba de voz del lector de pantalla Serena. Reproduciendo a velocidad %1$.1f.</string>
+    <string name="main_tts_test_speech_fmt">Prueba de voz de Kapamilya Serena. Reproduciendo a velocidad %1$.1f.</string>
     <string name="main_tts_filipino_guide">Descargue e instale el paquete de voz en filipino/tagalo desde los datos de voz.</string>
     <string name="main_hourly_chime_enabled">Señal horaria activada</string>
     <string name="main_hourly_chime_disabled">Señal horaria desactivada</string>
@@ -1222,7 +1222,7 @@ Compartir este registro con el desarrollador Shinji ayuda a diagnosticar y soluc
     <string name="main_shake_firm">Firme (4.3f)</string>
     <string name="main_support_call_toast_fmt">Abriendo aplicación de teléfono para el desarrollador (%1$s)</string>
     <string name="main_support_call_fail_fmt">Error al abrir la aplicación de teléfono: %1$s</string>
-    <string name="main_support_mail_subject">[Serena Screen Reader] Consultas y comentarios</string>
+    <string name="main_support_mail_subject">[Kapamilya Serena] Consultas y comentarios</string>
     <string name="main_support_mail_body">Hola Shinji,
 
 [Detalles de la consulta / comentario]
@@ -1405,7 +1405,7 @@ Compartir este registro con el desarrollador Shinji ayuda a diagnosticar y soluc
     <string name="usage_hints_disabled">Sugerencias de uso desactivadas</string>
 
     <!-- Serena On-Device AI Chat -->
-    <string name="chat_title">Chat de IA Serena</string>
+    <string name="chat_title">Kapamilya Kausap (AI Chat)</string>
     <string name="chat_btn_explain_screen">Explicar pantalla</string>
     <string name="chat_btn_close">Cerrar</string>
     <string name="chat_hint_input">Habla con Serena…</string>
@@ -1417,5 +1417,5 @@ Compartir este registro con el desarrollador Shinji ayuda a diagnosticar y soluc
     <string name="chat_no_screen_context">No se pudo capturar el contexto de la pantalla.</string>
     <string name="chat_prompt_explain_screen_query">¡Por favor, explica y resume lo que hay en la pantalla actual!</string>
     <string name="chat_sender_user">Shinji</string>
-    <string name="chat_sender_serena">Serena</string>
+    <string name="chat_sender_serena">Kapamilya Serena</string>
 </resources>

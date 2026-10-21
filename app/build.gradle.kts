@@ -7,11 +7,11 @@ android {
     compileSdk = 37
 
     defaultConfig {
-        applicationId = "com.shinji.serena"
+        applicationId = "com.kapamilya.serena"
         minSdk = 26
         targetSdk = 37
-        versionCode = 69
-        versionName = "2.7.0"
+        versionCode = 70
+        versionName = "2.8.0"
 
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -20,7 +20,7 @@ android {
         buildConfigField("String", "DEVELOPER_EMAIL", "\"shinjisakiyama@gmail.com\"")
         buildConfigField("String", "DEVELOPER_PHONE", "\"+818094959134\"")
         buildConfigField("String", "DEVELOPER_PHONE_DISPLAY", "\"080-9495-9134\"")
-        buildConfigField("String", "COPYRIGHT_NOTICE", "\"Copyright © 2026 Shinji. All Rights Reserved.\"")
+        buildConfigField("String", "COPYRIGHT_NOTICE", "\"Copyright © 2026 Shinji. All Rights Reserved. Bayanihan • Magna Carta • Kapamilya\"")
     }
 
     signingConfigs {
