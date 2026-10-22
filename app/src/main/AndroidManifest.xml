@@ -169,6 +169,126 @@
                 android:resource="@xml/method" />
         </service>
 
+        <!-- Official Android Registered Open JTalk TTS Engine (Kapamilya Serena & Kapamilya Serena Mail — Default: tohoku-f01-neutral) -->
+        <service
+            android:name=".speech.KapamilyaOpenJTalkTtsService"
+            android:directBootAware="true"
+            android:exported="true"
+            android:label="Kapamilya Open JTalk (tohoku-f01-neutral / mei_normal)">
+            <intent-filter>
+                <action android:name="android.intent.action.TTS_SERVICE" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <meta-data
+                android:name="android.speech.tts"
+                android:resource="@xml/tts_engine" />
+        </service>
+
+        <activity
+            android:name=".speech.CheckOpenJTalkVoiceDataActivity"
+            android:directBootAware="true"
+            android:exported="true"
+            android:theme="@android:style/Theme.NoDisplay">
+            <intent-filter>
+                <action android:name="android.speech.tts.engine.CHECK_TTS_DATA" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+
+        <activity
+            android:name=".speech.InstallOpenJTalkVoiceDataActivity"
+            android:directBootAware="true"
+            android:exported="true"
+            android:theme="@android:style/Theme.NoDisplay">
+            <intent-filter>
+                <action android:name="android.speech.tts.engine.INSTALL_TTS_DATA" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+
+        <activity
+            android:name=".speech.GetOpenJTalkSampleTextActivity"
+            android:directBootAware="true"
+            android:exported="true"
+            android:theme="@android:style/Theme.NoDisplay">
+            <intent-filter>
+                <action android:name="android.speech.tts.engine.GET_SAMPLE_TEXT" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+
+        <activity
+            android:name=".speech.OpenJTalkTtsSettingsActivity"
+            android:directBootAware="true"
+            android:exported="true"
+            android:label="Kapamilya Open JTalk 音声設定"
+            android:theme="@style/Theme.Serena">
+            <intent-filter>
+                <action android:name="android.speech.tts.engine.CONFIGURE_ENGINE" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+
+        <!-- Official Android Registered Piper Multilingual Female TTS Engine (Tagalog, Japanese, English, 13 Languages — Female Only) -->
+        <service
+            android:name=".speech.KapamilyaPiperTtsService"
+            android:directBootAware="true"
+            android:exported="true"
+            android:label="Kapamilya Piper 多言語女性音声エンジン (Tagalog / 日本語 / 英語 / 多言語 Female)">
+            <intent-filter>
+                <action android:name="android.intent.action.TTS_SERVICE" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <meta-data
+                android:name="android.speech.tts"
+                android:resource="@xml/tts_piper_engine" />
+        </service>
+
+        <activity
+            android:name=".speech.CheckPiperVoiceDataActivity"
+            android:directBootAware="true"
+            android:exported="true"
+            android:theme="@android:style/Theme.NoDisplay">
+            <intent-filter>
+                <action android:name="android.speech.tts.engine.CHECK_TTS_DATA" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+
+        <activity
+            android:name=".speech.InstallPiperVoiceDataActivity"
+            android:directBootAware="true"
+            android:exported="true"
+            android:theme="@android:style/Theme.NoDisplay">
+            <intent-filter>
+                <action android:name="android.speech.tts.engine.INSTALL_TTS_DATA" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+
+        <activity
+            android:name=".speech.GetPiperSampleTextActivity"
+            android:directBootAware="true"
+            android:exported="true"
+            android:theme="@android:style/Theme.NoDisplay">
+            <intent-filter>
+                <action android:name="android.speech.tts.engine.GET_SAMPLE_TEXT" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+
+        <activity
+            android:name=".speech.PiperTtsSettingsActivity"
+            android:directBootAware="true"
+            android:exported="true"
+            android:label="Kapamilya Piper 多言語女性音声設定"
+            android:theme="@style/Theme.Serena">
+            <intent-filter>
+                <action android:name="android.speech.tts.engine.CONFIGURE_ENGINE" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+
     </application>
 
 </manifest>
