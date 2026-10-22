@@ -16,6 +16,7 @@ import java.util.Locale
  *
  * アプリケーション全体のライフサイクル管理と、不意のクラッシュ（Uncaught Exception）を
  * 100%捕捉して端末内に詳細診断ログとして自動保存するクラッシュセーフティハブ。
+ * Direct Boot (LOCKED_BOOT_COMPLETED) 時も DeviceProtectedStorage で安全に動作。
  */
 class SerenaApp : Application() {
 
@@ -27,7 +28,8 @@ class SerenaApp : Application() {
 
         fun getLastCrashReport(context: Context): String? {
             return try {
-                val file = File(context.filesDir, CRASH_REPORT_FILE)
+                val safeCtx = context.getSafeContext()
+                val file = File(safeCtx.filesDir, CRASH_REPORT_FILE)
                 if (file.exists() && file.length() > 0) {
                     file.readText()
                 } else null
@@ -38,7 +40,8 @@ class SerenaApp : Application() {
 
         fun clearCrashReport(context: Context) {
             try {
-                val file = File(context.filesDir, CRASH_REPORT_FILE)
+                val safeCtx = context.getSafeContext()
+                val file = File(safeCtx.filesDir, CRASH_REPORT_FILE)
                 if (file.exists()) file.delete()
                 val prefs = context.getSafeSharedPreferences(PREFS_CRASH, Context.MODE_PRIVATE)
                 prefs.edit().putBoolean(KEY_HAS_CRASH, false).apply()
@@ -78,9 +81,12 @@ class SerenaApp : Application() {
 
                 Log.e(TAG, "FATAL CRASH INTERCEPTED:\n$report")
 
-                // クラッシュログをファイルに永続化
-                val crashFile = File(filesDir, CRASH_REPORT_FILE)
-                crashFile.writeText(report)
+                // クラッシュログをファイルに永続化（Direct Boot 対応 DeviceProtectedStorage 優先）
+                try {
+                    val safeCtx = getSafeContext()
+                    val crashFile = File(safeCtx.filesDir, CRASH_REPORT_FILE)
+                    crashFile.writeText(report)
+                } catch (_: Exception) {}
 
                 val prefs = getSafeSharedPreferences(PREFS_CRASH, Context.MODE_PRIVATE)
                 prefs.edit().putBoolean(KEY_HAS_CRASH, true).apply()
@@ -95,6 +101,11 @@ class SerenaApp : Application() {
                     Log.w(TAG, "Critical Service Shield: Prevented fatal process death for ${throwable.javaClass.simpleName} on thread ${thread.name}. Serena accessibility service remains fully alive.")
                     return@setDefaultUncaughtExceptionHandler
                 }
+
+                // 真に回避不能なメインスレッド致命的クラッシュ時は終了音＋タガログ語のシャットダウン挨拶を発声
+                try {
+                    SerenaScreenReaderService.instance?.speakShutdownGreetingOnCrash()
+                } catch (_: Exception) {}
             } catch (e: Exception) {
                 Log.e(TAG, "Error handling crash log: ${e.message}")
             } finally {

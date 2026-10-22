@@ -101,6 +101,75 @@ class SoundAndHapticHelper(private val context: Context) {
     }
 
     /**
+     * 1. Kapamilya Serena 起動音（温かく華やかな上昇3和音クリスタルチャイム）
+     */
+    fun playSerenaStartupChime() {
+        val mainHandler = android.os.Handler(android.os.Looper.getMainLooper())
+        if (soundMenuId != 0 && soundHourlyChimeId != 0 && soundPool != null) {
+            soundPool?.play(soundClickId, 0.90f, 0.90f, 2, 0, 0.95f)
+            mainHandler.postDelayed({
+                soundPool?.play(soundMenuId, 0.95f, 0.95f, 2, 0, 1.12f)
+            }, 120)
+            mainHandler.postDelayed({
+                soundPool?.play(soundHourlyChimeId, 1.0f, 1.0f, 3, 0, 1.25f)
+            }, 250)
+        } else {
+            toneGenerator?.startTone(ToneGenerator.TONE_DTMF_1, 60)
+            mainHandler.postDelayed({
+                toneGenerator?.startTone(ToneGenerator.TONE_DTMF_5, 60)
+            }, 90)
+            mainHandler.postDelayed({
+                toneGenerator?.startTone(ToneGenerator.TONE_PROP_ACK, 110)
+            }, 180)
+        }
+        vibratePattern(longArrayOf(0, 25, 45, 30, 45, 55))
+    }
+
+    /**
+     * 2. Kapamilya Serena 終了音（サービス停止・クラッシュ時の優しい下降3和音フェアウェルチャイム）
+     */
+    fun playSerenaShutdownChime() {
+        val mainHandler = android.os.Handler(android.os.Looper.getMainLooper())
+        if (soundMenuId != 0 && soundBackId != 0 && soundPool != null) {
+            soundPool?.play(soundHourlyChimeId, 0.95f, 0.95f, 3, 0, 1.15f)
+            mainHandler.postDelayed({
+                soundPool?.play(soundMenuId, 0.90f, 0.90f, 2, 0, 0.95f)
+            }, 130)
+            mainHandler.postDelayed({
+                soundPool?.play(soundBackId, 0.90f, 0.90f, 2, 0, 0.82f)
+            }, 260)
+        } else {
+            toneGenerator?.startTone(ToneGenerator.TONE_DTMF_9, 65)
+            mainHandler.postDelayed({
+                toneGenerator?.startTone(ToneGenerator.TONE_DTMF_5, 65)
+            }, 100)
+            mainHandler.postDelayed({
+                toneGenerator?.startTone(ToneGenerator.TONE_DTMF_1, 110)
+            }, 200)
+        }
+        vibratePattern(longArrayOf(0, 45, 40, 30, 40, 20))
+    }
+
+    /**
+     * 3. 画面オフ・スリープ・ロック時の専用ロック音（起動音・終了音とは明確に異なる穏やかな2音ロックチャイム）
+     */
+    fun playScreenLockChime() {
+        val mainHandler = android.os.Handler(android.os.Looper.getMainLooper())
+        if (soundClickId != 0 && soundBackId != 0 && soundPool != null) {
+            soundPool?.play(soundClickId, 0.85f, 0.85f, 2, 0, 1.05f)
+            mainHandler.postDelayed({
+                soundPool?.play(soundBackId, 0.85f, 0.85f, 2, 0, 0.88f)
+            }, 95)
+        } else {
+            toneGenerator?.startTone(ToneGenerator.TONE_PROP_BEEP, 45)
+            mainHandler.postDelayed({
+                toneGenerator?.startTone(ToneGenerator.TONE_DTMF_0, 65)
+            }, 80)
+        }
+        vibratePattern(longArrayOf(0, 20, 35, 35))
+    }
+
+    /**
      * ページめくり・スクロール音（風のようなスムーズな「シュッ」）
      */
     fun playScroll(isForward: Boolean = true) {
@@ -331,7 +400,6 @@ class SoundAndHapticHelper(private val context: Context) {
     }
 
     fun playNhkRadioChime() {
-        // レガシー互換（モダン時報チャイムへルーティング）
         playHourlyChime()
     }
 
@@ -415,19 +483,13 @@ class SoundAndHapticHelper(private val context: Context) {
             whisperScheduleMode = if (value) WhisperScheduleMode.ALWAYS_ON else WhisperScheduleMode.OFF
         }
 
-    /**
-     * デバイスの現在地タイムゾーン・ローカル時刻に基づき、
-     * 実際に現在ささやきモードを適用すべきかを判定。
-     * 日本固定やUTCではなく、デバイス設定の現在時刻を100%尊重。
-     */
     fun isEffectiveWhisperMode(): Boolean {
         return when (whisperScheduleMode) {
             WhisperScheduleMode.ALWAYS_ON -> true
             WhisperScheduleMode.OFF -> false
             WhisperScheduleMode.AUTO -> {
-                val calendar = java.util.Calendar.getInstance() // デバイスのローカルタイムゾーン
-                val hour = calendar.get(java.util.Calendar.HOUR_OF_DAY) // 0..23
-                // 22:00 〜 翌朝 07:00
+                val calendar = java.util.Calendar.getInstance()
+                val hour = calendar.get(java.util.Calendar.HOUR_OF_DAY)
                 hour >= 22 || hour < 7
             }
         }
@@ -441,7 +503,6 @@ class SoundAndHapticHelper(private val context: Context) {
         }
         return whisperScheduleMode
     }
-
 
     private val audioManager = context.getSystemService(Context.AUDIO_SERVICE) as? AudioManager
 
@@ -504,11 +565,6 @@ class SoundAndHapticHelper(private val context: Context) {
         playFocusMovePanned(normX, normY)
     }
 
-    /**
-     * 空間ソナーパルス音再生（距離と左右パン）
-     * @param distanceMeters 障害物までの推定距離（メートル）
-     * @param pan -1.0f (左) 〜 0.0f (正面) 〜 1.0f (右)
-     */
     fun playSonarPulse(distanceMeters: Float, pan: Float = 0f) {
         val leftVol = ((1.0f - pan) / 2.0f).coerceIn(0.1f, 1.0f)
         val rightVol = ((1.0f + pan) / 2.0f).coerceIn(0.1f, 1.0f)
@@ -534,6 +590,3 @@ class SoundAndHapticHelper(private val context: Context) {
         }
     }
 }
-
-
-

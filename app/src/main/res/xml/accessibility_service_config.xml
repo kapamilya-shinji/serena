@@ -4,6 +4,7 @@
     android:accessibilityFeedbackType="feedbackAllMask"
     android:accessibilityFlags="flagDefault|flagRetrieveInteractiveWindows|flagIncludeNotImportantViews|flagReportViewIds|flagRequestTouchExplorationMode|flagRequestMultiFingerGestures|flagRequestFingerprintGestures|flagRequestFilterKeyEvents"
     android:canPerformGestures="true"
+    android:canTakeScreenshot="true"
     android:canRequestTouchExplorationMode="true"
     android:canRetrieveWindowContent="true"
     android:canRequestFilterKeyEvents="true"

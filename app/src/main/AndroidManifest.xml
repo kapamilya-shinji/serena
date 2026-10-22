@@ -69,6 +69,7 @@
     <application
         android:name=".SerenaApp"
         android:allowBackup="true"
+        android:directBootAware="true"
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:label="@string/app_name"
@@ -89,6 +90,7 @@
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"
+            android:directBootAware="true"
             android:exported="false"
             android:grantUriPermissions="true">
             <meta-data
@@ -111,6 +113,7 @@
 
         <receiver
             android:name=".update.AutoUpdateInstallReceiver"
+            android:directBootAware="true"
             android:exported="false" />
 
         <activity
@@ -169,4 +172,3 @@
     </application>
 
 </manifest>
-

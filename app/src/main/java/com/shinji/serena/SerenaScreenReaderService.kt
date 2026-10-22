@@ -310,32 +310,51 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
 
     private val pendingSpeechQueue = mutableListOf<Pair<String, Int>>()
 
-    private fun initTts(context: Context = this) {
+    private var ttsInitRetryCount = 0
+
+    private fun initTts(context: Context = this, forceDefaultEngine: Boolean = false) {
         try {
+            val safeCtx = context.getSafeContext()
+            val isUnlocked = SafeContextUtils.isUserUnlocked(this)
             kapamilyaVoiceBridge?.shutdown()
-        tts?.shutdown()
+            tts?.shutdown()
             isTtsReady = false
-            val preferredEngine = try {
-                android.provider.Settings.Secure.getString(contentResolver, android.provider.Settings.Secure.TTS_DEFAULT_SYNTH)
-            } catch (_: Exception) { null }
-            Log.i(TAG, "Initializing TTS with preferred engine: $preferredEngine")
-            tts = if (!preferredEngine.isNullOrEmpty()) {
-                TextToSpeech(this, this, preferredEngine)
+            val preferredEngine = if (!isUnlocked || forceDefaultEngine) {
+                null
             } else {
-                TextToSpeech(this, this)
+                try {
+                    android.provider.Settings.Secure.getString(contentResolver, android.provider.Settings.Secure.TTS_DEFAULT_SYNTH)
+                } catch (_: Exception) { null }
             }
+            Log.i(TAG, "Initializing TTS (isUnlocked=$isUnlocked, forceDefault=$forceDefaultEngine, preferredEngine=$preferredEngine)")
+            tts = if (!preferredEngine.isNullOrEmpty()) {
+                TextToSpeech(safeCtx, this, preferredEngine)
+            } else {
+                TextToSpeech(safeCtx, this)
+            }
+            // Direct Boot 時やサードパーティTTS無応答時のウォッチドッグ自動リカバリ
+            android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
+                if (!isTtsReady && ttsInitRetryCount < 4) {
+                    ttsInitRetryCount++
+                    Log.w(TAG, "TTS watchdog triggered (retry=$ttsInitRetryCount). Retrying with system default engine.")
+                    initTts(safeCtx, forceDefaultEngine = true)
+                }
+            }, 2500L)
         } catch (e: Exception) {
             Log.e(TAG, "initTts error: ${e.message}")
         }
     }
 
+    private var hasPlayedStartupChime = false
     private var hasSpokenStartupGreeting = false
+    private var hasSpokenShutdownGreeting = false
     private var isStartupGreetingSpeaking = false
     private var wasKeyguardLocked = true
 
     override fun onInit(status: Int) {
         if (status == TextToSpeech.SUCCESS) {
             try {
+                ttsInitRetryCount = 0
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
                     val audioAttributes = android.media.AudioAttributes.Builder()
                         .setUsage(android.media.AudioAttributes.USAGE_ASSISTANCE_ACCESSIBILITY)
@@ -388,31 +407,88 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
         } else {
             Log.e(TAG, "TTS Initialization failed with status: $status")
             android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
-                if (!isTtsReady) initTts()
-            }, 2000)
+                if (!isTtsReady) initTts(getSafeContext(), forceDefaultEngine = true)
+            }, 1800)
         }
     }
 
     private fun speakStartupGreeting() {
+        if (!hasPlayedStartupChime) {
+            hasPlayedStartupChime = true
+            soundHelper?.playSerenaStartupChime()
+        }
         if (!hasSpokenStartupGreeting && isTtsReady) {
             hasSpokenStartupGreeting = true
             isStartupGreetingSpeaking = true
             val welcomeMsg = "Maligayang pagdating sa ating tahanan! Narito na ang iyong Kapamilya Serena. Kahit nasaan ka man, pamilya tayo! Mahal ka namin, ingat lagi at Mabuhay!"
-            soundHelper?.playActionDone()
             try {
-                val filPh = Locale.forLanguageTag("fil-PH"); val tlPh = Locale.forLanguageTag("tl-PH"); tts?.language = when { (tts?.isLanguageAvailable(filPh) ?: -2) >= 0 -> filPh; (tts?.isLanguageAvailable(tlPh) ?: -2) >= 0 -> tlPh; else -> detectLanguage(welcomeMsg) }
-            } catch (_: Exception) {}
-            tts?.speak(welcomeMsg, TextToSpeech.QUEUE_FLUSH, null, "serena_startup_greeting")
+                val filPh = Locale.forLanguageTag("fil-PH")
+                val tlPh = Locale.forLanguageTag("tl-PH")
+                val hasFil = (tts?.isLanguageAvailable(filPh) ?: -2) >= 0
+                val hasTl = (tts?.isLanguageAvailable(tlPh) ?: -2) >= 0
+                tts?.language = when {
+                    hasFil -> filPh
+                    hasTl -> tlPh
+                    else -> detectLanguage(welcomeMsg)
+                }
+                val spokenWelcome = if (hasFil || hasTl) {
+                    welcomeMsg
+                } else {
+                    welcomeMsg.replace("Kapamilya", "Kah-pah-meel-yah")
+                }
+                tts?.speak(spokenWelcome, TextToSpeech.QUEUE_FLUSH, null, "serena_startup_greeting")
+            } catch (_: Exception) {
+                tts?.speak(welcomeMsg, TextToSpeech.QUEUE_FLUSH, null, "serena_startup_greeting")
+            }
             Log.i(TAG, "TTS initialized successfully. Spoke Tagalog startup greeting.")
-            // フェイルセーフ（最悪の場合でも4.5秒後にフラグを解放）
+            // フェイルセーフ（最悪の場合でも5.5秒後にフラグを解放）
             android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
                 if (isStartupGreetingSpeaking) {
                     isStartupGreetingSpeaking = false
                     flushPendingSpeechQueue()
                 }
-            }, 4500)
+            }, 5500)
         } else {
             flushPendingSpeechQueue()
+        }
+    }
+
+    /**
+     * Direct Boot (LOCKED_BOOT_COMPLETED) または BOOT_COMPLETED 受信時の強制覚醒＆キーガード突破
+     */
+    fun onDirectBootOrUnlockBroadcast(action: String) {
+        Log.i(TAG, "onDirectBootOrUnlockBroadcast received: $action")
+        if (!isTtsReady || tts == null) {
+            initTts(getSafeContext(), forceDefaultEngine = !SafeContextUtils.isUserUnlocked(this))
+        } else if (!hasSpokenStartupGreeting) {
+            speakStartupGreeting()
+        }
+        triggerDirectBootKeyguardBreakthrough()
+    }
+
+    /**
+     * 初回再起動時（Direct Boot / キーガードロック中）にスワイプロック画面を自動突破して
+     * PIN入力パッド（Bouncer）を展開＆自動フォーカスする多段リトライ機構
+     */
+    private fun triggerDirectBootKeyguardBreakthrough() {
+        val mainHandler = android.os.Handler(android.os.Looper.getMainLooper())
+        val delays = longArrayOf(900L, 2400L, 4500L, 7000L)
+        for ((idx, delayMs) in delays.withIndex()) {
+            mainHandler.postDelayed({
+                try {
+                    if (isKeyguardLocked()) {
+                        val foundPin = autoFocusPinKeypadIfPresent(force = (idx == 0))
+                        if (!foundPin && idx <= 1) {
+                            Log.i(TAG, "DirectBoot Keyguard Breakthrough: PIN pad not visible yet (attempt $idx), swiping up bouncer.")
+                            unlockKeyguardOrShowBouncer()
+                        }
+                    } else if (idx == 0) {
+                        navigateLinearFocus(forward = true)
+                    }
+                } catch (e: Exception) {
+                    Log.w(TAG, "Keyguard breakthrough attempt $idx error: ${e.message}")
+                }
+            }, delayMs)
         }
     }
 
@@ -471,17 +547,11 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
             }
             Log.i(TAG, "serena AccessibilityService connected with full Interactive Windows flags=$flags.")
 
+            hasSpokenShutdownGreeting = false
             speakStartupGreeting()
 
-            // 再起動直後（Direct Boot）やサービス接続時の初期フォーカス自動捕捉
-            android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
-                val km = getSystemService(Context.KEYGUARD_SERVICE) as? KeyguardManager
-                if (km?.isKeyguardLocked == true) {
-                    focusPinEntryField()
-                } else {
-                    navigateLinearFocus(forward = true)
-                }
-            }, 3500)
+            // 再起動直後（Direct Boot）やサービス接続時の初期フォーカス自動捕捉＆キーガード自動突破
+            triggerDirectBootKeyguardBreakthrough()
 
             // バックグラウンド自動アップデート定期チェック (10秒後)
             android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
@@ -2830,9 +2900,12 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
 
     fun explainCurrentImageOrScreen() {
         soundHelper?.playActionDone()
+        val targetNode = lastHoveredNode ?: getAccessibilityFocusedNode()
+        if (targetNode != null && isImageOrGraphicNode(targetNode)) {
+            analyzeImageNodeUnderFinger(targetNode, forceAnnounce = true)
+            return
+        }
         speak(getString(R.string.service_ai_deep_explaining), TextToSpeech.QUEUE_FLUSH)
-        val focused = getAccessibilityFocusedNode()
-        val text = focused?.contentDescription?.toString() ?: focused?.text?.toString() ?: ""
         val summary = smartScreenSummaryEngine?.generateDetailedSummary() ?: getString(R.string.service_screen_analysis_failed)
         speak(getString(R.string.service_ai_deep_result_fmt, summary), TextToSpeech.QUEUE_FLUSH)
     }
@@ -3664,11 +3737,15 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
                 } else {
                     lastKeyboardHoverNode = null
                 }
-                soundHelper?.playFocusMove()
+                val dm = resources.displayMetrics
+                spatialHapticTouchMapHelper?.processNodeBounds(rect, dm.widthPixels, dm.heightPixels, node.isClickable)
                 node.performAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS)
                 if (isTtsReady) {
                     val queueMode = if (now - lastScrollTime < 900) TextToSpeech.QUEUE_ADD else TextToSpeech.QUEUE_FLUSH
-                    announceNode(node, queueMode)
+                    announceNode(node, queueMode, includeFingerPosition = true)
+                    if (!isKeyboardNode(node) && isImageOrGraphicNode(node)) {
+                        analyzeImageNodeUnderFinger(node, forceAnnounce = false)
+                    }
                 }
             }
 
@@ -3990,7 +4067,257 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
 
     private var lastFocusedWindowId: Int = -1
 
-    fun announceNode(node: AccessibilityNodeInfo, queueMode: Int = TextToSpeech.QUEUE_FLUSH) {
+    private var lastAnnouncedFingerZone: String = ""
+    private var lastFingerZoneTimeMs: Long = 0L
+    private var lastImageCropAnalysisTimeMs: Long = 0L
+    private var lastImageCropBoundsHash: Int = 0
+
+    /**
+     * 指が置かれている画面上の位置（左上・中央・右下など）を推測して自然な言葉で返す
+     */
+    fun estimateFingerPositionLabel(rect: android.graphics.Rect, screenWidth: Int, screenHeight: Int): String {
+        if (screenWidth <= 0 || screenHeight <= 0 || rect.isEmpty) return ""
+        val normX = (rect.centerX().toFloat() / screenWidth.toFloat()).coerceIn(0.0f, 1.0f)
+        val normY = (rect.centerY().toFloat() / screenHeight.toFloat()).coerceIn(0.0f, 1.0f)
+        val isJa = Locale.getDefault().language.lowercase() == "ja"
+
+        return if (isJa) {
+            val vLabel = when {
+                normY < 0.18f -> "上端"
+                normY < 0.38f -> "上部"
+                normY <= 0.62f -> "中央"
+                normY <= 0.82f -> "下部"
+                else -> "下端"
+            }
+            val hLabel = when {
+                normX < 0.33f -> "左"
+                normX <= 0.67f -> "中央"
+                else -> "右"
+            }
+            if (vLabel == "中央" && hLabel == "中央") {
+                "画面中央"
+            } else if (hLabel == "中央") {
+                "画面${vLabel}"
+            } else if (vLabel == "中央") {
+                "画面${hLabel}"
+            } else {
+                "画面${vLabel}${hLabel}"
+            }
+        } else {
+            val vLabel = when {
+                normY < 0.20f -> "top"
+                normY < 0.40f -> "upper"
+                normY <= 0.60f -> "center"
+                normY <= 0.80f -> "lower"
+                else -> "bottom"
+            }
+            val hLabel = when {
+                normX < 0.33f -> "left"
+                normX <= 0.67f -> "center"
+                else -> "right"
+            }
+            if (vLabel == "center" && hLabel == "center") "Screen center"
+            else if (hLabel == "center") "Screen $vLabel"
+            else if (vLabel == "center") "Screen $hLabel"
+            else "Screen $vLabel $hLabel"
+        }
+    }
+
+    /**
+     * ノードが画像・写真・アイコン・グラフィック要素かどうかを判定
+     */
+    private fun isImageOrGraphicNode(node: AccessibilityNodeInfo): Boolean {
+        val cls = node.className?.toString()?.lowercase() ?: ""
+        val viewId = node.viewIdResourceName?.lowercase() ?: ""
+        if (cls.contains("imageview") || cls.contains("imagebutton") || cls.contains("image") ||
+            cls.contains("draweeview") || cls.contains("photoview") ||
+            viewId.contains("image") || viewId.contains("photo") || viewId.contains("thumb") ||
+            viewId.contains("avatar") || viewId.contains("banner") || viewId.contains("icon")
+        ) {
+            return true
+        }
+        val role = getNodeRole(node)
+        if (role == getString(R.string.role_image)) return true
+        return false
+    }
+
+    /**
+     * 切り抜いた画像ビットマップの主要な色彩・明るさ・構図特徴をリアルタイム解析
+     */
+    private fun analyzeBitmapVisualCharacteristics(bitmap: android.graphics.Bitmap): String {
+        val w = bitmap.width
+        val h = bitmap.height
+        if (w <= 0 || h <= 0) return ""
+        var rSum = 0L
+        var gSum = 0L
+        var bSum = 0L
+        var brightCount = 0
+        var darkCount = 0
+        var count = 0
+        val stepX = (w / 12).coerceAtLeast(1)
+        val stepY = (h / 12).coerceAtLeast(1)
+        for (y in 0 until h step stepY) {
+            for (x in 0 until w step stepX) {
+                val pixel = bitmap.getPixel(x, y)
+                val r = (pixel shr 16) and 0xFF
+                val g = (pixel shr 8) and 0xFF
+                val b = pixel and 0xFF
+                rSum += r
+                gSum += g
+                bSum += b
+                val luma = (r * 299 + g * 587 + b * 114) / 1000
+                if (luma > 200) brightCount++ else if (luma < 55) darkCount++
+                count++
+            }
+        }
+        if (count == 0) return ""
+        val avgR = (rSum / count).toInt()
+        val avgG = (gSum / count).toInt()
+        val avgB = (bSum / count).toInt()
+        val avgLuma = (avgR * 299 + avgG * 587 + avgB * 114) / 1000
+        val isJa = Locale.getDefault().language.lowercase() == "ja"
+
+        val colorName = if (isJa) {
+            when {
+                avgLuma > 225 -> "白基調の明るい"
+                avgLuma < 35 -> "黒基調の落ち着いた"
+                avgR > avgG + 45 && avgR > avgB + 45 -> "暖かみのある赤・オレンジ系の"
+                avgG > avgR + 35 && avgG > avgB + 35 -> "鮮やかな緑系の"
+                avgB > avgR + 35 && avgB > avgG + 25 -> "爽やかな青・水色系の"
+                avgR > 170 && avgG > 150 && avgB < 100 -> "明るい黄色・ゴールド系の"
+                avgR > 140 && avgB > 140 && avgG < 110 -> "紫・ピンク系の"
+                else -> "バランスの取れた色合いの"
+            }
+        } else {
+            when {
+                avgLuma > 225 -> "bright white-toned"
+                avgLuma < 35 -> "dark-toned"
+                avgR > avgG + 45 && avgR > avgB + 45 -> "warm red/orange"
+                avgG > avgR + 35 && avgG > avgB + 35 -> "vibrant green"
+                avgB > avgR + 35 && avgB > avgG + 25 -> "cool blue"
+                avgR > 170 && avgG > 150 && avgB < 100 -> "bright yellow/gold"
+                avgR > 140 && avgB > 140 && avgG < 110 -> "purple/pink"
+                else -> "balanced-color"
+            }
+        }
+
+        val shapeRatio = if (isJa) {
+            when {
+                w > h * 1.5 -> "横長のバナー画像"
+                h > w * 1.4 -> "縦長の写真・画像"
+                w < 160 && h < 160 -> "アイコン画像"
+                else -> "スクエア画像"
+            }
+        } else {
+            when {
+                w > h * 1.5 -> "wide banner image"
+                h > w * 1.4 -> "portrait image"
+                w < 160 && h < 160 -> "icon graphic"
+                else -> "square image"
+            }
+        }
+        return "$colorName$shapeRatio"
+    }
+
+    /**
+     * 指を置いた場所にある画像要素を takeScreenshot でピンポイントに切り抜き、
+     * 色彩・形状・画像内テキスト（OCR）・オンデバイスAI解説を音声で案内する
+     */
+    fun analyzeImageNodeUnderFinger(node: AccessibilityNodeInfo, forceAnnounce: Boolean = false) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return
+        val rect = android.graphics.Rect()
+        node.getBoundsInScreen(rect)
+        if (rect.isEmpty || rect.width() < 24 || rect.height() < 24) return
+
+        val now = System.currentTimeMillis()
+        val boundsHash = "${node.windowId}:${rect.left}:${rect.top}:${rect.right}:${rect.bottom}".hashCode()
+        if (!forceAnnounce) {
+            if (boundsHash == lastImageCropBoundsHash && (now - lastImageCropAnalysisTimeMs) < 4000L) return
+            if (now - lastImageCropAnalysisTimeMs < 1300L) return
+        }
+        lastImageCropBoundsHash = boundsHash
+        lastImageCropAnalysisTimeMs = now
+
+        val dm = resources.displayMetrics
+        val posLabel = estimateFingerPositionLabel(rect, dm.widthPixels, dm.heightPixels)
+        val shapeHint = visualAudioDescriptionHelper?.getVisualShapeDescription(node, getNodeText(node)) ?: ""
+
+        try {
+            takeScreenshot(
+                android.view.Display.DEFAULT_DISPLAY,
+                mainExecutor,
+                object : TakeScreenshotCallback {
+                    override fun onSuccess(screenshot: ScreenshotResult) {
+                        try {
+                            val hwBuffer = screenshot.hardwareBuffer
+                            val colorSpace = screenshot.colorSpace
+                            val fullBitmap = android.graphics.Bitmap.wrapHardwareBuffer(hwBuffer, colorSpace)
+                            val swBitmap = fullBitmap?.copy(android.graphics.Bitmap.Config.ARGB_8888, false)
+                            fullBitmap?.recycle()
+                            hwBuffer.close()
+                            if (swBitmap == null) return
+
+                            val cropLeft = rect.left.coerceIn(0, (swBitmap.width - 1).coerceAtLeast(0))
+                            val cropTop = rect.top.coerceIn(0, (swBitmap.height - 1).coerceAtLeast(0))
+                            val cropW = rect.width().coerceAtMost(swBitmap.width - cropLeft).coerceAtLeast(1)
+                            val cropH = rect.height().coerceAtMost(swBitmap.height - cropTop).coerceAtLeast(1)
+                            val cropped = android.graphics.Bitmap.createBitmap(swBitmap, cropLeft, cropTop, cropW, cropH)
+                            if (cropped != swBitmap) swBitmap.recycle()
+
+                            val visualSummary = analyzeBitmapVisualCharacteristics(cropped)
+                            ocrHelper?.recognizeTextFromBitmap(cropped) { ocrText ->
+                                val cleanOcr = if (ocrText == getString(R.string.ocr_no_text_found) || ocrText == getString(R.string.ocr_error)) {
+                                    ""
+                                } else {
+                                    ocrText.replace(Regex("[\r\n]+"), " ").trim()
+                                }
+                                serviceScope.launch {
+                                    val isJa = Locale.getDefault().language.lowercase() == "ja"
+                                    val descParts = mutableListOf<String>()
+                                    if (forceAnnounce && posLabel.isNotEmpty()) {
+                                        descParts.add(if (isJa) "${posLabel}の画像" else "Image at $posLabel")
+                                    }
+                                    if (shapeHint.isNotEmpty()) {
+                                        descParts.add(shapeHint)
+                                    } else if (visualSummary.isNotEmpty()) {
+                                        descParts.add(visualSummary)
+                                    }
+                                    if (cleanOcr.isNotEmpty()) {
+                                        descParts.add(if (isJa) "画像内の文字「${cleanOcr}」" else "Text in image: $cleanOcr")
+                                    }
+                                    val finalDesc = if (descParts.isNotEmpty()) {
+                                        if (isJa) "画像解説: ${descParts.joinToString("、")}" else "Image description: ${descParts.joinToString(", ")}"
+                                    } else {
+                                        ""
+                                    }
+                                    try { cropped.recycle() } catch (_: Exception) {}
+                                    if (finalDesc.isNotEmpty()) {
+                                        android.os.Handler(android.os.Looper.getMainLooper()).post {
+                                            speak(finalDesc, if (forceAnnounce) TextToSpeech.QUEUE_FLUSH else TextToSpeech.QUEUE_ADD)
+                                        }
+                                    }
+                                }
+                            }
+                        } catch (e: Exception) {
+                            Log.w(TAG, "analyzeImageNodeUnderFinger process error: ${e.message}")
+                        }
+                    }
+
+                    override fun onFailure(errorCode: Int) {
+                        Log.d(TAG, "takeScreenshot skipped/failed with code=$errorCode")
+                    }
+                }
+            )
+        } catch (e: Exception) {
+            Log.w(TAG, "takeScreenshot exception: ${e.message}")
+        }
+    }
+
+    fun announceNode(
+        node: AccessibilityNodeInfo,
+        queueMode: Int = TextToSpeech.QUEUE_FLUSH,
+        includeFingerPosition: Boolean = false
+    ) {
         val isKb = isKeyboardNode(node)
         val pkg = node.packageName?.toString() ?: currentActivePackage
         if (!isKb && !pkg.isNullOrEmpty() && !pkg.contains("inputmethod")) {
@@ -4000,24 +4327,42 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
             lastKeyboardHoverNode = node
         }
 
-        val announcement = buildNodeAnnouncement(node)
-        if (announcement.isBlank()) return
+        val rawAnnouncement = buildNodeAnnouncement(node)
+        if (rawAnnouncement.isBlank()) return
 
         val rect = android.graphics.Rect()
         node.getBoundsInScreen(rect)
         val displayWidth = resources.displayMetrics.widthPixels
+        val displayHeight = resources.displayMetrics.heightPixels
         val normalizedX = if (displayWidth > 0) rect.centerX().toFloat() / displayWidth else 0.5f
+        val normalizedY = if (displayHeight > 0) rect.centerY().toFloat() / displayHeight else 0.5f
 
         val currentTime = System.currentTimeMillis()
-        if (announcement == lastSpokenText && (currentTime - lastSpokenTime) < 900) {
+        if (rawAnnouncement == lastSpokenText && (currentTime - lastSpokenTime) < 900) {
             return
         }
 
-        lastSpokenText = announcement
-        lastSpokenTime = currentTime
-        soundHelper?.playFocusMovePanned(normalizedX)
+        val announcement = if (includeFingerPosition && !isKb && !rect.isEmpty) {
+            val posLabel = estimateFingerPositionLabel(rect, displayWidth, displayHeight)
+            val shouldPrependPos = posLabel.isNotEmpty() &&
+                (posLabel != lastAnnouncedFingerZone || (currentTime - lastFingerZoneTimeMs) > 2500L)
+            if (shouldPrependPos) {
+                lastAnnouncedFingerZone = posLabel
+                lastFingerZoneTimeMs = currentTime
+                val comma = if (Locale.getDefault().language == "ja") "、" else ", "
+                "$posLabel$comma$rawAnnouncement"
+            } else {
+                rawAnnouncement
+            }
+        } else {
+            rawAnnouncement
+        }
 
-        val targetLocale = detectLanguage(announcement, contextPackage = currentActivePackage, isKeyboard = isKb)
+        lastSpokenText = rawAnnouncement
+        lastSpokenTime = currentTime
+        soundHelper?.playFocusMovePanned(normalizedX, normalizedY)
+
+        val targetLocale = detectLanguage(rawAnnouncement, contextPackage = currentActivePackage, isKeyboard = isKb)
         speak(announcement, queueMode, pan = 0.0f, forcedLocale = targetLocale)
 
         // 外国語テキストのリアルタイム日本語翻訳読み上げ（原文の直後にキュー追加）
@@ -4877,8 +5222,9 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
                 when (intent?.action) {
                     Intent.ACTION_TIME_TICK -> checkHourlyChime()
                     Intent.ACTION_SCREEN_OFF -> {
-                        soundHelper?.playClick()
-                        speak(getString(R.string.screen_locked), TextToSpeech.QUEUE_FLUSH)
+                        soundHelper?.playScreenLockChime()
+                        val lockTagalog = "Naka-lock na ang screen, aking Kapamilya. Magpahinga ka muna, bantay lang ako rito!"
+                        speak("$lockTagalog ${getString(R.string.screen_locked)}", TextToSpeech.QUEUE_FLUSH)
                     }
                     Intent.ACTION_SCREEN_ON -> {
                         if (isKeyguardLocked()) {
@@ -5020,15 +5366,54 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
         batteryHelper?.testSmartBatteryAnnouncement()
     }
 
-    override fun onDestroy() {
+    /**
+     * ユーザーが意図して Kapamilya Serena をオフにした時（onUnbind / onDestroy）に
+     * 終了チャイム＋タガログ語のシャットダウン挨拶を最後まで確実に鳴らし切る
+     */
+    private fun triggerShutdownFarewellIfNeeded() {
+        if (hasSpokenShutdownGreeting) return
+        hasSpokenShutdownGreeting = true
         try {
+            soundHelper?.playSerenaShutdownChime()
             val farewell = "Hanggang sa muli, aking Kapamilya! Lagi lang nandito ang Kapamilya Serena para sa iyo. Maraming salamat, mahal kita, at mag-ingat ka palagi!"
-            try {
-                val filPh = Locale.forLanguageTag("fil-PH"); val tlPh = Locale.forLanguageTag("tl-PH"); tts?.language = when { (tts?.isLanguageAvailable(filPh) ?: -2) >= 0 -> filPh; (tts?.isLanguageAvailable(tlPh) ?: -2) >= 0 -> tlPh; else -> detectLanguage(farewell) }
-            } catch (_: Exception) {}
-            tts?.speak(farewell, TextToSpeech.QUEUE_FLUSH, null, "serena_shutdown_greeting")
-            Thread.sleep(2600)
+            val filPh = Locale.forLanguageTag("fil-PH")
+            val tlPh = Locale.forLanguageTag("tl-PH")
+            val hasFil = (tts?.isLanguageAvailable(filPh) ?: -2) >= 0
+            val hasTl = (tts?.isLanguageAvailable(tlPh) ?: -2) >= 0
+            tts?.language = when {
+                hasFil -> filPh
+                hasTl -> tlPh
+                else -> detectLanguage(farewell)
+            }
+            val spokenFarewell = if (hasFil || hasTl) {
+                farewell
+            } else {
+                farewell.replace("Kapamilya", "Kah-pah-meel-yah")
+            }
+            tts?.speak(spokenFarewell, TextToSpeech.QUEUE_FLUSH, null, "serena_shutdown_greeting")
+        } catch (e: Exception) {
+            Log.w(TAG, "triggerShutdownFarewellIfNeeded error: ${e.message}")
+        }
+    }
+
+    /**
+     * 万が一の致命的クラッシュ発生時に SerenaApp から呼び出される緊急フェアウェル
+     */
+    fun speakShutdownGreetingOnCrash() {
+        try {
+            triggerShutdownFarewellIfNeeded()
+            Thread.sleep(3200)
         } catch (_: Exception) {}
+    }
+
+    override fun onUnbind(intent: Intent?): Boolean {
+        Log.i(TAG, "Kapamilya Serena onUnbind: playing shutdown chime & Tagalog farewell.")
+        triggerShutdownFarewellIfNeeded()
+        return super.onUnbind(intent)
+    }
+
+    override fun onDestroy() {
+        triggerShutdownFarewellIfNeeded()
         try {
             sentinelEyesManager?.stopSentinelEyes()
             spatialSurroundingRadarHelper?.stopSurroundingRadar()
@@ -5052,15 +5437,25 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
         fingerprintGuidanceHelper?.destroy()
         fingerprintGuidanceHelper = null
         shakeDetectorHelper?.stop()
-        stopSpeech()
         unregisterTimeTickReceiver()
-        soundHelper?.release()
-        soundHelper = null
-        tts?.shutdown()
+
+        // シャットダウン挨拶の音声が途中でブツ切りにならないよう、TTSとSoundPoolの解放を5.5秒遅延させる
+        val ttsToShutdown = tts
+        val bridgeToShutdown = kapamilyaVoiceBridge
+        val soundToRelease = soundHelper
         tts = null
+        kapamilyaVoiceBridge = null
+        soundHelper = null
         isTtsReady = false
         instance = null
-        Log.i(TAG, "serena ScreenReaderService destroyed.")
+
+        android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
+            try { bridgeToShutdown?.shutdown() } catch (_: Exception) {}
+            try { ttsToShutdown?.shutdown() } catch (_: Exception) {}
+            try { soundToRelease?.release() } catch (_: Exception) {}
+        }, 5500L)
+
+        Log.i(TAG, "serena ScreenReaderService destroyed (farewell audio scheduled for graceful completion).")
     }
 
     fun toggleLiveEnvironmentDescription() {
