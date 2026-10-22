@@ -134,6 +134,7 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
     var soundRecognitionHelper: com.shinji.serena.sound.SoundRecognitionHapticsHelper? = null
     var visualAudioDescriptionHelper: com.shinji.serena.ai.VisualAudioDescriptionHelper? = null
     var smartScreenSummaryEngine: com.shinji.serena.ai.SmartScreenSummaryEngine? = null
+    var kapamilyaVoiceBridge: com.shinji.serena.speech.KapamilyaVoiceBridge? = null
     val serviceScope = CoroutineScope(Dispatchers.Main + SupervisorJob())
 
     // 通話時間計測用
@@ -227,6 +228,7 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
         safeInitHelper("soundRecognition") { soundRecognitionHelper = com.shinji.serena.sound.SoundRecognitionHapticsHelper(safeContext) }
         safeInitHelper("visualAudioDescription") { visualAudioDescriptionHelper = com.shinji.serena.ai.VisualAudioDescriptionHelper(safeContext) }
         safeInitHelper("smartScreenSummary") { smartScreenSummaryEngine = com.shinji.serena.ai.SmartScreenSummaryEngine(this) }
+        safeInitHelper("kapamilyaVoiceBridge") { kapamilyaVoiceBridge = com.shinji.serena.speech.KapamilyaVoiceBridge(safeContext, prefs) }
         safeInitHelper("contextualActionHint") { contextualActionHintHelper = com.shinji.serena.navigation.ContextualActionHintHelper(this) }
         safeInitHelper("spatialHapticTouchMap") {
             soundHelper?.let {
@@ -310,7 +312,8 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
 
     private fun initTts(context: Context = this) {
         try {
-            tts?.shutdown()
+            kapamilyaVoiceBridge?.shutdown()
+        tts?.shutdown()
             isTtsReady = false
             val preferredEngine = try {
                 android.provider.Settings.Secure.getString(contentResolver, android.provider.Settings.Secure.TTS_DEFAULT_SYNTH)
@@ -2196,6 +2199,27 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
             },
             serenaMenuItem("🔄", modeLabel) {
                 toggleTalkBackMode()
+            },
+            serenaMenuItem("🔊", "Kapamilya 音声エンジン: ${kapamilyaVoiceBridge?.engineMode?.labelJa ?: "標準"}") {
+                val next = kapamilyaVoiceBridge?.cycleEngineMode()
+                soundHelper?.playActionDone()
+                if (next != null) {
+                    speak("Kapamilya 音声エンジンモード: ${next.labelJa}", TextToSpeech.QUEUE_FLUSH)
+                }
+            },
+            serenaMenuItem("🌐", "Unicode多言語ルーター: ${kapamilyaVoiceBridge?.unicodeRouterMode?.labelJa ?: "自動"}") {
+                val next = kapamilyaVoiceBridge?.cycleUnicodeRouterMode()
+                soundHelper?.playActionDone()
+                if (next != null) {
+                    speak("Unicode多言語ルーター: ${next.labelJa}", TextToSpeech.QUEUE_FLUSH)
+                }
+            },
+            serenaMenuItem("🇦🇺", "7地域英語・タグリッシュ: ${kapamilyaVoiceBridge?.englishDialectMode?.labelJa ?: "en-AU"}") {
+                val next = kapamilyaVoiceBridge?.cycleEnglishDialectMode()
+                soundHelper?.playActionDone()
+                if (next != null) {
+                    speak("英語・タグリッシュ発音: ${next.labelJa}", TextToSpeech.QUEUE_FLUSH)
+                }
             },
             serenaMenuItem("📊", getString(R.string.menu_item_phone_status)) {
                 announceFullStatus()
@@ -4790,10 +4814,24 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
                 putFloat(TextToSpeech.Engine.KEY_PARAM_PAN, pan.coerceIn(-1.0f, 1.0f))
             }
         }
-        val result = tts?.speak(processedText, effectiveQueueMode, params, utteranceId)
-        if (result == TextToSpeech.ERROR) {
-            Log.e(TAG, "TTS speak returned ERROR for text: $processedText")
-            tts?.speak(processedText, effectiveQueueMode, null, utteranceId)
+        val bridge = kapamilyaVoiceBridge
+        val rate = prefs.getFloat(KEY_SPEECH_RATE, 1.0f)
+        val pitch = prefs.getFloat(KEY_SPEECH_PITCH, 1.0f)
+        val handledByBridge = bridge?.speakMultilingual(
+            rawText = processedText,
+            primaryTts = tts,
+            queueMode = effectiveQueueMode,
+            rate = rate,
+            pitch = pitch,
+            params = params,
+            forcedLocale = forcedLocale
+        ) ?: false
+        if (!handledByBridge) {
+            val result = tts?.speak(processedText, effectiveQueueMode, params, utteranceId)
+            if (result == TextToSpeech.ERROR) {
+                Log.e(TAG, "TTS speak returned ERROR for text: $processedText")
+                tts?.speak(processedText, effectiveQueueMode, null, utteranceId)
+            }
         }
     }
 
@@ -4816,6 +4854,7 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
     }
 
     fun stopSpeech() {
+        kapamilyaVoiceBridge?.stop()
         tts?.stop()
     }
 

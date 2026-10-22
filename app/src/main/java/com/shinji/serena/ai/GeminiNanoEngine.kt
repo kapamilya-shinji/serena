@@ -689,7 +689,23 @@ class GeminiNanoEngine(private val context: Context) {
             }
         }
 
-        // 3. テキストの文字体系セマンティック解析（かな・漢字・特殊文字）
+        // 3. KapamilyaVoiceBridge による Unicode 文字体系＆JIS X 0208 (EUC-JP) 日中漢字識別
+        val detectedSegLang = com.shinji.serena.speech.KapamilyaVoiceBridge.detectSegmentLanguage(trimmed, hintLang = sysLang)
+        when (detectedSegLang) {
+            "zh-cn" -> return Locale.SIMPLIFIED_CHINESE
+            "zh-tw" -> return Locale.TRADITIONAL_CHINESE
+            "ko" -> return Locale.KOREAN
+            "ru" -> return Locale.forLanguageTag("ru-RU")
+            "ar" -> return Locale.forLanguageTag("ar-SA")
+            "hi" -> return Locale.forLanguageTag("hi-IN")
+            "th" -> return Locale.forLanguageTag("th-TH")
+            "he" -> return Locale.forLanguageTag("he-IL")
+            "el" -> return Locale.forLanguageTag("el-GR")
+            "vi" -> return Locale.forLanguageTag("vi-VN")
+            "fil-ph" -> return Locale.Builder().setLanguage("fil").setRegion("PH").build()
+        }
+
+        // 4. テキストの文字体系セマンティック解析（かな・日本語JIS漢字・特殊文字）
         val hasKana = trimmed.matches(Regex(".*[\\u3040-\\u309F\\u30A0-\\u30FF].*"))
         val hasKanji = trimmed.matches(Regex(".*[\\u4E00-\\u9FAF].*"))
         val hasLatin = trimmed.matches(Regex(".*[a-zA-Z].*"))
