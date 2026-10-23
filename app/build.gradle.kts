@@ -4,7 +4,7 @@
 
 android {
     namespace = "com.shinji.serena"
-    compileSdk = 37
+    compileSdkPreview = "37.0"
 
     defaultConfig {
         applicationId = "com.kapamilya.serena"

@@ -1,10 +1,10 @@
-plugins {
+﻿plugins {
     id("com.android.application")
 }
 
 android {
     namespace = "com.shinji.serena.mail"
-    compileSdk = 37
+    compileSdkPreview = "37.0"
 
     defaultConfig {
         applicationId = "com.kapamilya.serena.mail"
