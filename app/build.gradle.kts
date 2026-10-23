@@ -1,15 +1,15 @@
-﻿plugins {
+plugins {
     id("com.android.application")
 }
 
 android {
     namespace = "com.shinji.serena"
-    compileSdkPreview = "37.0"
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.kapamilya.serena"
         minSdk = 26
-        targetSdk = 37
+        targetSdk = 36
         versionCode = 73
         versionName = "3.0.0"
 
