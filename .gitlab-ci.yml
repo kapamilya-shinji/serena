@@ -18,7 +18,9 @@ build_apk:
     - mv $ANDROID_HOME/cmdline-tools/cmdline-tools $ANDROID_HOME/cmdline-tools/latest || true
     - yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses > /dev/null || true
     - $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platforms;android-35" "platforms;android-36" "platforms;android-37.0" "build-tools;35.0.0" "build-tools;36.0.0" > /dev/null
-    - ln -sf $ANDROID_HOME/platforms/android-37.0 $ANDROID_HOME/platforms/android-37 || true
+    - cp -r $ANDROID_HOME/platforms/android-37.0 $ANDROID_HOME/platforms/android-37
+    - sed -i 's/platforms;android-37.0/platforms;android-37/g; s/<api-level>37.0<\/api-level>/<api-level>37<\/api-level>/g' $ANDROID_HOME/platforms/android-37/package.xml
+    - sed -i 's/AndroidVersion.ApiLevel=37.0/AndroidVersion.ApiLevel=37/g' $ANDROID_HOME/platforms/android-37/source.properties
     - |
       if [ ! -f "app/serena-release-key.jks" ]; then
         keytool -genkeypair -v \
