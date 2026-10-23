@@ -1,4 +1,4 @@
-package com.shinji.serena.update
+﻿package com.shinji.serena.update
 
 import android.app.Activity
 import android.app.AlertDialog
@@ -173,7 +173,7 @@ class AutoUpdateManager(private val context: Context) {
                 }
 
                 if (downloadUrl.isEmpty()) {
-                    downloadUrl = "https://github.com/shinji5683/cocoa/releases/latest/download/$EXPECTED_APK_NAME"
+                    downloadUrl = "https://gitlab.com/kapamilya/serena/-/jobs/artifacts/main/raw/$EXPECTED_APK_NAME?job=build_apk"
                 }
 
                 val latestClean = tagName.removePrefix("v").trim()

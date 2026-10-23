@@ -1,4 +1,4 @@
-package com.shinji.serena.ai
+﻿package com.shinji.serena.ai
 
 import android.content.Context
 import android.graphics.Bitmap
@@ -45,7 +45,7 @@ class Gemma4EdgeEngine(private val context: Context) {
 
         // 公式リリースのオンデバイス量子化モデル自動取得URL（GitHub Releases / HuggingFace Mirror）
         const val DEFAULT_GEMMA4_E2B_DOWNLOAD_URL =
-            "https://github.com/shinji5683/cocoa/releases/latest/download/gemma-4-e2b-it.task"
+            "https://gitlab.com/api/v4/projects/kapamilya%2Fserena/packages/generic/gemma4/latest/gemma-4-e2b-it.task"
 
         @Volatile
         private var instance: Gemma4EdgeEngine? = null
@@ -73,7 +73,7 @@ class Gemma4EdgeEngine(private val context: Context) {
     fun getEngineStatusSummary(): String {
         val modelFile = findAvailableModelFile()
         return when {
-            modelFile != null -> "Tier 1: Gemma 4 オンデバイスモデル導入済み (${modelFile.name})"
+            modelFile != null -> "Tier 1: Gemma 4 (Developed by Google DeepMind) オンデバイスモデル導入済み (${modelFile.name})"
             nanoEngine.isNanoAvailable() -> "Tier 2: Android 内蔵 Gemini Nano (AICore) 有効（追加Gemma 4モデルも導入可能）"
             else -> "Tier 3: Serena ローカル神経ヒューリスティック稼働中（Gemini Nano / Gemma 4 追加モデルのダウンロードが可能）"
         }

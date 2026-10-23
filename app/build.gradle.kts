@@ -1,4 +1,4 @@
-plugins {
+﻿plugins {
     id("com.android.application")
 }
 
@@ -10,8 +10,8 @@ android {
         applicationId = "com.kapamilya.serena"
         minSdk = 26
         targetSdk = 37
-        versionCode = 72
-        versionName = "2.8.2"
+        versionCode = 73
+        versionName = "3.0.0"
 
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -21,6 +21,8 @@ android {
         buildConfigField("String", "DEVELOPER_PHONE", "\"+818094959134\"")
         buildConfigField("String", "DEVELOPER_PHONE_DISPLAY", "\"080-9495-9134\"")
         buildConfigField("String", "COPYRIGHT_NOTICE", "\"Copyright © 2026 Shinji. All Rights Reserved. Bayanihan • Magna Carta • Kapamilya\"")
+        buildConfigField("String", "AI_ENGINE_ATTRIBUTION", "\"Gemma 4 (Developed by Google DeepMind)\"")
+        buildConfigField("String", "GITLAB_PROJECT_URL", "\"https://gitlab.com/kapamilya/serena\"")
     }
 
     signingConfigs {

@@ -1,8 +1,6 @@
 image: eclipse-temurin:17-jdk
 
 variables:
-  ANDROID_COMPILE_SDK: "35"
-  ANDROID_BUILD_TOOLS: "35.0.0"
   ANDROID_SDK_TOOLS: "11076708"
   ANDROID_HOME: "$CI_PROJECT_DIR/.android-sdk"
   GRADLE_USER_HOME: "$CI_PROJECT_DIR/.gradle"
@@ -19,14 +17,35 @@ build_apk:
     - unzip -q -o /tmp/sdk.zip -d $ANDROID_HOME/cmdline-tools
     - mv $ANDROID_HOME/cmdline-tools/cmdline-tools $ANDROID_HOME/cmdline-tools/latest || true
     - yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses > /dev/null || true
-    - $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platforms;android-35" "build-tools;35.0.0" > /dev/null
+    - $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platforms;android-35" "platforms;android-36" "platforms;android-37.0" "build-tools;35.0.0" "build-tools;36.0.0" > /dev/null
+    - ln -sf $ANDROID_HOME/platforms/android-37.0 $ANDROID_HOME/platforms/android-37 || true
+    - |
+      if [ ! -f "app/serena-release-key.jks" ]; then
+        keytool -genkeypair -v \
+          -keystore app/serena-release-key.jks \
+          -alias serena_key \
+          -keyalg RSA \
+          -keysize 2048 \
+          -validity 10000 \
+          -storepass serena2026 \
+          -keypass serena2026 \
+          -dname "CN=Shinji, OU=KapamilyaSerena, O=Shinji, L=Tokyo, C=JP"
+      fi
     - chmod +x ./gradlew
-    - ./gradlew assembleDebug --no-daemon
+    - ./gradlew :app:assembleRelease :app:assembleDebug :mailer:assembleRelease :mailer:assembleDebug --no-daemon
+    - cp app/build/outputs/apk/release/app-release.apk app-kapamilya-serena-release.apk
+    - cp app/build/outputs/apk/debug/app-debug.apk app-kapamilya-serena-debug.apk
+    - cp mailer/build/outputs/apk/release/mailer-release.apk app-kapamilya-serena-mail-release.apk
+    - cp mailer/build/outputs/apk/debug/mailer-debug.apk app-kapamilya-serena-mail-debug.apk
   artifacts:
     name: "Kapamilya-Serena-APKs"
     paths:
+      - app-kapamilya-serena-release.apk
+      - app-kapamilya-serena-debug.apk
+      - app-kapamilya-serena-mail-release.apk
+      - app-kapamilya-serena-mail-debug.apk
       - app/build/outputs/apk/**/*.apk
-      - mail/build/outputs/apk/**/*.apk
+      - mailer/build/outputs/apk/**/*.apk
     expire_in: 1 year
   rules:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
