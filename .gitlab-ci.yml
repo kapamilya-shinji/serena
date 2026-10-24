@@ -64,16 +64,16 @@ unit_test:
   needs: ["build_apk"]
   script:
     - *setup_android_sdk
-    - ./gradlew :app:testReleaseUnitTest :mailer:testReleaseUnitTest --no-daemon
+    - ./gradlew :app:testDebugUnitTest :mailer:testDebugUnitTest --no-daemon
   artifacts:
     when: always
     paths:
-      - app/build/test-results/testReleaseUnitTest/*.xml
-      - mailer/build/test-results/testReleaseUnitTest/*.xml
+      - app/build/test-results/testDebugUnitTest/*.xml
+      - mailer/build/test-results/testDebugUnitTest/*.xml
     reports:
       junit:
-        - app/build/test-results/testReleaseUnitTest/TEST-*.xml
-        - mailer/build/test-results/testReleaseUnitTest/TEST-*.xml
+        - app/build/test-results/testDebugUnitTest/TEST-*.xml
+        - mailer/build/test-results/testDebugUnitTest/TEST-*.xml
     expire_in: 30 days
   rules:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
