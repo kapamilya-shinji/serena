@@ -81,14 +81,24 @@ class Gemma4EdgeEngine(private val context: Context) {
         context.getSharedPreferences(PREFS_DEDUCTION_CACHE, Context.MODE_PRIVATE)
     }
 
+    // Tier 0: EmbeddingGemma 2 (128D/768D Matryoshka Multimodal Vector + On-Device RAG Core)
+    val embeddingGemma2 by lazy { EmbeddingGemma2Engine.getInstance(context) }
+
     // Tier 2: Gemini Nano / AICore / ML Kit GenAI エンジン
     val nanoEngine by lazy { GeminiNanoEngine(context) }
 
     /**
      * スクリーンリーダー起動時にAPK内部の `assets/models/` から
-     * 埋め込みGemma 4マルチモーダル知識テンソルおよびバンドル済みモデルを即座にロード・展開する。
+     * 埋め込みGemma 4マルチモーダル知識テンソル、EmbeddingGemma 2 マトリョーシカ多様体、およびバンドル済みモデルを即座にロード・展開する。
      */
     fun preloadEmbeddedAssets() {
+        try {
+            // 0. EmbeddingGemma 2 (128D/768D Matryoshka Multimodal Vector Core + On-Device RAG) を強制プリロード
+            embeddingGemma2.forceEmbedIntoCore()
+        } catch (e: Exception) {
+            Log.w(TAG, "EmbeddingGemma 2 preload warning: ${e.message}")
+        }
+
         try {
             // 1. 永続キャッシュをオンメモリハッシュマップへプリロード（スワイプ時0ms応答用）
             for ((k, v) in cachePrefs.all) {
@@ -259,6 +269,27 @@ class Gemma4EdgeEngine(private val context: Context) {
             if (cached.isNotBlank()) return cached
         }
 
+        // 1.5 EmbeddingGemma 2 (128D Matryoshka Multimodal Vector + On-Device RAG) による0秒深層ベクトル照合
+        val eg2Analysis = embeddingGemma2.analyzeNodeAndSystemStructure(
+            node = null,
+            packageName = packageName,
+            className = className,
+            viewId = viewId,
+            spatialZoneKey = spatialZoneKey,
+            spatialZoneLabel = spatialZoneLabel,
+            siblingContext = siblingContext,
+            croppedBitmap = null
+        )
+        if (eg2Analysis.matchedLabel.isNotBlank() && eg2Analysis.similarityScore >= 0.56f) {
+            val combinedLabel = if (siblingContext.isNotEmpty() && !eg2Analysis.matchedLabel.contains(siblingContext)) {
+                "${eg2Analysis.matchedLabel} ($siblingContext)"
+            } else {
+                eg2Analysis.matchedLabel
+            }
+            saveDeductionToCache(cacheKey, combinedLabel)
+            return combinedLabel
+        }
+
         val lowerPkg = packageName.lowercase(Locale.ROOT)
         val lowerId = viewId.lowercase(Locale.ROOT)
 
@@ -363,6 +394,18 @@ class Gemma4EdgeEngine(private val context: Context) {
 
         val visualCue = croppedBitmap?.let { analyzeBitmapVisualFeatures(it, lang) } ?: ""
 
+        // EmbeddingGemma 2 マルチモーダル128次元マトリョーシカ特徴量＋オンデバイスRAG記憶を取得
+        val eg2Analysis = embeddingGemma2.analyzeNodeAndSystemStructure(
+            node = null,
+            packageName = packageName,
+            className = className,
+            viewId = viewId,
+            spatialZoneKey = spatialZoneKey,
+            spatialZoneLabel = spatialZoneLabel,
+            siblingContext = siblingContext,
+            croppedBitmap = croppedBitmap
+        )
+
         val prompt = if (lang == "ja") {
             """
             あなたはスクリーンリーダー Kapamilya Serena に内蔵されたマルチモーダルAI「Gemma 4」です。
@@ -373,6 +416,7 @@ class Gemma4EdgeEngine(private val context: Context) {
             画面位置: $spatialZoneLabel
             周囲のテキスト: $siblingContext
             視覚特徴: $visualCue
+            EmbeddingGemma 2 ベクトル解析: ${eg2Analysis.ragContextForGemma4}
             """.trimIndent()
         } else {
             """
@@ -380,6 +424,7 @@ class Gemma4EdgeEngine(private val context: Context) {
             Deduce the concise button label (under 6 words) for this unlabeled UI element:
             App: $packageName | Class: $className | ViewID: $viewId
             Position: $spatialZoneLabel | Nearby text: $siblingContext | Visual cue: $visualCue
+            EmbeddingGemma 2 Vector RAG: ${eg2Analysis.ragContextForGemma4}
             """.trimIndent()
         }
 
@@ -424,6 +469,12 @@ class Gemma4EdgeEngine(private val context: Context) {
 
         if (deduced.isNotBlank()) {
             saveDeductionToCache(cacheKey, deduced)
+            val ragKey = "$packageName|$viewId|$spatialZoneKey|$className"
+            embeddingGemma2.memorizeGemma4ExplanationInRag(
+                key = ragKey,
+                embeddingVector128D = eg2Analysis.embeddingVector128D,
+                gemma4Explanation = deduced
+            )
         }
         deduced
     }
@@ -432,7 +483,7 @@ class Gemma4EdgeEngine(private val context: Context) {
      * 全画面 Gemma 4 マルチモーダル突破推論 (`deduceFullScreenMultimodal`)
      *
      * `FLAG_SECURE`（スクショ禁止）画面でも、通常・Canvas画面でも、
-     * 画面上の全要素リストと視覚特徴を Gemma 4 に直接入力し、「いま何の画面で、どの位置に何のボタンがあるか」を推論する。
+     * 画面上の全要素リストと視覚特徴を EmbeddingGemma 2 + Gemma 4 に直接入力し、「いま何の画面で、どの位置に何のボタンがあるか」を推論する。
      */
     suspend fun deduceFullScreenMultimodal(
         packageName: String,
@@ -443,15 +494,22 @@ class Gemma4EdgeEngine(private val context: Context) {
     ): String = withContext(Dispatchers.Default) {
         val lang = Locale.getDefault().language.lowercase(Locale.ROOT)
         val visualOverview = screenBitmap?.let { analyzeBitmapVisualFeatures(it, lang) } ?: ""
+        val eg2Context = embeddingGemma2.retrieveTopRagAndPrototypeContext(
+            queryText = packageName,
+            screenContext = elementsSummary,
+            croppedBitmap = screenBitmap,
+            topK = 4
+        )
 
         val prompt = if (lang == "ja") {
             """
             あなたはスクリーンリーダー Kapamilya Serena に内蔵されたマルチモーダルAI「Gemma 4」です。
-            以下のAndroid画面情報から、全盲のユーザーに向けて「いま何の画面で、主要ボタンがどこにあり、どう操作すればよいか」を2文以内で簡潔・的確に推論してください。
+            以下のAndroid画面情報と EmbeddingGemma 2 深層ベクトル記憶から、全盲のユーザーに向けて「いま何の画面で、主要ボタンがどこにあり、どう操作すればよいか」を2文以内で簡潔・的確に推論してください。
             アプリ: $packageName
             セキュア画面(FLAG_SECURE): $isFlagSecure
             制限付き設定ロック: $isRestrictedSettings
             視覚特徴: $visualOverview
+            $eg2Context
             抽出された要素一覧:
             $elementsSummary
             """.trimIndent()
@@ -461,6 +519,7 @@ class Gemma4EdgeEngine(private val context: Context) {
             In 2 concise sentences, deduce what screen this is and which key buttons the blind user should interact with:
             App: $packageName | FLAG_SECURE: $isFlagSecure | Restricted Settings Lock: $isRestrictedSettings
             Visual overview: $visualOverview
+            $eg2Context
             Extracted elements:
             $elementsSummary
             """.trimIndent()
@@ -759,7 +818,8 @@ class Gemma4EdgeEngine(private val context: Context) {
     }
 
     /**
-     * 高度プロンプト推論（Gemma 4 -> Gemini Nano [AICore / ML Kit GenAI] -> Embedded Gemma 4 Core の 3-Tier 自動調停）
+     * 高度プロンプト推論（EmbeddingGemma 2 128D Matryoshka RAG + Gemma 4 -> Gemini Nano [AICore / ML Kit GenAI] -> Embedded Gemma 4 + EmbeddingGemma 2 Core の完全統合）
+     * Kapamilya Kausap、スマート画面要約、カメラAIビジョン、自己修復など、すべてのAI呼び出しに自動適用される。
      */
     suspend fun generateResponse(
         prompt: String,
@@ -768,6 +828,31 @@ class Gemma4EdgeEngine(private val context: Context) {
     ): String = withContext(Dispatchers.Default) {
         val cleanPrompt = prompt.trim()
         if (cleanPrompt.isEmpty()) return@withContext ""
+        if (embeddedMultimodalConfig == null) preloadEmbeddedAssets()
+
+        // Step 1: EmbeddingGemma 2 による 128D マトリョーシカ意味検索 & 画面要素コサイン類似度ランキング
+        val eg2RagContext = embeddingGemma2.retrieveTopRagAndPrototypeContext(
+            queryText = cleanPrompt,
+            screenContext = contextText,
+            croppedBitmap = null,
+            topK = 4
+        )
+        val rankedElements = embeddingGemma2.rankScreenElementsByQuery(
+            queryText = cleanPrompt,
+            screenContext = contextText,
+            topK = 5
+        )
+        val enrichedContext = buildString {
+            if (contextText.isNotBlank()) appendLine(contextText)
+            if (eg2RagContext.isNotBlank()) appendLine(eg2RagContext)
+            if (rankedElements.isNotEmpty()) {
+                appendLine("【EmbeddingGemma 2 質問関連度トップ要素 (128D Cosine Similarity)】")
+                for ((line, score) in rankedElements) {
+                    val pct = (score * 100f).toInt()
+                    appendLine("- ($pct% 一致) $line")
+                }
+            }
+        }.trim()
 
         if (llmInference == null) {
             initializeEngine()
@@ -775,11 +860,12 @@ class Gemma4EdgeEngine(private val context: Context) {
 
         llmInference?.let { engine ->
             try {
-                val fullInput = formatGemmaPrompt(cleanPrompt, contextText)
-                val response = engine.generateResponse(fullInput)
+                val fullInput = formatGemmaPrompt(cleanPrompt, enrichedContext)
+                val response = engine.generateResponse(fullInput).trim()
                 if (response.isNotEmpty()) {
+                    memorizeInteractionInEmbeddingGemma2(cleanPrompt, response)
                     onPartialChunk?.invoke(response)
-                    return@withContext response.trim()
+                    return@withContext response
                 }
             } catch (e: Throwable) {
                 Log.w(TAG, "Gemma 4 inference failed, falling back to Tier 2: ${e.message}")
@@ -788,23 +874,89 @@ class Gemma4EdgeEngine(private val context: Context) {
 
         if (nanoEngine.isNanoAvailable()) {
             try {
-                val nanoResponse = nanoEngine.generateChatOrPromptViaAiCore(cleanPrompt, contextText, onPartialChunk)
+                val nanoResponse = nanoEngine.generateChatOrPromptViaAiCore(cleanPrompt, enrichedContext, onPartialChunk).trim()
                 if (nanoResponse.isNotEmpty()) {
+                    memorizeInteractionInEmbeddingGemma2(cleanPrompt, nanoResponse)
                     onPartialChunk?.invoke(nanoResponse)
                     return@withContext nanoResponse
                 }
             } catch (e: Throwable) {
-                Log.w(TAG, "Gemini Nano inference failed, falling back to Embedded Gemma 4 Core: ${e.message}")
+                Log.w(TAG, "Gemini Nano inference failed, falling back to Embedded Gemma 4 + EmbeddingGemma 2 Core: ${e.message}")
             }
         }
 
-        val fallback = nanoEngine.executePromptOnDevice(cleanPrompt, contextText)
-        onPartialChunk?.invoke(fallback)
-        fallback
+        // Step 2: Embedded Gemma 4 + EmbeddingGemma 2 統合推論（単なる定型フォールバックではなく、128D意味ランキングとRAG記憶を直接統合）
+        val baseFallback = nanoEngine.executePromptOnDevice(cleanPrompt, contextText)
+        val synthesized = synthesizeEmbeddedGemma4AndEmbeddingGemma2Response(
+            prompt = cleanPrompt,
+            baseResponse = baseFallback,
+            eg2RagContext = eg2RagContext,
+            rankedElements = rankedElements
+        )
+        memorizeInteractionInEmbeddingGemma2(cleanPrompt, synthesized)
+        onPartialChunk?.invoke(synthesized)
+        synthesized
+    }
+
+    private fun memorizeInteractionInEmbeddingGemma2(query: String, response: String) {
+        try {
+            val shortKey = "AI_QA|" + query.take(48).replace("\n", " ")
+            val vec = embeddingGemma2.computeMultimodalMatryoshkaVector(
+                textTokens = "$query $response",
+                spatialZoneKey = "center"
+            )
+            embeddingGemma2.memorizeGemma4ExplanationInRag(
+                key = shortKey,
+                embeddingVector128D = vec,
+                gemma4Explanation = response.take(180)
+            )
+        } catch (_: Exception) {}
+    }
+
+    private fun synthesizeEmbeddedGemma4AndEmbeddingGemma2Response(
+        prompt: String,
+        baseResponse: String,
+        eg2RagContext: String,
+        rankedElements: List<Pair<String, Float>>
+    ): String {
+        val isJa = Locale.getDefault().language.lowercase(Locale.ROOT) == "ja"
+        val sb = StringBuilder()
+        sb.append(baseResponse.trim())
+
+        if (rankedElements.isNotEmpty()) {
+            val top = rankedElements.first()
+            val pct = (top.second * 100f).toInt()
+            if (pct >= 35 && !baseResponse.contains(top.first)) {
+                sb.append("\n\n")
+                if (isJa) {
+                    sb.append("【EmbeddingGemma 2 意味ベクトル解析（一致度 ${pct}%）】\n")
+                    sb.append("質問に最も関連する画面要素: ")
+                    sb.append(rankedElements.take(3).joinToString(" ／ ") { it.first })
+                } else {
+                    sb.append("[EmbeddingGemma 2 Semantic Vector Match (${pct}%)]\n")
+                    sb.append("Top relevant screen elements: ")
+                    sb.append(rankedElements.take(3).joinToString(" / ") { it.first })
+                }
+            }
+        }
+
+        if (eg2RagContext.isNotBlank()) {
+            val firstLine = eg2RagContext.lines().firstOrNull { it.startsWith("- ") }?.removePrefix("- ")?.trim()
+            if (!firstLine.isNullOrEmpty() && !sb.contains(firstLine.take(20))) {
+                sb.append("\n")
+                if (isJa) {
+                    sb.append("【Gemma 4 + EmbeddingGemma 2 学習記憶】: $firstLine")
+                } else {
+                    sb.append("[Gemma 4 + EmbeddingGemma 2 Memory]: $firstLine")
+                }
+            }
+        }
+
+        return sb.toString().trim()
     }
 
     /**
-     * 画面全体の構造データとUIコンテキストから、最高峰のスマート要約を生成
+     * 画面全体の構造データとUIコンテキストから、EmbeddingGemma 2 + Gemma 4 で最高峰のスマート要約を生成
      */
     suspend fun generateScreenSummary(
         appName: String,
@@ -818,11 +970,17 @@ class Gemma4EdgeEngine(private val context: Context) {
         images: List<String> = emptyList()
     ): String = withContext(Dispatchers.Default) {
         val isJa = Locale.getDefault().language.lowercase() == "ja"
+        val screenElementsText = (headings + buttons + inputs + images).joinToString("\n")
+        val eg2Rag = embeddingGemma2.retrieveTopRagAndPrototypeContext(
+            queryText = "$appName $screenTitle $focusedItem",
+            screenContext = screenElementsText,
+            topK = 3
+        )
 
         val prompt = if (isJa) {
             """
-            あなたは視覚障害者をサポートする高精度スクリーンリーダー「Kapamilya Serena」のGemma 4 AI相棒です。
-            以下の画面構造情報を元に、全盲のユーザーが「いま何の画面にいて、全体で何項目あり、何ができるか」を
+            あなたは視覚障害者をサポートする高精度スクリーンリーダー「Kapamilya Serena」のGemma 4 + EmbeddingGemma 2 AI相棒です。
+            以下の画面構造情報と意味ベクトル解析を元に、全盲のユーザーが「いま何の画面にいて、全体で何項目あり、何ができるか」を
             簡潔かつ温かく直感的な日本語で3文以内で要約してください。
             
             アプリ名: $appName
@@ -833,10 +991,11 @@ class Gemma4EdgeEngine(private val context: Context) {
             入力欄: ${inputs.take(2).joinToString(", ")}
             現在フォーカス: ${if (focusedIndex > 0) "$focusedIndex 番目「$focusedItem」" else "なし"}
             画像: ${images.take(2).joinToString(", ")}
+            $eg2Rag
             """.trimIndent()
         } else {
             """
-            You are Gemma 4 inside Kapamilya Serena, an ultra-smart AI screen reader companion for blind users.
+            You are Gemma 4 + EmbeddingGemma 2 inside Kapamilya Serena, an ultra-smart AI screen reader companion for blind users.
             Summarize this Android screen state in 2-3 concise and natural sentences:
             
             App: $appName
@@ -847,21 +1006,22 @@ class Gemma4EdgeEngine(private val context: Context) {
             Input Fields: ${inputs.take(2).joinToString(", ")}
             Currently Focused: ${if (focusedIndex > 0) "Item #$focusedIndex '$focusedItem'" else "None"}
             Images: ${images.take(2).joinToString(", ")}
+            $eg2Rag
             """.trimIndent()
         }
 
         if (isFullBinaryModelInstalled() && initializeEngine()) {
             try {
-                val gemmaSummary = generateResponse(prompt)
+                val gemmaSummary = generateResponse(prompt, screenElementsText)
                 if (gemmaSummary.isNotEmpty() && !gemmaSummary.startsWith("内容がありません")) {
                     return@withContext gemmaSummary
                 }
             } catch (e: Exception) {
-                Log.w(TAG, "Gemma summary failed, using Nano: ${e.message}")
+                Log.w(TAG, "Gemma summary failed, using Nano + EmbeddingGemma 2: ${e.message}")
             }
         }
 
-        nanoEngine.summarizeScreen(
+        val baseSummary = nanoEngine.summarizeScreen(
             appName = appName,
             screenTitle = screenTitle,
             itemCount = itemCount,
@@ -872,10 +1032,12 @@ class Gemma4EdgeEngine(private val context: Context) {
             focusedIndex = focusedIndex,
             images = images
         )
+        memorizeInteractionInEmbeddingGemma2("$appName|$screenTitle", baseSummary)
+        baseSummary
     }
 
     /**
-     * 画像・視覚シーンの詳細解説（マルチモーダル・ビジョン推論）
+     * 画像・視覚シーンの詳細解説（EmbeddingGemma 2 170M Vision Subspace + Gemma 4 マルチモーダル・ビジョン推論）
      */
     suspend fun describeVisualScene(
         bitmap: Bitmap?,
@@ -885,6 +1047,12 @@ class Gemma4EdgeEngine(private val context: Context) {
     ): String = withContext(Dispatchers.Default) {
         val isJa = Locale.getDefault().language.lowercase() == "ja"
         val visualColorCue = bitmap?.let { analyzeBitmapVisualFeatures(it, if (isJa) "ja" else "en") } ?: ""
+        val eg2VisionRag = embeddingGemma2.retrieveTopRagAndPrototypeContext(
+            queryText = (detectedObjects + detectedTexts).joinToString(" "),
+            screenContext = "$lighting $visualColorCue",
+            croppedBitmap = bitmap,
+            topK = 3
+        )
 
         val prompt = if (isJa) {
             """
@@ -892,6 +1060,7 @@ class Gemma4EdgeEngine(private val context: Context) {
             検出された物体: ${detectedObjects.joinToString("、")}
             読み取れた文字: ${detectedTexts.joinToString("、")}
             明るさ・色彩特徴: $lighting $visualColorCue
+            $eg2VisionRag
             """.trimIndent()
         } else {
             """
@@ -899,6 +1068,7 @@ class Gemma4EdgeEngine(private val context: Context) {
             Detected objects: ${detectedObjects.joinToString(", ")}
             Detected text: ${detectedTexts.joinToString(", ")}
             Lighting & color cue: $lighting $visualColorCue
+            $eg2VisionRag
             """.trimIndent()
         }
 
@@ -911,12 +1081,14 @@ class Gemma4EdgeEngine(private val context: Context) {
             }
         }
 
-        nanoEngine.describeSceneComprehensive(
+        val baseScene = nanoEngine.describeSceneComprehensive(
             lightingLevel = if (visualColorCue.isNotEmpty()) "$lighting ($visualColorCue)" else lighting,
             persons = emptyList(),
             objects = detectedObjects,
             texts = detectedTexts
         )
+        memorizeInteractionInEmbeddingGemma2("VISION|${detectedObjects.joinToString(",")}", baseScene)
+        baseScene
     }
 
     private fun formatGemmaPrompt(prompt: String, contextText: String): String {

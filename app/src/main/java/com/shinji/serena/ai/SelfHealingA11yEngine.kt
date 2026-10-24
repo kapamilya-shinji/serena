@@ -1,4 +1,4 @@
-package com.shinji.serena.ai
+﻿package com.shinji.serena.ai
 
 import android.content.Context
 import android.graphics.Rect

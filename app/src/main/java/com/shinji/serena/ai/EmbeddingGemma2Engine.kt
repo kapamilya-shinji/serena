@@ -480,4 +480,120 @@ class EmbeddingGemma2Engine(private val context: Context) {
             ragPrefs.edit().putString(key, gemma4Explanation).apply()
         } catch (_: Exception) {}
     }
+
+    /**
+     * Kapamilya Kausap (AI対話)、スマート画面要約、カメラAI解説、全自動UI推論など、
+     * あらゆるAI機能からの質問・画面文脈・画像を EmbeddingGemma 2 の 128次元マトリョーシカ空間へ投影し、
+     * オンデバイスRAG記憶および深層意味プロトタイプから最も関連性の高い知識を0秒で検索・抽出する。
+     */
+    fun retrieveTopRagAndPrototypeContext(
+        queryText: String,
+        screenContext: String = "",
+        croppedBitmap: Bitmap? = null,
+        topK: Int = 4
+    ): String {
+        if (!isEmbeddedReady) forceEmbedIntoCore()
+        val combinedText = "$queryText $screenContext".trim()
+        if (combinedText.isEmpty() && croppedBitmap == null) return ""
+
+        val lang = Locale.getDefault().language.lowercase(Locale.ROOT)
+        val queryVec = computeMultimodalMatryoshkaVector(
+            textTokens = combinedText,
+            spatialZoneKey = "center",
+            systemLayerType = AccessibilityWindowInfo.TYPE_APPLICATION,
+            isClickable = true,
+            isEditable = false,
+            croppedBitmap = croppedBitmap
+        )
+
+        val sb = StringBuilder()
+
+        // 1. オンデバイスRAGベクトル記憶とのコサイン類似度検索
+        if (ragVectorStore.isNotEmpty()) {
+            val topRag = ragVectorStore.entries
+                .map { entry -> Triple(entry.key, entry.value.second, cosineSimilarity(queryVec, entry.value.first)) }
+                .filter { it.third >= 0.35f && it.second.isNotBlank() }
+                .sortedByDescending { it.third }
+                .take(topK)
+
+            if (topRag.isNotEmpty()) {
+                sb.appendLine("【EmbeddingGemma 2 オンデバイスRAG記憶 (128D Matryoshka Vector Hit)】")
+                for ((key, explanation, sim) in topRag) {
+                    val pct = (sim * 100f).toInt()
+                    sb.appendLine("- [$key] (意味類似度 ${pct}%): $explanation")
+                }
+            }
+        }
+
+        // 2. 埋め込みマルチモーダル意味プロトタイプとの照合
+        if (prototypes.isNotEmpty()) {
+            val lowerCombined = combinedText.lowercase(Locale.ROOT)
+            val topProtos = prototypes
+                .map { proto ->
+                    var score = cosineSimilarity(queryVec, proto.vector128D) * 0.65f
+                    if (proto.tokens.any { it.isNotEmpty() && lowerCombined.contains(it) }) {
+                        score += 0.35f
+                    }
+                    proto to score.coerceAtMost(1.0f)
+                }
+                .filter { it.second >= 0.32f }
+                .sortedByDescending { it.second }
+                .take(topK)
+
+            if (topProtos.isNotEmpty()) {
+                sb.appendLine("【EmbeddingGemma 2 マルチモーダル深層概念マッチ】")
+                for ((proto, sim) in topProtos) {
+                    val pct = (sim * 100f).toInt()
+                    val label = when (lang) {
+                        "ja" -> proto.labelJa
+                        "tl", "fil" -> proto.labelTl
+                        "es" -> proto.labelEs
+                        "nl" -> proto.labelNl
+                        else -> proto.labelEn
+                    }
+                    sb.appendLine("- ${proto.conceptId}: $label (推奨配置=${proto.preferredZone}, 意味一致度=${pct}%)")
+                }
+            }
+        }
+
+        return sb.toString().trim()
+    }
+
+    /**
+     * ユーザーの質問（Kapamilya Kausap 等）やタスク目的に対して、画面上の全テキスト・UI要素を
+     * EmbeddingGemma 2 の 128次元コサイン類似度で瞬時にランキングし、上位要素を抽出する。
+     */
+    fun rankScreenElementsByQuery(
+        queryText: String,
+        screenContext: String,
+        topK: Int = 6
+    ): List<Pair<String, Float>> {
+        if (!isEmbeddedReady) forceEmbedIntoCore()
+        if (queryText.isBlank() || screenContext.isBlank()) return emptyList()
+
+        val queryVec = computeMultimodalMatryoshkaVector(
+            textTokens = queryText,
+            spatialZoneKey = "center"
+        )
+        val queryLower = queryText.lowercase(Locale.ROOT)
+        val queryWords = queryLower.split(Regex("[\\s、。,.!?！？]+")).filter { it.length >= 2 }
+
+        return screenContext.lines()
+            .map { it.trim() }
+            .filter { it.isNotEmpty() && !it.startsWith("【") }
+            .map { line ->
+                val lineVec = computeMultimodalMatryoshkaVector(
+                    textTokens = line,
+                    spatialZoneKey = "center"
+                )
+                var sim = cosineSimilarity(queryVec, lineVec)
+                val lineLower = line.lowercase(Locale.ROOT)
+                for (w in queryWords) {
+                    if (lineLower.contains(w)) sim += 0.25f
+                }
+                line to sim.coerceAtMost(1.0f)
+            }
+            .sortedByDescending { it.second }
+            .take(topK)
+    }
 }

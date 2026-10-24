@@ -1,4 +1,4 @@
-package com.shinji.serena.ai
+﻿package com.shinji.serena.ai
 
 import android.app.Activity
 import android.content.Intent
@@ -59,6 +59,7 @@ class SerenaAiChatActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
     private lateinit var btnSend: Button
 
     private val gemmaEngine by lazy { Gemma4EdgeEngine.getInstance(this) }
+    private val embeddingGemma2 by lazy { EmbeddingGemma2Engine.getInstance(this) }
     private var screenContext: String? = null
     private var tts: TextToSpeech? = null
     private var isTtsReady = false
@@ -110,8 +111,11 @@ class SerenaAiChatActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         }
         recyclerViewChat.adapter = chatAdapter
 
+        // EmbeddingGemma 2 (128D/768D Matryoshka Multimodal Vector + On-Device RAG) をプリロード
+        embeddingGemma2.forceEmbedIntoCore()
+
         // 初期挨拶＋現在のオンデバイスAIエンジンの状態案内
-        val greeting = getString(R.string.chat_initial_greeting) + "\n（" + gemmaEngine.getEngineStatusSummary() + "）"
+        val greeting = getString(R.string.chat_initial_greeting) + "\n（" + gemmaEngine.getEngineStatusSummary() + " ＋ EmbeddingGemma 2 128D/768D Matryoshka RAG 統合稼働中）"
         messages.add(ChatMessage(isUser = false, text = greeting))
         chatAdapter.notifyItemInserted(0)
 

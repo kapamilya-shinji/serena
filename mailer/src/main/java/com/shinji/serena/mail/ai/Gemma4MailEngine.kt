@@ -114,6 +114,31 @@ class Gemma4MailEngine(private val context: Context) {
 
     private var llmInference: LlmInference? = null
     private var isInitializing = false
+    val embeddingGemma2 by lazy { EmbeddingGemma2Engine.getInstance(context) }
+
+    /**
+     * EmbeddingGemma 2 (768D/128D Matryoshka Semantic Vector) を用いて、
+     * メール本文から最も重要度の高い文（質問や件名とコサイン類似度が高い文）を上位抽出する。
+     */
+    suspend fun extractTopSemanticSentencesViaEmbeddingGemma2(
+        queryOrSubject: String,
+        body: String,
+        topK: Int = 3
+    ): List<String> = withContext(Dispatchers.Default) {
+        val sentences = body.split(Regex("[。．.!！？?\\n]+"))
+            .map { it.trim() }
+            .filter { it.length >= 6 }
+        if (sentences.isEmpty()) return@withContext emptyList()
+
+        val queryVec = embeddingGemma2.computeEmbedding(queryOrSubject.ifBlank { body.take(120) })
+        sentences.map { sentence ->
+            val sentVec = embeddingGemma2.computeEmbedding(sentence)
+            sentence to embeddingGemma2.computeCosineSimilarity(queryVec, sentVec)
+        }
+            .sortedByDescending { it.second }
+            .take(topK)
+            .map { it.first }
+    }
 
     private fun findModelFile(): File? {
         val candidateNames = listOf(
@@ -207,11 +232,22 @@ class Gemma4MailEngine(private val context: Context) {
 
         val isJa = java.util.Locale.getDefault().language.lowercase() == "ja"
 
+        // EmbeddingGemma 2 によるセマンティック重要文抽出（768D ベクトルコサイン類似度）
+        val topSemanticSentences = extractTopSemanticSentencesViaEmbeddingGemma2(
+            queryOrSubject = "$subject $sender",
+            body = cleanBody,
+            topK = 3
+        )
+        val eg2Context = if (topSemanticSentences.isNotEmpty()) {
+            "【EmbeddingGemma 2 意味ベクトル重要文抽出】\n" + topSemanticSentences.joinToString("\n") { "- $it" }
+        } else ""
+
         val prompt = if (isJa) {
             """
             全盲のユーザー向けに、以下のメールの要点を2〜3文で簡潔かつ分かりやすく要約してください。
             件名: $subject
             送信者: $sender
+            $eg2Context
             本文:
             ${cleanBody.take(1500)}
             """.trimIndent()
@@ -220,6 +256,7 @@ class Gemma4MailEngine(private val context: Context) {
             Summarize the key points of this email for a visually impaired user in 2-3 concise sentences:
             Subject: $subject
             Sender: $sender
+            $eg2Context
             Body:
             ${cleanBody.take(1500)}
             """.trimIndent()
@@ -239,8 +276,13 @@ class Gemma4MailEngine(private val context: Context) {
             }
         }
 
-        // フォールバック: ルールベース要約 + v5.0 セキュリティ検閲＆認証コード0秒抽出
-        appendHorizonSecurityAndActionReport(sender, subject, cleanBody, heuristicSummarize(cleanBody))
+        // フォールバック: EmbeddingGemma 2 768D セマンティック重要文要約 + v5.0 セキュリティ検閲＆認証コード0秒抽出
+        val semanticSummary = if (topSemanticSentences.isNotEmpty()) {
+            topSemanticSentences.joinToString("。 ")
+        } else {
+            heuristicSummarize(cleanBody)
+        }
+        appendHorizonSecurityAndActionReport(sender, subject, cleanBody, semanticSummary)
     }
 
     private fun appendHorizonSecurityAndActionReport(sender: String, subject: String, body: String, baseSummary: String): String {
@@ -266,12 +308,17 @@ class Gemma4MailEngine(private val context: Context) {
         intent: String = "了解とお礼"
     ): String = withContext(Dispatchers.Default) {
         val isJa = java.util.Locale.getDefault().language.lowercase() == "ja"
+        val topPoints = extractTopSemanticSentencesViaEmbeddingGemma2("$subject $intent", body, topK = 2)
+        val eg2ReplyContext = if (topPoints.isNotEmpty()) {
+            "【EmbeddingGemma 2 抽出要点】: " + topPoints.joinToString(" / ")
+        } else ""
 
         val prompt = if (isJa) {
             """
             以下のメールに対する「$intent」を伝える丁寧な返信メール本文を作成してください。
             差出人名（自分）は「Shinji」です。
             相手の件名: $subject
+            $eg2ReplyContext
             相手の本文:
             ${body.take(1000)}
             """.trimIndent()
@@ -280,6 +327,7 @@ class Gemma4MailEngine(private val context: Context) {
             Draft a polite and clear email reply expressing "$intent".
             My name is "Shinji".
             Original Subject: $subject
+            $eg2ReplyContext
             Original Body:
             ${body.take(1000)}
             """.trimIndent()

@@ -1,4 +1,4 @@
-package com.shinji.serena.ai
+﻿package com.shinji.serena.ai
 
 import android.util.Log
 import android.view.accessibility.AccessibilityNodeInfo
