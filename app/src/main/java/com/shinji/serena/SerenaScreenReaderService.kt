@@ -5180,7 +5180,8 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
 
         soundHelper?.requestDuckAudioFocus()
 
-        val customSubstituted = com.shinji.serena.ime.SerenaFullKanjiDetailDictionary.applyCustomReadings(text)
+        val adaptedForDevice = com.shinji.serena.translation.SerenaLocalizationBridge.adaptToDeviceLanguage(text)
+        val customSubstituted = com.shinji.serena.ime.SerenaFullKanjiDetailDictionary.applyCustomReadings(adaptedForDevice)
         val rawTargetLocale = forcedLocale ?: detectLanguage(customSubstituted)
         val targetLocale = if (rawTargetLocale.language == "fil" || rawTargetLocale.language == "tl") {
             val filPh = Locale.forLanguageTag("fil-PH")

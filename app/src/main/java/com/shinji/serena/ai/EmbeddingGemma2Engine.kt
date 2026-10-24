@@ -103,6 +103,7 @@ class EmbeddingGemma2Engine(private val context: Context) {
         val labelEn: String,
         val labelTl: String,
         val labelEs: String,
+        val labelNl: String,
         val vector128D: FloatArray
     )
 
@@ -158,6 +159,7 @@ class EmbeddingGemma2Engine(private val context: Context) {
                         val en = obj.optString("en", "")
                         val tl = obj.optString("tl", en)
                         val es = obj.optString("es", en)
+                        val nl = obj.optString("nl", en)
                         val vec = computeMultimodalMatryoshkaVector(
                             textTokens = toks.joinToString(" "),
                             spatialZoneKey = zone,
@@ -175,6 +177,7 @@ class EmbeddingGemma2Engine(private val context: Context) {
                                 labelEn = en,
                                 labelTl = tl,
                                 labelEs = es,
+                                labelNl = nl,
                                 vector128D = vec
                             )
                         )
@@ -396,6 +399,7 @@ class EmbeddingGemma2Engine(private val context: Context) {
                 "ja" -> bestProto.labelJa
                 "tl", "fil" -> bestProto.labelTl
                 "es" -> bestProto.labelEs
+                "nl" -> bestProto.labelNl
                 else -> bestProto.labelEn
             }
         } else {

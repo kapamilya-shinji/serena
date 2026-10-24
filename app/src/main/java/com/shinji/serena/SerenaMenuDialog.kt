@@ -86,9 +86,10 @@ class serenaMenuDialog(
             val tvItemTitle = itemView.findViewById<TextView>(R.id.tvItemTitle)
 
             tvIcon.text = item.icon
-            tvItemTitle.text = item.title
+            val localizedTitle = com.shinji.serena.translation.SerenaLocalizationBridge.adaptToDeviceLanguage(item.title)
+            tvItemTitle.text = localizedTitle
             tvIcon.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
-            val cleanTitle = item.title.stripMenuEmojis()
+            val cleanTitle = localizedTitle.stripMenuEmojis()
             val accessibleText = context.getString(R.string.menu_item_accessible, index + 1, cleanTitle)
             itemView.contentDescription = accessibleText
             itemView.isFocusable = true
@@ -184,7 +185,7 @@ class serenaMenuDialog(
     fun getCurrentItemText(): String {
         return if (currentIndex in items.indices) {
             val item = items[currentIndex]
-            val cleanTitle = item.title.stripMenuEmojis()
+            val cleanTitle = localizedTitle.stripMenuEmojis()
             context.getString(R.string.menu_item_accessible, currentIndex + 1, cleanTitle)
         } else {
             "${context.getString(R.string.menu_close)} ${context.getString(R.string.role_button)}"
@@ -217,7 +218,7 @@ class serenaMenuDialog(
 
         val textToSpeak = if (index < items.size) {
             val item = items[index]
-            val cleanTitle = item.title.stripMenuEmojis()
+            val cleanTitle = localizedTitle.stripMenuEmojis()
             context.getString(R.string.menu_item_accessible, index + 1, cleanTitle)
         } else {
             "${context.getString(R.string.menu_close)} ${context.getString(R.string.role_button)}"

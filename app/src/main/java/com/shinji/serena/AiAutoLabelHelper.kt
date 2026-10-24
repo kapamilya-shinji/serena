@@ -3,12 +3,13 @@ package com.shinji.serena
 import android.content.Context
 import android.view.accessibility.AccessibilityNodeInfo
 import com.shinji.serena.ai.GeminiNanoEngine
+import com.shinji.serena.translation.SerenaLocalizationBridge
 
 /**
  * AiAutoLabelHelper
  * Google Gemini Nano (On-Device Foundation AI) およびセマンティック推論エンジンを活用し、
  * テキストや contentDescription のない「名前のないボタン」「アイコン」「画像」に対して
- * 自動で正確なラベルおよび説明を推論・生成するスマートアクセシビリティモジュール。
+ * 自動で現在の端末言語（ja / en / tl / es / nl）に合わせた正確なラベルおよび説明を推論・生成するモジュール。
  */
 class AiAutoLabelHelper(
     private val context: Context,
@@ -31,7 +32,7 @@ class AiAutoLabelHelper(
             Regex(".*(help|faq|info|question|btn_help|ic_help).*") to "ヘルプ・情報",
             Regex(".*(refresh|reload|sync|update_btn|ic_refresh).*") to "再読み込み",
             Regex(".*(filter|sort|btn_filter|ic_filter).*") to "絞り込み・フィルター",
-            
+
             // コミュニケーション・ソーシャル
             Regex(".*(share|export|btn_share|ic_share).*") to "共有",
             Regex(".*(send|submit|post_btn|upload|btn_send|ic_send).*") to "送信",
@@ -76,7 +77,7 @@ class AiAutoLabelHelper(
     }
 
     /**
-     * ノードにラベルや説明がない場合、Gemini Nano およびパターン解析で高精度に名前を生成
+     * ノードにラベルや説明がない場合、現在の端末言語（ja / en / tl / es / nl）に合わせて高精度に名前を生成
      */
     fun inferLabelForUnlabeledNode(node: AccessibilityNodeInfo): String? {
         val className = node.className?.toString() ?: ""
@@ -90,12 +91,19 @@ class AiAutoLabelHelper(
         val resId = node.viewIdResourceName?.lowercase() ?: ""
         if (resId.isNotEmpty()) {
             val idSimple = resId.substringAfterLast(":id/").substringAfterLast("/")
-            for ((pattern, label) in ID_LABEL_PATTERNS) {
+            for ((pattern, labelJa) in ID_LABEL_PATTERNS) {
                 if (pattern.matches(idSimple)) {
+                    val localized = SerenaLocalizationBridge.adaptToDeviceLanguage(labelJa)
                     return if (isImageOrIcon && !isClickable) {
-                        "$label アイコン"
+                        SerenaLocalizationBridge.select(
+                            ja = "$localized アイコン",
+                            en = "$localized icon",
+                            tl = "Icon ng $localized",
+                            es = "Icono de $localized",
+                            nl = "$localized-pictogram"
+                        )
                     } else {
-                        label
+                        localized
                     }
                 }
             }
@@ -117,7 +125,13 @@ class AiAutoLabelHelper(
             if (siblingTexts.isNotEmpty()) {
                 val contextLabel = siblingTexts.first()
                 return if (isImageOrIcon && !isClickable) {
-                    "$contextLabel の画像"
+                    SerenaLocalizationBridge.select(
+                        ja = "$contextLabel の画像",
+                        en = "Image of $contextLabel",
+                        tl = "Larawan ng $contextLabel",
+                        es = "Imagen de $contextLabel",
+                        nl = "Afbeelding van $contextLabel"
+                    )
                 } else {
                     contextLabel
                 }
@@ -128,14 +142,16 @@ class AiAutoLabelHelper(
         val pkg = node.packageName?.toString()?.lowercase() ?: ""
         if (isImageOrIcon && !isClickable) {
             return when {
-                pkg.contains("camera") -> "カメラプレビュー画像"
-                pkg.contains("gallery") || pkg.contains("photos") -> "写真画像"
-                pkg.contains("youtube") -> "動画サムネイル画像"
-                pkg.contains("maps") -> "地図画像"
-                else -> "画像"
+                pkg.contains("camera") -> SerenaLocalizationBridge.select("カメラプレビュー画像", "Camera preview image", "Larawan ng preview ng kamera", "Imagen de vista previa de cámara", "Cameravoorbeeldafbeelding")
+                pkg.contains("gallery") || pkg.contains("photos") -> SerenaLocalizationBridge.select("写真画像", "Photo image", "Larawan ng litrato", "Imagen de foto", "Foto-afbeelding")
+                pkg.contains("youtube") -> SerenaLocalizationBridge.select("動画サムネイル画像", "Video thumbnail image", "Thumbnail ng video", "Miniatura de vídeo", "Videominiatuur")
+                pkg.contains("maps") -> SerenaLocalizationBridge.select("地図画像", "Map image", "Larawan ng mapa", "Imagen de mapa", "Kaartafbeelding")
+                else -> SerenaLocalizationBridge.select("画像", "Image", "Larawan", "Imagen", "Afbeelding")
             }
         }
 
-        return if (isClickable) "名前のないボタン" else null
+        return if (isClickable) {
+            SerenaLocalizationBridge.select("操作ボタン", "Action button", "Pindutan", "Botón de acción", "Actieknop")
+        } else null
     }
 }

@@ -453,4 +453,27 @@ class SerenaUnitTests {
         val sim = com.shinji.serena.ai.EmbeddingGemma2Engine.cosineSimilarity(v1, v2)
         assertEquals(1.0f, sim, 0.001f)
     }
+
+    @Test
+    fun testSerenaLocalizationBridgeAllLanguages() {
+        val orig = java.util.Locale.getDefault()
+        try {
+            java.util.Locale.setDefault(java.util.Locale.JAPANESE)
+            assertEquals("戻る", com.shinji.serena.translation.SerenaLocalizationBridge.adaptToDeviceLanguage("戻る"))
+
+            java.util.Locale.setDefault(java.util.Locale.ENGLISH)
+            assertEquals("Back", com.shinji.serena.translation.SerenaLocalizationBridge.adaptToDeviceLanguage("戻る"))
+
+            java.util.Locale.setDefault(java.util.Locale.forLanguageTag("tl-PH"))
+            assertEquals("Bumalik", com.shinji.serena.translation.SerenaLocalizationBridge.adaptToDeviceLanguage("戻る"))
+
+            java.util.Locale.setDefault(java.util.Locale.forLanguageTag("es-ES"))
+            assertEquals("Atrás", com.shinji.serena.translation.SerenaLocalizationBridge.adaptToDeviceLanguage("戻る"))
+
+            java.util.Locale.setDefault(java.util.Locale.forLanguageTag("nl-NL"))
+            assertEquals("Terug", com.shinji.serena.translation.SerenaLocalizationBridge.adaptToDeviceLanguage("戻る"))
+        } finally {
+            java.util.Locale.setDefault(orig)
+        }
+    }
 }

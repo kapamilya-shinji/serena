@@ -18,7 +18,8 @@
       "ja": "システム権限許可ボタン（アクセスを承認）",
       "en": "System Permission Allow Button",
       "tl": "Pindutan ng Payagan ang Pahintulot ng System",
-      "es": "Botón de permitir permiso del sistema"
+      "es": "Botón de permitir permiso del sistema",
+      "nl": "Systeemtoestemming toestaan-knop"
     },
     {
       "concept_id": "SYS_PERMISSION_DENY",
@@ -27,7 +28,8 @@
       "ja": "システム権限拒否ボタン（アクセスを拒否）",
       "en": "System Permission Deny Button",
       "tl": "Pindutan ng Huwag Payagan ang Pahintulot",
-      "es": "Botón de denegar permiso del sistema"
+      "es": "Botón de denegar permiso del sistema",
+      "nl": "Systeemtoestemming weigeren-knop"
     },
     {
       "concept_id": "SYS_RESTRICTED_SETTINGS_OVERFLOW",
@@ -36,7 +38,8 @@
       "ja": "制限付き設定ロック解除メニュー（右上：ここを開いて『制限付き設定を許可』を選択）",
       "en": "Restricted Settings Unlock Menu (Top-Right: Open to select 'Allow restricted settings')",
       "tl": "Menu sa Pag-unlock ng Restricted Settings (Kanang-Itaas)",
-      "es": "Menú para desbloquear ajustes restringidos (arriba a la derecha)"
+      "es": "Menú para desbloquear ajustes restringidos (arriba a la derecha)",
+      "nl": "Menu om beperkte instellingen te ontgrendelen (rechtsboven)"
     },
     {
       "concept_id": "FINANCE_QR_PAY_EXEC",
@@ -45,7 +48,8 @@
       "ja": "QR決済・送金実行メインボタン",
       "en": "QR Payment / Send Money Primary Button",
       "tl": "Pangunahing Pindutan ng QR Bayad o Padala",
-      "es": "Botón principal de pago QR o transferencia"
+      "es": "Botón principal de pago QR o transferencia",
+      "nl": "Hoofdknop voor QR-betaling of geld overmaken"
     },
     {
       "concept_id": "FINANCE_OTP_PIN_PAD",
@@ -54,7 +58,8 @@
       "ja": "セキュリティ認証・ワンタイムパスワード・PIN入力キー",
       "en": "Security Auth / OTP / PIN Input Control",
       "tl": "Kontrol ng OTP, PIN, o Biometric Auth",
-      "es": "Control de autenticación OTP o PIN"
+      "es": "Control de autenticación OTP o PIN",
+      "nl": "Beveiligingsauthenticatie / OTP / pincode-invoer"
     },
     {
       "concept_id": "GLOBAL_POWER_EMERGENCY",
@@ -63,7 +68,8 @@
       "ja": "システム電源・再起動・緊急アクションボタン",
       "en": "System Power / Restart / Emergency Action",
       "tl": "Aksyon sa Power, Restart, o Emergency",
-      "es": "Acción de apagado, reinicio o emergencia"
+      "es": "Acción de apagado, reinicio o emergencia",
+      "nl": "Systeem uitschakelen / herstarten / noodactie"
     },
     {
       "concept_id": "NAV_BACK_DISMISS",
@@ -72,7 +78,8 @@
       "ja": "前の画面へ戻る・ダイアログを閉じるボタン",
       "en": "Navigate Back / Close Dialog Button",
       "tl": "Pindutan ng Bumalik o Isara",
-      "es": "Botón de volver atrás o cerrar"
+      "es": "Botón de volver atrás o cerrar",
+      "nl": "Knop Terug of dialoogvenster sluiten"
     },
     {
       "concept_id": "ACTION_CONFIRM_SUBMIT",
@@ -81,7 +88,8 @@
       "ja": "確定・送信・次へ進む実行ボタン",
       "en": "Confirm / Submit / Proceed Action Button",
       "tl": "Pindutan ng Kumpirmahin, Ipadala, o Susunod",
-      "es": "Botón de confirmar, enviar o continuar"
+      "es": "Botón de confirmar, enviar o continuar",
+      "nl": "Knop Bevestigen, Verzenden of Doorgaan"
     }
   ]
 }
