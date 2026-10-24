@@ -1,4 +1,4 @@
-/*
+﻿/*
  * Copyright (C) 2026 Shinji Sakiyama (shinjisakiyama@gmail.com)
  * Bayanihan • Magna Carta • Kapamilya
  * Licensed under the Apache License, Version 2.0
@@ -408,6 +408,26 @@ class KapamilyaNextGenAiSuite(private val service: SerenaScreenReaderService) {
             )
         }
         service.speak(doneMsg, TextToSpeech.QUEUE_FLUSH)
+        // EmbeddingGemma 2 で特定した要素と文脈を Gemma 4 に渡して自然言語で補足説明＆RAG記憶
+        suiteScope.launch {
+            try {
+                val gemmaExplanation = gemma4.deduceSingleUiNodeMultimodal(
+                    packageName = pkg,
+                    className = target.className?.toString() ?: "",
+                    viewId = target.viewIdResourceName ?: "",
+                    spatialZoneKey = "center",
+                    spatialZoneLabel = goalTitle,
+                    siblingContext = bestLabel
+                )
+                if (gemmaExplanation.isNotBlank() && !doneMsg.contains(gemmaExplanation)) {
+                    embeddingGemma2.memorizeGemma4ExplanationInRag(
+                        key = "AGENT|$pkg|$bestLabel",
+                        embeddingVector128D = goalVec,
+                        gemma4Explanation = gemmaExplanation
+                    )
+                }
+            } catch (_: Exception) {}
+        }
     }
 
     // =========================================================================
@@ -505,6 +525,25 @@ class KapamilyaNextGenAiSuite(private val service: SerenaScreenReaderService) {
         }
 
         service.speak(speech, TextToSpeech.QUEUE_FLUSH)
+        suiteScope.launch {
+            try {
+                val eg2Vec = embeddingGemma2.computeMultimodalMatryoshkaVector(
+                    textTokens = uniqueWarnings.joinToString(" ").ifBlank { "SAFE_SCREEN" },
+                    spatialZoneKey = "center"
+                )
+                val gemmaNaturalExplanation = gemma4.generateResponse(
+                    prompt = "EmbeddingGemma 2 が検出した以下の画面セキュリティ・ダークパターン解析結果を、全盲のユーザー向けに1〜2文の自然な言葉で要約・解説してください。",
+                    contextText = speech
+                )
+                if (gemmaNaturalExplanation.isNotBlank()) {
+                    embeddingGemma2.memorizeGemma4ExplanationInRag(
+                        key = "DARK_PATTERN_AUDIT",
+                        embeddingVector128D = eg2Vec,
+                        gemma4Explanation = gemmaNaturalExplanation
+                    )
+                }
+            } catch (_: Exception) {}
+        }
         return DarkPatternReport(uniqueWarnings.isNotEmpty(), uniqueWarnings, speech)
     }
 
@@ -592,6 +631,21 @@ class KapamilyaNextGenAiSuite(private val service: SerenaScreenReaderService) {
             }
         }
         service.speak(speech, TextToSpeech.QUEUE_FLUSH)
+        suiteScope.launch {
+            try {
+                val gemmaDiffExplanation = gemma4.generateResponse(
+                    prompt = "EmbeddingGemma 2 が計算した画面変化の差分（類似度 ${simPct}%）を元に、いま画面上で何が起きたのかを全盲のユーザーに自然な言葉で1文で説明してください。",
+                    contextText = speech
+                )
+                if (gemmaDiffExplanation.isNotBlank()) {
+                    embeddingGemma2.memorizeGemma4ExplanationInRag(
+                        key = "TIME_MACHINE|$currentPkg",
+                        embeddingVector128D = currentVec,
+                        gemma4Explanation = gemmaDiffExplanation
+                    )
+                }
+            } catch (_: Exception) {}
+        }
     }
 
     private fun extractVisibleTextsList(root: AccessibilityNodeInfo): List<String> {
