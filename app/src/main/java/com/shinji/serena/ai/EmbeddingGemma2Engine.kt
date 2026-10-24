@@ -596,4 +596,58 @@ class EmbeddingGemma2Engine(private val context: Context) {
             .sortedByDescending { it.second }
             .take(topK)
     }
+
+    /**
+     * カメラ視覚・空間ナビ（ここナビ）・UI要素を 128次元マトリョーシカ多様体へ1パス投影する共通エントリ
+     */
+    fun embedMultimodalElement(
+        text: String,
+        contentDesc: String = "",
+        className: String = "",
+        viewId: String = "",
+        spatialNormX: Float = 0.5f,
+        spatialNormY: Float = 0.5f,
+        useFast128D: Boolean = true,
+        croppedBitmap: Bitmap? = null
+    ): FloatArray {
+        if (!isEmbeddedReady) forceEmbedIntoCore()
+        val zoneKey = when {
+            spatialNormY < 0.33f && spatialNormX < 0.33f -> "top_left"
+            spatialNormY < 0.33f && spatialNormX > 0.66f -> "top_right"
+            spatialNormY < 0.33f -> "top_center"
+            spatialNormY > 0.66f && spatialNormX < 0.33f -> "bottom_left"
+            spatialNormY > 0.66f && spatialNormX > 0.66f -> "bottom_right"
+            spatialNormY > 0.66f -> "bottom_center"
+            spatialNormX < 0.33f -> "center_left"
+            spatialNormX > 0.66f -> "center_right"
+            else -> "center"
+        }
+        return computeMultimodalMatryoshkaVector(
+            textTokens = "$text $contentDesc $className $viewId".trim(),
+            spatialZoneKey = zoneKey,
+            croppedBitmap = croppedBitmap
+        )
+    }
+
+    /**
+     * カメラ実況（LiveVision / SentinelEyes）やここナビ（歩行ナビ・360度レーダー・交差点ナビ）の
+     * 状況理解結果をオンデバイスRAG記憶へ登録し、Kapamilya Kausap や Gemma 4 推論から即座に参照可能にする
+     */
+    fun memorizeKnowledgeChunk(
+        id: String,
+        category: String,
+        title: String,
+        content: String
+    ) {
+        if (id.isBlank() || content.isBlank()) return
+        val vec = computeMultimodalMatryoshkaVector(
+            textTokens = "$category $title $content",
+            spatialZoneKey = "center"
+        )
+        memorizeGemma4ExplanationInRag(
+            key = "$category|$id|center|$title",
+            embeddingVector128D = vec,
+            gemma4Explanation = content
+        )
+    }
 }

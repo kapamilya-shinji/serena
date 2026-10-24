@@ -655,7 +655,7 @@ class OsmValhallaNavigationHelper(
         try {
             val vec = embeddingGemma2.embedMultimodalElement(
                 text = dirMsg,
-                contentDesc = "${m.streetName} (${m.type})",
+                contentDesc = "${m.streetName} (${m.maneuverType})",
                 className = "OsmValhallaNav.Maneuver",
                 viewId = "step_$currentManeuverIndex",
                 spatialNormX = 0.5f,
