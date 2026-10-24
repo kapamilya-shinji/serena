@@ -3578,7 +3578,7 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
                                     tbWindow.primaryFocusTarget?.let { target ->
                                         try {
                                             target.performAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS)
-                                            lastFocusedNode = target
+                                            lastHoveredNode = target
                                         } catch (_: Exception) {}
                                     }
                                 }
