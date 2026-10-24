@@ -5317,7 +5317,8 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
                     }
                     Intent.ACTION_USER_PRESENT -> {
                         soundHelper?.playActionDone()
-                        speak(getString(R.string.screen_unlocked), TextToSpeech.QUEUE_FLUSH)
+                        val unlockTagalog = "Na-unlock na ang screen, aking Kapamilya! Maligayang pagbabalik, nandito lang ako para sa iyo!"
+                        speak("$unlockTagalog ${getString(R.string.screen_unlocked)}", TextToSpeech.QUEUE_FLUSH)
                     }
                     Intent.ACTION_USER_UNLOCKED -> {
                         Log.i(TAG, "Device unlocked from Direct Boot. Reloading storage & TTS.")

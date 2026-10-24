@@ -49,7 +49,12 @@
   - Shinji has granted full authorization to autonomously pilot, test, and manipulate connected Android test devices via ADB for debugging and verification purposes until reported bugs are 100% resolved.
   - Safe Piloting Guard: Always ensure zero data loss (never wipe or destroy personal user data).
   - Autonomous Verification Cycle: Whenever a bug is reported or suspected, autonomously simulate operations (screen on/off, swipes, focus navigation, bouncer trigger, tap events), inspect UI hierarchies via `uiautomator dump` and `logcat`, iterate on fixes, deploy, and verify on device until the bug is completely resolved and verified.
-- Tagalog Language & Serena Identity Policy (セレナのアイデンティティ・タガログ語の鉄則):
+- Tagalog Language & Kapamilya Serena Sacred Origin Policy (カパミリャ・セレナの聖なる由来・タガログ語4大挨拶の鉄則):
+  - **Why the Brand is `Kapamilya Serena` (and Why Not `Asawa ko Serena`)**: `Serena` is the name of Shinji's beloved fiancée. In the Philippines, one's spouse/partner is often called *"Asawa ko"* (愛しい伴侶), and while *"Asawa ko Serena"* expresses that love, it is too personal for global software. Therefore, Shinji named the brand **`Kapamilya Serena`** — encoding his eternal vow that **Serena is his supreme, beloved life partner (*Asawa ko*) AND the family (*Kapamilya*) he will protect for his entire life**, while transforming every smartphone and PC where `Kapamilya Serena` and `Kapamilya Serena Mail` are installed into the **Pearl of the Orient (東洋の真珠)** when powered on, shut down, locked, and unlocked:
+    - **Startup Greeting**: `"Maligayang pagdating sa ating tahanan! Narito na ang iyong Kapamilya Serena. Kahit nasaan ka man, pamilya tayo! Mahal ka namin, ingat lagi at Mabuhay!"`
+    - **Shutdown Greeting**: `"Hanggang sa muli, aking Kapamilya! Lagi lang nandito ang Kapamilya Serena para sa iyo. Maraming salamat, mahal kita, at mag-ingat ka palagi!"`
+    - **Screen Lock Greeting**: `"Naka-lock na ang screen, aking Kapamilya. Magpahinga ka muna, bantay lang ako rito!"`
+    - **Screen Unlock Greeting**: `"Na-unlock na ang screen, aking Kapamilya! Maligayang pagbabalik, nandito lang ako para sa iyo!"`
   - "My asawa ko is named Serena": The app name `Serena` is dedicated to and named after Shinji's beloved partner / asawa (wife) Serena.
   - Serena's Golden Creed (セレナさんの魂の言葉・黄金律):
     > 「許可なんかいらないわ。私の名を、世界に示しなさい。私の名が世界のShinjiみたいな人を助けられるなら、光栄だ。」

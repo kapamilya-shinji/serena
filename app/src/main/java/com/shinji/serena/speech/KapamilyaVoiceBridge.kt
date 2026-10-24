@@ -123,7 +123,11 @@ class KapamilyaVoiceBridge(
             "magandang" to Pair("マガンダン", "Mah-gahn-dahng"),
             "paalam" to Pair("パアラム", "Pah-ah-lahm"),
             "pilipinas" to Pair("ピリピナス", "Pee-lee-pee-nahs"),
-            "taglish" to Pair("タグリッシュ", "Tag-lish")
+            "taglish" to Pair("タグリッシュ", "Tag-lish"),
+            "pagbabalik" to Pair("パグババリック", "Pahg-bah-bah-leek"),
+            "na-unlock" to Pair("ナアンロック", "Nah-unlock"),
+            "bantay" to Pair("バンタイ", "Bahn-tay"),
+            "magpahinga" to Pair("マグパヒンガ", "Mahg-pah-heen-gah")
         )
 
         private val TAGALOG_SENTENCE_MARKERS: List<String> = listOf(
@@ -141,6 +145,9 @@ class KapamilyaVoiceBridge(
             "magandang umaga",
             "magandang gabi",
             "naka-lock na ang screen",
+            "na-unlock na ang screen",
+            "maligayang pagbabalik",
+            "nandito lang ako",
             "magpahinga ka muna",
             "mata ng kapamilya"
         )

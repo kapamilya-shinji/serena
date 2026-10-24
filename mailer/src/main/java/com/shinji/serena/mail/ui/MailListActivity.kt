@@ -1,6 +1,10 @@
 package com.shinji.serena.mail.ui
 
+import android.content.BroadcastReceiver
+import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
+import android.os.Build
 import android.os.Bundle
 import android.speech.tts.TextToSpeech
 import android.text.Editable
@@ -50,6 +54,7 @@ class MailListActivity : AppCompatActivity() {
     private var searchJob: Job? = null
     private var kapamilyaTts: TextToSpeech? = null
     private var isKapamilyaTtsReady = false
+    private var screenLockUnlockReceiver: BroadcastReceiver? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -58,6 +63,7 @@ class MailListActivity : AppCompatActivity() {
 
         accountPrefs = AccountPreferences(this)
         initKapamilyaTagalogTts()
+        registerScreenLockUnlockReceiver()
 
         tvStatus = findViewById(R.id.tvStatus)
         btnRefresh = findViewById(R.id.btnRefresh)
@@ -145,6 +151,10 @@ class MailListActivity : AppCompatActivity() {
                 hasSpokenSessionGreeting = false
                 Thread.sleep(2400)
             }
+            screenLockUnlockReceiver?.let {
+                try { unregisterReceiver(it) } catch (_: Exception) {}
+                screenLockUnlockReceiver = null
+            }
             kapamilyaTts?.stop()
             kapamilyaTts?.shutdown()
             kapamilyaTts = null
@@ -212,5 +222,35 @@ class MailListActivity : AppCompatActivity() {
     private fun showStatus(msg: String) {
         tvStatus.text = msg
         tvStatus.visibility = View.VISIBLE
+    }
+
+    private fun registerScreenLockUnlockReceiver() {
+        if (screenLockUnlockReceiver != null) return
+        screenLockUnlockReceiver = object : BroadcastReceiver() {
+            override fun onReceive(context: Context?, intent: Intent?) {
+                if (!isKapamilyaTtsReady) return
+                when (intent?.action) {
+                    Intent.ACTION_SCREEN_OFF -> {
+                        val lockMsg = "Naka-lock na ang screen, aking Kapamilya. Magpahinga ka muna, bantay lang ako rito!"
+                        kapamilyaTts?.speak(lockMsg, TextToSpeech.QUEUE_FLUSH, null, "kapamilya_mail_lock")
+                    }
+                    Intent.ACTION_USER_PRESENT -> {
+                        val unlockMsg = "Na-unlock na ang screen, aking Kapamilya! Maligayang pagbabalik, nandito lang ako para sa iyo!"
+                        kapamilyaTts?.speak(unlockMsg, TextToSpeech.QUEUE_FLUSH, null, "kapamilya_mail_unlock")
+                    }
+                }
+            }
+        }
+        val filter = IntentFilter().apply {
+            addAction(Intent.ACTION_SCREEN_OFF)
+            addAction(Intent.ACTION_USER_PRESENT)
+        }
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                registerReceiver(screenLockUnlockReceiver, filter, Context.RECEIVER_EXPORTED)
+            } else {
+                registerReceiver(screenLockUnlockReceiver, filter)
+            }
+        } catch (_: Exception) {}
     }
 }
