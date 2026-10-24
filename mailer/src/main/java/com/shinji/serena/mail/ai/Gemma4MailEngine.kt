@@ -21,7 +21,7 @@ class Gemma4MailEngine(private val context: Context) {
         private const val TAG = "Gemma4MailEngine"
 
         const val ENGINE_SIGNATURE =
-            "Gemma4MailEngine v5.0 Horizon Fighter (EmbeddingGemma 2 + Gemma 4 Dual Core | Anti-Phishing Shield | 0s OTP Extractor | 5-Tone Smart Reply)"
+            "Gemma4MailEngine v5.0 (EmbeddingGemma 2 + Gemma 4 Dual Core | Anti-Phishing Shield | 0s OTP Extractor | 5-Tone Smart Reply)"
 
         @Volatile
         private var instance: Gemma4MailEngine? = null

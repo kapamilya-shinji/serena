@@ -23,7 +23,7 @@ class KapamilyaSerenaMailUnitTest {
     @Test
     fun testHorizonPhishingShieldAndOtpExtractor() {
         val sig = com.shinji.serena.mail.ai.Gemma4MailEngine.ENGINE_SIGNATURE
-        assertTrue(sig.contains("v5.0 Horizon Fighter"))
+        assertTrue(sig.contains("v5.0"))
 
         val safeReport = com.shinji.serena.mail.ai.Gemma4MailEngine.inspectEmailSecurityAndExtractKeyItems(
             sender = "Google <no-reply@accounts.google.com>",

@@ -53,7 +53,7 @@ class KapamilyaNextGenAiSuite(private val service: SerenaScreenReaderService) {
         private const val MAX_SNAPSHOT_HISTORY = 6
 
         const val SUITE_SIGNATURE =
-            "KapamilyaNextGenAiSuite v5.0 Horizon Fighter (AutonomousGoalAgent | AntiDarkPatternShield | TemporalScreenDiffTimeMachine | AudioGraphSonification | CrossAppWorkflowMemory | Horizon4DCameraCorridorSonar | EmergencyDeadReckoningBacktrack)"
+            "KapamilyaNextGenAiSuite v5.0 (AutonomousGoalAgent | AntiDarkPatternShield | TemporalScreenDiffTimeMachine | AudioGraphSonification | CrossAppWorkflowMemory | Horizon4DCameraCorridorSonar | EmergencyDeadReckoningBacktrack)"
 
         // 自律エージェントが絶対に自動クリックせず、必ず人間に確認を求める高リスクキーワード（決済・送金・削除・退会）
         private val HIGH_RISK_ACTION_KEYWORDS = listOf(

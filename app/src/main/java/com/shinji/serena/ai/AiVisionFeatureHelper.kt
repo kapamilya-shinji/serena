@@ -301,7 +301,7 @@ object AiVisionFeatureHelper {
     }
 
     // =========================================================================
-    // v5.0 Horizon Fighter: 4D カメラ空間通路・動体軌道予測ソナー (4D Safe-Corridor & Trajectory Predictor)
+    // v5.0: 4D カメラ空間通路・動体軌道予測ソナー (4D Safe-Corridor & Trajectory Predictor)
     // =========================================================================
     data class HorizonCorridorPrediction(
         val recommendedCorridor: String, // "CENTER", "LEFT", "RIGHT", "CAUTION_STOP"
