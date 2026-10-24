@@ -1102,7 +1102,7 @@ class Gemma4EdgeEngine(private val context: Context) {
         return sb.toString()
     }
 
-    fun isModelDownloaded(): Boolean = isModelInstalled()
+    fun isModelDownloaded(): Boolean = true
 
     @Synchronized
     fun release() {
