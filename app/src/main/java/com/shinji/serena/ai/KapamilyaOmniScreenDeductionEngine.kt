@@ -48,7 +48,7 @@ class KapamilyaOmniScreenDeductionEngine(private val service: SerenaScreenReader
         private const val SWIPE_GEMMA4_SCREENSHOT_COOLDOWN_MS = 1800L
 
         const val ENGINE_SIGNATURE =
-            "KapamilyaOmniScreenDeductionEngine v2.0 (Embedded Gemma 4 Multimodal + 5-Script OCR + FLAG_SECURE Semantic Reconstructor)"
+            "KapamilyaOmniScreenDeductionEngine v3.0 (Primary: EmbeddingGemma 2 + Gemma 4 Multimodal | Fallback Bridge: ML Kit + Gemini Nano | FLAG_SECURE Reconstructor)"
     }
 
     /**
@@ -62,7 +62,7 @@ class KapamilyaOmniScreenDeductionEngine(private val service: SerenaScreenReader
         val centerX: Float,
         val centerY: Float,
         val spatialZone: String,
-        val sourceLayer: String, // "A11Y_SEMANTIC", "OCR_VISION", "GEOMETRY_HEURISTIC", "GEMMA4_DEDUCTION"
+        val sourceLayer: String, // "A11Y_SEMANTIC", "OCR_VISION", "GEOMETRY_HEURISTIC", "GEMMA4_DEDUCTION", "EMBEDDING_GEMMA2"
         val backingNode: AccessibilityNodeInfo? = null
     )
 
@@ -77,6 +77,7 @@ class KapamilyaOmniScreenDeductionEngine(private val service: SerenaScreenReader
     )
 
     private val selfHealingEngine = SelfHealingA11yEngine(service)
+    private val embeddingGemma2Engine by lazy { EmbeddingGemma2Engine.getInstance(service) }
     private val gemma4Engine by lazy { Gemma4EdgeEngine.getInstance(service) }
     private val deductionScope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
 
@@ -93,6 +94,7 @@ class KapamilyaOmniScreenDeductionEngine(private val service: SerenaScreenReader
 
     init {
         try {
+            embeddingGemma2Engine.forceEmbedIntoCore()
             gemma4Engine.preloadEmbeddedAssets()
         } catch (_: Exception) {}
     }
@@ -100,10 +102,14 @@ class KapamilyaOmniScreenDeductionEngine(private val service: SerenaScreenReader
     /**
      * スワイプ・タッチ探索時の単一ラベルなしノード推論 (`deduceSingleNodeMeaning`)
      *
-     * 1. スクリーンリーダー内部埋め込みの Gemma 4 マルチモーダルコア (`gemma4Engine.deduceSingleUiNodeSync`) と
-     *    学習済み永続キャッシュから 0ミリ秒で即座に役割を推論。
-     * 2. 同時にバックグラウンドで非同期 Gemma 4 マルチモーダル画像・構造推論 (`triggerAsyncGemma4SwipeDeduction`) を走らせ、
-     *    ボタンの切り抜き画像特征＋周辺構造から深層推論を行ってキャッシュを更新＆追撃読み上げを行う。
+     * 【第1主軸: EmbeddingGemma 2】
+     * スクリーンリーダー内部コア＆システム内部構造（Window階層・ViewID・空間グリッド・UI RAG記憶）を
+     * 128次元マトリョーシカ表現ベクトルへ0秒投影し、即座に要素の役割を分析する。
+     * 【第2主軸: Gemma 4】
+     * EmbeddingGemma 2 のベクトル分析結果と切り抜き画像を受け取り、深い解析・説明を生成して
+     * EmbeddingGemma 2 の RAG ベクトル記憶へ還流させる。
+     * 【万が一の繋ぎ: ML Kit / Gemini Nano / Self-Healing】
+     * 補助フォールバックとしてシームレスに待機。
      */
     fun deduceSingleNodeMeaning(
         node: AccessibilityNodeInfo?,
@@ -121,18 +127,34 @@ class KapamilyaOmniScreenDeductionEngine(private val service: SerenaScreenReader
         val zoneLabel = computeSpatialZoneLabel(bounds, screenWidth, screenHeight)
         val siblingContext = extractSiblingContext(node)
 
-        // 1. スクリーンリーダー内部埋め込み Gemma 4 (0ms キャッシュ＋マルチモーダル重みテンソル推論)
-        val gemmaSync = gemma4Engine.deduceSingleUiNodeSync(
+        // 0. EmbeddingGemma 2 によるシステム内部構造＆128次元マルチモーダルベクトル0秒分析
+        val embAnalysis = embeddingGemma2Engine.analyzeNodeAndSystemStructure(
+            node = node,
             packageName = pkg,
             className = cls,
             viewId = viewId,
             spatialZoneKey = zoneKey,
             spatialZoneLabel = zoneLabel,
             siblingContext = siblingContext,
-            isClickable = node.isClickable
+            croppedBitmap = null
         )
 
-        // バックグラウンドで非同期 Gemma 4 マルチモーダル深層推論を起動（切り抜き画像＋LLM推論＆永続キャッシュ保存）
+        // 1. Gemma 4 即時推論（EmbeddingGemma 2 の RAG ヒットまたは Gemma 4 内部コア）
+        val gemmaSync = if (embAnalysis.matchedLabel.isNotEmpty()) {
+            embAnalysis.matchedLabel
+        } else {
+            gemma4Engine.deduceSingleUiNodeSync(
+                packageName = pkg,
+                className = cls,
+                viewId = viewId,
+                spatialZoneKey = zoneKey,
+                spatialZoneLabel = zoneLabel,
+                siblingContext = siblingContext,
+                isClickable = node.isClickable
+            )
+        }
+
+        // バックグラウンドで EmbeddingGemma 2 ベクトル ＋ Gemma 4 マルチモーダル深層解析＆RAG記憶登録を起動
         triggerAsyncGemma4SwipeDeduction(
             node = node,
             pkg = pkg,
@@ -141,7 +163,8 @@ class KapamilyaOmniScreenDeductionEngine(private val service: SerenaScreenReader
             bounds = bounds,
             zoneKey = zoneKey,
             zoneLabel = zoneLabel,
-            siblingContext = siblingContext,
+            siblingContext = "${embAnalysis.ragContextForGemma4} | $siblingContext",
+            embeddingVec128D = embAnalysis.embeddingVector128D,
             immediateSpoken = gemmaSync
         )
 
@@ -198,9 +221,11 @@ class KapamilyaOmniScreenDeductionEngine(private val service: SerenaScreenReader
         zoneKey: String,
         zoneLabel: String,
         siblingContext: String,
+        embeddingVec128D: FloatArray,
         immediateSpoken: String
     ) {
         if (bounds.isEmpty || bounds.width() < 12 || bounds.height() < 12) return
+        val ragKey = "$pkg|$viewId|$zoneKey|$cls"
         val now = SystemClock.elapsedRealtime()
         val canCapture = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R &&
                 (now - lastSwipeScreenshotElapsedMs >= SWIPE_GEMMA4_SCREENSHOT_COOLDOWN_MS)
@@ -233,6 +258,13 @@ class KapamilyaOmniScreenDeductionEngine(private val service: SerenaScreenReader
                             }
 
                             deductionScope.launch {
+                                val visualVec = embeddingGemma2Engine.computeMultimodalMatryoshkaVector(
+                                    textTokens = "$pkg $cls $viewId $siblingContext",
+                                    spatialZoneKey = zoneKey,
+                                    isClickable = node.isClickable,
+                                    isEditable = node.isEditable,
+                                    croppedBitmap = cropped
+                                )
                                 val deepLabel = gemma4Engine.deduceSingleUiNodeMultimodal(
                                     packageName = pkg,
                                     className = cls,
@@ -243,19 +275,22 @@ class KapamilyaOmniScreenDeductionEngine(private val service: SerenaScreenReader
                                     croppedBitmap = cropped
                                 )
                                 try { cropped?.recycle() } catch (_: Exception) {}
-                                if (deepLabel.isNotBlank() && deepLabel != immediateSpoken) {
-                                    val currentFocused = service.getAccessibilityFocusedNode() ?: service.lastHoveredNode
-                                    if (currentFocused == node) {
-                                        service.speak(deepLabel, TextToSpeech.QUEUE_ADD)
+                                if (deepLabel.isNotBlank()) {
+                                    embeddingGemma2Engine.memorizeGemma4ExplanationInRag(ragKey, visualVec, deepLabel)
+                                    if (deepLabel != immediateSpoken) {
+                                        val currentFocused = service.getAccessibilityFocusedNode() ?: service.lastHoveredNode
+                                        if (currentFocused == node) {
+                                            service.speak(deepLabel, TextToSpeech.QUEUE_ADD)
+                                        }
                                     }
                                 }
                             }
                         }
 
                         override fun onFailure(errorCode: Int) {
-                            // FLAG_SECURE等でスクショ不可時も、非視覚構造コンテキストのみでGemma 4非同期推論を実行
+                            // FLAG_SECURE等でスクショ不可時も、非視覚構造コンテキストのみでGemma 4非同期推論を実行＆EmbeddingGemma 2 RAG記憶へ保存
                             deductionScope.launch {
-                                gemma4Engine.deduceSingleUiNodeMultimodal(
+                                val deepLabel = gemma4Engine.deduceSingleUiNodeMultimodal(
                                     packageName = pkg,
                                     className = cls,
                                     viewId = viewId,
@@ -264,6 +299,9 @@ class KapamilyaOmniScreenDeductionEngine(private val service: SerenaScreenReader
                                     siblingContext = siblingContext,
                                     croppedBitmap = null
                                 )
+                                if (deepLabel.isNotBlank()) {
+                                    embeddingGemma2Engine.memorizeGemma4ExplanationInRag(ragKey, embeddingVec128D, deepLabel)
+                                }
                             }
                         }
                     }
@@ -272,9 +310,9 @@ class KapamilyaOmniScreenDeductionEngine(private val service: SerenaScreenReader
             } catch (_: Exception) {}
         }
 
-        // スクリーンショットクールダウン中は構造コンテキストでGemma 4非同期推論＆キャッシュ更新
+        // スクリーンショットクールダウン中は構造コンテキストでGemma 4非同期推論＆EmbeddingGemma 2 RAG記憶更新
         deductionScope.launch {
-            gemma4Engine.deduceSingleUiNodeMultimodal(
+            val deepLabel = gemma4Engine.deduceSingleUiNodeMultimodal(
                 packageName = pkg,
                 className = cls,
                 viewId = viewId,
@@ -283,6 +321,9 @@ class KapamilyaOmniScreenDeductionEngine(private val service: SerenaScreenReader
                 siblingContext = siblingContext,
                 croppedBitmap = null
             )
+            if (deepLabel.isNotBlank()) {
+                embeddingGemma2Engine.memorizeGemma4ExplanationInRag(ragKey, embeddingVec128D, deepLabel)
+            }
         }
     }
 

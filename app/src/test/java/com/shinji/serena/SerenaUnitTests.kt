@@ -439,7 +439,18 @@ class SerenaUnitTests {
     fun testOmniScreenDeductionSignature() {
         val sig = com.shinji.serena.ai.KapamilyaOmniScreenDeductionEngine.ENGINE_SIGNATURE
         assertTrue("Signature must contain KapamilyaOmniScreenDeductionEngine", sig.contains("KapamilyaOmniScreenDeductionEngine"))
-        assertTrue("Signature must contain Embedded Gemma 4 Multimodal", sig.contains("Embedded Gemma 4 Multimodal"))
-        assertTrue("Signature must contain FLAG_SECURE Semantic Reconstructor", sig.contains("FLAG_SECURE"))
+        assertTrue("Signature must contain EmbeddingGemma 2", sig.contains("EmbeddingGemma 2"))
+        assertTrue("Signature must contain Gemma 4 Multimodal", sig.contains("Gemma 4 Multimodal"))
+        assertTrue("Signature must contain FLAG_SECURE", sig.contains("FLAG_SECURE"))
+    }
+
+    @Test
+    fun testEmbeddingGemma2MatryoshkaSimilarity() {
+        val embSig = com.shinji.serena.ai.EmbeddingGemma2Engine.ENGINE_SIGNATURE
+        assertTrue("Must contain EmbeddingGemma 2", embSig.contains("EmbeddingGemma 2"))
+        val v1 = FloatArray(128) { if (it == 0) 1f else 0f }
+        val v2 = FloatArray(128) { if (it == 0) 1f else 0f }
+        val sim = com.shinji.serena.ai.EmbeddingGemma2Engine.cosineSimilarity(v1, v2)
+        assertEquals(1.0f, sim, 0.001f)
     }
 }

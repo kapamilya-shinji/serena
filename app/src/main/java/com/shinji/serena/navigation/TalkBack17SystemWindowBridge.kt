@@ -347,9 +347,37 @@ object TalkBack17SystemWindowBridge {
         if (clickableWithLabel != null) return clickableWithLabel
 
         // 優先度2: テキストを持つ見出し・ラベル
-        return nodes.firstOrNull { n ->
+        val labeledNode = nodes.firstOrNull { n ->
             !n.text.isNullOrBlank() || !n.contentDescription.isNullOrBlank()
         }
+        if (labeledNode != null) return labeledNode
+
+        // 優先度3: ラベルすら欠落したカスタムOEMシステムポップアップでもクリック可能な先頭要素を捕捉
+        return nodes.firstOrNull { it.isClickable && it.isEnabled }
+    }
+
+    /**
+     * EmbeddingGemma 2 によるシステム内部構造（Window階層・Permission・GlobalActions・QuickSettings）の0秒ベクトル分析
+     */
+    fun analyzeSystemWindowWithEmbeddingGemma2(
+        service: SerenaScreenReaderService,
+        evaluated: EvaluatedSystemWindow
+    ): com.shinji.serena.ai.EmbeddingGemma2Engine.SystemAndNodeAnalysis {
+        val embEngine = com.shinji.serena.ai.EmbeddingGemma2Engine.getInstance(service)
+        val target = evaluated.primaryFocusTarget ?: evaluated.rootNode
+        val pkg = target.packageName?.toString()?.lowercase() ?: ""
+        val cls = target.className?.toString() ?: ""
+        val viewId = target.viewIdResourceName?.lowercase() ?: ""
+        return embEngine.analyzeNodeAndSystemStructure(
+            node = target,
+            packageName = pkg,
+            className = cls,
+            viewId = viewId,
+            spatialZoneKey = "center",
+            spatialZoneLabel = evaluated.role.name,
+            siblingContext = evaluated.windowTitle,
+            croppedBitmap = null
+        )
     }
 
     private fun collectTraversalNodes(
