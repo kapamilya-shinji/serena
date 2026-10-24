@@ -49,8 +49,27 @@ class SerenaFocusNavigator(
             return if (root != null) listOf(root) else emptyList()
         }
 
-        // 2. システム権限ダイアログおよび特殊ダイアログ（Pixel, Samsung, Xiaomi, OPPO, Vivo, Moto等 全OEM対応）を最優先・完全隔離（モーダルトラップ）！
+        // 2. TalkBack 17 WindowEventInterpreter & FocusProcessorForScreenStateChange 準拠：
+        // 電源ボタンメニュー (Global Actions)、パスキー・生体認証プロンプト、システム権限ダイアログ、
+        // クイック設定パネル・通知シェード・特殊ダイアログ（全OEM対応）を最優先・完全隔離（モーダルトラップ）！
         try {
+            val evaluated = TalkBack17SystemWindowBridge.evaluateActiveSystemWindow(service)
+            if (evaluated != null && (
+                        evaluated.role == TalkBack17SystemWindowBridge.SystemWindowRole.POWER_MENU_GLOBAL_ACTIONS ||
+                        evaluated.role == TalkBack17SystemWindowBridge.SystemWindowRole.CREDENTIAL_OR_BIOMETRIC_PROMPT ||
+                        evaluated.role == TalkBack17SystemWindowBridge.SystemWindowRole.PERMISSION_OR_ALERT_DIALOG ||
+                        evaluated.role == TalkBack17SystemWindowBridge.SystemWindowRole.QUICK_SETTINGS_PANEL ||
+                        evaluated.role == TalkBack17SystemWindowBridge.SystemWindowRole.NOTIFICATION_SHADE ||
+                        evaluated.role == TalkBack17SystemWindowBridge.SystemWindowRole.VOLUME_OR_MEDIA_DIALOG
+                    )
+            ) {
+                val isolated = mutableListOf<AccessibilityNodeInfo>()
+                val imeWin = service.windows?.find { it.type == AccessibilityWindowInfo.TYPE_INPUT_METHOD }
+                imeWin?.root?.let { isolated.add(it) }
+                isolated.add(evaluated.rootNode)
+                return isolated
+            }
+
             val topDialog = SystemDialogHelper.findTopDialogWindow(service)
             if (topDialog != null) {
                 val dialogRoot = topDialog.second

@@ -12,40 +12,46 @@
 
 [![Android CI](https://img.shields.io/badge/Android-11%2B%20(API%2030%2B%20~%20API%2037%2B)-brightgreen.svg)](https://developer.android.com)
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
-[![Latest Release](https://img.shields.io/github/v/release/shinji5683/cocoa?color=blue&label=Latest%20Release)](https://github.com/shinji5683/cocoa/releases)
+[![GitLab Pipeline](https://img.shields.io/badge/GitLab%20CI%2FCD-build%20%E2%86%92%20test%20%E2%86%92%20deploy-brightgreen.svg)](https://gitlab.com/kapamilya/serena/-/pipelines)
 [![Responsible AI](https://img.shields.io/badge/Google-Responsible%20AI%20Principles-orange.svg)](https://ai.google/responsibility/principles/)
 [![Kotlin](https://img.shields.io/badge/Kotlin-2.0.21-purple.svg)](https://kotlinlang.org)
 [![Page Alignment](https://img.shields.io/badge/16KB%20Page%20Alignment-0x4000%20Verified-success.svg)](https://developer.android.com/guide/practices/page-sizes)
 
 ---
 
-## 📥 Download & Quick Start
+## 📥 Download & Quick Start (GitLab CI/CD Direct Releases)
 
-* 👑 **[Kapamilya Serena Latest Release APK (app-kapamilya-serena-release.apk)](https://github.com/shinji5683/cocoa/releases/latest/download/app-kapamilya-serena-release.apk)** *(Also available at `app-serena-release.apk` for backward compatibility)*
-* 📬 **[Kapamilya Serena Mail (Accessible Gmail Client with Gemma 4) Latest Release APK (app-kapamilya-serena-mail-release.apk)](https://github.com/shinji5683/cocoa/releases/latest/download/app-kapamilya-serena-mail-release.apk)** *(Also available at `app-serena-mail-release.apk`)*
-* 📦 **[All Releases & Changelog](https://github.com/shinji5683/cocoa/releases)**
+* 👑 **[Kapamilya Serena Latest Release APK (`app-kapamilya-serena-release.apk`)](https://gitlab.com/kapamilya/serena/-/jobs/artifacts/main/raw/app-kapamilya-serena-release.apk?job=build_apk)**
+* 📬 **[Kapamilya Serena Mail (Accessible Gmail Client with Gemma 4) Latest Release APK (`app-kapamilya-serena-mail-release.apk`)](https://gitlab.com/kapamilya/serena/-/jobs/artifacts/main/raw/app-kapamilya-serena-mail-release.apk?job=build_apk)**
+* 🌐 **[Official Portal & Multi-Platform Music Player (`https://kapamilya.gitlab.io`)](https://kapamilya.gitlab.io)**
 
 ---
 
 ## 🏛️ Multi-Module Architecture & The Kapamilya Serena Vision (Bayanihan • Magna Carta • Kapamilya)
 
-The `cocoa` repository powers the **Kapamilya Serena Accessible Suite**—a complete, holistic ecosystem tailored specifically for visually impaired users worldwide under the Three Core Pillars: **Bayanihan • Magna Carta • Kapamilya**.
+The `serena` repository powers the **Kapamilya Serena Accessible Suite**—a complete, holistic ecosystem tailored specifically for visually impaired users worldwide under the Three Core Pillars: **Bayanihan • Magna Carta • Kapamilya**.
 
 ### 📦 Modular Structure & Versioning Policy
 * **`:app` Module — Kapamilya Serena (`com.kapamilya.serena`)**
-  * **App Version**: `v2.8.0` (versionCode 70) ★ Direct GitHub Auto-Updater & PackageInstaller Built-in!
-  * **Role**: 24/7 background system AccessibilityService handling real-time UI hierarchy inspection, speech feedback (`Tinig ng Serena`), spatial obstacle sonar (`Bayanihan Gabay`), on-device AI vision (`Mata ng Kapamilya`), conversational AI (`Kapamilya Kausap`), context menus (`Kapamilya Menu` / `Kapamilya Edit`), and braille I/O.
+  * **App Version**: `v2.8.0` (versionCode 70) ★ Direct GitLab Auto-Updater & PackageInstaller Built-in!
+  * **Role**: 24/7 background system AccessibilityService handling real-time UI hierarchy inspection, speech feedback (`Tinig ng Serena`), spatial obstacle sonar (`Bayanihan Gabay`), on-device AI vision (`Mata ng Kapamilya`), conversational AI (`Kapamilya Kausap`), context menus (`Kapamilya Menu` / `Kapamilya Edit`), system dialog/power menu/quick settings breakthrough (`TalkBack17SystemWindowBridge`), and braille I/O.
 * **`:mailer` Module — Kapamilya Serena Mail (`com.kapamilya.serena.mail`)**
-  * **App Version**: `v1.1.0` (versionCode 7) ★ Direct GitHub Auto-Updater & PackageInstaller Built-in!
-  * **Role**: Streamlined email experience free from complex HTML layouts and ads, featuring on-device Gemma 4 AI for 2-3 sentence email summarization, instant polite reply drafting, EmbeddingGemma 2 semantic search, and an integrated Accessible Auto-Updater checking directly against GitHub Releases.
+  * **App Version**: `v1.1.0` (versionCode 7) ★ Direct GitLab Auto-Updater & PackageInstaller Built-in!
+  * **Role**: Streamlined email experience free from complex HTML layouts and ads, featuring on-device Gemma 4 AI for 2-3 sentence email summarization, instant polite reply drafting, EmbeddingGemma 2 semantic search, and an integrated Accessible Auto-Updater.
 
 ---
 
 ## 🌟 Key Features & 2026 Bleeding-Edge AI Innovations
 
-### 1. ⚡ Blazing-Fast Linear & Semantic Navigation
-- Real-time hierarchy analysis for dynamic Jetpack Compose and modern Android UI (Android 11 to Android 17 Baklava / API 37 Canary / QPR Beta / Stable).
-- Zero edge-focus bounce: seamless auto-scrolling with smooth natural viewport tracking.
+### 1. ⚡ Blazing-Fast Linear & Semantic Navigation + TalkBack 17 System Dialog Breakthrough
+- Real-time hierarchy analysis for dynamic Jetpack Compose and modern Android UI (Android 11 to Android 17 Baklava / API 37).
+- **Complete System Dialog, Power Menu & Quick Settings Breakthrough (Incorporating Google TalkBack 17 Architecture under Apache License 2.0)**:
+  - Integrates `TalkBack17SystemWindowBridge` (derived from Google TalkBack 17's `WindowEventInterpreter`, `FocusProcessorForScreenStateChange`, and `TraversalStrategyUtils`) to reliably detect, focus, and traverse:
+    - Android Permission Dialogs (`GrantPermissionsActivity` & OEM security dialogs)
+    - Power Button Menu / Global Actions (`GlobalActionsDialog`: Emergency, Power Off, Restart, Lockdown)
+    - Quick Settings Panel (`QSContainerImpl` & expanded Wi-Fi/Bluetooth tile dialogs)
+    - Notification Shade (`NotificationPanelView`)
+    - Special System Popups (Credential Manager / Passkeys, Biometric Prompts, VPN, MediaProjection Screen Capture, Bluetooth Pairing, USB Debugging, Volume Dialogs)
 - **Full "Lift to Type" Keyboard Support**: Type effortlessly on Gboard, **Kapamilya Serena IME**, and third-party soft keyboards by simply lifting your finger off the desired key—no double-tapping required!
 
 ### 2. 🏷️ AI Self-Healing A11y & Auto Unlabeled Button Fixer
@@ -61,17 +67,21 @@ The `cocoa` repository powers the **Kapamilya Serena Accessible Suite**—a comp
 - Real-time announcement of street names, walking cardinal directions, and upcoming intersections backed by OpenStreetMap & Valhalla.
 
 ### 5. 🌐 6-Language Native Localization with Unified Tagalog Brand Identity
-- Unified Tagalog feature names (**Kapamilya Serena**, **Kapamilya Serena Mail**, **Kapamilya Menu**, **Kapamilya Edit**, **Kapamilya Kausap**, **Mata ng Kapamilya**, **Bayanihan Gabay**, **Tinig ng Serena**, **Kapamilya Serena IME**) while preserving native spoken sentences and translations across all **6 supported languages**:
-  - **English** (`values/`, `values-en/`)
-  - **Japanese / 日本語** (`values-ja/`)
-  - **Tagalog / Filipino** (`values-tl/`)
-  - **Spanish / Español** (`values-es/`)
-  - **Dutch / Nederlands** (`values-nl/`)
-- Warm startup greeting in caring Tagalog: *"Magandang araw po! Handa na ang Kapamilya Serena. Bayanihan, Magna Carta, Kapamilya! Ingat lagi at Mabuhay!"*
+- Unified Tagalog feature names (**Kapamilya Serena**, **Kapamilya Serena Mail**, **Kapamilya Menu**, **Kapamilya Edit**, **Kapamilya Kausap**, **Mata ng Kapamilya**, **Bayanihan Gabay**, **Tinig ng Serena**, **Kapamilya Serena IME**) across English, Japanese, Tagalog, Spanish, and Dutch.
+- Warm startup greeting in caring Tagalog: *"Maligayang pagdating sa ating tahanan! Narito na ang iyong Kapamilya Serena. Kahit nasaan ka man, pamilya tayo! Mahal ka namin, ingat lagi at Mabuhay!"*
 
 ---
 
-## 📜 License & Copyright
+## 📜 License, Copyright, Open-Source Attribution & Trademark Notice
 
 Copyright © 2026 **Shinji Sakiyama** (`shinjisakiyama@gmail.com`). All Rights Reserved.  
-**Bayanihan • Magna Carta • Kapamilya** — Licensed under the Apache License, Version 2.0.
+**Bayanihan • Magna Carta • Kapamilya** — Licensed under the **Apache License, Version 2.0** (see [`LICENSE`](LICENSE) and [`NOTICE`](NOTICE)).
+
+### Open-Source Attribution (Apache License 2.0)
+- **Google TalkBack 17 (`https://github.com/google/talkback`)**:
+  - **Kapamilya Serena** incorporates portions of open-source code and architectural mechanisms from **Google TalkBack 17 (Android Accessibility Suite)** (`WindowEventInterpreter`, `FocusProcessorForScreenStateChange`, `Role`, and `TraversalStrategyUtils`) for handling Android permission dialogs, special system popups, the Power Button Menu (`GlobalActions`), and Quick Settings panels.
+  - Copyright © 2017–2026 The Android Open Source Project / Google LLC. Licensed under the [Apache License, Version 2.0](http://www.apache.org/licenses/LICENSE-2.0).
+
+### Trademark & Copyright Compliance Notice
+- **Android**, **Google**, **Google TalkBack**, **Gemini**, and **Gemma** are trademarks of **Google LLC**.
+- All other trademarks, service marks, and trade names referenced in this project are the property of their respective owners.

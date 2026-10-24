@@ -259,10 +259,15 @@ object SystemDialogHelper {
                     }
                 }
 
-                // 3. SystemUI / Android OS / Settings のシステムダイアログ
+                // 3. SystemUI / Android OS / Settings のシステムダイアログ・電源ボタンメニュー（GlobalActions）
                 for (w in sortedWins) {
                     val root = try { w.root } catch (_: Exception) { null } ?: continue
-                    if (isSystemUiDialog(root) || isSettingsConfirmationDialog(root)) {
+                    val wTitle = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) w.title else null
+                    if (TalkBack17SystemWindowBridge.isPowerMenuGlobalActions(root, wTitle) ||
+                        TalkBack17SystemWindowBridge.isCredentialOrBiometricWindow(root) ||
+                        isSystemUiDialog(root) ||
+                        isSettingsConfirmationDialog(root)
+                    ) {
                         return Pair(w, root)
                     }
                 }

@@ -3563,7 +3563,28 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
                 if (activeMenuDialog != null) return
                 if (!isKeyguardLocked()) {
                     try {
-                        val wins = windows
+                        val tbWindow = com.shinji.serena.navigation.TalkBack17SystemWindowBridge.evaluateActiveSystemWindow(this)
+                        if (tbWindow != null) {
+                            when (tbWindow.role) {
+                                com.shinji.serena.navigation.TalkBack17SystemWindowBridge.SystemWindowRole.POWER_MENU_GLOBAL_ACTIONS,
+                                com.shinji.serena.navigation.TalkBack17SystemWindowBridge.SystemWindowRole.CREDENTIAL_OR_BIOMETRIC_PROMPT,
+                                com.shinji.serena.navigation.TalkBack17SystemWindowBridge.SystemWindowRole.PERMISSION_OR_ALERT_DIALOG -> {
+                                    announcePermissionDialogWithRetry(attempt = 1, fallbackNode = tbWindow.rootNode)
+                                    return
+                                }
+                                com.shinji.serena.navigation.TalkBack17SystemWindowBridge.SystemWindowRole.QUICK_SETTINGS_PANEL,
+                                com.shinji.serena.navigation.TalkBack17SystemWindowBridge.SystemWindowRole.NOTIFICATION_SHADE,
+                                com.shinji.serena.navigation.TalkBack17SystemWindowBridge.SystemWindowRole.VOLUME_OR_MEDIA_DIALOG -> {
+                                    tbWindow.primaryFocusTarget?.let { target ->
+                                        try {
+                                            target.performAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS)
+                                            focusNavigator?.updateCurrentFocus(target)
+                                        } catch (_: Exception) {}
+                                    }
+                                }
+                                else -> {}
+                            }
+                        }
                         val topDialog = com.shinji.serena.navigation.SystemDialogHelper.findTopDialogWindow(this)
                         if (topDialog != null) {
                             announcePermissionDialogWithRetry(attempt = 1, fallbackNode = topDialog.second)
@@ -3616,7 +3637,10 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
                         className.contains("PermissionActivity", ignoreCase = true) ||
                         className.contains("ConfirmActivity", ignoreCase = true) ||
                         className.contains("SubSettings", ignoreCase = true) ||
+                        className.contains("GlobalActions", ignoreCase = true) ||
                         pkgName.contains("com.google.android.gms") ||
+                        com.shinji.serena.navigation.TalkBack17SystemWindowBridge.isPowerMenuGlobalActions(eventSource ?: rootInActiveWindow, windowTitle) ||
+                        com.shinji.serena.navigation.TalkBack17SystemWindowBridge.isCredentialOrBiometricWindow(eventSource ?: rootInActiveWindow) ||
                         com.shinji.serena.navigation.SystemDialogHelper.isSystemUiDialog(eventSource ?: rootInActiveWindow) ||
                         com.shinji.serena.navigation.SystemDialogHelper.isSettingsConfirmationDialog(eventSource ?: rootInActiveWindow, className) ||
                         com.shinji.serena.navigation.SystemDialogHelper.isGeneralDialog(eventSource ?: rootInActiveWindow, className)

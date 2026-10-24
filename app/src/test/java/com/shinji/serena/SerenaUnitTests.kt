@@ -33,6 +33,8 @@ class SerenaUnitTests {
 
     @Test
     fun testAlphabetNatoPhonetics() {
+        java.util.Locale.setDefault(java.util.Locale.JAPAN)
+        SerenaPhoneticEngine.activeImeLanguageCode = "ja"
         val readingA = SerenaPhoneticEngine.getPhoneticReading('A')
         val readingSmallB = SerenaPhoneticEngine.getPhoneticReading('b')
         val readingS = SerenaPhoneticEngine.getPhoneticReading('S')
@@ -44,6 +46,8 @@ class SerenaUnitTests {
 
     @Test
     fun testNumbersAndSymbols() {
+        java.util.Locale.setDefault(java.util.Locale.JAPAN)
+        SerenaPhoneticEngine.activeImeLanguageCode = "ja"
         val reading0 = SerenaPhoneticEngine.getPhoneticReading('0')
         val reading7 = SerenaPhoneticEngine.getPhoneticReading('7')
         val readingExcl = SerenaPhoneticEngine.getPhoneticReading('!')
@@ -420,5 +424,14 @@ class SerenaUnitTests {
             assertTrue("Resource ID for ${dir.name} must be valid", dir.stringResId != 0)
         }
     }
-}
 
+    @Test
+    fun testTalkBack17SystemWindowBridgeAttribution() {
+        val notice = com.shinji.serena.navigation.TalkBack17SystemWindowBridge.ATTRIBUTION_NOTICE
+        assertTrue("Must contain Google TalkBack 17 attribution", notice.contains("Google TalkBack 17"))
+        assertTrue("Must contain Apache License 2.0", notice.contains("Apache License 2.0"))
+        assertTrue("Must contain Google LLC trademark notice", notice.contains("trademarks of Google LLC"))
+        val roles = com.shinji.serena.navigation.TalkBack17SystemWindowBridge.SystemWindowRole.values()
+        assertTrue("Must define POWER_MENU_GLOBAL_ACTIONS and QUICK_SETTINGS_PANEL", roles.size >= 8)
+    }
+}
