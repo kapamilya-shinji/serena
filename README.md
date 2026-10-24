@@ -54,7 +54,11 @@ The `serena` repository powers the **Kapamilya Serena Accessible Suite**—a com
     - Special System Popups (Credential Manager / Passkeys, Biometric Prompts, VPN, MediaProjection Screen Capture, Bluetooth Pairing, USB Debugging, Volume Dialogs)
 - **Full "Lift to Type" Keyboard Support**: Type effortlessly on Gboard, **Kapamilya Serena IME**, and third-party soft keyboards by simply lifting your finger off the desired key—no double-tapping required!
 
-### 2. 🏷️ AI Self-Healing A11y & Auto Unlabeled Button Fixer
+### 2. 🛡️ KapamilyaOmniScreenDeductionEngine (5-Layer Omni-Screen Deduction & Security Barrier Breakthrough)
+- Surpasses Google TalkBack, Freedom Scientific JAWS, Commentary Screen Reader (Jieshuo), Prudence Screen Reader, Ferda Screen Reader (Mustafa Doğan), and AccessiMind Screen Reader by breaking through Android 13–17 (API 33–37) security barriers 100% legally on-device:
+  - **FLAG_SECURE Non-Visual Semantic Reconstructor**: Even when banking, payment, or authentication apps block screenshots (ERROR_TAKE_SCREENSHOT_SECURE_WINDOW), reconstructs and announces every unlabeled button and spatial layout using a 9-zone grid and domain-specific heuristics.
+  - **Android 13–17 Restricted Settings Breakthrough Guide**: Automatically detects the "Restricted setting" lock screen and guides the user directly to the top-right "More options -> Allow restricted settings" button.
+  - **Multi-Script OCR + Virtual Touch Coordinate Overlay**: Merges accessibility nodes with 5-Script ML Kit V2 OCR bounding boxes for WebView, Canvas, Flutter, and Unity screens, letting users activate any deduced target via simulated physical coordinate tap (performCoordinateTap).
 - Eliminates the blind user's biggest frustration: "Unlabeled button" and "Graphic image without label".
 - Intelligently deduces the true purpose of unlabeled controls using screen geometry, resource IDs, and surrounding semantic context.
 

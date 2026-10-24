@@ -134,6 +134,7 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
     var soundRecognitionHelper: com.shinji.serena.sound.SoundRecognitionHapticsHelper? = null
     var visualAudioDescriptionHelper: com.shinji.serena.ai.VisualAudioDescriptionHelper? = null
     var smartScreenSummaryEngine: com.shinji.serena.ai.SmartScreenSummaryEngine? = null
+    var omniScreenDeductionEngine: com.shinji.serena.ai.KapamilyaOmniScreenDeductionEngine? = null
     var kapamilyaVoiceBridge: com.shinji.serena.speech.KapamilyaVoiceBridge? = null
     val serviceScope = CoroutineScope(Dispatchers.Main + SupervisorJob())
 
@@ -228,6 +229,7 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
         safeInitHelper("soundRecognition") { soundRecognitionHelper = com.shinji.serena.sound.SoundRecognitionHapticsHelper(safeContext) }
         safeInitHelper("visualAudioDescription") { visualAudioDescriptionHelper = com.shinji.serena.ai.VisualAudioDescriptionHelper(safeContext) }
         safeInitHelper("smartScreenSummary") { smartScreenSummaryEngine = com.shinji.serena.ai.SmartScreenSummaryEngine(this) }
+        safeInitHelper("omniScreenDeduction") { omniScreenDeductionEngine = com.shinji.serena.ai.KapamilyaOmniScreenDeductionEngine(this) }
         safeInitHelper("kapamilyaVoiceBridge") { kapamilyaVoiceBridge = com.shinji.serena.speech.KapamilyaVoiceBridge(safeContext, prefs) }
         safeInitHelper("contextualActionHint") { contextualActionHintHelper = com.shinji.serena.navigation.ContextualActionHintHelper(this) }
         safeInitHelper("spatialHapticTouchMap") {
@@ -2353,6 +2355,9 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
             serenaMenuItem("👗", getString(R.string.menu_item_fashion_scanner)) {
                 launchFashionScanner()
             },
+            serenaMenuItem("🛡️", if (Locale.getDefault().language == "ja") "全方位AI画面推測・セキュリティ壁突破スキャン (Omni-Deduction)" else "Omni-Screen AI Deduction & Security Breakthrough") {
+                launchOmniScreenDeduction()
+            },
             serenaMenuItem("🧠", getString(R.string.menu_item_screen_summary)) {
                 summarizeCurrentScreen()
             },
@@ -2701,6 +2706,35 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
         } catch (e: Exception) {
             Log.e(TAG, "Failed to launch LiveVision: ${e.message}")
         }
+    }
+
+    fun performCoordinateTap(x: Float, y: Float) {
+        try {
+            val dm = resources.displayMetrics
+            val safeX = x.coerceIn(1f, (dm.widthPixels - 1).coerceAtLeast(10).toFloat())
+            val safeY = y.coerceIn(1f, (dm.heightPixels - 1).coerceAtLeast(10).toFloat())
+            val path = android.graphics.Path().apply { moveTo(safeX, safeY) }
+            val stroke = android.accessibilityservice.GestureDescription.StrokeDescription(path, 0, 65)
+            val gesture = android.accessibilityservice.GestureDescription.Builder().addStroke(stroke).build()
+            isInternalGestureDispatching = true
+            dispatchGesture(gesture, object : AccessibilityService.GestureResultCallback() {
+                override fun onCompleted(gestureDescription: android.accessibilityservice.GestureDescription?) {
+                    isInternalGestureDispatching = false
+                    soundHelper?.playClick()
+                }
+                override fun onCancelled(gestureDescription: android.accessibilityservice.GestureDescription?) {
+                    isInternalGestureDispatching = false
+                }
+            }, null)
+        } catch (e: Exception) {
+            isInternalGestureDispatching = false
+            Log.w(TAG, "performCoordinateTap error: ${e.message}")
+        }
+    }
+
+    fun launchOmniScreenDeduction() {
+        soundHelper?.playActionDone()
+        omniScreenDeductionEngine?.performFullOmniScreenDeduction(openVirtualTouchMenu = true)
     }
 
     fun summarizeCurrentScreen() {
@@ -4445,7 +4479,9 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
         val shapeDesc = visualAudioDescriptionHelper?.getVisualShapeDescription(node, text) ?: ""
         if (text.isEmpty()) {
             // テキストが空（名前のないボタンや画像）の場合、AI推論で意味ある名前と言語表現を自動生成！
-            val inferred = visualAudioDescriptionHelper?.inferLabelForUnlabelledNode(node) ?: ""
+            val dm = resources.displayMetrics
+            val omniInferred = omniScreenDeductionEngine?.deduceSingleNodeMeaning(node, dm.widthPixels, dm.heightPixels) ?: ""
+            val inferred = if (omniInferred.isNotEmpty()) omniInferred else (visualAudioDescriptionHelper?.inferLabelForUnlabelledNode(node) ?: "")
             if (inferred.isNotEmpty()) {
                 text = inferred
             }

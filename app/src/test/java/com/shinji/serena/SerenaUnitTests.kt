@@ -434,4 +434,11 @@ class SerenaUnitTests {
         val roles = com.shinji.serena.navigation.TalkBack17SystemWindowBridge.SystemWindowRole.values()
         assertTrue("Must define POWER_MENU_GLOBAL_ACTIONS and QUICK_SETTINGS_PANEL", roles.size >= 8)
     }
+
+    @Test
+    fun testOmniScreenDeductionSignature() {
+        val sig = com.shinji.serena.ai.KapamilyaOmniScreenDeductionEngine.ENGINE_SIGNATURE
+        assertTrue("Signature must contain KapamilyaOmniScreenDeductionEngine", sig.contains("KapamilyaOmniScreenDeductionEngine"))
+        assertTrue("Signature must contain FLAG_SECURE Semantic Reconstructor", sig.contains("FLAG_SECURE"))
+    }
 }

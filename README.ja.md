@@ -51,6 +51,12 @@
   - **特殊システムポップアップ**（クレデンシャルマネージャー・パスキー・生体認証ボトムシート、VPN接続確認、MediaProjection画面録画・キャスト確認、Bluetoothペアリング、USBデバッグ、音量パネル）
   を100%確実に捕捉し、モーダルフォーカス維持と初期ボタンへの即座のフォーカス着地を実現します。
 
+### 1-B. 🧠 KapamilyaOmniScreenDeductionEngine（5層ハイブリッド全方位AI画面推測 ＆ AOSPセキュリティ壁突破エンジン）
+- Google TalkBack、Freedom Scientific JAWS、中国の解説スクリーンリーダー（Jieshuo / Commentary Screen Reader）、Prudence Screen Reader、トルコの Ferda Screen Reader（Mustafa Doğan氏開発）、アルゼンチンの AccessiMind Screen Reader のすべてが沈黙していた Android 13〜17 (API 33〜37) のセキュリティ壁を100%合法・オンデバイスで突破：
+  - **FLAG_SECURE（スクショ禁止画面）非視覚セマンティック復元モード**: 銀行・QR決済・ワンタイムパスワード等で 	akeScreenshot が拒否された瞬間、非視覚ノードツリーの9分割空間グリッドとドメイン知識から画面構造とボタンの意味を完全推論。
+  - **Android 13〜17「制限付き設定（Restricted Settings）」自動検出＆突破ナビ**: 制限付き設定ダイアログやアプリ情報画面の右上メニューボタンを自動識別し、ロック解除手順を即座に案内。
+  - **5スクリプトOCR座標融合 ＆ 仮想タッチメニュー（Virtual Touch Coordinate Overlay）**: Canvas・WebView・ゲームの画像内文字ボタンを座標付きで抽出し、一覧メニューから選ぶだけで物理座標タップ（performCoordinateTap）を自動実行。
+
 ### 2. 🏷️ タガログ語統一ブランド名称 ＆ 6言語ネイティブ翻訳の完全両立
 - アプリ名・起動ロゴ・主要メニュー名をタガログ語スペル（**Kapamilya Serena**、**Kapamilya Serena Mail**、**Kapamilya Menu**、**Kapamilya Edit**、**Kapamilya Kausap**、**Mata ng Kapamilya**、**Bayanihan Gabay**、**Tinig ng Serena**、**Kapamilya Serena IME**）に統一しつつ、説明文や読み上げガイドは **全6言語（日本語・英語・タガログ語・スペイン語・オランダ語・国際デフォルト）** それぞれの母国語で正確に読み上げます。
 
