@@ -31,20 +31,22 @@ build_apk:
           -dname "CN=Shinji, OU=KapamilyaSerena, O=Shinji, L=Tokyo, C=JP"
       fi
     - chmod +x ./gradlew
-    - ./gradlew :app:assembleRelease :app:assembleDebug :mailer:assembleRelease :mailer:assembleDebug --no-daemon
+    - ./gradlew :app:assembleRelease :mailer:assembleRelease --no-daemon
     - cp app/build/outputs/apk/release/app-release.apk app-kapamilya-serena-release.apk
-    - cp app/build/outputs/apk/debug/app-debug.apk app-kapamilya-serena-debug.apk
     - cp mailer/build/outputs/apk/release/mailer-release.apk app-kapamilya-serena-mail-release.apk
-    - cp mailer/build/outputs/apk/debug/mailer-debug.apk app-kapamilya-serena-mail-debug.apk
+    - ls -lh app-kapamilya-serena-release.apk app-kapamilya-serena-mail-release.apk
+    - |
+      curl --header "JOB-TOKEN: $CI_JOB_TOKEN" \
+           --upload-file app-kapamilya-serena-release.apk \
+           "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/kapamilya-serena/3.0.0/app-kapamilya-serena-release.apk" || true
+      curl --header "JOB-TOKEN: $CI_JOB_TOKEN" \
+           --upload-file app-kapamilya-serena-mail-release.apk \
+           "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/kapamilya-serena/3.0.0/app-kapamilya-serena-mail-release.apk" || true
   artifacts:
     name: "Kapamilya-Serena-APKs"
     paths:
       - app-kapamilya-serena-release.apk
-      - app-kapamilya-serena-debug.apk
       - app-kapamilya-serena-mail-release.apk
-      - app-kapamilya-serena-mail-debug.apk
-      - app/build/outputs/apk/**/*.apk
-      - mailer/build/outputs/apk/**/*.apk
     expire_in: 1 year
   rules:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
