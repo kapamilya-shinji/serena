@@ -7,46 +7,94 @@ variables:
 
 stages:
   - build
+  - test
+  - deploy
+
+.setup_android_sdk: &setup_android_sdk
+  - apt-get update -y && apt-get install -y wget unzip curl
+  - |
+    if [ ! -f "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" ]; then
+      mkdir -p $ANDROID_HOME/cmdline-tools
+      wget -q https://dl.google.com/android/repository/commandlinetools-linux-${ANDROID_SDK_TOOLS}_latest.zip -O /tmp/sdk.zip
+      unzip -q -o /tmp/sdk.zip -d $ANDROID_HOME/cmdline-tools
+      mv $ANDROID_HOME/cmdline-tools/cmdline-tools $ANDROID_HOME/cmdline-tools/latest || true
+      yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses > /dev/null || true
+      $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platforms;android-35" "platforms;android-36" "build-tools;35.0.0" "build-tools;36.0.0" > /dev/null
+    fi
+  - |
+    if [ ! -f "app/serena-release-key.jks" ]; then
+      keytool -genkeypair -v \
+        -keystore app/serena-release-key.jks \
+        -alias serena_key \
+        -keyalg RSA \
+        -keysize 2048 \
+        -validity 10000 \
+        -storepass serena2026 \
+        -keypass serena2026 \
+        -dname "CN=Shinji, OU=KapamilyaSerena, O=Shinji, L=Tokyo, C=JP"
+    fi
+  - chmod +x ./gradlew
+
+cache:
+  key: "kapamilya-serena-gradle-sdk-v3"
+  paths:
+    - .gradle/wrapper
+    - .gradle/caches
+    - .android-sdk
 
 build_apk:
   stage: build
   script:
-    - apt-get update -y && apt-get install -y wget unzip
-    - mkdir -p $ANDROID_HOME/cmdline-tools
-    - wget -q https://dl.google.com/android/repository/commandlinetools-linux-${ANDROID_SDK_TOOLS}_latest.zip -O /tmp/sdk.zip
-    - unzip -q -o /tmp/sdk.zip -d $ANDROID_HOME/cmdline-tools
-    - mv $ANDROID_HOME/cmdline-tools/cmdline-tools $ANDROID_HOME/cmdline-tools/latest || true
-    - yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses > /dev/null || true
-    - $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platforms;android-35" "platforms;android-36" "build-tools;35.0.0" "build-tools;36.0.0" > /dev/null
-    - |
-      if [ ! -f "app/serena-release-key.jks" ]; then
-        keytool -genkeypair -v \
-          -keystore app/serena-release-key.jks \
-          -alias serena_key \
-          -keyalg RSA \
-          -keysize 2048 \
-          -validity 10000 \
-          -storepass serena2026 \
-          -keypass serena2026 \
-          -dname "CN=Shinji, OU=KapamilyaSerena, O=Shinji, L=Tokyo, C=JP"
-      fi
-    - chmod +x ./gradlew
+    - *setup_android_sdk
     - ./gradlew :app:assembleRelease :mailer:assembleRelease --no-daemon
     - cp app/build/outputs/apk/release/app-release.apk app-kapamilya-serena-release.apk
     - cp mailer/build/outputs/apk/release/mailer-release.apk app-kapamilya-serena-mail-release.apk
     - ls -lh app-kapamilya-serena-release.apk app-kapamilya-serena-mail-release.apk
-    - |
-      curl --header "JOB-TOKEN: $CI_JOB_TOKEN" \
-           --upload-file app-kapamilya-serena-release.apk \
-           "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/kapamilya-serena/3.0.0/app-kapamilya-serena-release.apk" || true
-      curl --header "JOB-TOKEN: $CI_JOB_TOKEN" \
-           --upload-file app-kapamilya-serena-mail-release.apk \
-           "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/kapamilya-serena/3.0.0/app-kapamilya-serena-mail-release.apk" || true
   artifacts:
     name: "Kapamilya-Serena-APKs"
     paths:
       - app-kapamilya-serena-release.apk
       - app-kapamilya-serena-mail-release.apk
     expire_in: 1 year
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
+unit_test:
+  stage: test
+  needs: ["build_apk"]
+  script:
+    - *setup_android_sdk
+    - ./gradlew :app:testReleaseUnitTest :mailer:testReleaseUnitTest --no-daemon
+  artifacts:
+    when: always
+    paths:
+      - app/build/test-results/testReleaseUnitTest/*.xml
+      - mailer/build/test-results/testReleaseUnitTest/*.xml
+    reports:
+      junit:
+        - app/build/test-results/testReleaseUnitTest/TEST-*.xml
+        - mailer/build/test-results/testReleaseUnitTest/TEST-*.xml
+    expire_in: 30 days
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
+deploy_release:
+  stage: deploy
+  image: alpine:latest
+  needs:
+    - job: build_apk
+      artifacts: true
+    - job: unit_test
+      artifacts: false
+  script:
+    - apk add --no-cache curl
+    - ls -lh app-kapamilya-serena-release.apk app-kapamilya-serena-mail-release.apk
+    - |
+      curl --fail --header "JOB-TOKEN: $CI_JOB_TOKEN" \
+           --upload-file app-kapamilya-serena-release.apk \
+           "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/kapamilya-serena/3.0.0/app-kapamilya-serena-release.apk"
+      curl --fail --header "JOB-TOKEN: $CI_JOB_TOKEN" \
+           --upload-file app-kapamilya-serena-mail-release.apk \
+           "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/kapamilya-serena/3.0.0/app-kapamilya-serena-mail-release.apk"
   rules:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
