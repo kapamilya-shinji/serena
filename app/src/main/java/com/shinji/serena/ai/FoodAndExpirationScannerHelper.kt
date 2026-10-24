@@ -149,19 +149,42 @@ object FoodAndExpirationScannerHelper {
                     val diffMillis = targetCal.timeInMillis - todayCal.timeInMillis
                     val diffDays = (diffMillis / (1000 * 60 * 60 * 24)).toInt()
 
-                    val dateStr = "${year}年${month}月${day}日"
+                    val isJa = com.shinji.serena.translation.SerenaLocalizationBridge.isJapaneseDevice()
+                    val dateStr = if (isJa) {
+                        "${year}年${month}月${day}日"
+                    } else {
+                        String.format(Locale.US, "%04d-%02d-%02d", year, month, day)
+                    }
                     val spoken = when {
                         diffDays > 0 -> {
                             context?.getString(R.string.food_expiry_days_left_fmt, label, dateStr, diffDays)
-                                ?: "$label は $dateStr です。残り、あと${diffDays}日です。"
+                                ?: com.shinji.serena.translation.SerenaLocalizationBridge.select(
+                                    ja = "$label は $dateStr です。残り、あと${diffDays}日です。",
+                                    en = "$label is $dateStr ($diffDays days remaining).",
+                                    tl = "Ang $label ay $dateStr ($diffDays araw na natitira).",
+                                    es = "$label es $dateStr (quedan $diffDays días).",
+                                    nl = "$label is $dateStr (nog $diffDays dagen)."
+                                )
                         }
                         diffDays == 0 -> {
                             context?.getString(R.string.food_expiry_today_fmt, label, dateStr)
-                                ?: "$label は本日、${dateStr}です！お早めにお召し上がりください。"
+                                ?: com.shinji.serena.translation.SerenaLocalizationBridge.select(
+                                    ja = "$label は本日、${dateStr}です！お早めにお召し上がりください。",
+                                    en = "$label is today ($dateStr)! Please consume soon.",
+                                    tl = "Ngayon ang $label ($dateStr)! Mangyaring kainin agad.",
+                                    es = "¡$label es hoy ($dateStr)! Consúmalo pronto.",
+                                    nl = "$label is vandaag ($dateStr)!"
+                                )
                         }
                         else -> {
                             context?.getString(R.string.food_expiry_overdue_fmt, label, dateStr, -diffDays)
-                                ?: "注意！ $label の $dateStr を ${-diffDays}日 過ぎています！"
+                                ?: com.shinji.serena.translation.SerenaLocalizationBridge.select(
+                                    ja = "注意！ $label の $dateStr を ${-diffDays}日 過ぎています！",
+                                    en = "Caution! $label ($dateStr) is overdue by ${-diffDays} days!",
+                                    tl = "Babala! Lumampas na ang $label ($dateStr) nang ${-diffDays} araw!",
+                                    es = "¡Atención! $label ($dateStr) venció hace ${-diffDays} días.",
+                                    nl = "Let op! $label ($dateStr) is ${-diffDays} dagen verlopen!"
+                                )
                         }
                     }
 
@@ -222,17 +245,19 @@ object FoodAndExpirationScannerHelper {
     fun summarizeDocument(ocrText: String, context: Context? = null): DocumentSummaryResult {
         val cleanText = ocrText.replace(" ", "").replace("　", "")
         
-        // 1. 金額の抽出（合計、請求額、お買上額など）
-        val amountPattern = Pattern.compile("(?i)(合計|小計|お買上|ご請求|請求金額|領収金額)[\\s:：¥￥]*([0-9,]{3,9})円?")
+        // 1. 金額の抽出（合計、請求額、お買上額、Total、Amount Due など多言語対応）
+        val amountPattern = Pattern.compile("(?i)(合計|小計|お買上|ご請求|請求金額|領収金額|total|subtotal|amount due|kabuuang halaga|importe)[\\s:：¥￥$€₱]*([0-9,.]{1,12})[円]?")
         val amountMatcher = amountPattern.matcher(cleanText)
+        val isJa = com.shinji.serena.translation.SerenaLocalizationBridge.isJapaneseDevice()
+        val currencySuffix = if (isJa) "円" else ""
         val totalAmount = if (amountMatcher.find()) {
             val amt = amountMatcher.group(2)
-            if (amt != null) amt + "円" else null
+            if (amt != null) amt + currencySuffix else null
         } else {
-            val generalYen = Pattern.compile("([0-9,]{3,9})円").matcher(cleanText)
+            val generalYen = Pattern.compile("([¥￥$€₱]?[0-9,]{2,9})(?:円|USD|EUR|PHP)?").matcher(cleanText)
             if (generalYen.find()) {
                 val amt = generalYen.group(1)
-                if (amt != null) amt + "円" else null
+                if (amt != null) (if (amt.startsWith("$") || amt.startsWith("€") || amt.startsWith("₱") || amt.startsWith("¥")) amt else amt + currencySuffix) else null
             } else null
         }
 
@@ -240,23 +265,29 @@ object FoodAndExpirationScannerHelper {
         val expiration = extractExpirationDate(ocrText, context)
         val dueDate = expiration?.dateString
 
-        val isReceipt = cleanText.contains("レシート") || cleanText.contains("領収書") || cleanText.contains("買上") || cleanText.contains("お釣り")
-        val isBill = cleanText.contains("請求") || cleanText.contains("納付") || cleanText.contains("期日") || cleanText.contains("払込")
+        val lowerClean = cleanText.lowercase(Locale.ROOT)
+        val isReceipt = cleanText.contains("レシート") || cleanText.contains("領収書") || cleanText.contains("買上") || cleanText.contains("お釣り") ||
+                lowerClean.contains("receipt") || lowerClean.contains("resibo") || lowerClean.contains("recibo") || lowerClean.contains("kassabon")
+        val isBill = cleanText.contains("請求") || cleanText.contains("納付") || cleanText.contains("期日") || cleanText.contains("払込") ||
+                lowerClean.contains("invoice") || lowerClean.contains("bill") || lowerClean.contains("factura") || lowerClean.contains("factuur")
 
         val docType = when {
-            isReceipt -> context?.getString(R.string.doc_type_receipt) ?: "レシート"
-            isBill -> context?.getString(R.string.doc_type_bill) ?: "請求書または納付書"
-            else -> context?.getString(R.string.doc_type_general) ?: "書類または郵便物"
+            isReceipt -> context?.getString(R.string.doc_type_receipt) ?: com.shinji.serena.translation.SerenaLocalizationBridge.select("レシート", "Receipt", "Resibo", "Recibo", "Kassabon")
+            isBill -> context?.getString(R.string.doc_type_bill) ?: com.shinji.serena.translation.SerenaLocalizationBridge.select("請求書または納付書", "Invoice or Bill", "Bill o Bayarin", "Factura", "Factuur")
+            else -> context?.getString(R.string.doc_type_general) ?: com.shinji.serena.translation.SerenaLocalizationBridge.select("書類または郵便物", "Document or Mail", "Dokumento o Sulat", "Documento o correo", "Document of post")
         }
 
-        val detectedMsg = context?.getString(R.string.doc_detected_format, docType) ?: "$docType を検出しました。"
+        val detectedMsg = context?.getString(R.string.doc_detected_format, docType)
+            ?: com.shinji.serena.translation.SerenaLocalizationBridge.select("$docType を検出しました。", "Detected $docType.", "Na-detect ang $docType.", "Se detectó $docType.", "$docType gedetecteerd.")
         val sb = StringBuilder(detectedMsg)
         if (totalAmount != null) {
-            val amtMsg = context?.getString(R.string.doc_amount_format, totalAmount) ?: "金額は $totalAmount です。"
+            val amtMsg = context?.getString(R.string.doc_amount_format, totalAmount)
+                ?: com.shinji.serena.translation.SerenaLocalizationBridge.select("金額は $totalAmount です。", "Amount: $totalAmount.", "Halaga: $totalAmount.", "Importe: $totalAmount.", "Bedrag: $totalAmount.")
             sb.append(" ").append(amtMsg)
         }
         if (dueDate != null) {
-            val dueMsg = context?.getString(R.string.doc_due_date_format, dueDate) ?: "期限は $dueDate です。"
+            val dueMsg = context?.getString(R.string.doc_due_date_format, dueDate)
+                ?: com.shinji.serena.translation.SerenaLocalizationBridge.select("期限は $dueDate です。", "Due date: $dueDate.", "Petsa: $dueDate.", "Fecha: $dueDate.", "Datum: $dueDate.")
             sb.append(" ").append(dueMsg)
         }
 

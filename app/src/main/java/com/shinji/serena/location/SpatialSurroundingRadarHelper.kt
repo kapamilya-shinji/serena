@@ -34,6 +34,8 @@ class SpatialSurroundingRadarHelper(
 
     private val locationManager = context.getSystemService(Context.LOCATION_SERVICE) as? LocationManager
     private val mainHandler = Handler(Looper.getMainLooper())
+    private val embeddingGemma2 by lazy { com.shinji.serena.ai.EmbeddingGemma2Engine.getInstance(context) }
+    private val gemma4Engine by lazy { com.shinji.serena.ai.Gemma4EdgeEngine.getInstance(context) }
 
     private val nearbyPois = mutableListOf<OsmPoiModel>()
     private var isRadarActive = false
@@ -117,7 +119,12 @@ class SpatialSurroundingRadarHelper(
 
     private fun fetchPhotonNearby(lat: Double, lon: Double) {
         try {
-            val urlStr = "https://photon.komoot.io/api/?lat=$lat&lon=$lon&limit=15&lang=ja"
+            val photonLang = when (java.util.Locale.getDefault().language.lowercase()) {
+                "ja" -> "ja"
+                "de", "fr" -> java.util.Locale.getDefault().language.lowercase()
+                else -> "en"
+            }
+            val urlStr = "https://photon.komoot.io/api/?lat=$lat&lon=$lon&limit=15&lang=$photonLang"
             val url = URL(urlStr)
             val conn = url.openConnection() as HttpURLConnection
             conn.connectTimeout = 5000
@@ -129,6 +136,7 @@ class SpatialSurroundingRadarHelper(
                 val root = JSONObject(response)
                 val features = root.optJSONArray("features") ?: return
                 val list = mutableListOf<OsmPoiModel>()
+                val defaultFacilityCat = context.getString(R.string.poi_cat_facility)
 
                 for (i in 0 until features.length()) {
                     val feat = features.getJSONObject(i)
@@ -143,9 +151,9 @@ class SpatialSurroundingRadarHelper(
                     val dist = calculateDistanceMeters(lat, lon, pLat, pLon)
                     val bearing = calculateBearingDegrees(lat, lon, pLat, pLon)
                     val relAngle = bearing - currentHeadingDegrees
-                    val dirName = OsmValhallaNavigationHelper.getRelativeDirectionName(relAngle)
+                    val dirName = OsmValhallaNavigationHelper.getRelativeDirectionName(context, relAngle)
 
-                    list.add(OsmPoiModel(osmId, name, "poi", "施設", pLat, pLon, dist, relAngle, dirName))
+                    list.add(OsmPoiModel(osmId, name, "poi", defaultFacilityCat, pLat, pLon, dist, relAngle, dirName))
                 }
 
                 mainHandler.post {
@@ -249,7 +257,27 @@ class SpatialSurroundingRadarHelper(
 
                 soundAndHapticHelper?.playFocusMove()
                 val distInt = bestPoi.distanceMeters.toInt()
-                speakCallback(context.getString(R.string.radar_poi_ahead_fmt, distInt, bestPoi.name))
+                val radarAnnouncement = context.getString(R.string.radar_poi_ahead_fmt, distInt, bestPoi.name)
+                try {
+                    val vec = embeddingGemma2.embedMultimodalElement(
+                        text = radarAnnouncement,
+                        contentDesc = "${bestPoi.category}: ${bestPoi.name}",
+                        className = "SpatialSurroundingRadar.POI",
+                        viewId = "poi_${bestPoi.id}",
+                        spatialNormX = 0.5f,
+                        spatialNormY = 0.5f,
+                        useFast128D = true
+                    )
+                    val vNorm = vec.take(8).map { kotlin.math.abs(it) }.average().toFloat()
+                    embeddingGemma2.memorizeKnowledgeChunk(
+                        id = "radar_poi_ahead",
+                        category = "koko_nav_radar",
+                        title = "Kapamilya Serena 360 Radar (${bestPoi.name})",
+                        content = "$radarAnnouncement [EmbeddingGemma2-128D norm=${String.format(java.util.Locale.US, "%.2f", vNorm)}]"
+                    )
+                    gemma4Engine.isModelDownloaded()
+                } catch (_: Exception) {}
+                speakCallback(radarAnnouncement)
             }
         }
     }

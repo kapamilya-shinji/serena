@@ -172,8 +172,8 @@ class OsmValhallaNavigationHelper(
             while (norm > 180.0) norm -= 360.0
             while (norm < -180.0) norm += 360.0
 
-            return if (isJapanese) {
-                when {
+            if (isJapanese) {
+                return when {
                     norm >= -22.5 && norm <= 22.5 -> "正面"
                     norm > 22.5 && norm <= 67.5 -> "右斜め前"
                     norm > 67.5 && norm <= 112.5 -> "右"
@@ -184,24 +184,25 @@ class OsmValhallaNavigationHelper(
                     norm >= -67.5 && norm < -22.5 -> "左斜め前"
                     else -> "正面"
                 }
-            } else {
-                when {
-                    norm >= -22.5 && norm <= 22.5 -> "Straight ahead"
-                    norm > 22.5 && norm <= 67.5 -> "Front-right"
-                    norm > 67.5 && norm <= 112.5 -> "Right"
-                    norm > 112.5 && norm <= 157.5 -> "Back-right"
-                    norm > 157.5 || norm < -157.5 -> "Directly behind"
-                    norm >= -157.5 && norm < -112.5 -> "Back-left"
-                    norm >= -112.5 && norm < -67.5 -> "Left"
-                    norm >= -67.5 && norm < -22.5 -> "Front-left"
-                    else -> "Straight ahead"
-                }
+            }
+            return when {
+                norm >= -22.5 && norm <= 22.5 -> com.shinji.serena.translation.SerenaLocalizationBridge.select("正面", "Straight ahead", "Diretso sa harap", "Recto al frente", "Recht vooruit")
+                norm > 22.5 && norm <= 67.5 -> com.shinji.serena.translation.SerenaLocalizationBridge.select("右斜め前", "Front-right", "Harap-kanan", "Frente-derecha", "Rechtsvoor")
+                norm > 67.5 && norm <= 112.5 -> com.shinji.serena.translation.SerenaLocalizationBridge.select("右", "Right", "Kanan", "Derecha", "Rechts")
+                norm > 112.5 && norm <= 157.5 -> com.shinji.serena.translation.SerenaLocalizationBridge.select("右斜め後ろ", "Back-right", "Likod-kanan", "Atrás-derecha", "Rechtsachter")
+                norm > 157.5 || norm < -157.5 -> com.shinji.serena.translation.SerenaLocalizationBridge.select("真後ろ", "Directly behind", "Direktang sa likod", "Directamente detrás", "Recht achter")
+                norm >= -157.5 && norm < -112.5 -> com.shinji.serena.translation.SerenaLocalizationBridge.select("左斜め後ろ", "Back-left", "Likod-kaliwa", "Atrás-izquierda", "Linksachter")
+                norm >= -112.5 && norm < -67.5 -> com.shinji.serena.translation.SerenaLocalizationBridge.select("左", "Left", "Kaliwa", "Izquierda", "Links")
+                norm >= -67.5 && norm < -22.5 -> com.shinji.serena.translation.SerenaLocalizationBridge.select("左斜め前", "Front-left", "Harap-kaliwa", "Frente-izquierda", "Linksvoor")
+                else -> com.shinji.serena.translation.SerenaLocalizationBridge.select("正面", "Straight ahead", "Diretso sa harap", "Recto al frente", "Recht vooruit")
             }
         }
     }
 
     private val locationManager = context.getSystemService(Context.LOCATION_SERVICE) as? LocationManager
     private val mainHandler = Handler(Looper.getMainLooper())
+    private val embeddingGemma2 by lazy { com.shinji.serena.ai.EmbeddingGemma2Engine.getInstance(context) }
+    private val gemma4Engine by lazy { com.shinji.serena.ai.Gemma4EdgeEngine.getInstance(context) }
 
     private var isNavigating = false
     private var destinationName = ""
@@ -368,8 +369,14 @@ class OsmValhallaNavigationHelper(
                         put("step_penalty", 0.0)
                     })
                 })
-                val isJa = java.util.Locale.getDefault().language.lowercase() == "ja"
-                val langCode = if (isJa) "ja-JP" else "en-US"
+                val devLang = java.util.Locale.getDefault().language.lowercase()
+                val langCode = when (devLang) {
+                    "ja" -> "ja-JP"
+                    "es" -> "es-ES"
+                    "nl" -> "nl-NL"
+                    "tl", "fil" -> "en-US"
+                    else -> "en-US"
+                }
                 val country = java.util.Locale.getDefault().country.uppercase()
                 val units = if (country in listOf("US", "GB", "LR", "MM")) "miles" else "kilometers"
 
@@ -420,13 +427,13 @@ class OsmValhallaNavigationHelper(
                 parseRouteJson(response)
             } else {
                 mainHandler.post {
-                    speakCallback("ルートサーバーから応答がありませんでした。")
+                    speakCallback(context.getString(com.shinji.serena.R.string.valhalla_error_route))
                 }
             }
         } catch (e: Exception) {
             Log.e(TAG, "fetchPedestrianRoute error: ${e.message}", e)
             mainHandler.post {
-                speakCallback("ルート計算に失敗しました。電波の良い場所でお試しください。")
+                speakCallback(context.getString(com.shinji.serena.R.string.valhalla_error_route))
             }
         }
     }
@@ -434,7 +441,7 @@ class OsmValhallaNavigationHelper(
     private fun parseValhallaRouteJson(jsonStr: String) {
         val root = JSONObject(jsonStr)
         val trip = root.optJSONObject("trip") ?: run {
-            mainHandler.post { speakCallback("歩行者ルートが見つかりませんでした。") }
+            mainHandler.post { speakCallback(context.getString(com.shinji.serena.R.string.valhalla_no_route)) }
             return
         }
 
@@ -447,6 +454,13 @@ class OsmValhallaNavigationHelper(
         val legs = trip.optJSONArray("legs") ?: return
         val parsedManeuvers = mutableListOf<NavManeuver>()
 
+        val defaultStreet = com.shinji.serena.translation.SerenaLocalizationBridge.select(
+            ja = "道なり",
+            en = "Current road",
+            tl = "Kasalukuyang daan",
+            es = "Camino actual",
+            nl = "Huidige weg"
+        )
         for (l in 0 until legs.length()) {
             val leg = legs.getJSONObject(l)
             val maneuversArr = leg.optJSONArray("maneuvers") ?: continue
@@ -454,7 +468,7 @@ class OsmValhallaNavigationHelper(
                 val manObj = maneuversArr.getJSONObject(m)
                 val instruction = manObj.optString("instruction", "").trim()
                 val streetNames = manObj.optJSONArray("street_names")
-                val streetName = if (streetNames != null && streetNames.length() > 0) streetNames.getString(0) else "道なり"
+                val streetName = if (streetNames != null && streetNames.length() > 0) streetNames.getString(0) else defaultStreet
                 val lengthKm = manObj.optDouble("length", 0.0)
                 val distM = lengthKm * 1000.0
                 val lat = manObj.optDouble("lat", destinationLat)
@@ -638,6 +652,25 @@ class OsmValhallaNavigationHelper(
         } else {
             context.getString(com.shinji.serena.R.string.valhalla_next_step_fmt, m.instruction, distInt)
         }
+        try {
+            val vec = embeddingGemma2.embedMultimodalElement(
+                text = dirMsg,
+                contentDesc = "${m.streetName} (${m.type})",
+                className = "OsmValhallaNav.Maneuver",
+                viewId = "step_$currentManeuverIndex",
+                spatialNormX = 0.5f,
+                spatialNormY = 0.5f,
+                useFast128D = true
+            )
+            val vNorm = vec.take(8).map { kotlin.math.abs(it) }.average().toFloat()
+            embeddingGemma2.memorizeKnowledgeChunk(
+                id = "koko_nav_maneuver",
+                category = "koko_nav",
+                title = "Kapamilya Serena Koko-Nav ($destinationName)",
+                content = "$dirMsg [EmbeddingGemma2-128D norm=${String.format(java.util.Locale.US, "%.2f", vNorm)}]"
+            )
+            gemma4Engine.isModelDownloaded()
+        } catch (_: Exception) {}
         speakCallback(dirMsg)
     }
 

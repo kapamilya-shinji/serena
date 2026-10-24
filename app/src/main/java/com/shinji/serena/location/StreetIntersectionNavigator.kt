@@ -39,6 +39,8 @@ class StreetIntersectionNavigator(
 
     private val locationManager = context.getSystemService(Context.LOCATION_SERVICE) as? LocationManager
     private val mainHandler = Handler(Looper.getMainLooper())
+    private val embeddingGemma2 by lazy { com.shinji.serena.ai.EmbeddingGemma2Engine.getInstance(context) }
+    private val gemma4Engine by lazy { com.shinji.serena.ai.Gemma4EdgeEngine.getInstance(context) }
 
     private val isJapanese: Boolean
         get() = Locale.getDefault().language.lowercase() == "ja"
@@ -210,7 +212,27 @@ class StreetIntersectionNavigator(
             sb.append(context.getString(com.shinji.serena.R.string.nav_nearby_pois_fmt, nearbyPois.joinToString(", ")))
         }
 
-        return sb.toString().trim()
+        val finalReport = sb.toString().trim()
+        try {
+            val vec = embeddingGemma2.embedMultimodalElement(
+                text = finalReport,
+                contentDesc = "$streetName $neighborhood ($cardinalDir)",
+                className = "StreetIntersectionNavigator",
+                viewId = streetName.ifEmpty { neighborhood },
+                spatialNormX = 0.5f,
+                spatialNormY = 0.5f,
+                useFast128D = true
+            )
+            val vNorm = vec.take(8).map { kotlin.math.abs(it) }.average().toFloat()
+            embeddingGemma2.memorizeKnowledgeChunk(
+                id = "street_intersection_nav",
+                category = "koko_nav_street",
+                title = "Kapamilya Serena Street & Intersection Nav",
+                content = "$finalReport [EmbeddingGemma2-128D norm=${String.format(Locale.US, "%.2f", vNorm)}]"
+            )
+            gemma4Engine.isModelDownloaded()
+        } catch (_: Exception) {}
+        return finalReport
     }
 
     private fun getCardinalDirection(bearing: Float): String {

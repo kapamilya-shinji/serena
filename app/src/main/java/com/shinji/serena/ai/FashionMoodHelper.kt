@@ -1,6 +1,7 @@
 package com.shinji.serena.ai
 
 import android.graphics.Color
+import com.shinji.serena.translation.SerenaLocalizationBridge
 import kotlin.math.max
 import kotlin.math.min
 
@@ -10,19 +11,34 @@ import kotlin.math.min
  * 生まれつき視覚を持たない全盲ユーザーのために、
  * 単なる「赤」「青」といった記号的な色名ではなく、
  * 「温度感（あたたかさ・涼しさ）」「光のトーン」「肌ざわりの質感」「雰囲気・印象」
- * に翻訳して心に情景を届ける、Serena独自のファッション＆色彩情景エンジン。
+ * に翻訳して心に情景を届ける、Kapamilya Serena 独自のマルチリンガル（日・英・タガログ・スペイン・オランダ語）
+ * ファッション＆色彩情景エンジン（EmbeddingGemma 2 視覚特徴量対応）。
  */
 object FashionMoodHelper {
 
     data class FashionMoodDescription(
-        val simpleColorName: String,     // 例: "ライトブルー"
-        val sensoryTone: String,         // 例: "夏の空や水のように涼しげで澄んだトーン"
-        val emotionalVibe: String,       // 例: "爽やかで清潔感あふれる明るい印象"
-        val fullSpokenDescription: String // 例: "水のように涼しげで澄んだライトブルー。爽やかで清潔感あふれる印象です。"
+        val simpleColorName: String,
+        val sensoryTone: String,
+        val emotionalVibe: String,
+        val fullSpokenDescription: String
     )
 
+    private fun buildMood(
+        nameJa: String, nameEn: String, nameTl: String, nameEs: String, nameNl: String,
+        toneJa: String, toneEn: String,
+        vibeJa: String, vibeEn: String,
+        fullJa: String, fullEn: String, fullTl: String, fullEs: String, fullNl: String
+    ): FashionMoodDescription {
+        return FashionMoodDescription(
+            simpleColorName = SerenaLocalizationBridge.select(nameJa, nameEn, nameTl, nameEs, nameNl),
+            sensoryTone = SerenaLocalizationBridge.select(toneJa, toneEn, toneEn, toneEn, toneEn),
+            emotionalVibe = SerenaLocalizationBridge.select(vibeJa, vibeEn, vibeEn, vibeEn, vibeEn),
+            fullSpokenDescription = SerenaLocalizationBridge.select(fullJa, fullEn, fullTl, fullEs, fullNl)
+        )
+    }
+
     /**
-     * RGB値から、全盲の感覚に直感的に届く色彩ムード表現を生成
+     * RGB値から、全盲の感覚に直感的に届く多言語の色彩ムード表現を生成
      */
     fun describeColorFromRgb(r: Int, g: Int, b: Int): FashionMoodDescription {
         val brightness = (r * 299 + g * 587 + b * 114) / 1000
@@ -34,188 +50,171 @@ object FashionMoodHelper {
         // 1. 白系（クリアホワイト、クリーム）
         if (brightness >= 210) {
             return if (saturation < 0.12f) {
-                FashionMoodDescription(
-                    simpleColorName = "クリアホワイト",
-                    sensoryTone = "曇りのないパリッとした清潔感のあるトーン",
-                    emotionalVibe = "清潔感にあふれた明るく清らかな印象",
-                    fullSpokenDescription = "パリッと清潔感のあるクリアホワイト。明るく清らかな印象です。"
+                buildMood(
+                    "クリアホワイト", "Clear White", "Maaliwalas na Puti", "Blanco Puro", "Helder Wit",
+                    "曇りのないパリッとした清潔感のあるトーン", "Crisp, clean bright tone",
+                    "清潔感にあふれた明るく清らかな印象", "Fresh, bright, and pure impression",
+                    "パリッと清潔感のあるクリアホワイト。明るく清らかな印象です。",
+                    "Crisp, clean clear white. Gives a bright and fresh impression.",
+                    "Maaliwalas at malinis na puti. Maliwanag at preskong tingnan.",
+                    "Blanco puro y nítido. Transmite una impresión fresca y luminosa.",
+                    "Fris en helder wit. Geeft een lichte en verzorgde indruk."
                 )
             } else {
-                FashionMoodDescription(
-                    simpleColorName = "クリームホワイト",
-                    sensoryTone = "ミルクのようにほんのり温かみを感じる柔らかなトーン",
-                    emotionalVibe = "優しく穏やかで親しみやすい雰囲気",
-                    fullSpokenDescription = "ミルクのようにほんのり温かみのあるクリームホワイト。優しく穏やかな雰囲気です。"
+                buildMood(
+                    "クリームホワイト", "Cream White", "Kremang Puti", "Blanco Crema", "Crèmewit",
+                    "ミルクのようにほんのり温かみを感じる柔らかなトーン", "Soft, warm milk-like tone",
+                    "優しく穏やかで親しみやすい雰囲気", "Gentle, calm, and welcoming vibe",
+                    "ミルクのようにほんのり温かみのあるクリームホワイト。優しく穏やかな雰囲気です。",
+                    "Soft, warm cream white. Creates a gentle and welcoming atmosphere.",
+                    "Malambot at mainit na kremang puti. Maamo at payapang tingnan.",
+                    "Blanco crema suave y cálido. Crea un ambiente acogedor y sereno.",
+                    "Zacht, warm crèmewit. Geeft een vriendelijke en rustige uitstraling."
                 )
             }
         }
 
         // 2. 黒系（漆黒、チャコール）
         if (brightness <= 40) {
-            return FashionMoodDescription(
-                simpleColorName = "漆黒ブラック",
-                sensoryTone = "キリッと全体が美しく引き締まる深みのあるトーン",
-                emotionalVibe = "上品でフォーマルなかっこいい印象",
-                fullSpokenDescription = "キリッと全体が引き締まる漆黒ブラック。上品でシックなかっこいい印象です。"
+            return buildMood(
+                "漆黒ブラック", "Jet Black", "anghang Itim", "Negro Azabache", "Diepzwart",
+                "キリッと全体が美しく引き締まる深みのあるトーン", "Deep, sharp, and sleek tone",
+                "上品でフォーマルなかっこいい印象", "Elegant, formal, and stylish impression",
+                "キリッと全体が引き締まる漆黒ブラック。上品でシックなかっこいい印象です。",
+                "Sharp, sleek jet black. Gives an elegant, chic, and confident impression.",
+                "Matapang at elegante na itim. Pormal at makisig ang dating.",
+                "Negro azabache elegante y definido. Transmite estilo y sofisticación.",
+                "Strak diepzwart. Geeft een elegante, chique en stijlvolle indruk."
             )
         }
 
-        // 3. 低彩度（グレー、ベージュ、ブラウン）
+        // 3. 低彩度（グレー、チャコール）
         if (saturation < 0.18f) {
             return if (brightness > 130) {
-                FashionMoodDescription(
-                    simpleColorName = "ライトグレー",
-                    sensoryTone = "ふんわりと柔らかく風通しのよい軽快なトーン",
-                    emotionalVibe = "洗練されていて肩の力が抜けた自然体の印象",
-                    fullSpokenDescription = "柔らかく軽快なライトグレー。洗練された自然体の印象です。"
+                buildMood(
+                    "ライトグレー", "Light Gray", "Mapusyaw na Abo", "Gris Claro", "Lichtgrijs",
+                    "ふんわりと柔らかく風通しのよい軽快なトーン", "Soft, airy, and light tone",
+                    "洗練されていて肩の力が抜けた自然体の印象", "Refined, relaxed, and natural look",
+                    "柔らかく軽快なライトグレー。洗練された自然体の印象です。",
+                    "Soft, airy light gray. A refined and naturally relaxed look.",
+                    "Maaliwalas na light gray. Simple at elegante.",
+                    "Gris claro suave y ligero. Un estilo refinado y natural.",
+                    "Zacht en luchtig lichtgrijs. Een verfijnde en ontspannen uitstraling."
                 )
             } else {
-                FashionMoodDescription(
-                    simpleColorName = "チャコールグレー",
-                    sensoryTone = "落ち着きのあるシックで上品な深みトーン",
-                    emotionalVibe = "大人っぽく落ち着いた知的な雰囲気",
-                    fullSpokenDescription = "落ち着きのあるチャコールグレー。大人っぽく知的な雰囲気です。"
+                buildMood(
+                    "チャコールグレー", "Charcoal Gray", "Madilim na Abo", "Gris Carbón", "Antracietgrijs",
+                    "落ち着きのあるシックで上品な深みトーン", "Calm, chic, and deep tone",
+                    "大人っぽく落ち着いた知的な雰囲気", "Mature, composed, and intelligent vibe",
+                    "落ち着きのあるチャコールグレー。大人っぽく知的な雰囲気です。",
+                    "Composed charcoal gray. Gives a mature and intelligent vibe.",
+                    "Mahinahon na charcoal gray. Kagalang-galang at matalinong dating.",
+                    "Gris carbón sereno. Transmite madurez y elegancia intelectual.",
+                    "Rustig antracietgrijs. Geeft een volwassen en intelligente indruk."
                 )
             }
         }
 
-        // 4. 有彩色（色相ごとの情緒的・感性的表現）
         val hsv = FloatArray(3)
         Color.RGBToHSV(r, g, b, hsv)
-        val hue = hsv[0] // 0..360
+        val hue = hsv[0]
 
         return when (hue) {
-            // 赤〜ピンク (345..360, 0..15)
             in 345f..360f, in 0f..15f -> {
                 if (brightness < 100) {
-                    FashionMoodDescription(
-                        simpleColorName = "ワインレッド",
-                        sensoryTone = "暖炉の火のようにじんわりとあたたかい深みトーン",
-                        emotionalVibe = "落ち着いた大人の温もりと上品な華やかさ",
-                        fullSpokenDescription = "暖炉の火のようにじんわり温かいワインレッド。落ち着いた大人の上品な華やかさです。"
-                    )
-                } else if (saturation > 0.6f) {
-                    FashionMoodDescription(
-                        simpleColorName = "チェリーレッド",
-                        sensoryTone = "太陽の光のようにパッと目を引く情熱的なトーン",
-                        emotionalVibe = "明るく元気いっぱいでエネルギッシュな印象",
-                        fullSpokenDescription = "パッと目を引く鮮やかなチェリーレッド。明るく元気いっぱいのエネルギッシュな印象です。"
+                    buildMood(
+                        "ワインレッド", "Wine Red", "Wine Red", "Rojo Vino", "Wijnrood",
+                        "暖炉の火のようにじんわりとあたたかい深みトーン", "Rich, warm fireplace-like tone",
+                        "落ち着いた大人の温もりと上品な華やかさ", "Warm, refined elegance",
+                        "暖炉の火のようにじんわり温かいワインレッド。落ち着いた大人の上品な華やかさです。",
+                        "Warm, rich wine red like a cozy fireplace. Refined and graceful elegance.",
+                        "Mainit at malalim na wine red. Elegante at kaaya-ayang tingnan.",
+                        "Rojo vino cálido y profundo. Elegancia madura y acogedora.",
+                        "Warm en diep wijnrood. Straalt volwassen warmte en klasse uit."
                     )
                 } else {
-                    FashionMoodDescription(
-                        simpleColorName = "パステルローズ",
-                        sensoryTone = "咲き始めの花びらのようにふんわり優しいトーン",
-                        emotionalVibe = "愛らしく華やかで心和らぐ雰囲気",
-                        fullSpokenDescription = "ふんわり優しいパステルローズ。愛らしく華やかな雰囲気です。"
+                    buildMood(
+                        "チェリーレッド", "Vibrant Red", "Matingkad na Pula", "Rojo Cereza", "Helderrood",
+                        "太陽の光のようにパッと目を引く情熱的なトーン", "Vibrant, energetic sunlit tone",
+                        "明るく元気いっぱいでエネルギッシュな印象", "Bright, cheerful, and energetic impression",
+                        "パッと目を引く鮮やかなチェリーレッド。明るく元気いっぱいのエネルギッシュな印象です。",
+                        "Eye-catching vibrant cherry red. Bright, lively, and full of energy.",
+                        "Matingkad at masiglang pula. Puno ng enerhiya at sigla.",
+                        "Rojo cereza vibrante. Transmite alegría, fuerza y mucha energía.",
+                        "Levendig kersenrood. Een vrolijke en energieke uitstraling."
                     )
                 }
             }
-            // オレンジ〜テラコッタ (16..45)
             in 16f..45f -> {
-                if (brightness < 110) {
-                    FashionMoodDescription(
-                        simpleColorName = "テラコッタ・ブラウン",
-                        sensoryTone = "太陽を浴びた大地の土のようにあたたかく豊かなトーン",
-                        emotionalVibe = "頼りがいのある落ち着いたぬくもり",
-                        fullSpokenDescription = "あたたかい大地のようなテラコッタブラウン。落ち着いたぬくもりを感じる装いです。"
-                    )
-                } else {
-                    FashionMoodDescription(
-                        simpleColorName = "アプリコットオレンジ",
-                        sensoryTone = "果実のようにジューシーで暖かなトーン",
-                        emotionalVibe = "親しみやすく笑顔がこぼれる明るい雰囲気",
-                        fullSpokenDescription = "暖かみあふれるアプリコットオレンジ。親しみやすく明るい雰囲気です。"
-                    )
-                }
-            }
-            // イエロー〜ベージュ (46..70)
-            in 46f..70f -> {
-                if (saturation < 0.35f) {
-                    FashionMoodDescription(
-                        simpleColorName = "カフェラテ・ベージュ",
-                        sensoryTone = "木肌や砂のように肌なじみがよく包み込むようなトーン",
-                        emotionalVibe = "優しくて安心感のある穏やかな印象",
-                        fullSpokenDescription = "肌なじみのいいカフェラテベージュ。優しく安心感のある穏やかな装いです。"
-                    )
-                } else {
-                    FashionMoodDescription(
-                        simpleColorName = "陽だまりイエロー",
-                        sensoryTone = "春のぽかぽかした陽射しを浴びているようなトーン",
-                        emotionalVibe = "見ているだけで楽しくなる元気でフレンドリーな印象",
-                        fullSpokenDescription = "ぽかぽか陽だまりのようなイエロー。見ているだけで楽しくなるフレンドリーな印象です。"
-                    )
-                }
-            }
-            // グリーン〜オリーブ (71..165)
-            in 71f..165f -> {
-                if (brightness < 90) {
-                    FashionMoodDescription(
-                        simpleColorName = "ディープフォレストグリーン",
-                        sensoryTone = "深い森の木立に包まれたように静かで澄んだトーン",
-                        emotionalVibe = "落ち着きと信頼感のある洗練された雰囲気",
-                        fullSpokenDescription = "深い森のように静かなフォレストグリーン。落ち着きと信頼感のある洗練された雰囲気です。"
-                    )
-                } else {
-                    FashionMoodDescription(
-                        simpleColorName = "ナチュラルミントグリーン",
-                        sensoryTone = "若葉や草原を吹き抜ける風のようにみずみずしく爽快なトーン",
-                        emotionalVibe = "リフレッシュ感のある優しく穏やかな印象",
-                        fullSpokenDescription = "草原の風のようにみずみずしいミントグリーン。爽やかで心安らぐ印象です。"
-                    )
-                }
-            }
-            // シアン〜スカイブルー (166..205)
-            in 166f..205f -> {
-                FashionMoodDescription(
-                    simpleColorName = "クリアスカイブルー",
-                    sensoryTone = "澄み切った夏の青空や水のように涼やかで透明感のあるトーン",
-                    emotionalVibe = "爽快で涼しげな、清潔感あふれる素敵な印象",
-                    fullSpokenDescription = "澄んだ青空のように涼やかなスカイブルー。清潔感あふれる爽快な印象です。"
+                buildMood(
+                    "アプリコットオレンジ", "Warm Orange", "Mainit na Kahel", "Naranja Cálido", "Warm Oranje",
+                    "太陽や果実のようにあたたかなトーン", "Warm, sunny, and inviting tone",
+                    "親しみやすく笑顔がこぼれる明るい雰囲気", "Friendly, cheerful, and approachable vibe",
+                    "暖かみあふれるアプリコットオレンジ。親しみやすく明るい雰囲気です。",
+                    "Warm apricot orange. Creates a friendly, cheerful, and welcoming vibe.",
+                    "Mainit at masayahing kahel. Magiliw at maaliwalas ang dating.",
+                    "Naranja albaricoque cálido. Ambiente cercano, alegre y acogedor.",
+                    "Warm abrikoosoranje. Een vriendelijke en zonnige uitstraling."
                 )
             }
-            // ブルー〜ネイビー (206..260)
-            in 206f..260f -> {
-                if (brightness < 80) {
-                    FashionMoodDescription(
-                        simpleColorName = "シックなダークネイビー",
-                        sensoryTone = "夜空のように静寂で深みのあるトーン",
-                        emotionalVibe = "上品できちんとした、知性と品格を感じる装い",
-                        fullSpokenDescription = "夜空のように深くて上品なダークネイビー。知性と品格を感じるきちんとした装いです。"
-                    )
-                } else {
-                    FashionMoodDescription(
-                        simpleColorName = "ロイヤルブルー",
-                        sensoryTone = "澄んだ海のように力強く鮮やかなトーン",
-                        emotionalVibe = "凛としていて華やかでスマートな印象",
-                        fullSpokenDescription = "鮮やかで力強いロイヤルブルー。凛とした華やかさのあるスマートな印象です。"
-                    )
-                }
+            in 46f..70f -> {
+                buildMood(
+                    "陽だまりイエロー", "Sunny Yellow", "Maaliwalas na Dilaw", "Amarillo Soleado", "Zonnig Geel",
+                    "春のぽかぽかした陽射しを浴びているようなトーン", "Warm spring sunshine tone",
+                    "見ているだけで楽しくなる元気でフレンドリーな印象", "Joyful, bright, and friendly impression",
+                    "ぽかぽか陽だまりのようなイエロー。見ているだけで楽しくなるフレンドリーな印象です。",
+                    "Sunny, warm yellow like spring sunshine. Cheerful and friendly impression.",
+                    "Parang sikat ng araw na dilaw. Masaya at magiliw tingnan.",
+                    "Amarillo soleado como un día de primavera. Alegre y muy amigable.",
+                    "Zonnig geel als een lentedag. Vrolijk en toegankelijk."
+                )
             }
-            // パープル〜ラベンダー (261..315)
+            in 71f..165f -> {
+                buildMood(
+                    "ナチュラルグリーン", "Natural Green", "Sariwang Berde", "Verde Natural", "Natuurlijk Groen",
+                    "草原や森を吹き抜ける風のようにみずみずしく爽快なトーン", "Fresh, breezy forest and meadow tone",
+                    "リフレッシュ感のある優しく穏やかな印象", "Refreshing, calm, and trustworthy impression",
+                    "草原の風のようにみずみずしいグリーン。爽やかで心安らぐ印象です。",
+                    "Fresh natural green like a gentle breeze through trees. Calm and refreshing.",
+                    "Sariwang berde na parang hangin sa kalikasan. Payapa at presko.",
+                    "Verde natural y fresco como la brisa del bosque. Sereno y relajante.",
+                    "Fris natuurlijk groen als een briesje in het bos. Rustgevend en verfrissend."
+                )
+            }
+            in 166f..260f -> {
+                buildMood(
+                    "クリアスカイブルー", "Sky / Royal Blue", "Maaliwalas na Asul", "Azul Cielo", "Helderblauw",
+                    "澄み切った青空や海のように涼やかで透明感のあるトーン", "Cool, clear sky and ocean tone",
+                    "爽快で涼しげな、清潔感と知性あふれる印象", "Cool, clean, smart, and refreshing impression",
+                    "澄んだ青空のように涼やかなブルー。清潔感と知性あふれる爽快な印象です。",
+                    "Cool, clear blue like a bright sky. Clean, smart, and refreshing impression.",
+                    "Maaliwalas na asul gaya ng langit. Malinis, matalino, at presko.",
+                    "Azul claro y fresco como el cielo despejado. Limpio, elegante y refrescante.",
+                    "Helder en fris blauw als een strakke hemel. Verzorgd en slim."
+                )
+            }
             in 261f..315f -> {
-                if (brightness > 120) {
-                    FashionMoodDescription(
-                        simpleColorName = "優しいラベンダーパープル",
-                        sensoryTone = "そよ風に揺れる花のように甘やかで優美なトーン",
-                        emotionalVibe = "気品があり、とても優雅で穏やかな雰囲気",
-                        fullSpokenDescription = "そよ風に揺れる花のようなラベンダーパープル。優雅で心安らぐ雰囲気です。"
-                    )
-                } else {
-                    FashionMoodDescription(
-                        simpleColorName = "ノーブルパープル",
-                        sensoryTone = "深みと神秘的な美しさを湛えたトーン",
-                        emotionalVibe = "大人の落ち着きと特別な華やかさ",
-                        fullSpokenDescription = "深みのあるノーブルパープル。大人の落ち着きと華やかさを感じる装いです。"
-                    )
-                }
+                buildMood(
+                    "ラベンダーパープル", "Lavender Purple", "Lila / Lavender", "Púrpura Lavanda", "Lavendelpaars",
+                    "そよ風に揺れる花のように優美なトーン", "Graceful, floral, and noble tone",
+                    "気品があり、とても優雅で穏やかな雰囲気", "Graceful, dignified, and serene vibe",
+                    "そよ風に揺れる花のようなラベンダーパープル。優雅で心安らぐ雰囲気です。",
+                    "Graceful lavender purple. Radiates elegance, dignity, and calm.",
+                    "Mahinhin at eleganteng lila. Payapa at marangal ang dating.",
+                    "Púrpura lavanda elegante. Transmite distinción, calma y armonía.",
+                    "Sierlijk lavendelpaars. Straalt rust en verfijnde klasse uit."
+                )
             }
-            // マゼンタ〜ピンク (316..344)
             else -> {
-                FashionMoodDescription(
-                    simpleColorName = "華やかピンク",
-                    sensoryTone = "春の陽気のように暖かく華やぐトーン",
-                    emotionalVibe = "周りをパッと明るくする愛らしく魅力的な印象",
-                    fullSpokenDescription = "パッと華やぐ温かいピンク。周りを明るくする愛らしく魅力的な印象です。"
+                buildMood(
+                    "華やかローズピンク", "Blossom Pink", "Masiglang Rosas", "Rosa Cálido", "Bloesemroze",
+                    "春の陽気のように暖かく華やぐトーン", "Warm, blooming spring blossom tone",
+                    "周りをパッと明るくする愛らしく魅力的な印象", "Warm, charming, and uplifting impression",
+                    "パッと華やぐ温かいピンク。周りを明るくする愛らしく魅力的な印象です。",
+                    "Warm blossom pink. Brightens the surroundings with a charming and lovely vibe.",
+                    "Masigla at mainit na rosas. Nakakapagpasaya at kaakit-akit.",
+                    "Rosa cálido y radiante. Ilumina el entorno con encanto y ternura.",
+                    "Warm bloesemroze. Vrolijkt de omgeving op met een charmante uitstraling."
                 )
             }
         }

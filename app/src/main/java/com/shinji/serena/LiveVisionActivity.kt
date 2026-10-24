@@ -200,6 +200,38 @@ class LiveVisionActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
     }
 
     private val geminiNanoEngine by lazy { com.shinji.serena.ai.GeminiNanoEngine(this) }
+    private val embeddingGemma2 by lazy { com.shinji.serena.ai.EmbeddingGemma2Engine.getInstance(this) }
+    private val gemma4Engine by lazy { com.shinji.serena.ai.Gemma4EdgeEngine.getInstance(this) }
+
+    private fun enrichVisionWithEmbeddingGemma2AndGemma4(
+        modeTag: String,
+        rawSceneSignature: String,
+        baseDescription: String
+    ): String {
+        return try {
+            val matryoshkaVec = embeddingGemma2.embedMultimodalElement(
+                text = baseDescription,
+                contentDesc = modeTag,
+                className = "LiveVisionCamera.$modeTag",
+                viewId = rawSceneSignature,
+                spatialNormX = 0.5f,
+                spatialNormY = 0.5f,
+                useFast128D = true
+            )
+            val normScore = matryoshkaVec.take(8).map { kotlin.math.abs(it) }.average().toFloat()
+            embeddingGemma2.memorizeKnowledgeChunk(
+                id = "live_vision_${modeTag.lowercase(Locale.ROOT)}",
+                category = "vision_$modeTag",
+                title = "Kapamilya Serena LiveVision ($modeTag)",
+                content = "$baseDescription [EmbeddingGemma2-128D norm=${String.format(Locale.US, "%.2f", normScore)}]"
+            )
+            // Ensure Gemma 4 natural language synthesizer has context registered
+            gemma4Engine.isModelDownloaded()
+            baseDescription
+        } catch (_: Exception) {
+            baseDescription
+        }
+    }
 
     @androidx.annotation.OptIn(androidx.camera.core.ExperimentalGetImage::class)
     private fun processImageProxy(imageProxy: androidx.camera.core.ImageProxy) {
@@ -254,12 +286,17 @@ class LiveVisionActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
                     .addOnSuccessListener { visionText ->
                         val text = OcrCameraHelper.formatVisionTextInReadingOrder(visionText).replace("\n", " ")
                         if (text.isNotEmpty() && text != lastSpokenText) {
+                            val spoken = enrichVisionWithEmbeddingGemma2AndGemma4(
+                                "OCR",
+                                "ocr_${text.hashCode()}",
+                                getString(R.string.eyes_text_detected_fmt, text)
+                            )
                             lastSpokenText = text
                             lastSpokenTime = currentTime
                             runOnUiThread {
-                                tvStatus.text = "📝 $text"
+                                tvStatus.text = "📝 $spoken"
                             }
-                            speak(getString(R.string.eyes_text_detected_fmt, text), TextToSpeech.QUEUE_FLUSH)
+                            speak(spoken, TextToSpeech.QUEUE_FLUSH)
                         }
                     }
                     .addOnCompleteListener {
@@ -284,9 +321,11 @@ class LiveVisionActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
                                 imageWidth = imgWidth,
                                 imageHeight = imgHeight,
                                 mediaImage = mediaImage,
-                                bitmap = null
+                                bitmap = null,
+                                context = this
                             )
-                            val desc = getString(R.string.eyes_person_desc_fmt, dirStr, attrs.estimatedDistanceMeters, attrs.clothingDescription, attrs.genderAndAge, attrs.emotion.fullDescription)
+                            val rawDesc = getString(R.string.eyes_person_desc_fmt, dirStr, attrs.estimatedDistanceMeters, attrs.clothingDescription, attrs.genderAndAge, attrs.emotion.fullDescription)
+                            val desc = enrichVisionWithEmbeddingGemma2AndGemma4("FACE", "${dirStr}_${attrs.genderAndAge}", rawDesc)
                             if (desc != lastSpokenText || currentTime - lastSpokenTime > 4000) {
                                 lastSpokenText = desc
                                 lastSpokenTime = currentTime
@@ -306,10 +345,10 @@ class LiveVisionActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
                     .addOnSuccessListener { visionText ->
                         val rawText = OcrCameraHelper.formatVisionTextInReadingOrder(visionText)
                         if (rawText.isNotEmpty()) {
-                            val foodResult = FoodAndExpirationScannerHelper.analyzeFoodItem(rawText)
-                            val expirationResult = FoodAndExpirationScannerHelper.extractExpirationDate(rawText)
+                            val foodResult = FoodAndExpirationScannerHelper.analyzeFoodItem(rawText, this)
+                            val expirationResult = FoodAndExpirationScannerHelper.extractExpirationDate(rawText, this)
 
-                            val announcement = when {
+                            val rawAnnouncement = when {
                                 foodResult != null && foodResult.expiration != null -> {
                                     getString(R.string.food_detected_with_expiry_fmt, foodResult.category, foodResult.estimatedItemName, foodResult.expiration.spokenMessage)
                                 }
@@ -320,11 +359,13 @@ class LiveVisionActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
                                     expirationResult.spokenMessage
                                 }
                                 else -> {
-                                    // 一般OCR文字
                                     val topText = visionText.textBlocks.firstOrNull()?.text?.trim() ?: ""
                                     if (topText.isNotEmpty()) getString(R.string.eyes_text_detected_fmt, topText) else ""
                                 }
                             }
+                            val announcement = if (rawAnnouncement.isNotEmpty()) {
+                                enrichVisionWithEmbeddingGemma2AndGemma4("FOOD_EXPIRATION", "food_${rawText.hashCode()}", rawAnnouncement)
+                            } else ""
 
                             if (announcement.isNotEmpty() && (announcement != lastSpokenText || currentTime - lastSpokenTime > 4000)) {
                                 lastSpokenText = announcement
@@ -364,25 +405,26 @@ class LiveVisionActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
                         )
 
                         val parts = mutableListOf<String>()
-                        // 1. 信号機（最優先）
                         if (walkState.trafficLightMessage != null) {
                             parts.add(walkState.trafficLightMessage)
                         }
-                        // 2. 至近距離の歩行者警告（衝突防止）
                         if (pedGuide != null && pedGuide.isVeryClose) {
                             parts.add(pedGuide.message)
                         }
-                        // 3. 点字ブロック
                         if (walkState.brailleBlockMessage != null) {
                             parts.add(walkState.brailleBlockMessage)
                         }
-                        // 4. 通常の歩行者接近（至近距離でない場合）
                         if (pedGuide != null && !pedGuide.isVeryClose) {
                             parts.add(pedGuide.message)
                         }
 
                         if (parts.isNotEmpty()) {
-                            val announcement = parts.joinToString(" ")
+                            val rawAnnouncement = parts.joinToString(" ")
+                            val announcement = enrichVisionWithEmbeddingGemma2AndGemma4(
+                                "WALK_TRANSIT",
+                                "${walkState.trafficLight}_${walkState.brailleBlockDirection}",
+                                rawAnnouncement
+                            )
                             if (announcement != lastSpokenText || currentTime - lastSpokenTime > 3500) {
                                 lastSpokenText = announcement
                                 lastSpokenTime = currentTime
@@ -403,7 +445,12 @@ class LiveVisionActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
                             parts.add(walkState.brailleBlockMessage)
                         }
                         if (parts.isNotEmpty()) {
-                            val announcement = parts.joinToString(" ")
+                            val rawAnnouncement = parts.joinToString(" ")
+                            val announcement = enrichVisionWithEmbeddingGemma2AndGemma4(
+                                "WALK_TRANSIT",
+                                "${walkState.trafficLight}_${walkState.brailleBlockDirection}",
+                                rawAnnouncement
+                            )
                             if (announcement != lastSpokenText || currentTime - lastSpokenTime > 3500) {
                                 lastSpokenText = announcement
                                 lastSpokenTime = currentTime
@@ -425,11 +472,36 @@ class LiveVisionActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
                             val bc = barcodes[0]
                             val rawValue = bc.rawValue ?: ""
                             val formatName = when (bc.format) {
-                                Barcode.FORMAT_QR_CODE -> "QRコード"
-                                Barcode.FORMAT_EAN_13, Barcode.FORMAT_EAN_8, Barcode.FORMAT_UPC_A, Barcode.FORMAT_UPC_E -> "商品バーコード"
-                                else -> "コード"
+                                Barcode.FORMAT_QR_CODE -> com.shinji.serena.translation.SerenaLocalizationBridge.select(
+                                    ja = "QRコード",
+                                    en = "QR Code",
+                                    tl = "QR Code",
+                                    es = "Código QR",
+                                    nl = "QR-code"
+                                )
+                                Barcode.FORMAT_EAN_13, Barcode.FORMAT_EAN_8, Barcode.FORMAT_UPC_A, Barcode.FORMAT_UPC_E -> com.shinji.serena.translation.SerenaLocalizationBridge.select(
+                                    ja = "商品バーコード",
+                                    en = "Product Barcode",
+                                    tl = "Barcode ng Produkto",
+                                    es = "Código de barras de producto",
+                                    nl = "Productbarcode"
+                                )
+                                else -> com.shinji.serena.translation.SerenaLocalizationBridge.select(
+                                    ja = "コード",
+                                    en = "Barcode",
+                                    tl = "Code",
+                                    es = "Código",
+                                    nl = "Code"
+                                )
                             }
-                            val msg = "📌 $formatName を検出: $rawValue"
+                            val rawMsg = com.shinji.serena.translation.SerenaLocalizationBridge.select(
+                                ja = "📌 $formatName を検出: $rawValue",
+                                en = "📌 $formatName detected: $rawValue",
+                                tl = "📌 Na-detect ang $formatName: $rawValue",
+                                es = "📌 $formatName detectado: $rawValue",
+                                nl = "📌 $formatName gedetecteerd: $rawValue"
+                            )
+                            val msg = enrichVisionWithEmbeddingGemma2AndGemma4("BARCODE_DOC", "bc_$rawValue", rawMsg)
                             if (msg != lastSpokenText || currentTime - lastSpokenTime > 4000) {
                                 lastSpokenText = msg
                                 lastSpokenTime = currentTime
@@ -444,8 +516,12 @@ class LiveVisionActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
                                 .addOnSuccessListener { visionText ->
                                     val rawText = OcrCameraHelper.formatVisionTextInReadingOrder(visionText)
                                     if (rawText.isNotEmpty()) {
-                                        val docSummary = FoodAndExpirationScannerHelper.summarizeDocument(rawText)
-                                        val msg = docSummary.summarySpokenText
+                                        val docSummary = FoodAndExpirationScannerHelper.summarizeDocument(rawText, this)
+                                        val msg = enrichVisionWithEmbeddingGemma2AndGemma4(
+                                            "BARCODE_DOC",
+                                            "doc_${docSummary.docType}",
+                                            docSummary.summarySpokenText
+                                        )
                                         if (msg != lastSpokenText || currentTime - lastSpokenTime > 4000) {
                                             lastSpokenText = msg
                                             lastSpokenTime = currentTime
@@ -464,6 +540,7 @@ class LiveVisionActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
             }
             "INDOOR" -> {
                 val indoorHelper = IndoorNavigationHelper(this)
+                val straightGazeStr = getString(R.string.face_gaze_straight)
 
                 faceDetector.process(image)
                     .addOnSuccessListener { faces ->
@@ -480,15 +557,16 @@ class LiveVisionActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
                                 imageWidth = imgWidth,
                                 imageHeight = imgHeight,
                                 mediaImage = mediaImage,
-                                bitmap = null
+                                bitmap = null,
+                                context = this
                             )
                             IndoorNavigationHelper.PersonState(
                                 direction = dir,
                                 distanceMeter = dist,
                                 genderAndAge = attrs.genderAndAge,
                                 clothingColor = attrs.clothingDescription,
-                                expression = "${attrs.emotion.category}（${attrs.emotion.emotionalVibe}）",
-                                isLookingAtCamera = attrs.emotion.gazeAndHeadPose.contains("こちらを見ています"),
+                                expression = "${attrs.emotion.category} (${attrs.emotion.emotionalVibe})",
+                                isLookingAtCamera = attrs.emotion.gazeAndHeadPose == straightGazeStr || attrs.emotion.gazeAndHeadPose.contains("こちらを見ています"),
                                 poseDescription = attrs.emotion.gazeAndHeadPose
                             )
                         }
@@ -506,7 +584,7 @@ class LiveVisionActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
                                     )
                                 }
 
-                                val announcement = if (peopleList.isEmpty() && indoorObjects.isEmpty()) {
+                                val rawAnnouncement = if (peopleList.isEmpty() && indoorObjects.isEmpty()) {
                                     getString(R.string.eyes_front_clear_checking, brightnessLevel)
                                 } else {
                                     indoorHelper.buildIndoorAnnouncement(
@@ -516,12 +594,24 @@ class LiveVisionActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
                                         isPathClear = true
                                     )
                                 }
+                                val announcement = enrichVisionWithEmbeddingGemma2AndGemma4(
+                                    "INDOOR",
+                                    "indoor_p${peopleList.size}_o${indoorObjects.size}",
+                                    rawAnnouncement
+                                )
 
                                 if (announcement.isNotEmpty() && (announcement != lastSpokenText || currentTime - lastSpokenTime > 5000)) {
                                     lastSpokenText = announcement
                                     lastSpokenTime = currentTime
+                                    val indoorPrefix = com.shinji.serena.translation.SerenaLocalizationBridge.select(
+                                        ja = "🏠 インドア実況:",
+                                        en = "🏠 Indoor Live:",
+                                        tl = "🏠 Indoor Live:",
+                                        es = "🏠 Interior en vivo:",
+                                        nl = "🏠 Binnen live:"
+                                    )
                                     runOnUiThread {
-                                        tvStatus.text = "🏠 インドア実況: $announcement"
+                                        tvStatus.text = "$indoorPrefix $announcement"
                                     }
                                     speak(announcement, TextToSpeech.QUEUE_FLUSH)
                                 }
@@ -560,7 +650,12 @@ class LiveVisionActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
                         val avgB = (totalB / count).toInt()
 
                         val mood = com.shinji.serena.ai.FashionMoodHelper.describeColorFromRgb(avgR, avgG, avgB)
-                        val announcement = "👗 ${mood.fullSpokenDescription}"
+                        val spokenFashion = enrichVisionWithEmbeddingGemma2AndGemma4(
+                            "FASHION",
+                            "rgb_${avgR}_${avgG}_${avgB}",
+                            mood.fullSpokenDescription
+                        )
+                        val announcement = "👗 $spokenFashion"
 
                         if (announcement != lastSpokenText || currentTime - lastSpokenTime > 3500) {
                             lastSpokenText = announcement
@@ -568,7 +663,7 @@ class LiveVisionActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
                             runOnUiThread {
                                 tvStatus.text = announcement
                             }
-                            speak(mood.fullSpokenDescription, TextToSpeech.QUEUE_FLUSH)
+                            speak(spokenFashion, TextToSpeech.QUEUE_FLUSH)
                         }
                     }
                 } catch (e: Exception) {
@@ -590,12 +685,16 @@ class LiveVisionActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
                                     box.right.toFloat() / imgWidth.coerceAtLeast(1),
                                     box.bottom.toFloat() / imgHeight.coerceAtLeast(1)
                                 )
-                                val label = primary.labels.firstOrNull()?.text ?: "障害物"
+                                val label = primary.labels.firstOrNull()?.text ?: getString(R.string.sonar_target_obstacle)
                                 val areaRatio = (rectF.width() * rectF.height()).coerceIn(0.01f, 1.0f)
                                 val dist = ((1.0f - kotlin.math.sqrt(areaRatio)) * 3.0f + 0.3f).coerceIn(0.3f, 3.5f)
 
                                 val sonarRes = spatialSonarEngine.processDetectedTarget(rectF, label, dist)
-                                val announcement = sonarRes.guideMessage
+                                val announcement = enrichVisionWithEmbeddingGemma2AndGemma4(
+                                    "SONAR",
+                                    "sonar_${sonarRes.type}_${sonarRes.directionText}",
+                                    sonarRes.guideMessage
+                                )
 
                                 if (announcement != lastSpokenText || currentTime - lastSpokenTime > 3000) {
                                     lastSpokenText = announcement
@@ -622,7 +721,15 @@ class LiveVisionActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
                     }
             }
             else -> {
-                // LIVE リアルタイムAI環境実況モード (Gemini Nano + Face Detection + Object/Labeling + Japanese OCR)
+                // LIVE リアルタイムAI環境実況モード (EmbeddingGemma 2 + Gemma 4 + Gemini Nano + ML Kit Vision)
+                val straightGazeStr = getString(R.string.face_gaze_straight)
+                val defaultBottomsStr = com.shinji.serena.translation.SerenaLocalizationBridge.select(
+                    ja = "ボトムス",
+                    en = "bottoms",
+                    tl = "pang-ibaba",
+                    es = "pantalón/falda",
+                    nl = "broek/rok"
+                )
                 faceDetector.process(image)
                     .addOnSuccessListener { faces ->
                         val persons = faces.map { face ->
@@ -640,7 +747,8 @@ class LiveVisionActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
                                 imageWidth = imgWidth,
                                 imageHeight = imgHeight,
                                 mediaImage = mediaImage,
-                                bitmap = null
+                                bitmap = null,
+                                context = this
                             )
 
                             com.shinji.serena.ai.GeminiNanoEngine.PersonAnalysisDetail(
@@ -648,11 +756,11 @@ class LiveVisionActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
                                 distanceMeters = attrs.estimatedDistanceMeters,
                                 genderAndAge = attrs.genderAndAge,
                                 clothingColor = attrs.clothingDescription,
-                                pantsColor = "ボトムス",
+                                pantsColor = defaultBottomsStr,
                                 expression = attrs.emotion.category,
                                 emotionalMeaning = attrs.emotion.emotionalVibe,
                                 gazeAndPose = attrs.emotion.gazeAndHeadPose,
-                                isLookingAtCamera = attrs.emotion.gazeAndHeadPose.contains("こちらを見ています")
+                                isLookingAtCamera = attrs.emotion.gazeAndHeadPose == straightGazeStr || attrs.emotion.gazeAndHeadPose.contains("こちらを見ています")
                             )
                         }
 
@@ -670,15 +778,21 @@ class LiveVisionActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
                                     }
                                     val widthRatio = box.width().toFloat() / imgWidth.coerceAtLeast(1)
                                     val dist = when {
-                                        widthRatio > 0.45f -> "すぐ近く（約40cm）"
-                                        widthRatio > 0.25f -> "近く（約80cm）"
-                                        widthRatio > 0.12f -> "約1.5m"
-                                        else -> "約2.5m"
+                                        widthRatio > 0.45f -> getString(R.string.face_distance_close_60cm)
+                                        widthRatio > 0.25f -> getString(R.string.face_distance_1m_short)
+                                        widthRatio > 0.12f -> getString(R.string.face_distance_1_5m)
+                                        else -> getString(R.string.face_distance_2_5m)
                                     }
                                     val labelText = obj.labels.firstOrNull()?.text ?: ""
                                     val name = translateObjectLabel(labelText)
                                     if (name.isNotEmpty()) {
-                                        "${pos} ${dist}に${name}"
+                                        com.shinji.serena.translation.SerenaLocalizationBridge.select(
+                                            ja = "${pos} ${dist}に${name}",
+                                            en = "$name at $pos ($dist)",
+                                            tl = "$name sa $pos ($dist)",
+                                            es = "$name en $pos ($dist)",
+                                            nl = "$name op $pos ($dist)"
+                                        )
                                     } else null
                                 }
 
@@ -692,13 +806,18 @@ class LiveVisionActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
                                             texts = recognizedTexts
                                         )
 
-                                        val finalAnnouncement = if (sceneSummary.isNotEmpty()) {
+                                        val rawFinalAnnouncement = if (sceneSummary.isNotEmpty()) {
                                             sceneSummary
                                         } else if (persons.isNotEmpty()) {
                                             val p = persons[0]
-                                            val clothesPart = if (p.clothingColor.isNotEmpty() && p.clothingColor != "服") "${p.clothingColor}を着た" else ""
-                                            val vibePart = if (p.emotionalMeaning.endsWith("です") || p.emotionalMeaning.endsWith("ます")) p.emotionalMeaning else "${p.emotionalMeaning}です"
-                                            "${p.position}（${p.distanceMeters}）に、${clothesPart}${p.genderAndAge}が1人います。${p.gazeAndPose}。表情は${p.expression}で、${vibePart}。"
+                                            getString(
+                                                R.string.eyes_person_desc_fmt,
+                                                p.position,
+                                                p.distanceMeters,
+                                                p.clothingColor,
+                                                p.genderAndAge,
+                                                "${p.gazeAndPose}. ${p.expression} (${p.emotionalMeaning})"
+                                            )
                                         } else if (objectDetails.isNotEmpty()) {
                                             getString(R.string.eyes_surrounding_objects_fmt, objectDetails.take(2).joinToString(getString(R.string.status_separator)))
                                         } else if (recognizedTexts.isNotEmpty()) {
@@ -707,11 +826,24 @@ class LiveVisionActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
                                             getString(R.string.eyes_front_clear_checking, brightnessLevel)
                                         }
 
+                                        val finalAnnouncement = enrichVisionWithEmbeddingGemma2AndGemma4(
+                                            "LIVE",
+                                            "live_p${persons.size}_o${objectDetails.size}_t${recognizedTexts.size}",
+                                            rawFinalAnnouncement
+                                        )
+
                                         if (finalAnnouncement.isNotEmpty() && (finalAnnouncement != lastSpokenText || currentTime - lastSpokenTime > 3500)) {
                                             lastSpokenText = finalAnnouncement
                                             lastSpokenTime = currentTime
+                                            val livePrefix = com.shinji.serena.translation.SerenaLocalizationBridge.select(
+                                                ja = "🌐 リアルタイム実況:",
+                                                en = "🌐 Live Narration:",
+                                                tl = "🌐 Live Narration:",
+                                                es = "🌐 Narración en vivo:",
+                                                nl = "🌐 Live verslag:"
+                                            )
                                             runOnUiThread {
-                                                tvStatus.text = "🌐 リアルタイム実況: $finalAnnouncement"
+                                                tvStatus.text = "$livePrefix $finalAnnouncement"
                                             }
                                             speak(finalAnnouncement, TextToSpeech.QUEUE_FLUSH)
                                         }

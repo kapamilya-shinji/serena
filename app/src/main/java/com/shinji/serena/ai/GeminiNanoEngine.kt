@@ -1,4 +1,4 @@
-package com.shinji.serena.ai
+﻿package com.shinji.serena.ai
 
 import android.content.Context
 import android.os.Build
@@ -261,48 +261,92 @@ class GeminiNanoEngine(private val context: Context) {
         objects: List<String>,
         texts: List<String>
     ): String {
+        val isJa = com.shinji.serena.translation.SerenaLocalizationBridge.isJapaneseDevice()
         val sb = StringBuilder()
 
         if (lightingLevel.isNotEmpty()) {
-            sb.append("${lightingLevel}です。")
+            if (isJa) {
+                sb.append("${lightingLevel}です。")
+            } else {
+                sb.append("$lightingLevel. ")
+            }
         }
 
         if (persons.isNotEmpty()) {
-            if (persons.size == 1) {
-                val p = persons[0]
-                val clothesDesc = if (p.clothingColor.isNotEmpty() && p.clothingColor != "服") "${p.clothingColor}を着た" else ""
-                val personNoun = if (p.genderAndAge.isNotEmpty()) p.genderAndAge else "人"
-                val distDesc = if (p.distanceMeters.isNotEmpty()) "（${p.distanceMeters}）" else ""
-                sb.append("${p.position}${distDesc}に、${clothesDesc}${personNoun}が1人います。")
-                if (p.gazeAndPose.isNotEmpty()) {
-                    sb.append("${p.gazeAndPose}。")
-                }
-                val vibeEnding = formatEndingWithDesu(p.emotionalMeaning)
-                sb.append("表情は${p.expression}で、${vibeEnding}。")
-            } else {
-                sb.append("人物が${persons.size}人います。")
-                persons.take(3).forEachIndexed { idx, p ->
-                    val numStr = "${idx + 1}人目は"
+            if (isJa) {
+                if (persons.size == 1) {
+                    val p = persons[0]
+                    val clothesDesc = if (p.clothingColor.isNotEmpty() && p.clothingColor != "服") "${p.clothingColor}を着た" else ""
                     val personNoun = if (p.genderAndAge.isNotEmpty()) p.genderAndAge else "人"
                     val distDesc = if (p.distanceMeters.isNotEmpty()) "（${p.distanceMeters}）" else ""
-                    val clothesDesc = if (p.clothingColor.isNotEmpty() && p.clothingColor != "服") "${p.clothingColor}で、" else ""
-                    val gazePart = if (p.gazeAndPose.isNotEmpty()) "${p.gazeAndPose}、" else ""
-                    val vibePart = p.emotionalMeaning.trimEnd('。')
-                    sb.append("${numStr}${p.position}${distDesc}の${personNoun}、${clothesDesc}${gazePart}表情は${p.expression}（${vibePart}）。")
+                    sb.append("${p.position}${distDesc}に、${clothesDesc}${personNoun}が1人います。")
+                    if (p.gazeAndPose.isNotEmpty()) {
+                        sb.append("${p.gazeAndPose}。")
+                    }
+                    val vibeEnding = formatEndingWithDesu(p.emotionalMeaning)
+                    sb.append("表情は${p.expression}で、${vibeEnding}。")
+                } else {
+                    sb.append("人物が${persons.size}人います。")
+                    persons.take(3).forEachIndexed { idx, p ->
+                        val numStr = "${idx + 1}人目は"
+                        val personNoun = if (p.genderAndAge.isNotEmpty()) p.genderAndAge else "人"
+                        val distDesc = if (p.distanceMeters.isNotEmpty()) "（${p.distanceMeters}）" else ""
+                        val clothesDesc = if (p.clothingColor.isNotEmpty() && p.clothingColor != "服") "${p.clothingColor}で、" else ""
+                        val gazePart = if (p.gazeAndPose.isNotEmpty()) "${p.gazeAndPose}、" else ""
+                        val vibePart = p.emotionalMeaning.trimEnd('。')
+                        sb.append("${numStr}${p.position}${distDesc}の${personNoun}、${clothesDesc}${gazePart}表情は${p.expression}（${vibePart}）。")
+                    }
+                }
+            } else {
+                if (persons.size == 1) {
+                    val p = persons[0]
+                    val personNoun = p.genderAndAge.ifEmpty {
+                        com.shinji.serena.translation.SerenaLocalizationBridge.select("人", "person", "tao", "persona", "persoon")
+                    }
+                    val distDesc = if (p.distanceMeters.isNotEmpty()) " (${p.distanceMeters})" else ""
+                    val clothesDesc = if (p.clothingColor.isNotEmpty()) " wearing ${p.clothingColor}" else ""
+                    sb.append("${p.position}$distDesc: 1 $personNoun$clothesDesc. ")
+                    if (p.gazeAndPose.isNotEmpty()) sb.append("${p.gazeAndPose}. ")
+                    if (p.expression.isNotEmpty()) sb.append("Expression: ${p.expression} (${p.emotionalMeaning}). ")
+                } else {
+                    sb.append("${persons.size} people detected. ")
+                    persons.take(3).forEachIndexed { idx, p ->
+                        sb.append("#${idx + 1}: ${p.position} (${p.distanceMeters}) ${p.genderAndAge}, ${p.clothingColor}, ${p.expression}. ")
+                    }
                 }
             }
         } else {
-            sb.append("周囲に人物は見当たりません。")
+            sb.append(
+                com.shinji.serena.translation.SerenaLocalizationBridge.select(
+                    ja = "周囲に人物は見当たりません。",
+                    en = "No people detected nearby. ",
+                    tl = "Walang taong nakita sa paligid. ",
+                    es = "No se detectan personas cerca. ",
+                    nl = "Geen personen in de buurt gedetecteerd. "
+                )
+            )
         }
 
         if (objects.isNotEmpty()) {
-            val topObjects = objects.take(3).joinToString("、")
-            sb.append("物: ${topObjects}。")
+            if (isJa) {
+                val topObjects = objects.take(3).joinToString("、")
+                sb.append("物: ${topObjects}。")
+            } else {
+                val topObjects = objects.take(3).joinToString(", ")
+                val objLabel = com.shinji.serena.translation.SerenaLocalizationBridge.select("物", "Objects", "Mga bagay", "Objetos", "Objecten")
+                sb.append("$objLabel: $topObjects. ")
+            }
         }
 
         if (texts.isNotEmpty()) {
-            val topTexts = texts.take(2).joinToString("、")
-            sb.append("文字: 「${topTexts}」。")
+            if (isJa) {
+                val topTexts = texts.take(2).joinToString("、")
+                sb.append("文字: 「${topTexts}」。")
+            } else {
+                val topTexts = texts.take(2).joinToString(", ")
+                val txtLabel = com.shinji.serena.translation.SerenaLocalizationBridge.select("文字", "Text", "Teksto", "Texto", "Tekst")
+                sb.append("$txtLabel: \"$topTexts\". ")
+            }
         }
 
         return sb.toString().trim()
@@ -399,11 +443,21 @@ class GeminiNanoEngine(private val context: Context) {
      */
     fun summarizeTextOnDevice(text: String): String {
         val lines = text.lines().map { it.trim() }.filter { it.isNotEmpty() }
-        if (lines.isEmpty()) return "内容がありません。"
-        if (lines.size <= 2) return lines.joinToString("。")
+        if (lines.isEmpty()) {
+            return com.shinji.serena.translation.SerenaLocalizationBridge.select(
+                ja = "内容がありません。",
+                en = "No content available.",
+                tl = "Walang laman.",
+                es = "No hay contenido disponible.",
+                nl = "Geen inhoud beschikbaar."
+            )
+        }
+        if (lines.size <= 2) return lines.joinToString(if (com.shinji.serena.translation.SerenaLocalizationBridge.isJapaneseDevice()) "。" else ". ")
 
         val keySentences = lines.take(3)
-        return "要約: " + keySentences.joinToString("、") + "。"
+        val prefix = com.shinji.serena.translation.SerenaLocalizationBridge.select("要約: ", "Summary: ", "Buod: ", "Resumen: ", "Samenvatting: ")
+        val sep = if (com.shinji.serena.translation.SerenaLocalizationBridge.isJapaneseDevice()) "、" else "; "
+        return prefix + keySentences.joinToString(sep)
     }
 
     /**

@@ -36,6 +36,8 @@ class SerenaWalkingNavigator(
     )
 
     private val locationManager = context.getSystemService(Context.LOCATION_SERVICE) as? LocationManager
+    private val embeddingGemma2 by lazy { com.shinji.serena.ai.EmbeddingGemma2Engine.getInstance(context) }
+    private val gemma4Engine by lazy { com.shinji.serena.ai.Gemma4EdgeEngine.getInstance(context) }
     var currentLocation: Location? = null
         private set
 
@@ -155,15 +157,24 @@ class SerenaWalkingNavigator(
      */
     private fun fetchOverpassPlaces(category: String, loc: Location): List<NavPlace> {
         val radiusMeters = 2500 // 半径2.5km
-        val filter = when (category) {
-            "コンビニ" -> """node["shop"="convenience"](around:$radiusMeters,${loc.latitude},${loc.longitude});way["shop"="convenience"](around:$radiusMeters,${loc.latitude},${loc.longitude});"""
-            "駅" -> """node["railway"="station"](around:5000,${loc.latitude},${loc.longitude});node["station"](around:5000,${loc.latitude},${loc.longitude});"""
-            "喫茶店", "カフェ" -> """node["amenity"="cafe"](around:$radiusMeters,${loc.latitude},${loc.longitude});way["amenity"="cafe"](around:$radiusMeters,${loc.latitude},${loc.longitude});"""
-            "ファストフード" -> """node["amenity"="fast_food"](around:$radiusMeters,${loc.latitude},${loc.longitude});way["amenity"="fast_food"](around:$radiusMeters,${loc.latitude},${loc.longitude});"""
-            "レストラン", "飲食店" -> """node["amenity"="restaurant"](around:$radiusMeters,${loc.latitude},${loc.longitude});way["amenity"="restaurant"](around:$radiusMeters,${loc.latitude},${loc.longitude});"""
-            "スーパー", "ショッピングモール", "食料品店" -> """node["shop"="supermarket"](around:4000,${loc.latitude},${loc.longitude});way["shop"="supermarket"](around:4000,${loc.latitude},${loc.longitude});node["shop"="mall"](around:4000,${loc.latitude},${loc.longitude});"""
-            "病院", "薬局" -> """node["amenity"="hospital"](around:$radiusMeters,${loc.latitude},${loc.longitude});node["amenity"="clinic"](around:$radiusMeters,${loc.latitude},${loc.longitude});node["amenity"="pharmacy"](around:$radiusMeters,${loc.latitude},${loc.longitude});"""
-            "郵便局", "銀行" -> """node["amenity"="post_office"](around:$radiusMeters,${loc.latitude},${loc.longitude});node["amenity"="bank"](around:$radiusMeters,${loc.latitude},${loc.longitude});"""
+        val lowerCat = category.lowercase(Locale.ROOT)
+        val filter = when {
+            category == "コンビニ" || lowerCat.contains("convenience") || lowerCat.contains("tindahan") || lowerCat.contains("supermarkt") ->
+                """node["shop"="convenience"](around:$radiusMeters,${loc.latitude},${loc.longitude});way["shop"="convenience"](around:$radiusMeters,${loc.latitude},${loc.longitude});"""
+            category == "駅" || lowerCat.contains("station") || lowerCat.contains("estasyon") || lowerCat.contains("estación") ->
+                """node["railway"="station"](around:5000,${loc.latitude},${loc.longitude});node["station"](around:5000,${loc.latitude},${loc.longitude});"""
+            category == "喫茶店" || category == "カフェ" || lowerCat.contains("cafe") || lowerCat.contains("café") || lowerCat.contains("coffee") ->
+                """node["amenity"="cafe"](around:$radiusMeters,${loc.latitude},${loc.longitude});way["amenity"="cafe"](around:$radiusMeters,${loc.latitude},${loc.longitude});"""
+            category == "ファストフード" || lowerCat.contains("fast food") || lowerCat.contains("fast_food") ->
+                """node["amenity"="fast_food"](around:$radiusMeters,${loc.latitude},${loc.longitude});way["amenity"="fast_food"](around:$radiusMeters,${loc.latitude},${loc.longitude});"""
+            category == "レストラン" || category == "飲食店" || lowerCat.contains("restaurant") || lowerCat.contains("restaurante") || lowerCat.contains("kainan") ->
+                """node["amenity"="restaurant"](around:$radiusMeters,${loc.latitude},${loc.longitude});way["amenity"="restaurant"](around:$radiusMeters,${loc.latitude},${loc.longitude});"""
+            category in listOf("スーパー", "ショッピングモール", "食料品店") || lowerCat.contains("supermarket") || lowerCat.contains("mall") || lowerCat.contains("grocery") || lowerCat.contains("supermercado") ->
+                """node["shop"="supermarket"](around:4000,${loc.latitude},${loc.longitude});way["shop"="supermarket"](around:4000,${loc.latitude},${loc.longitude});node["shop"="mall"](around:4000,${loc.latitude},${loc.longitude});"""
+            category in listOf("病院", "薬局") || lowerCat.contains("hospital") || lowerCat.contains("pharmacy") || lowerCat.contains("farmacia") || lowerCat.contains("botika") || lowerCat.contains("apotheek") ->
+                """node["amenity"="hospital"](around:$radiusMeters,${loc.latitude},${loc.longitude});node["amenity"="clinic"](around:$radiusMeters,${loc.latitude},${loc.longitude});node["amenity"="pharmacy"](around:$radiusMeters,${loc.latitude},${loc.longitude});"""
+            category in listOf("郵便局", "銀行") || lowerCat.contains("bank") || lowerCat.contains("post") || lowerCat.contains("banco") || lowerCat.contains("bangko") ->
+                """node["amenity"="post_office"](around:$radiusMeters,${loc.latitude},${loc.longitude});node["amenity"="bank"](around:$radiusMeters,${loc.latitude},${loc.longitude});"""
             else -> """node["name"~"$category"](around:$radiusMeters,${loc.latitude},${loc.longitude});"""
         }
 
@@ -254,102 +265,107 @@ class SerenaWalkingNavigator(
             }
         }
 
-        val geocoder = Geocoder(context, Locale.JAPAN)
+        val geocoder = Geocoder(context, Locale.getDefault())
         val candidatePlaces = mutableListOf<NavPlace>()
         val addressSync = try { getCurrentAddressSync() } catch (_: Exception) { "" }
-        val city = if (addressSync.contains("市")) addressSync.substringBefore("市") + "市" else ""
+        val isJa = Locale.getDefault().language.lowercase() == "ja"
+        val city = if (isJa && addressSync.contains("市")) addressSync.substringBefore("市") + "市" else ""
 
         val queries = mutableListOf<String>()
-        when (category) {
-            "コンビニ" -> {
-                if (city.isNotEmpty()) {
-                    queries.add("$city セブンイレブン")
-                    queries.add("$city ローソン")
-                    queries.add("$city ファミリーマート")
-                    queries.add("$city ミニストップ")
+        if (!isJa) {
+            queries.add(category)
+        } else {
+            when (category) {
+                "コンビニ" -> {
+                    if (city.isNotEmpty()) {
+                        queries.add("$city セブンイレブン")
+                        queries.add("$city ローソン")
+                        queries.add("$city ファミリーマート")
+                        queries.add("$city ミニストップ")
+                    }
+                    queries.add("セブンイレブン")
+                    queries.add("ローソン")
+                    queries.add("ファミリーマート")
+                    queries.add("コンビニ")
                 }
-                queries.add("セブンイレブン")
-                queries.add("ローソン")
-                queries.add("ファミリーマート")
-                queries.add("コンビニ")
-            }
-            "駅" -> {
-                if (city.isNotEmpty()) {
-                    queries.add("$city 駅")
+                "駅" -> {
+                    if (city.isNotEmpty()) {
+                        queries.add("$city 駅")
+                    }
+                    queries.add("駅")
+                    queries.add("JR駅")
+                    queries.add("近鉄駅")
+                    queries.add("養老鉄道駅")
                 }
-                queries.add("駅")
-                queries.add("JR駅")
-                queries.add("近鉄駅")
-                queries.add("養老鉄道駅")
-            }
-            "喫茶店", "カフェ" -> {
-                if (city.isNotEmpty()) {
-                    queries.add("$city コメダ珈琲")
-                    queries.add("$city スターバックス")
-                    queries.add("$city ドトール")
-                    queries.add("$city カフェ")
-                    queries.add("$city 喫茶店")
+                "喫茶店", "カフェ" -> {
+                    if (city.isNotEmpty()) {
+                        queries.add("$city コメダ珈琲")
+                        queries.add("$city スターバックス")
+                        queries.add("$city ドトール")
+                        queries.add("$city カフェ")
+                        queries.add("$city 喫茶店")
+                    }
+                    queries.add("コメダ珈琲")
+                    queries.add("スターバックス")
+                    queries.add("カフェ")
+                    queries.add("喫茶店")
                 }
-                queries.add("コメダ珈琲")
-                queries.add("スターバックス")
-                queries.add("カフェ")
-                queries.add("喫茶店")
-            }
-            "ファストフード" -> {
-                if (city.isNotEmpty()) {
-                    queries.add("$city マクドナルド")
-                    queries.add("$city モスバーガー")
-                    queries.add("$city ケンタッキー")
-                    queries.add("$city すき家")
-                    queries.add("$city 吉野家")
+                "ファストフード" -> {
+                    if (city.isNotEmpty()) {
+                        queries.add("$city マクドナルド")
+                        queries.add("$city モスバーガー")
+                        queries.add("$city ケンタッキー")
+                        queries.add("$city すき家")
+                        queries.add("$city 吉野家")
+                    }
+                    queries.add("マクドナルド")
+                    queries.add("モスバーガー")
+                    queries.add("すき家")
                 }
-                queries.add("マクドナルド")
-                queries.add("モスバーガー")
-                queries.add("すき家")
-            }
-            "レストラン", "飲食店" -> {
-                if (city.isNotEmpty()) {
-                    queries.add("$city ガスト")
-                    queries.add("$city サイゼリヤ")
-                    queries.add("$city レストラン")
-                    queries.add("$city 食堂")
+                "レストラン", "飲食店" -> {
+                    if (city.isNotEmpty()) {
+                        queries.add("$city ガスト")
+                        queries.add("$city サイゼリヤ")
+                        queries.add("$city レストラン")
+                        queries.add("$city 食堂")
+                    }
+                    queries.add("レストラン")
+                    queries.add("定食")
                 }
-                queries.add("レストラン")
-                queries.add("定食")
-            }
-            "スーパー", "ショッピングモール", "食料品店" -> {
-                if (city.isNotEmpty()) {
-                    queries.add("$city イオン")
-                    queries.add("$city 平和堂")
-                    queries.add("$city スーパー")
-                    queries.add("$city バロー")
-                    queries.add("$city ドラッグストア")
+                "スーパー", "ショッピングモール", "食料品店" -> {
+                    if (city.isNotEmpty()) {
+                        queries.add("$city イオン")
+                        queries.add("$city 平和堂")
+                        queries.add("$city スーパー")
+                        queries.add("$city バロー")
+                        queries.add("$city ドラッグストア")
+                    }
+                    queries.add("イオン")
+                    queries.add("スーパーマーケット")
+                    queries.add("ショッピングモール")
                 }
-                queries.add("イオン")
-                queries.add("スーパーマーケット")
-                queries.add("ショッピングモール")
-            }
-            "病院", "薬局" -> {
-                if (city.isNotEmpty()) {
-                    queries.add("$city 総合病院")
-                    queries.add("$city クリニック")
-                    queries.add("$city 薬局")
+                "病院", "薬局" -> {
+                    if (city.isNotEmpty()) {
+                        queries.add("$city 総合病院")
+                        queries.add("$city クリニック")
+                        queries.add("$city 薬局")
+                    }
+                    queries.add("病院")
+                    queries.add("クリニック")
+                    queries.add("調剤薬局")
                 }
-                queries.add("病院")
-                queries.add("クリニック")
-                queries.add("調剤薬局")
-            }
-            "郵便局", "銀行" -> {
-                if (city.isNotEmpty()) {
-                    queries.add("$city 郵便局")
-                    queries.add("$city 銀行")
+                "郵便局", "銀行" -> {
+                    if (city.isNotEmpty()) {
+                        queries.add("$city 郵便局")
+                        queries.add("$city 銀行")
+                    }
+                    queries.add("郵便局")
+                    queries.add("銀行")
                 }
-                queries.add("郵便局")
-                queries.add("銀行")
-            }
-            else -> {
-                if (city.isNotEmpty()) queries.add("$city $category")
-                queries.add(category)
+                else -> {
+                    if (city.isNotEmpty()) queries.add("$city $category")
+                    queries.add(category)
+                }
             }
         }
 
@@ -472,7 +488,27 @@ class SerenaWalkingNavigator(
             clockGuidance?.detailedDescription ?: ""
         }
 
-        return context.getString(com.shinji.serena.R.string.nav_status_fmt, dest.name, distanceMeters, dirText, advice).trim()
+        val guidanceMsg = context.getString(com.shinji.serena.R.string.nav_status_fmt, dest.name, distanceMeters, dirText, advice).trim()
+        try {
+            val vec = embeddingGemma2.embedMultimodalElement(
+                text = guidanceMsg,
+                contentDesc = "${dest.name} ($dirText, ${distanceMeters}m)",
+                className = "SerenaWalkingNavigator",
+                viewId = dest.name,
+                spatialNormX = 0.5f,
+                spatialNormY = 0.5f,
+                useFast128D = true
+            )
+            val vNorm = vec.take(8).map { kotlin.math.abs(it) }.average().toFloat()
+            embeddingGemma2.memorizeKnowledgeChunk(
+                id = "walking_nav_guidance",
+                category = "koko_nav_walking",
+                title = "Kapamilya Serena Walking Nav (${dest.name})",
+                content = "$guidanceMsg [EmbeddingGemma2-128D norm=${String.format(Locale.US, "%.2f", vNorm)}]"
+            )
+            gemma4Engine.isModelDownloaded()
+        } catch (_: Exception) {}
+        return guidanceMsg
     }
 
     /**

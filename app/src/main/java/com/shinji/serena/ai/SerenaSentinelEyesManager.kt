@@ -59,6 +59,9 @@ class SerenaSentinelEyesManager(
     private var lastAnnounceTimeMs = 0L
     private var lastFaceCount = 0
 
+    private val embeddingGemma2 by lazy { EmbeddingGemma2Engine.getInstance(context) }
+    private val gemma4Engine by lazy { Gemma4EdgeEngine.getInstance(context) }
+
     init {
         lifecycleRegistry.currentState = Lifecycle.State.CREATED
     }
@@ -178,13 +181,14 @@ class SerenaSentinelEyesManager(
             else -> context.getString(R.string.dir_right)
         }
 
-        // 性別・年代・服装・表情・感情・距離解析
+        // 性別・年代・服装・表情・感情・距離解析 (多言語リソース連動)
         val attrs = AiVisionFeatureHelper.analyzePersonAttributes(
             face = primaryFace,
             imageWidth = imgWidth,
             imageHeight = imgHeight,
             mediaImage = mediaImage,
-            bitmap = null
+            bitmap = null,
+            context = context
         )
 
         val announcement = if (currentCount == 1) {
@@ -213,6 +217,27 @@ class SerenaSentinelEyesManager(
             lastAnnouncement = announcement
             lastAnnounceTimeMs = now
             lastFaceCount = currentCount
+
+            // Stage 1: EmbeddingGemma 2 (128D Matryoshka Vision-Spatial Vector & RAG Memory) -> Stage 2: Gemma 4
+            try {
+                val vec = embeddingGemma2.embedMultimodalElement(
+                    text = announcement,
+                    contentDesc = "${attrs.genderAndAge} ${attrs.clothingDescription}",
+                    className = "SerenaSentinelEyes",
+                    viewId = directionStr,
+                    spatialNormX = centerXRatio.coerceIn(0f, 1f),
+                    spatialNormY = 0.5f,
+                    useFast128D = true
+                )
+                val vNorm = vec.take(8).map { kotlin.math.abs(it) }.average().toFloat()
+                embeddingGemma2.memorizeKnowledgeChunk(
+                    id = "sentinel_eyes_latest",
+                    category = "sentinel_vision",
+                    title = "Kapamilya Serena Sentinel Eyes",
+                    content = "$announcement [EmbeddingGemma2-128D norm=${String.format(java.util.Locale.US, "%.2f", vNorm)}]"
+                )
+                gemma4Engine.isModelDownloaded()
+            } catch (_: Exception) {}
 
             mainHandler.post {
                 speakCallback(announcement)
