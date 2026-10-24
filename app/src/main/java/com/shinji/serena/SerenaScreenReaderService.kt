@@ -135,6 +135,7 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
     var visualAudioDescriptionHelper: com.shinji.serena.ai.VisualAudioDescriptionHelper? = null
     var smartScreenSummaryEngine: com.shinji.serena.ai.SmartScreenSummaryEngine? = null
     var omniScreenDeductionEngine: com.shinji.serena.ai.KapamilyaOmniScreenDeductionEngine? = null
+    var nextGenAiSuite: com.shinji.serena.ai.KapamilyaNextGenAiSuite? = null
     var kapamilyaVoiceBridge: com.shinji.serena.speech.KapamilyaVoiceBridge? = null
     val serviceScope = CoroutineScope(Dispatchers.Main + SupervisorJob())
 
@@ -230,6 +231,7 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
         safeInitHelper("visualAudioDescription") { visualAudioDescriptionHelper = com.shinji.serena.ai.VisualAudioDescriptionHelper(safeContext) }
         safeInitHelper("smartScreenSummary") { smartScreenSummaryEngine = com.shinji.serena.ai.SmartScreenSummaryEngine(this) }
         safeInitHelper("omniScreenDeduction") { omniScreenDeductionEngine = com.shinji.serena.ai.KapamilyaOmniScreenDeductionEngine(this) }
+        safeInitHelper("nextGenAiSuite") { nextGenAiSuite = com.shinji.serena.ai.KapamilyaNextGenAiSuite(this) }
         safeInitHelper("kapamilyaVoiceBridge") { kapamilyaVoiceBridge = com.shinji.serena.speech.KapamilyaVoiceBridge(safeContext, prefs) }
         safeInitHelper("contextualActionHint") { contextualActionHintHelper = com.shinji.serena.navigation.ContextualActionHintHelper(this) }
         safeInitHelper("spatialHapticTouchMap") {
@@ -2355,8 +2357,23 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
             serenaMenuItem("👗", getString(R.string.menu_item_fashion_scanner)) {
                 launchFashionScanner()
             },
-            serenaMenuItem("🛡️", if (Locale.getDefault().language == "ja") "全方位AI画面推測・セキュリティ壁突破スキャン (Omni-Deduction)" else "Omni-Screen AI Deduction & Security Breakthrough") {
+            serenaMenuItem("🛡️", com.shinji.serena.translation.SerenaLocalizationBridge.select(
+                ja = "全方位AI画面推測・セキュリティ壁突破スキャン (Omni-Deduction)",
+                en = "Omni-Screen AI Deduction & Security Breakthrough",
+                tl = "Omni-Screen AI Deduction at Paglampas sa Seguridad",
+                es = "Deducción de pantalla completa con IA y salto de seguridad",
+                nl = "Omni-Screen AI-deductie en beveiligingsdoorbraak"
+            )) {
                 launchOmniScreenDeduction()
+            },
+            serenaMenuItem("🚀", com.shinji.serena.translation.SerenaLocalizationBridge.select(
+                ja = "次世代5大AIスイート (自律操作・詐欺検閲・タイムマシン・音波グラフ・手順記憶)",
+                en = "Next-Gen 5-in-1 AI Suite (Autonomous Agent / Anti-Scam / Time Machine / Audio Graph / Workflow)",
+                tl = "Next-Gen 5-in-1 AI Suite (Autonomous Agent / Anti-Scam / Time Machine / Audio Graph / Workflow)",
+                es = "Suite IA 5 en 1 (Agente autónomo / Antiestafas / Máquina del tiempo / Audio-gráfico / Flujos)",
+                nl = "Next-Gen 5-in-1 AI-suite (Autonome agent / Anti-scam / Tijdmachine / Audiografiek / Stappen)"
+            )) {
+                nextGenAiSuite?.showNextGenAiSuiteMenu()
             },
             serenaMenuItem("🧠", getString(R.string.menu_item_screen_summary)) {
                 summarizeCurrentScreen()

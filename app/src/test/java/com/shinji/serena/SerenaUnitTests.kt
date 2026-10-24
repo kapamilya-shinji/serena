@@ -476,4 +476,21 @@ class SerenaUnitTests {
             java.util.Locale.setDefault(orig)
         }
     }
+
+    @Test
+    fun testKapamilyaNextGenAiSuiteAndSafetyLock() {
+        val sig = com.shinji.serena.ai.KapamilyaNextGenAiSuite.SUITE_SIGNATURE
+        assertTrue(sig.contains("AutonomousGoalAgent"))
+        assertTrue(sig.contains("AntiDarkPatternShield"))
+        assertTrue(sig.contains("TemporalScreenDiffTimeMachine"))
+        assertTrue(sig.contains("AudioGraphSonification"))
+        assertTrue(sig.contains("CrossAppWorkflowMemory"))
+
+        // Safety Lock verification: payment/deletion must be flagged as high risk
+        assertTrue(com.shinji.serena.ai.KapamilyaNextGenAiSuite.isHighRiskFinancialOrDestructiveLabel("送金を実行"))
+        assertTrue(com.shinji.serena.ai.KapamilyaNextGenAiSuite.isHighRiskFinancialOrDestructiveLabel("Pay Now"))
+        assertTrue(com.shinji.serena.ai.KapamilyaNextGenAiSuite.isHighRiskFinancialOrDestructiveLabel("Delete Account"))
+        assertFalse(com.shinji.serena.ai.KapamilyaNextGenAiSuite.isHighRiskFinancialOrDestructiveLabel("設定を開く"))
+        assertFalse(com.shinji.serena.ai.KapamilyaNextGenAiSuite.isHighRiskFinancialOrDestructiveLabel("Open Settings"))
+    }
 }
