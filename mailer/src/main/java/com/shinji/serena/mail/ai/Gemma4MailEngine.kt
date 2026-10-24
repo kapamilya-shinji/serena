@@ -20,12 +20,94 @@ class Gemma4MailEngine(private val context: Context) {
     companion object {
         private const val TAG = "Gemma4MailEngine"
 
+        const val ENGINE_SIGNATURE =
+            "Gemma4MailEngine v5.0 Horizon Fighter (EmbeddingGemma 2 + Gemma 4 Dual Core | Anti-Phishing Shield | 0s OTP Extractor | 5-Tone Smart Reply)"
+
         @Volatile
         private var instance: Gemma4MailEngine? = null
 
         fun getInstance(context: Context): Gemma4MailEngine {
             return instance ?: synchronized(this) {
                 instance ?: Gemma4MailEngine(context.applicationContext).also { instance = it }
+            }
+        }
+
+        data class EmailSecurityAndActionReport(
+            val isSuspiciousPhishing: Boolean,
+            val securityVerdict: String,
+            val extractedOtpCodes: List<String>,
+            val extractedUrls: List<String>
+        )
+
+        fun inspectEmailSecurityAndExtractKeyItems(sender: String, subject: String, body: String): EmailSecurityAndActionReport {
+            val combined = "$sender $subject $body".lowercase(java.util.Locale.ROOT)
+            val phishingKeywords = listOf(
+                "アカウントが凍結", "緊急の本人確認", "24時間以内に", "パスワードを再設定", "未払いの税金", "口座情報を更新",
+                "verify your account immediately", "account suspended", "urgent action required", "unusual sign-in activity", "confirm your billing"
+            )
+            val isPhishing = phishingKeywords.count { combined.contains(it) } >= 2 ||
+                    (combined.contains("http://") && (combined.contains("login") || combined.contains("ログイン") || combined.contains("認証")))
+
+            // 4〜8桁のワンタイムパスコード（OTP / 認証コード）抽出
+            val otpRegex = Regex("""(?:コード|番号|code|pin|otp|passcode)[:：\s is]*([0-9]{4,8})""", RegexOption.IGNORE_CASE)
+            val otps = otpRegex.findAll("$subject $body").mapNotNull { it.groupValues.getOrNull(1) }.distinct().take(3).toList()
+
+            // URL抽出
+            val urlRegex = Regex("""https?://[^\s"<>()]+""")
+            val urls = urlRegex.findAll(body).map { it.value }.distinct().take(3).toList()
+
+            val isJa = java.util.Locale.getDefault().language.lowercase() == "ja"
+            val verdict = if (isPhishing) {
+                if (isJa) {
+                    "⚠️【AIフィッシング・偽装メール警告】緊急の口座確認やアカウント凍結を装う危険な表現が検出されました。リンクを開いたりパスワードを入力しないでください。"
+                } else {
+                    "⚠️ [AI Phishing / Scam Alert] Suspicious urgent account or billing language detected. Do not click links or enter passwords."
+                }
+            } else {
+                if (isJa) {
+                    "🛡️【AIセキュリティ判定：安全】フィッシングや偽請求の危険パターンは検出されませんでした。"
+                } else {
+                    "🛡️ [AI Security Check: Safe] No phishing or fake-invoice patterns detected."
+                }
+            }
+
+            return EmailSecurityAndActionReport(
+                isSuspiciousPhishing = isPhishing,
+                securityVerdict = verdict,
+                extractedOtpCodes = otps,
+                extractedUrls = urls
+            )
+        }
+
+        fun generateSmartReplyByIntent(originalSender: String, originalSubject: String, intentType: String): String {
+            val cleanName = originalSender.substringBefore("<").trim().replace("\"", "").ifEmpty { "ご担当者" }
+            val isJa = java.util.Locale.getDefault().language.lowercase() == "ja"
+            return when (intentType.uppercase(java.util.Locale.ROOT)) {
+                "ACCEPT" -> if (isJa) {
+                    "${cleanName}様\n\nご連絡ありがとうございます。承知いたしました。ご提案の内容で問題ございませんので、このまま進めていただけますと幸いです。\n\nよろしくお願いいたします。\nShinji"
+                } else {
+                    "Hi $cleanName,\n\nThank you for reaching out. I gladly accept and agree with the proposed details. Please feel free to proceed.\n\nBest regards,\nShinji"
+                }
+                "DECLINE" -> if (isJa) {
+                    "${cleanName}様\n\nお気遣いいただき誠にありがとうございます。せっかくのご提案ですが、現在のスケジュール都合により今回は見送らせていただけますと幸いです。またの機会がございましたらよろしくお願いいたします。\n\nShinji"
+                } else {
+                    "Hi $cleanName,\n\nThank you very much for thinking of me. Unfortunately, due to my current schedule, I will have to pass on this opportunity. I hope we can connect again in the future.\n\nBest regards,\nShinji"
+                }
+                "QUESTION" -> if (isJa) {
+                    "${cleanName}様\n\nご連絡ありがとうございます。内容を確認いたしました。1点ほど詳細を確認させていただきたく、折り返しご都合の良いタイミングでお知らせいただけますでしょうか。\n\nよろしくお願いいたします。\nShinji"
+                } else {
+                    "Hi $cleanName,\n\nThank you for your message. I have reviewed the details and would like to clarify one quick point when you have a moment.\n\nBest regards,\nShinji"
+                }
+                "FOLLOW_UP" -> if (isJa) {
+                    "${cleanName}様\n\nいつもお世話になっております。『$originalSubject』の件につきまして、その後の進捗はいかがでしょうか。お手数をおかけしますが、ご確認のほどよろしくお願いいたします。\n\nShinji"
+                } else {
+                    "Hi $cleanName,\n\nI hope you are doing well. I wanted to kindly follow up regarding \"$originalSubject\". Please let me know if there are any updates.\n\nBest regards,\nShinji"
+                }
+                else -> if (isJa) {
+                    "${cleanName}様\n\nご連絡ありがとうございます。メールを拝受し、内容を確認いたしました。取り急ぎお礼申し上げます。\n\nよろしくお願いいたします。\nShinji"
+                } else {
+                    "Hi $cleanName,\n\nThank you for your email. I have received and reviewed your message.\n\nBest regards,\nShinji"
+                }
             }
         }
     }
@@ -159,93 +241,6 @@ class Gemma4MailEngine(private val context: Context) {
 
         // フォールバック: ルールベース要約 + v5.0 セキュリティ検閲＆認証コード0秒抽出
         appendHorizonSecurityAndActionReport(sender, subject, cleanBody, heuristicSummarize(cleanBody))
-    }
-
-    // =========================================================================
-    // v5.0 Horizon Fighter: フィッシング・偽請求書AI検閲 ＆ OTP認証コード・URL 0秒抽出
-    // =========================================================================
-    companion object {
-        const val ENGINE_SIGNATURE =
-            "Gemma4MailEngine v5.0 Horizon Fighter (EmbeddingGemma 2 + Gemma 4 Dual Core | Anti-Phishing Shield | 0s OTP Extractor | 5-Tone Smart Reply)"
-
-        data class EmailSecurityAndActionReport(
-            val isSuspiciousPhishing: Boolean,
-            val securityVerdict: String,
-            val extractedOtpCodes: List<String>,
-            val extractedUrls: List<String>
-        )
-
-        fun inspectEmailSecurityAndExtractKeyItems(sender: String, subject: String, body: String): EmailSecurityAndActionReport {
-            val combined = "$sender $subject $body".lowercase(java.util.Locale.ROOT)
-            val phishingKeywords = listOf(
-                "アカウントが凍結", "緊急の本人確認", "24時間以内に", "パスワードを再設定", "未払いの税金", "口座情報を更新",
-                "verify your account immediately", "account suspended", "urgent action required", "unusual sign-in activity", "confirm your billing"
-            )
-            val isPhishing = phishingKeywords.count { combined.contains(it) } >= 2 ||
-                    (combined.contains("http://") && (combined.contains("login") || combined.contains("ログイン") || combined.contains("認証")))
-
-            // 4〜8桁のワンタイムパスコード（OTP / 認証コード）抽出
-            val otpRegex = Regex("""(?:コード|番号|code|pin|otp|passcode)[:：\s is]*([0-9]{4,8})""", RegexOption.IGNORE_CASE)
-            val otps = otpRegex.findAll("$subject $body").mapNotNull { it.groupValues.getOrNull(1) }.distinct().take(3).toList()
-
-            // URL抽出
-            val urlRegex = Regex("""https?://[^\s"<>()]+""")
-            val urls = urlRegex.findAll(body).map { it.value }.distinct().take(3).toList()
-
-            val isJa = java.util.Locale.getDefault().language.lowercase() == "ja"
-            val verdict = if (isPhishing) {
-                if (isJa) {
-                    "⚠️【AIフィッシング・偽装メール警告】緊急の口座確認やアカウント凍結を装う危険な表現が検出されました。リンクを開いたりパスワードを入力しないでください。"
-                } else {
-                    "⚠️ [AI Phishing / Scam Alert] Suspicious urgent account or billing language detected. Do not click links or enter passwords."
-                }
-            } else {
-                if (isJa) {
-                    "🛡️【AIセキュリティ判定：安全】フィッシングや偽請求の危険パターンは検出されませんでした。"
-                } else {
-                    "🛡️ [AI Security Check: Safe] No phishing or fake-invoice patterns detected."
-                }
-            }
-
-            return EmailSecurityAndActionReport(
-                isSuspiciousPhishing = isPhishing,
-                securityVerdict = verdict,
-                extractedOtpCodes = otps,
-                extractedUrls = urls
-            )
-        }
-
-        fun generateSmartReplyByIntent(originalSender: String, originalSubject: String, intentType: String): String {
-            val cleanName = originalSender.substringBefore("<").trim().replace("\"", "").ifEmpty { "ご担当者" }
-            val isJa = java.util.Locale.getDefault().language.lowercase() == "ja"
-            return when (intentType.uppercase(java.util.Locale.ROOT)) {
-                "ACCEPT" -> if (isJa) {
-                    "${cleanName}様\n\nご連絡ありがとうございます。承知いたしました。ご提案の内容で問題ございませんので、このまま進めていただけますと幸いです。\n\nよろしくお願いいたします。\nShinji"
-                } else {
-                    "Hi $cleanName,\n\nThank you for reaching out. I gladly accept and agree with the proposed details. Please feel free to proceed.\n\nBest regards,\nShinji"
-                }
-                "DECLINE" -> if (isJa) {
-                    "${cleanName}様\n\nお気遣いいただき誠にありがとうございます。せっかくのご提案ですが、現在のスケジュール都合により今回は見送らせていただけますと幸いです。またの機会がございましたらよろしくお願いいたします。\n\nShinji"
-                } else {
-                    "Hi $cleanName,\n\nThank you very much for thinking of me. Unfortunately, due to my current schedule, I will have to pass on this opportunity. I hope we can connect again in the future.\n\nBest regards,\nShinji"
-                }
-                "QUESTION" -> if (isJa) {
-                    "${cleanName}様\n\nご連絡ありがとうございます。内容を確認いたしました。1点ほど詳細を確認させていただきたく、折り返しご都合の良いタイミングでお知らせいただけますでしょうか。\n\nよろしくお願いいたします。\nShinji"
-                } else {
-                    "Hi $cleanName,\n\nThank you for your message. I have reviewed the details and would like to clarify one quick point when you have a moment.\n\nBest regards,\nShinji"
-                }
-                "FOLLOW_UP" -> if (isJa) {
-                    "${cleanName}様\n\nいつもお世話になっております。『$originalSubject』の件につきまして、その後の進捗はいかがでしょうか。お手数をおかけしますが、ご確認のほどよろしくお願いいたします。\n\nShinji"
-                } else {
-                    "Hi $cleanName,\n\nI hope you are doing well. I wanted to kindly follow up regarding \"$originalSubject\". Please let me know if there are any updates.\n\nBest regards,\nShinji"
-                }
-                else -> if (isJa) {
-                    "${cleanName}様\n\nご連絡ありがとうございます。メールを拝受し、内容を確認いたしました。取り急ぎお礼申し上げます。\n\nよろしくお願いいたします。\nShinji"
-                } else {
-                    "Hi $cleanName,\n\nThank you for your email. I have received and reviewed your message.\n\nBest regards,\nShinji"
-                }
-            }
-        }
     }
 
     private fun appendHorizonSecurityAndActionReport(sender: String, subject: String, body: String, baseSummary: String): String {
