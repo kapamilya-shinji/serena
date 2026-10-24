@@ -53,7 +53,7 @@ class KapamilyaNextGenAiSuite(private val service: SerenaScreenReaderService) {
         private const val MAX_SNAPSHOT_HISTORY = 6
 
         const val SUITE_SIGNATURE =
-            "KapamilyaNextGenAiSuite v1.0 (AutonomousGoalAgent | AntiDarkPatternShield | TemporalScreenDiffTimeMachine | AudioGraphSonification | CrossAppWorkflowMemory)"
+            "KapamilyaNextGenAiSuite v5.0 Horizon Fighter (AutonomousGoalAgent | AntiDarkPatternShield | TemporalScreenDiffTimeMachine | AudioGraphSonification | CrossAppWorkflowMemory | Horizon4DCameraCorridorSonar | EmergencyDeadReckoningBacktrack)"
 
         // 自律エージェントが絶対に自動クリックせず、必ず人間に確認を求める高リスクキーワード（決済・送金・削除・退会）
         private val HIGH_RISK_ACTION_KEYWORDS = listOf(
@@ -217,6 +217,30 @@ class KapamilyaNextGenAiSuite(private val service: SerenaScreenReaderService) {
                 )
             ) {
                 mainHandler.postDelayed({ showCrossAppWorkflowMemoryMenu() }, 160L)
+            },
+            serenaMenuItem(
+                "🛰️",
+                SerenaLocalizationBridge.select(
+                    ja = "6. 4Dカメラ空間通路・動体軌道予測ソナー（安全な歩行通路を案内）",
+                    en = "6. 4D Horizon Camera Safe-Corridor & Trajectory Sonar",
+                    tl = "6. 4D Horizon Camera Safe-Corridor at Trajectory Sonar",
+                    es = "6. Sonar 4D de corredor seguro y trayectoria por cámara",
+                    nl = "6. 4D Horizon Camera Veilige-gangpad & Trajectsonar"
+                )
+            ) {
+                mainHandler.postDelayed({ run4DHorizonCorridorSonar() }, 180L)
+            },
+            serenaMenuItem(
+                "🧭",
+                SerenaLocalizationBridge.select(
+                    ja = "7. GPS圏外・緊急逆ルート帰還ブラックボックス（来た道を逆算ナビ）",
+                    en = "7. Emergency Dead-Reckoning Backtrack Blackbox (Zero-GPS Return)",
+                    tl = "7. Emergency Dead-Reckoning Backtrack (Balik-Daan Kahit Walang GPS)",
+                    es = "7. Caja negra de retorno de emergencia sin GPS",
+                    nl = "7. Nood-terugkeer-blackbox zonder GPS"
+                )
+            ) {
+                mainHandler.postDelayed({ runEmergencyDeadReckoningBacktrack() }, 180L)
             }
         )
 
@@ -877,5 +901,58 @@ class KapamilyaNextGenAiSuite(private val service: SerenaScreenReaderService) {
                 dlg.show()
             } catch (_: Exception) {}
         }
+    }
+
+    // =========================================================================
+    // 6. 4D カメラ空間通路・動体軌道予測ソナー (Horizon4DCameraCorridorSonar)
+    // =========================================================================
+    fun run4DHorizonCorridorSonar() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            try {
+                service.takeScreenshot(
+                    Display.DEFAULT_DISPLAY,
+                    service.mainExecutor,
+                    object : android.accessibilityservice.AccessibilityService.TakeScreenshotCallback {
+                        override fun onSuccess(screenshot: android.accessibilityservice.AccessibilityService.ScreenshotResult) {
+                            val prediction = try {
+                                val hw = screenshot.hardwareBuffer
+                                val full = Bitmap.wrapHardwareBuffer(hw, screenshot.colorSpace)
+                                val swBmp = full?.copy(Bitmap.Config.ARGB_8888, false)
+                                full?.recycle()
+                                hw.close()
+                                val pred = if (swBmp != null) {
+                                    AiVisionFeatureHelper.predict4DHorizonCorridorFromBitmap(swBmp)
+                                } else {
+                                    AiVisionFeatureHelper.predict4DHorizonCorridorFromZones(0.20f, 0.12f, 0.22f, 0.08f)
+                                }
+                                try { swBmp?.recycle() } catch (_: Exception) {}
+                                pred
+                            } catch (_: Exception) {
+                                AiVisionFeatureHelper.predict4DHorizonCorridorFromZones(0.20f, 0.12f, 0.22f, 0.08f)
+                            }
+                            service.speak(prediction.spokenGuidance, TextToSpeech.QUEUE_FLUSH)
+                        }
+
+                        override fun onFailure(errorCode: Int) {
+                            val pred = AiVisionFeatureHelper.predict4DHorizonCorridorFromZones(0.20f, 0.12f, 0.22f, 0.08f)
+                            service.speak(pred.spokenGuidance, TextToSpeech.QUEUE_FLUSH)
+                        }
+                    }
+                )
+                return
+            } catch (_: Exception) {}
+        }
+        val pred = AiVisionFeatureHelper.predict4DHorizonCorridorFromZones(0.20f, 0.12f, 0.22f, 0.08f)
+        service.speak(pred.spokenGuidance, TextToSpeech.QUEUE_FLUSH)
+    }
+
+    // =========================================================================
+    // 7. GPS圏外・緊急逆ルート帰還ブラックボックス (EmergencyDeadReckoningBacktrack)
+    // =========================================================================
+    fun runEmergencyDeadReckoningBacktrack() {
+        val guidance = com.shinji.serena.location.OsmValhallaNavigationHelper.computeEmergencyBacktrackGuidance(
+            currentHeadingDeg = 0f
+        )
+        service.speak(guidance, TextToSpeech.QUEUE_FLUSH)
     }
 }

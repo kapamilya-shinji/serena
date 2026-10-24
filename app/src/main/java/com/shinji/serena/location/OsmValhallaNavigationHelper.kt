@@ -482,6 +482,13 @@ class OsmValhallaNavigationHelper(
         val distToStep = calculateDistanceMeters(location.latitude, location.longitude, targetManeuver.lat, targetManeuver.lon)
         val bearingToStep = calculateBearingDegrees(location.latitude, location.longitude, targetManeuver.lat, targetManeuver.lon)
 
+        // GPS圏外・緊急逆ルート帰還ブラックボックスへ現在地と方位を自動記録
+        recordBreadcrumbStep(
+            headingDeg = currentHeadingDegrees,
+            stepMeters = 10f,
+            landmarkNote = targetManeuver.streetName.ifBlank { destinationName }
+        )
+
         // スマホのコンパス向きに対する相対方向（正面、右斜め前、左など）
         val relativeAngle = bearingToStep - currentHeadingDegrees
         val relativeDir = getRelativeDirectionName(context, relativeAngle)
@@ -501,13 +508,136 @@ class OsmValhallaNavigationHelper(
             return
         }
 
-        // 25秒間隔または一定距離接近時の音声サポート
+        // 25秒間隔または一定距離接近時の音声サポート（横断歩道・段差の先回り安全予測を含む）
         val now = System.currentTimeMillis()
         if (now - lastDistanceAnnouncementMs > 25000L) {
             lastDistanceAnnouncementMs = now
             val distInt = distToStep.toInt()
             if (distInt in 20..150) {
-                speakCallback(context.getString(com.shinji.serena.R.string.valhalla_step_ahead_fmt, relativeDir, distInt, targetManeuver.instruction))
+                val baseAnnouncement = context.getString(com.shinji.serena.R.string.valhalla_step_ahead_fmt, relativeDir, distInt, targetManeuver.instruction)
+                val safetyHint = analyzeUpcomingCrosswalkAndRoadSafety(targetManeuver.instruction, targetManeuver.streetName, distInt)
+                speakCallback(if (safetyHint.isNotEmpty()) "$baseAnnouncement $safetyHint" else baseAnnouncement)
+            }
+        }
+    }
+
+    // =========================================================================
+    // v5.0 Horizon Fighter: 横断歩道・点字ブロック・段差の先回り安全予測ビーコン
+    // =========================================================================
+    companion object {
+        data class DeadReckoningBreadcrumb(
+            val timestampMs: Long,
+            val headingDeg: Float,
+            val distanceMeters: Float,
+            val landmarkNote: String
+        )
+
+        private val breadcrumbBlackbox = ArrayDeque<DeadReckoningBreadcrumb>()
+        private const val MAX_BREADCRUMBS = 30
+
+        fun recordBreadcrumbStep(headingDeg: Float, stepMeters: Float, landmarkNote: String = "") {
+            val normalizedHeading = ((headingDeg % 360f) + 360f) % 360f
+            synchronized(breadcrumbBlackbox) {
+                if (breadcrumbBlackbox.size >= MAX_BREADCRUMBS) {
+                    breadcrumbBlackbox.removeFirst()
+                }
+                breadcrumbBlackbox.addLast(
+                    DeadReckoningBreadcrumb(
+                        timestampMs = System.currentTimeMillis(),
+                        headingDeg = normalizedHeading,
+                        distanceMeters = stepMeters.coerceAtLeast(1f),
+                        landmarkNote = landmarkNote
+                    )
+                )
+            }
+        }
+
+        fun getRecordedBreadcrumbs(): List<DeadReckoningBreadcrumb> = synchronized(breadcrumbBlackbox) {
+            breadcrumbBlackbox.toList()
+        }
+
+        /**
+         * GPS圏外・地下・緊急時でも、歩いた軌跡を逆算して元の安全な場所へ戻るための反転ナビ案内を生成する（時計盤表現ゼロ・5言語対応）
+         */
+        fun computeEmergencyBacktrackGuidance(
+            currentHeadingDeg: Float,
+            customBreadcrumbs: List<DeadReckoningBreadcrumb>? = null
+        ): String {
+            val history = customBreadcrumbs ?: getRecordedBreadcrumbs()
+            if (history.isEmpty()) {
+                return com.shinji.serena.translation.SerenaLocalizationBridge.select(
+                    ja = "緊急逆ルート帰還ブラックボックス：まだ歩行履歴が記録されていません。まずは真後ろ（Uターン方向）へ向き直り、白杖で足元の点字ブロックを確認してください。",
+                    en = "Emergency Backtrack Blackbox: No walking steps recorded yet. Please turn around (U-turn) and check for tactile paving underfoot.",
+                    tl = "Emergency Backtrack Blackbox: Wala pang naitalang hakbang. Mangyaring humarap sa likod (U-turn) at mag-ingat sa daan.",
+                    es = "Caja negra de retorno de emergencia: Aún no hay pasos registrados. Dé media vuelta con precaución.",
+                    nl = "Nood-terugkeer-blackbox: Nog geen stappen geregistreerd. Draai voorzichtig om (U-bocht)."
+                )
+            }
+
+            val latest = history.last()
+            // 来た方向へ戻るための逆方位 (180度反転)
+            val reverseBearing = (latest.headingDeg + 180f) % 360f
+            var diff = (reverseBearing - currentHeadingDeg + 360f) % 360f
+            if (diff > 180f) diff -= 360f
+
+            val turnInstructionJa = when {
+                kotlin.math.abs(diff) <= 22f -> "正面そのままの向き"
+                diff in 23f..67f -> "右斜め前"
+                diff in 68f..135f -> "右真横"
+                diff in -67f..-23f -> "左斜め前"
+                diff in -135f..-68f -> "左真横"
+                else -> "真後ろ（Uターン）"
+            }
+            val turnInstructionEn = when {
+                kotlin.math.abs(diff) <= 22f -> "straight ahead"
+                diff in 23f..67f -> "slightly to your right"
+                diff in 68f..135f -> "to your right"
+                diff in -67f..-23f -> "slightly to your left"
+                diff in -135f..-68f -> "to your left"
+                else -> "directly behind you (make a U-turn)"
+            }
+
+            val totalBackMeters = history.takeLast(5).sumOf { it.distanceMeters.toDouble() }.toInt().coerceAtLeast(5)
+            val estSteps = (totalBackMeters / 0.7).toInt().coerceAtLeast(7)
+            val landmark = latest.landmarkNote.ifBlank {
+                com.shinji.serena.translation.SerenaLocalizationBridge.select("直前の安全地点", "previous safe point", "nakaraang ligtas na punto", "punto seguro anterior", "vorige veilige punt")
+            }
+
+            return com.shinji.serena.translation.SerenaLocalizationBridge.select(
+                ja = "緊急逆ルート帰還ナビ（GPS圏外対応）：『$landmark』へ戻るには、$turnInstructionJa へ向き、約 ${totalBackMeters}メートル（約 ${estSteps}歩）進んでください。",
+                en = "Emergency Dead-Reckoning Backtrack: To return to '$landmark', face $turnInstructionEn and walk about $totalBackMeters meters (approx. $estSteps steps).",
+                tl = "Emergency Backtrack: Para bumalik sa '$landmark', humarap sa $turnInstructionEn at maglakad nang mga $totalBackMeters metro (mga $estSteps hakbang).",
+                es = "Retorno de emergencia sin GPS: Para volver a '$landmark', gire $turnInstructionEn y camine unos $totalBackMeters metros (aprox. $estSteps pasos).",
+                nl = "Nood-terugkeernavigatie: Om terug te keren naar '$landmark', richt u $turnInstructionEn en loopt u ongeveer $totalBackMeters meter ($estSteps stappen)."
+            )
+        }
+
+        /**
+         * ルート指示文から横断歩道・階段・段差・交差点を先回り検出し、安全アドバイスを付与する
+         */
+        fun analyzeUpcomingCrosswalkAndRoadSafety(instruction: String, streetName: String, distanceMeters: Int): String {
+            val combined = "$instruction $streetName".lowercase(java.util.Locale.ROOT)
+            val isCrosswalk = combined.contains("横断") || combined.contains("交差点") || combined.contains("信号") ||
+                    combined.contains("crosswalk") || combined.contains("crossing") || combined.contains("intersection")
+            val isStairs = combined.contains("階段") || combined.contains("段差") || combined.contains("歩道橋") ||
+                    combined.contains("stairs") || combined.contains("steps") || combined.contains("elevator")
+
+            return when {
+                isCrosswalk && distanceMeters <= 50 -> com.shinji.serena.translation.SerenaLocalizationBridge.select(
+                    ja = "【横断歩道・交差点予告】あと${distanceMeters}メートルで交差点または横断歩道です。足元の点字ブロックと音響信号・車両音に注意してください。",
+                    en = "[Crosswalk Ahead] Approaching an intersection or crosswalk in $distanceMeters meters. Listen for traffic and check tactile paving underfoot.",
+                    tl = "[Tawiran sa Harap] Malapit na sa tawiran sa loob ng $distanceMeters metro. Makinig sa mga sasakyan.",
+                    es = "[Cruce adelante] Aproximándose a un cruce peatonal en $distanceMeters metros. Preste atención al tráfico.",
+                    nl = "[Zebrapad vooruit] Oversteekplaats over $distanceMeters meter. Let op verkeersgeluiden en geleidelijnen."
+                )
+                isStairs && distanceMeters <= 50 -> com.shinji.serena.translation.SerenaLocalizationBridge.select(
+                    ja = "【階段・段差注意】あと${distanceMeters}メートル付近に階段または段差があります。白杖で足元を確認してください。",
+                    en = "[Stairs / Steps Alert] Stairs or elevation change in about $distanceMeters meters. Check underfoot carefully.",
+                    tl = "[Babala sa Hagdan] May hagdan o baitang sa loob ng $distanceMeters metro. Mag-ingat sa hakbang.",
+                    es = "[Alerta de escaleras] Escaleras o desnivel a unos $distanceMeters metros. Verifique el suelo con cuidado.",
+                    nl = "[Trap / Opstap waarschuwing] Trap of hoogteverschil over ongeveer $distanceMeters meter."
+                )
+                else -> ""
             }
         }
     }

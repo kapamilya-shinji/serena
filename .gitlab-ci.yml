@@ -96,5 +96,11 @@ deploy_release:
       curl --fail --header "JOB-TOKEN: $CI_JOB_TOKEN" \
            --upload-file app-kapamilya-serena-mail-release.apk \
            "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/kapamilya-serena/3.0.0/app-kapamilya-serena-mail-release.apk"
+      curl --fail --header "JOB-TOKEN: $CI_JOB_TOKEN" \
+           --upload-file app-kapamilya-serena-release.apk \
+           "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/kapamilya-serena/5.0.0/app-kapamilya-serena-release.apk"
+      curl --fail --header "JOB-TOKEN: $CI_JOB_TOKEN" \
+           --upload-file app-kapamilya-serena-mail-release.apk \
+           "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/kapamilya-serena/5.0.0/app-kapamilya-serena-mail-release.apk"
   rules:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH

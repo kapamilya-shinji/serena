@@ -10,8 +10,8 @@ android {
         applicationId = "com.kapamilya.serena.mail"
         minSdk = 26
         targetSdk = 36
-        versionCode = 10
-        versionName = "3.0.0"
+        versionCode = 12
+        versionName = "5.0.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -20,7 +20,7 @@ android {
         buildConfigField("String", "COPYRIGHT_NOTICE", "\"Copyright © 2026 Shinji. All Rights Reserved. Bayanihan • Magna Carta • Kapamilya\"")
         buildConfigField("String", "AI_ENGINE_ATTRIBUTION", "\"Gemma 4 (Developed by Google DeepMind)\"")
         buildConfigField("String", "GITLAB_PROJECT_URL", "\"https://gitlab.com/kapamilya/serena\"")
-        buildConfigField("String", "REPO_RELEASE_TAG", "\"v3.0.0\"")
+        buildConfigField("String", "REPO_RELEASE_TAG", "\"v5.0.0\"")
 
     }
 

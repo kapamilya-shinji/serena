@@ -487,6 +487,8 @@ class SerenaUnitTests {
         assertTrue(sig.contains("TemporalScreenDiffTimeMachine"))
         assertTrue(sig.contains("AudioGraphSonification"))
         assertTrue(sig.contains("CrossAppWorkflowMemory"))
+        assertTrue(sig.contains("Horizon4DCameraCorridorSonar"))
+        assertTrue(sig.contains("EmergencyDeadReckoningBacktrack"))
 
         // Safety Lock verification: payment/deletion must be flagged as high risk
         assertTrue(com.shinji.serena.ai.KapamilyaNextGenAiSuite.isHighRiskFinancialOrDestructiveLabel("送金を実行"))
@@ -494,5 +496,29 @@ class SerenaUnitTests {
         assertTrue(com.shinji.serena.ai.KapamilyaNextGenAiSuite.isHighRiskFinancialOrDestructiveLabel("Delete Account"))
         assertFalse(com.shinji.serena.ai.KapamilyaNextGenAiSuite.isHighRiskFinancialOrDestructiveLabel("設定を開く"))
         assertFalse(com.shinji.serena.ai.KapamilyaNextGenAiSuite.isHighRiskFinancialOrDestructiveLabel("Open Settings"))
+    }
+
+    @Test
+    fun testHorizon4DCameraCorridorAndEmergencyBacktrack() {
+        val centerClear = com.shinji.serena.ai.AiVisionFeatureHelper.predict4DHorizonCorridorFromZones(
+            leftObstacleScore = 0.3f,
+            centerObstacleScore = 0.1f,
+            rightObstacleScore = 0.3f,
+            floorHazardScore = 0.05f
+        )
+        assertEquals("CENTER", centerClear.recommendedCorridor)
+        assertTrue(centerClear.safetyScorePercent >= 75)
+
+        val leftAvoid = com.shinji.serena.ai.AiVisionFeatureHelper.predict4DHorizonCorridorFromZones(
+            leftObstacleScore = 0.15f,
+            centerObstacleScore = 0.85f,
+            rightObstacleScore = 0.80f,
+            floorHazardScore = 0.1f
+        )
+        assertEquals("LEFT", leftAvoid.recommendedCorridor)
+
+        com.shinji.serena.location.OsmValhallaNavigationHelper.recordBreadcrumbStep(0f, 15f, "駅前交差点")
+        val backtrackMsg = com.shinji.serena.location.OsmValhallaNavigationHelper.computeEmergencyBacktrackGuidance(0f)
+        assertTrue(backtrackMsg.contains("駅前交差点"))
     }
 }
