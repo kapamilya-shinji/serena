@@ -191,6 +191,8 @@ object SerenaLocalizationBridge {
         LocalizedPhrase("編集", "Edit", "I-edit", "Editar", "Bewerken"),
         LocalizedPhrase("削除", "Delete", "Burahin", "Eliminar", "Verwijderen"),
         // Spatial & Gemma 4 / Omni-Deduction terms
+        LocalizedPhrase("Gemma 4 推論ボタン", "Gemma 4 deduced button", "Pindutan mula sa Gemma 4", "Botón deducido por Gemma 4", "Door Gemma 4 afgeleide knop"),
+        LocalizedPhrase("Gemma 4 推論アイコン", "Gemma 4 deduced icon", "Icon mula sa Gemma 4", "Icono deducido por Gemma 4", "Door Gemma 4 afgeleid pictogram"),
         LocalizedPhrase("Gemma 4 推論:", "Gemma 4 Deduction:", "Gemma 4:", "Deducción de Gemma 4:", "Gemma 4-deductie:"),
         LocalizedPhrase("Gemma 4 推論", "Gemma 4 Deduction", "Gemma 4", "Deducción de Gemma 4", "Gemma 4-deductie"),
         LocalizedPhrase("Gemma 4 視覚推論", "Gemma 4 Visual Deduction", "Gemma 4 Visual", "Deducción visual de Gemma 4", "Visuele deductie van Gemma 4"),
@@ -207,7 +209,7 @@ object SerenaLocalizationBridge {
         LocalizedPhrase("画面最下部", "Bottom of screen", "Pinakaibaba ng screen", "Parte inferior de la pantalla", "Onderkant van het scherm"),
         LocalizedPhrase("画面左", "Screen left", "Kaliwa ng screen", "Izquierda de la pantalla", "Links op het scherm"),
         LocalizedPhrase("画面右", "Screen right", "Kanan ng screen", "Derecha de la pantalla", "Rechts op het scherm"),
-        LocalizedPhrase("テキスト入力欄", "Text input field", "ga-input ng teksto", "Campo de texto", "Tekstveld"),
+        LocalizedPhrase("テキスト入力欄", "Text input field", "Kahon sa pag-input ng teksto", "Campo de texto", "Tekstveld"),
         LocalizedPhrase("切り替えスイッチ", "Toggle switch", "Switch", "Interruptor", "Schakelaar"),
         LocalizedPhrase("操作ボタン", "Action button", "Pindutan", "Botón de acción", "Actieknop"),
         LocalizedPhrase("ボタン", "Button", "Pindutan", "Botón", "Knop"),

@@ -226,6 +226,8 @@ class KapamilyaOmniScreenDeductionEngine(private val service: SerenaScreenReader
     ) {
         if (bounds.isEmpty || bounds.width() < 12 || bounds.height() < 12) return
         val ragKey = "$pkg|$viewId|$zoneKey|$cls"
+        val isNodeClickable = try { node.isClickable } catch (_: Exception) { true }
+        val isNodeEditable = try { node.isEditable } catch (_: Exception) { false }
         val now = SystemClock.elapsedRealtime()
         val canCapture = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R &&
                 (now - lastSwipeScreenshotElapsedMs >= SWIPE_GEMMA4_SCREENSHOT_COOLDOWN_MS)
@@ -261,8 +263,8 @@ class KapamilyaOmniScreenDeductionEngine(private val service: SerenaScreenReader
                                 val visualVec = embeddingGemma2Engine.computeMultimodalMatryoshkaVector(
                                     textTokens = "$pkg $cls $viewId $siblingContext",
                                     spatialZoneKey = zoneKey,
-                                    isClickable = node.isClickable,
-                                    isEditable = node.isEditable,
+                                    isClickable = isNodeClickable,
+                                    isEditable = isNodeEditable,
                                     croppedBitmap = cropped
                                 )
                                 val deepLabel = gemma4Engine.deduceSingleUiNodeMultimodal(
@@ -279,7 +281,7 @@ class KapamilyaOmniScreenDeductionEngine(private val service: SerenaScreenReader
                                     embeddingGemma2Engine.memorizeGemma4ExplanationInRag(ragKey, visualVec, deepLabel)
                                     if (deepLabel != immediateSpoken) {
                                         val currentFocused = service.getAccessibilityFocusedNode() ?: service.lastHoveredNode
-                                        if (currentFocused == node) {
+                                        if (isStillFocusedOnTarget(currentFocused, node, bounds, viewId)) {
                                             service.speak(deepLabel, TextToSpeech.QUEUE_ADD)
                                         }
                                     }
@@ -324,6 +326,24 @@ class KapamilyaOmniScreenDeductionEngine(private val service: SerenaScreenReader
             if (deepLabel.isNotBlank()) {
                 embeddingGemma2Engine.memorizeGemma4ExplanationInRag(ragKey, embeddingVec128D, deepLabel)
             }
+        }
+    }
+
+    private fun isStillFocusedOnTarget(
+        currentFocused: AccessibilityNodeInfo?,
+        originalNode: AccessibilityNodeInfo,
+        originalBounds: Rect,
+        originalViewId: String
+    ): Boolean {
+        if (currentFocused == null) return false
+        if (currentFocused == originalNode) return true
+        return try {
+            val curRect = Rect()
+            currentFocused.getBoundsInScreen(curRect)
+            val curId = currentFocused.viewIdResourceName?.lowercase() ?: ""
+            curRect == originalBounds && curId == originalViewId
+        } catch (_: Exception) {
+            false
         }
     }
 

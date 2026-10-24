@@ -2076,6 +2076,7 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
             Log.w(TAG, "performClickOnFocusedNode: No focused node found.")
             return
         }
+        nextGenAiSuite?.onBeforeUserAction(focusedNode, getNodeText(focusedNode))
 
         // 0. カスタムアクションモード時の選択アクション実行（インデックス0はデフォルトクリック）
         if (currentGranularity == GranularityMode.ACTIONS && selectedCustomActionIndex > 0) {
@@ -2164,6 +2165,7 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
 
         val focusNode = getAccessibilityFocusedNode() ?: lastHoveredNode ?: return false
         val rawText = getNodeText(focusNode)
+        nextGenAiSuite?.onBeforeUserAction(focusNode, rawText)
         val cleanText = rawText.replace(Regex("[\\p{So}\\p{Cn}\\p{Cs}\\p{Extended_Pictographic}\uD83C-\uDBFF\uDC00-\uDFFF\u2600-\u26FF\u2700-\u27BF]"), "").replace(Regex("\\s+"), " ").trim()
         val announceText = if (cleanText.isNotEmpty()) getString(R.string.gesture_execute_named_fmt, cleanText) else getString(R.string.gesture_execute)
 

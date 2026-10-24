@@ -184,8 +184,28 @@ class EmbeddingGemma2Engine(private val context: Context) {
                     }
                 }
             }
+            // 永続化済みの RAG 記憶 (ragPrefs) を起動時にオンメモリ ragVectorStore へ自動復元（最大500件上限）
+            try {
+                val allSaved = ragPrefs.all
+                var loadedCount = 0
+                for ((k, v) in allSaved) {
+                    if (loadedCount >= 500) break
+                    val explanation = v as? String ?: continue
+                    if (k.isNotBlank() && explanation.isNotBlank()) {
+                        val parts = k.split("|")
+                        val zone = parts.getOrNull(2) ?: "center"
+                        val restoredVec = computeMultimodalMatryoshkaVector(
+                            textTokens = k.replace("|", " "),
+                            spatialZoneKey = zone
+                        )
+                        ragVectorStore[k] = Pair(restoredVec, explanation)
+                        loadedCount++
+                    }
+                }
+            } catch (_: Exception) {}
+
             isEmbeddedReady = true
-            Log.i(TAG, "EmbeddingGemma 2 forcibly embedded into Screen Reader Core (${prototypes.size} MRL prototypes active).")
+            Log.i(TAG, "EmbeddingGemma 2 forcibly embedded into Screen Reader Core (${prototypes.size} MRL prototypes, ${ragVectorStore.size} RAG entries active).")
         } catch (e: Exception) {
             Log.w(TAG, "EmbeddingGemma 2 asset load fallback: ${e.message}")
             isEmbeddedReady = true
@@ -352,7 +372,23 @@ class EmbeddingGemma2Engine(private val context: Context) {
             croppedBitmap = croppedBitmap
         )
 
-        // 1. オンデバイス UI RAG ベクトル記憶（Gemma 4 が過去に解析した類似UIベクトル）との高速照合
+        // 1. オンデバイス UI RAG ベクトル記憶（Gemma 4 が過去に解析した同一または類似UIベクトル）との高速照合
+        val exactKey = "$packageName|$viewId|$spatialZoneKey|$className"
+        val exactHit = ragVectorStore[exactKey]
+        if (exactHit != null && exactHit.second.isNotBlank()) {
+            val adapted = com.shinji.serena.translation.SerenaLocalizationBridge.adaptToDeviceLanguage(exactHit.second)
+            val sysSig = "WindowType=$windowType, Layer=$windowLayer, Zone=$spatialZoneKey, RAGSim=1.00"
+            return SystemAndNodeAnalysis(
+                conceptId = "RAG_LEARNED_UI_EXACT",
+                matchedLabel = adapted,
+                similarityScore = 1.0f,
+                systemWindowSignature = sysSig,
+                spatialZoneKey = spatialZoneKey,
+                embeddingVector128D = queryVec,
+                ragContextForGemma4 = "EmbeddingGemma 2 Exact RAG Hit ($sysSig): $adapted"
+            )
+        }
+
         var bestRagLabel = ""
         var bestRagSim = 0f
         for ((_, pair) in ragVectorStore) {
@@ -363,15 +399,16 @@ class EmbeddingGemma2Engine(private val context: Context) {
             }
         }
         if (bestRagSim >= 0.88f && bestRagLabel.isNotBlank()) {
+            val adapted = com.shinji.serena.translation.SerenaLocalizationBridge.adaptToDeviceLanguage(bestRagLabel)
             val sysSig = "WindowType=$windowType, Layer=$windowLayer, Zone=$spatialZoneKey, RAGSim=${"%.2f".format(Locale.US, bestRagSim)}"
             return SystemAndNodeAnalysis(
                 conceptId = "RAG_LEARNED_UI",
-                matchedLabel = bestRagLabel,
+                matchedLabel = adapted,
                 similarityScore = bestRagSim,
                 systemWindowSignature = sysSig,
                 spatialZoneKey = spatialZoneKey,
                 embeddingVector128D = queryVec,
-                ragContextForGemma4 = "EmbeddingGemma 2 RAG Hit ($sysSig): $bestRagLabel"
+                ragContextForGemma4 = "EmbeddingGemma 2 RAG Hit ($sysSig): $adapted"
             )
         }
 
@@ -433,7 +470,11 @@ class EmbeddingGemma2Engine(private val context: Context) {
         embeddingVector128D: FloatArray,
         gemma4Explanation: String
     ) {
-        if (gemma4Explanation.isBlank()) return
+        if (key.isBlank() || gemma4Explanation.isBlank()) return
+        if (ragVectorStore.size >= 500 && !ragVectorStore.containsKey(key)) {
+            val firstKey = ragVectorStore.keys.firstOrNull()
+            if (firstKey != null) ragVectorStore.remove(firstKey)
+        }
         ragVectorStore[key] = Pair(embeddingVector128D, gemma4Explanation)
         try {
             ragPrefs.edit().putString(key, gemma4Explanation).apply()

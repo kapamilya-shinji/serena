@@ -463,9 +463,11 @@ class SerenaUnitTests {
 
             java.util.Locale.setDefault(java.util.Locale.ENGLISH)
             assertEquals("Back", com.shinji.serena.translation.SerenaLocalizationBridge.adaptToDeviceLanguage("戻る"))
+            assertEquals("Gemma 4 deduced button", com.shinji.serena.translation.SerenaLocalizationBridge.adaptToDeviceLanguage("Gemma 4 推論ボタン"))
 
             java.util.Locale.setDefault(java.util.Locale.forLanguageTag("tl-PH"))
             assertEquals("Bumalik", com.shinji.serena.translation.SerenaLocalizationBridge.adaptToDeviceLanguage("戻る"))
+            assertEquals("Kahon sa pag-input ng teksto", com.shinji.serena.translation.SerenaLocalizationBridge.adaptToDeviceLanguage("テキスト入力欄"))
 
             java.util.Locale.setDefault(java.util.Locale.forLanguageTag("es-ES"))
             assertEquals("Atrás", com.shinji.serena.translation.SerenaLocalizationBridge.adaptToDeviceLanguage("戻る"))

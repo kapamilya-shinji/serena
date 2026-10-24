@@ -110,12 +110,53 @@ class KapamilyaNextGenAiSuite(private val service: SerenaScreenReaderService) {
     }
 
     // =========================================================================
+    // 裏側の対象アプリ画面を確実に取得するヘルパー（メニューダイアログ自身の残像を完全除外）
+    // =========================================================================
+    private fun resolveTargetAppRootNode(): AccessibilityNodeInfo? {
+        try {
+            val myPkg = service.packageName
+            val wins = service.windows
+            if (!wins.isNullOrEmpty()) {
+                val sorted = wins.sortedByDescending { it.layer }
+                for (w in sorted) {
+                    val r = try { w.root } catch (_: Exception) { null } ?: continue
+                    val pkg = r.packageName?.toString() ?: ""
+                    // 自分自身のメニューダイアログオーバーレイは除外して裏側の実アプリ画面を返す
+                    if (pkg == myPkg && service.activeMenuDialog != null) continue
+                    return r
+                }
+            }
+        } catch (_: Exception) {}
+        return try { service.rootInActiveWindow } catch (_: Exception) { null }
+    }
+
+    /**
+     * ユーザーが普段のダブルタップ操作を行う直前に SerenaScreenReaderService から自動呼び出しされるフック。
+     * 1. 操作前の画面スナップショットをタイムマシンへ静かに保存
+     * 2. パスワード欄やロック画面PINを除外したうえで、アプリの操作手順書メモリへ自動記録
+     */
+    fun onBeforeUserAction(node: AccessibilityNodeInfo?, cleanLabel: String) {
+        try {
+            if (service.isKeyguardLocked()) return
+            if (node?.isPassword == true) return
+            val pkg = node?.packageName?.toString() ?: ""
+            if (pkg.isBlank() || pkg == service.packageName) return
+
+            captureCurrentScreenSnapshotSilently()
+            if (cleanLabel.isNotBlank() && cleanLabel.length <= 45) {
+                recordWorkflowStep(pkg, cleanLabel)
+            }
+        } catch (_: Exception) {}
+    }
+
+    // =========================================================================
     // 統合ランチャーメニュー（Kapamilya Menu からワンタップで5大AI機能を呼び出し）
     // =========================================================================
     fun showNextGenAiSuiteMenu() {
         // 画面を開いた時点のスナップショットも自動保存
         captureCurrentScreenSnapshotSilently()
 
+        val mainHandler = android.os.Handler(android.os.Looper.getMainLooper())
         val items = listOf(
             serenaMenuItem(
                 "🤖",
@@ -127,7 +168,7 @@ class KapamilyaNextGenAiSuite(private val service: SerenaScreenReaderService) {
                     nl = "1. Autonome AI-actieagent ('Serena, doe dit voor mij!')"
                 )
             ) {
-                showAutonomousAgentGoalMenu()
+                mainHandler.postDelayed({ showAutonomousAgentGoalMenu() }, 120L)
             },
             serenaMenuItem(
                 "🛡️",
@@ -139,7 +180,7 @@ class KapamilyaNextGenAiSuite(private val service: SerenaScreenReaderService) {
                     nl = "2. AI-inspecteur tegen oplichting en dark patterns"
                 )
             ) {
-                inspectScreenForDarkPatterns()
+                mainHandler.postDelayed({ inspectScreenForDarkPatterns() }, 180L)
             },
             serenaMenuItem(
                 "⏱️",
@@ -151,7 +192,7 @@ class KapamilyaNextGenAiSuite(private val service: SerenaScreenReaderService) {
                     nl = "3. Schermverschil-tijdmachine ('Wat is er net veranderd?')"
                 )
             ) {
-                announceScreenDiffTimeMachine()
+                mainHandler.postDelayed({ announceScreenDiffTimeMachine() }, 180L)
             },
             serenaMenuItem(
                 "🎵",
@@ -163,7 +204,7 @@ class KapamilyaNextGenAiSuite(private val service: SerenaScreenReaderService) {
                     nl = "4. Audiografiek-sonificatie & officiële audio-authenticatiezoeker"
                 )
             ) {
-                runAudioGraphAndOfficialAuthFinder()
+                mainHandler.postDelayed({ runAudioGraphAndOfficialAuthFinder() }, 180L)
             },
             serenaMenuItem(
                 "📓",
@@ -175,7 +216,7 @@ class KapamilyaNextGenAiSuite(private val service: SerenaScreenReaderService) {
                     nl = "5. Persoonlijk app-stappengeheugen en slimme gids"
                 )
             ) {
-                showCrossAppWorkflowMemoryMenu()
+                mainHandler.postDelayed({ showCrossAppWorkflowMemoryMenu() }, 160L)
             }
         )
 
@@ -202,9 +243,10 @@ class KapamilyaNextGenAiSuite(private val service: SerenaScreenReaderService) {
             Triple("✖️", SerenaLocalizationBridge.select("本物の「閉じる・戻る」ボタンを探して押す", "Find & activate genuine Close / Back button", "Hanapin ang tunay na Isara / Bumalik", "Buscar y pulsar botón Cerrar / Atrás real", "Echte Sluiten / Terug-knop vinden en indrukken"), "close dismiss back 閉じる 戻る キャンセル")
         )
 
+        val mainHandler = android.os.Handler(android.os.Looper.getMainLooper())
         val menuItems = goals.map { (icon, title, queryTokens) ->
             serenaMenuItem(icon, title) {
-                executeAutonomousGoal(title, queryTokens)
+                mainHandler.postDelayed({ executeAutonomousGoal(title, queryTokens) }, 180L)
             }
         }
 
@@ -223,7 +265,7 @@ class KapamilyaNextGenAiSuite(private val service: SerenaScreenReaderService) {
      */
     fun executeAutonomousGoal(goalTitle: String, goalQueryTokens: String) {
         captureCurrentScreenSnapshotSilently()
-        val root = try { service.rootInActiveWindow } catch (_: Exception) { null }
+        val root = resolveTargetAppRootNode()
         if (root == null) {
             service.speak(
                 SerenaLocalizationBridge.select(
@@ -348,7 +390,7 @@ class KapamilyaNextGenAiSuite(private val service: SerenaScreenReaderService) {
     // 2. 詐欺・ダークパターン・定期課金トラップAI検閲官（AntiDarkPatternShield）
     // =========================================================================
     fun inspectScreenForDarkPatterns(): DarkPatternReport {
-        val root = try { service.rootInActiveWindow } catch (_: Exception) { null }
+        val root = resolveTargetAppRootNode()
         val warnings = mutableListOf<String>()
 
         if (root != null) {
@@ -447,8 +489,9 @@ class KapamilyaNextGenAiSuite(private val service: SerenaScreenReaderService) {
     // =========================================================================
     fun captureCurrentScreenSnapshotSilently() {
         try {
-            val root = service.rootInActiveWindow ?: return
+            val root = resolveTargetAppRootNode() ?: return
             val pkg = root.packageName?.toString() ?: ""
+            if (pkg == service.packageName && service.activeMenuDialog != null) return
             val items = extractVisibleTextsList(root)
             if (items.isEmpty()) return
             val vec = embeddingGemma2.computeMultimodalMatryoshkaVector(
@@ -472,7 +515,7 @@ class KapamilyaNextGenAiSuite(private val service: SerenaScreenReaderService) {
     }
 
     fun announceScreenDiffTimeMachine() {
-        val root = try { service.rootInActiveWindow } catch (_: Exception) { null }
+        val root = resolveTargetAppRootNode()
         val currentItems = if (root != null) extractVisibleTextsList(root) else emptyList()
         val currentPkg = root?.packageName?.toString() ?: ""
         val currentVec = embeddingGemma2.computeMultimodalMatryoshkaVector(
@@ -550,7 +593,7 @@ class KapamilyaNextGenAiSuite(private val service: SerenaScreenReaderService) {
     // 4. 画像グラフ音波変換（Audio Graph Sonification）＋ 公式「音声認証ボタン」0秒発見誘導
     // =========================================================================
     fun runAudioGraphAndOfficialAuthFinder() {
-        val root = try { service.rootInActiveWindow } catch (_: Exception) { null }
+        val root = resolveTargetAppRootNode()
 
         // A. まず画面内に公式の「音声認証（Audio Challenge）」ボタンがあれば100%合法に0秒発見＆フォーカス誘導！
         if (root != null) {
@@ -680,26 +723,38 @@ class KapamilyaNextGenAiSuite(private val service: SerenaScreenReaderService) {
                     }
                 }
 
-                val track = AudioTrack.Builder()
-                    .setAudioAttributes(
-                        AudioAttributes.Builder()
-                            .setUsage(AudioAttributes.USAGE_ASSISTANCE_ACCESSIBILITY)
-                            .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-                            .build()
-                    )
-                    .setAudioFormat(
-                        AudioFormat.Builder()
-                            .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
-                            .setSampleRate(sampleRate)
-                            .setChannelMask(AudioFormat.CHANNEL_OUT_MONO)
-                            .build()
-                    )
-                    .setBufferSizeInBytes(pcm.size * 2)
-                    .setTransferMode(AudioTrack.MODE_STATIC)
-                    .build()
+                var track: AudioTrack? = null
+                try {
+                    track = AudioTrack.Builder()
+                        .setAudioAttributes(
+                            AudioAttributes.Builder()
+                                .setUsage(AudioAttributes.USAGE_ASSISTANCE_ACCESSIBILITY)
+                                .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                                .build()
+                        )
+                        .setAudioFormat(
+                            AudioFormat.Builder()
+                                .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
+                                .setSampleRate(sampleRate)
+                                .setChannelMask(AudioFormat.CHANNEL_OUT_MONO)
+                                .build()
+                        )
+                        .setBufferSizeInBytes(pcm.size * 2)
+                        .setTransferMode(AudioTrack.MODE_STATIC)
+                        .build()
 
-                track.write(pcm, 0, pcm.size)
-                track.play()
+                    track.write(pcm, 0, pcm.size)
+                    track.play()
+                    // 12音のメロディが最後まで鳴り終わるまで待ってから音声解説へ移る（被り防止＆リソース確実解放）
+                    kotlinx.coroutines.delay((noteDurationMs * series.size + 120).toLong())
+                } finally {
+                    try {
+                        track?.stop()
+                    } catch (_: Exception) {}
+                    try {
+                        track?.release()
+                    } catch (_: Exception) {}
+                }
             } catch (e: Exception) {
                 Log.w(TAG, "AudioGraph playback error: ${e.message}")
             }
@@ -769,7 +824,7 @@ class KapamilyaNextGenAiSuite(private val service: SerenaScreenReaderService) {
     }
 
     fun showCrossAppWorkflowMemoryMenu() {
-        val root = try { service.rootInActiveWindow } catch (_: Exception) { null }
+        val root = resolveTargetAppRootNode()
         val pkg = root?.packageName?.toString() ?: ""
         val steps = getRecordedWorkflowSteps(pkg)
 
@@ -808,9 +863,10 @@ class KapamilyaNextGenAiSuite(private val service: SerenaScreenReaderService) {
         )
         service.speak(intro, TextToSpeech.QUEUE_FLUSH)
 
+        val mainHandler = android.os.Handler(android.os.Looper.getMainLooper())
         val menuItems = steps.mapIndexed { idx, stepLbl ->
             serenaMenuItem("📓", "${idx + 1}. $stepLbl") {
-                executeAutonomousGoal(stepLbl, stepLbl)
+                mainHandler.postDelayed({ executeAutonomousGoal(stepLbl, stepLbl) }, 180L)
             }
         }
 
