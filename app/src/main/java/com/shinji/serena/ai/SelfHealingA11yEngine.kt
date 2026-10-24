@@ -49,6 +49,26 @@ class SelfHealingA11yEngine(private val context: Context) {
         val fromContext = inferFromSurroundingContext(node, isActionable)
         if (fromContext.isNotEmpty()) return fromContext
 
+        // 3.5 EmbeddingGemma 2 (128D Matryoshka Multimodal Vector) + Gemma 4 Embedded Core による0秒深層構造推論
+        try {
+            val pkg = node.packageName?.toString() ?: ""
+            val zoneKey = when {
+                bounds.centerY() < screenHeight * 0.25 -> if (bounds.centerX() < screenWidth * 0.35) "top_left" else if (bounds.centerX() > screenWidth * 0.65) "top_right" else "top_center"
+                bounds.centerY() > screenHeight * 0.75 -> if (bounds.centerX() < screenWidth * 0.35) "bottom_left" else if (bounds.centerX() > screenWidth * 0.65) "bottom_right" else "bottom_center"
+                else -> "center"
+            }
+            val deducedByGemma = Gemma4EdgeEngine.getInstance(context).deduceSingleUiNodeSync(
+                packageName = pkg,
+                className = className,
+                viewId = viewId,
+                spatialZoneKey = zoneKey,
+                spatialZoneLabel = zoneKey,
+                siblingContext = "",
+                isClickable = isActionable
+            )
+            if (deducedByGemma.isNotEmpty()) return deducedByGemma
+        } catch (_: Exception) {}
+
         // 4. 最終フォールバック（絶対に「ボタン（説明なし）」「ラベルなし」とは言わせない！）
         return when {
             isActionable -> context.getString(R.string.self_healing_action_button)

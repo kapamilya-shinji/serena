@@ -157,7 +157,7 @@ class SmartScreenSummaryEngine(private val service: SerenaScreenReaderService) {
             return service.getString(com.shinji.serena.R.string.screen_summary_empty_fmt, appName)
         }
 
-        return nanoEngine.summarizeScreen(
+        val baseSummary = nanoEngine.summarizeScreen(
             appName = appName,
             screenTitle = screenTitle,
             itemCount = allItems.size,
@@ -168,6 +168,18 @@ class SmartScreenSummaryEngine(private val service: SerenaScreenReaderService) {
             focusedIndex = focusedIndex,
             images = images
         )
+        val embeddingGemma2 = EmbeddingGemma2Engine.getInstance(service)
+        val screenElementsText = allItems.joinToString("\n") { "${it.type}: ${it.label} ${it.state}" }
+        val vec128 = embeddingGemma2.computeMultimodalMatryoshkaVector(
+            textTokens = "$appName $screenTitle $focusedItemLabel $screenElementsText",
+            spatialZoneKey = "center"
+        )
+        embeddingGemma2.memorizeGemma4ExplanationInRag(
+            key = "SCREEN_SUMMARY|$packageName|$screenTitle",
+            embeddingVector128D = vec128,
+            gemma4Explanation = baseSummary
+        )
+        return baseSummary
     }
 
     /**

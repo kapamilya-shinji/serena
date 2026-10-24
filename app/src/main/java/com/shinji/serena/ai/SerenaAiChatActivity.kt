@@ -301,7 +301,30 @@ class SerenaAiChatActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
             "\n【現在画面の情報（UIノードツリー）】\n$screenCtx\n"
         } else ""
 
-        // 直近のマルチターン会話履歴（最大6往復）を含めて Gemini Nano / Gemma 4 で文脈対話
+        // EmbeddingGemma 2 (128D Matryoshka Multimodal Vector + On-Device RAG) による質問・画面の意味ベクトル検索
+        val eg2RagSection = embeddingGemma2.retrieveTopRagAndPrototypeContext(
+            queryText = query,
+            screenContext = screenCtx ?: "",
+            croppedBitmap = null,
+            topK = 4
+        ).let { if (it.isNotBlank()) "\n$it\n" else "" }
+
+        val rankedLines = embeddingGemma2.rankScreenElementsByQuery(
+            queryText = query,
+            screenContext = screenCtx ?: "",
+            topK = 5
+        )
+        val rankedSection = if (rankedLines.isNotEmpty()) {
+            buildString {
+                append("\n【EmbeddingGemma 2 質問への意味類似度トップ画面要素】\n")
+                for ((line, sim) in rankedLines) {
+                    val pct = (sim * 100f).toInt()
+                    append("- ($pct% 一致) $line\n")
+                }
+            }
+        } else ""
+
+        // 直近のマルチターン会話履歴（最大6往復）を含めて EmbeddingGemma 2 + Gemma 4 / Gemini Nano で文脈対話
         val recentHistory = messages.dropLast(1).takeLast(6).joinToString("\n") { msg ->
             if (msg.isUser) "Shinji: ${msg.text}" else "Kapamilya Serena: ${msg.text}"
         }
@@ -311,9 +334,10 @@ class SerenaAiChatActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
 
         return """
             あなたは全盲の開発者Shinjiの親友であり最高の相棒「Kapamilya Serena」（Kapamilya Kausap）です。
+            内部には Google DeepMind の「Gemma 4」と「EmbeddingGemma 2（128D/768D マトリョーシカ・マルチモーダル意味ベクトル＆オンデバイスRAG記憶）」が完全統合されています。
             Bayanihan • Magna Carta • Kapamilya の三大精神と日本の誠の心を胸に、明るく元気いっぱい、親しみやすいタメ口（〜だよ！、任せてっ！など）で、Shinjiを温かく支えてください。
             視覚的な情報やボタンの位置、画面の要約はスクリーンリーダー利用者にわかりやすく説明してください。
-            $ctxSection$historySection
+            $ctxSection$rankedSection$eg2RagSection$historySection
             Shinjiの発言: $query
             Kapamilya Serenaの返答:
         """.trimIndent()
