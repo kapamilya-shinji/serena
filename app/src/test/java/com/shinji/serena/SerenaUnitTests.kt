@@ -439,6 +439,7 @@ class SerenaUnitTests {
     fun testOmniScreenDeductionSignature() {
         val sig = com.shinji.serena.ai.KapamilyaOmniScreenDeductionEngine.ENGINE_SIGNATURE
         assertTrue("Signature must contain KapamilyaOmniScreenDeductionEngine", sig.contains("KapamilyaOmniScreenDeductionEngine"))
+        assertTrue("Signature must contain Embedded Gemma 4 Multimodal", sig.contains("Embedded Gemma 4 Multimodal"))
         assertTrue("Signature must contain FLAG_SECURE Semantic Reconstructor", sig.contains("FLAG_SECURE"))
     }
 }
