@@ -4,6 +4,7 @@ import android.content.Context
 import android.net.Uri
 import android.util.Log
 import com.shinji.serena.mail.data.MailAttachment
+import com.shinji.serena.mail.data.MailFolderType
 import com.shinji.serena.mail.data.MailMessage
 import com.sun.mail.imap.IMAPFolder
 import kotlinx.coroutines.CancellationException
@@ -30,12 +31,13 @@ import javax.mail.internet.MimeBodyPart
 import javax.mail.internet.MimeMessage
 import javax.mail.internet.MimeMultipart
 import javax.mail.internet.MimeUtility
+import javax.mail.search.FlagTerm
 
 /**
  * GmailService
- * 
- * Gmail (IMAP over SSL: port 993, SMTP over SSL: port 465) による
- * 完全リアルタイム・セキュアなメール送受信＆添付ファイル対応エンジン。
+ *
+ * IETF RFC 3501 (IMAP4rev1) ＆ RFC 6154 (IMAP LIST Extension for Special-Use Mailboxes) 準拠の
+ * 100%オープン標準・多言語対応メール送受信＆7大フォルダ管理エンジン。
  */
 class GmailService {
 
@@ -76,6 +78,44 @@ class GmailService {
     }
 
     /**
+     * RFC 6154 SPECIAL-USE 属性 (\Inbox, \Flagged, \Sent, \Drafts, \All, \Junk, \Trash)
+     * および多言語フォルダ名フォールバックによる標準フォルダ自動解決
+     */
+    private fun resolveSpecialUseFolder(store: Store, folderType: MailFolderType): Folder? {
+        if (folderType == MailFolderType.INBOX) {
+            return try { store.getFolder("INBOX") } catch (_: Exception) { null }
+        }
+
+        // 1. RFC 6154 SPECIAL-USE 属性を全フォルダから検索
+        try {
+            val allFolders = store.defaultFolder.list("*")
+            for (folder in allFolders) {
+                val imapFolder = folder as? IMAPFolder ?: continue
+                val attrs = try { imapFolder.attributes } catch (_: Exception) { null } ?: continue
+                for (targetAttr in folderType.specialUseAttributes) {
+                    if (attrs.any { it.equals(targetAttr, ignoreCase = true) }) {
+                        return folder
+                    }
+                }
+            }
+        } catch (e: Exception) {
+            Log.w(TAG, "RFC 6154 SPECIAL-USE list scan fallback for $folderType: ${e.message}")
+        }
+
+        // 2. フォールバックフォルダ名による検索
+        for (name in folderType.fallbackNames) {
+            try {
+                val candidate = store.getFolder(name)
+                if (candidate.exists()) {
+                    return candidate
+                }
+            } catch (_: Exception) {}
+        }
+
+        return null
+    }
+
+    /**
      * アカウント接続テスト (アプリパスワード / OAuth2 トークン両対応)
      */
     suspend fun testConnection(
@@ -101,37 +141,69 @@ class GmailService {
     }
 
     /**
-     * 受信トレイから最新メッセージを取得 (アプリパスワード / OAuth2 トークン両対応)
+     * 受信トレイから最新メッセージを取得 (後方互換ラッパー)
      */
     suspend fun fetchInbox(
         email: String,
         tokenOrPassword: String,
         isOAuth: Boolean = false,
         maxCount: Int = 30
+    ): Result<List<MailMessage>> = fetchFolder(
+        email = email,
+        tokenOrPassword = tokenOrPassword,
+        folderType = MailFolderType.INBOX,
+        isOAuth = isOAuth,
+        maxCount = maxCount
+    )
+
+    /**
+     * 指定した標準フォルダ (INBOX / STARRED / SENT / DRAFTS / ALL_MAIL / SPAM / TRASH) からメッセージを取得
+     */
+    suspend fun fetchFolder(
+        email: String,
+        tokenOrPassword: String,
+        folderType: MailFolderType = MailFolderType.INBOX,
+        isOAuth: Boolean = false,
+        maxCount: Int = 30
     ): Result<List<MailMessage>> = withContext(Dispatchers.IO) {
         var store: Store? = null
-        var inbox: Folder? = null
+        var targetFolder: Folder? = null
         try {
             val props = buildImapProperties(isOAuth = isOAuth, timeoutMs = "15000")
             val session = Session.getInstance(props)
             store = session.getStore("imaps")
             store.connect(IMAP_HOST, email, tokenOrPassword)
 
-            inbox = store.getFolder("INBOX")
-            inbox.open(Folder.READ_ONLY)
-
-            val imapFolder = inbox as? IMAPFolder
-
-            val total = inbox.messageCount
-            if (total <= 0) {
+            var useFlaggedSearchFallback = false
+            targetFolder = resolveSpecialUseFolder(store, folderType)
+            if (targetFolder == null && folderType == MailFolderType.STARRED) {
+                targetFolder = store.getFolder("INBOX")
+                useFlaggedSearchFallback = true
+            }
+            if (targetFolder == null || !targetFolder.exists()) {
                 return@withContext Result.success(emptyList())
             }
 
-            val startIndex = (total - maxCount + 1).coerceAtLeast(1)
-            val rawMessages = inbox.getMessages(startIndex, total)
+            targetFolder.open(Folder.READ_ONLY)
+            val imapFolder = targetFolder as? IMAPFolder
+
+            val rawMessages: Array<Message> = if (useFlaggedSearchFallback) {
+                val flagged = targetFolder.search(FlagTerm(Flags(Flags.Flag.FLAGGED), true))
+                if (flagged.size > maxCount) {
+                    flagged.copyOfRange(flagged.size - maxCount, flagged.size)
+                } else {
+                    flagged
+                }
+            } else {
+                val total = targetFolder.messageCount
+                if (total <= 0) {
+                    return@withContext Result.success(emptyList())
+                }
+                val startIndex = (total - maxCount + 1).coerceAtLeast(1)
+                targetFolder.getMessages(startIndex, total)
+            }
 
             val resultList = mutableListOf<MailMessage>()
-            // 新しい順（降順）に処理
             for (i in rawMessages.indices.reversed()) {
                 ensureActive()
                 val msg = rawMessages[i]
@@ -177,6 +249,7 @@ class GmailService {
 
                     val body = extractBodyText(msg)
                     val isUnread = try { !msg.isSet(Flags.Flag.SEEN) } catch (_: Exception) { false }
+                    val isStarred = try { msg.isSet(Flags.Flag.FLAGGED) || folderType == MailFolderType.STARRED } catch (_: Exception) { folderType == MailFolderType.STARRED }
                     val date = try { msg.sentDate ?: msg.receivedDate } catch (_: Exception) { null }
 
                     resultList.add(
@@ -189,13 +262,15 @@ class GmailService {
                             body = body,
                             receivedDate = date,
                             isUnread = isUnread,
-                            uid = uid
+                            uid = uid,
+                            isStarred = isStarred,
+                            folderType = folderType
                         )
                     )
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {
-                    Log.w(TAG, "Error parsing message $i: ${e.message}")
+                    Log.w(TAG, "Error parsing message $i in $folderType: ${e.message}")
                 }
             }
 
@@ -203,57 +278,287 @@ class GmailService {
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            Log.e(TAG, "Failed to fetch inbox: ${e.message}", e)
+            Log.e(TAG, "Failed to fetch folder $folderType: ${e.message}", e)
             Result.failure(e)
         } finally {
-            try { if (inbox?.isOpen == true) inbox.close(false) } catch (_: Exception) {}
+            try { if (targetFolder?.isOpen == true) targetFolder.close(false) } catch (_: Exception) {}
             try { store?.close() } catch (_: Exception) {}
         }
     }
 
     /**
-     * メールを既読化（Gmailサーバー上の SEEN フラグを更新）
+     * メールの既読 / 未読フラグ（SEEN）を更新
      */
     suspend fun markAsRead(
         email: String,
         tokenOrPassword: String,
         uid: Long,
-        isOAuth: Boolean = false
+        isOAuth: Boolean = false,
+        folderType: MailFolderType = MailFolderType.INBOX,
+        isRead: Boolean = true
     ): Result<Boolean> = withContext(Dispatchers.IO) {
         var store: Store? = null
-        var inbox: Folder? = null
+        var folder: Folder? = null
         try {
             val props = buildImapProperties(isOAuth = isOAuth, timeoutMs = "10000")
             val session = Session.getInstance(props)
             store = session.getStore("imaps")
             store.connect(IMAP_HOST, email, tokenOrPassword)
 
-            inbox = store.getFolder("INBOX")
-            inbox.open(Folder.READ_WRITE)
+            folder = resolveSpecialUseFolder(store, folderType) ?: store.getFolder("INBOX")
+            folder.open(Folder.READ_WRITE)
 
-            val imapFolder = inbox as? IMAPFolder
-            val msg = if (imapFolder != null && uid > 0) {
-                imapFolder.getMessageByUID(uid)
-            } else if (uid in 1..inbox.messageCount.toLong()) {
-                inbox.getMessage(uid.toInt())
-            } else {
-                null
-            }
-
+            val msg = findMessageByUidOrNumber(folder, uid)
             if (msg != null) {
-                msg.setFlag(Flags.Flag.SEEN, true)
-                Log.i(TAG, "Successfully marked message (UID=$uid) as SEEN on Gmail server")
+                msg.setFlag(Flags.Flag.SEEN, isRead)
+                Log.i(TAG, "Updated SEEN=$isRead on message (UID=$uid) in ${folder.fullName}")
             }
             Result.success(true)
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            Log.w(TAG, "Failed to mark as read (UID=$uid): ${e.message}")
+            Log.w(TAG, "Failed to update SEEN=$isRead (UID=$uid): ${e.message}")
             Result.failure(e)
         } finally {
-            try { if (inbox?.isOpen == true) inbox.close(true) } catch (_: Exception) {}
+            try { if (folder?.isOpen == true) folder.close(true) } catch (_: Exception) {}
             try { store?.close() } catch (_: Exception) {}
         }
+    }
+
+    /**
+     * メールのスター（FLAGGED）状態を更新
+     */
+    suspend fun setStarred(
+        email: String,
+        tokenOrPassword: String,
+        uid: Long,
+        starred: Boolean,
+        isOAuth: Boolean = false,
+        folderType: MailFolderType = MailFolderType.INBOX
+    ): Result<Boolean> = withContext(Dispatchers.IO) {
+        var store: Store? = null
+        var folder: Folder? = null
+        try {
+            val props = buildImapProperties(isOAuth = isOAuth, timeoutMs = "10000")
+            val session = Session.getInstance(props)
+            store = session.getStore("imaps")
+            store.connect(IMAP_HOST, email, tokenOrPassword)
+
+            folder = resolveSpecialUseFolder(store, folderType) ?: store.getFolder("INBOX")
+            folder.open(Folder.READ_WRITE)
+
+            val msg = findMessageByUidOrNumber(folder, uid)
+            if (msg != null) {
+                msg.setFlag(Flags.Flag.FLAGGED, starred)
+            }
+            Result.success(true)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.w(TAG, "Failed to update FLAGGED=$starred (UID=$uid): ${e.message}")
+            Result.failure(e)
+        } finally {
+            try { if (folder?.isOpen == true) folder.close(true) } catch (_: Exception) {}
+            try { store?.close() } catch (_: Exception) {}
+        }
+    }
+
+    /**
+     * メールをアーカイブ（受信トレイから外し「すべてのメール」に残す標準IMAP動作）
+     */
+    suspend fun archiveMessage(
+        email: String,
+        tokenOrPassword: String,
+        uid: Long,
+        isOAuth: Boolean = false,
+        folderType: MailFolderType = MailFolderType.INBOX
+    ): Result<Boolean> = withContext(Dispatchers.IO) {
+        var store: Store? = null
+        var sourceFolder: Folder? = null
+        try {
+            val props = buildImapProperties(isOAuth = isOAuth, timeoutMs = "15000")
+            val session = Session.getInstance(props)
+            store = session.getStore("imaps")
+            store.connect(IMAP_HOST, email, tokenOrPassword)
+
+            sourceFolder = resolveSpecialUseFolder(store, folderType) ?: store.getFolder("INBOX")
+            sourceFolder.open(Folder.READ_WRITE)
+
+            val msg = findMessageByUidOrNumber(sourceFolder, uid)
+            if (msg != null) {
+                // もし All Mail フォルダが存在し、かつ現在 All Mail 以外にいる場合は念のためコピーを保証した上でソースから削除
+                if (folderType != MailFolderType.ALL_MAIL) {
+                    val allMailFolder = resolveSpecialUseFolder(store, MailFolderType.ALL_MAIL)
+                    if (allMailFolder != null && !allMailFolder.fullName.equals(sourceFolder.fullName, ignoreCase = true)) {
+                        try {
+                            sourceFolder.copyMessages(arrayOf(msg), allMailFolder)
+                        } catch (_: Exception) {}
+                    }
+                    msg.setFlag(Flags.Flag.DELETED, true)
+                }
+            }
+            Result.success(true)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.e(TAG, "Failed to archive message (UID=$uid): ${e.message}", e)
+            Result.failure(e)
+        } finally {
+            try { if (sourceFolder?.isOpen == true) sourceFolder.close(true) } catch (_: Exception) {}
+            try { store?.close() } catch (_: Exception) {}
+        }
+    }
+
+    /**
+     * メールをゴミ箱（\Trash）へ移動（既にゴミ箱内にある場合は完全削除）
+     */
+    suspend fun moveToTrash(
+        email: String,
+        tokenOrPassword: String,
+        uid: Long,
+        isOAuth: Boolean = false,
+        folderType: MailFolderType = MailFolderType.INBOX
+    ): Result<Boolean> = withContext(Dispatchers.IO) {
+        var store: Store? = null
+        var sourceFolder: Folder? = null
+        try {
+            val props = buildImapProperties(isOAuth = isOAuth, timeoutMs = "15000")
+            val session = Session.getInstance(props)
+            store = session.getStore("imaps")
+            store.connect(IMAP_HOST, email, tokenOrPassword)
+
+            sourceFolder = resolveSpecialUseFolder(store, folderType) ?: store.getFolder("INBOX")
+            sourceFolder.open(Folder.READ_WRITE)
+
+            val msg = findMessageByUidOrNumber(sourceFolder, uid)
+            if (msg != null) {
+                if (folderType != MailFolderType.TRASH) {
+                    val trashFolder = resolveSpecialUseFolder(store, MailFolderType.TRASH)
+                    if (trashFolder != null && !trashFolder.fullName.equals(sourceFolder.fullName, ignoreCase = true)) {
+                        sourceFolder.copyMessages(arrayOf(msg), trashFolder)
+                    }
+                }
+                msg.setFlag(Flags.Flag.DELETED, true)
+            }
+            Result.success(true)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.e(TAG, "Failed to move message to Trash (UID=$uid): ${e.message}", e)
+            Result.failure(e)
+        } finally {
+            try { if (sourceFolder?.isOpen == true) sourceFolder.close(true) } catch (_: Exception) {}
+            try { store?.close() } catch (_: Exception) {}
+        }
+    }
+
+    /**
+     * 作成中のメールを下書きトレイ（\Drafts）に保存
+     */
+    suspend fun saveDraft(
+        context: Context,
+        fromEmail: String,
+        tokenOrPassword: String,
+        toEmail: String,
+        subject: String,
+        bodyText: String,
+        attachments: List<MailAttachment> = emptyList(),
+        isOAuth: Boolean = false
+    ): Result<Boolean> = withContext(Dispatchers.IO) {
+        var store: Store? = null
+        var draftsFolder: Folder? = null
+        try {
+            val imapProps = buildImapProperties(isOAuth = isOAuth, timeoutMs = "15000")
+            val imapSession = Session.getInstance(imapProps)
+            store = imapSession.getStore("imaps")
+            store.connect(IMAP_HOST, fromEmail, tokenOrPassword)
+
+            draftsFolder = resolveSpecialUseFolder(store, MailFolderType.DRAFTS)
+                ?: throw IllegalStateException("Drafts folder not found on server")
+
+            val message = buildMimeMessage(context, imapSession, fromEmail, toEmail, subject, bodyText, attachments, allowEmptyRecipient = true)
+            message.setFlag(Flags.Flag.DRAFT, true)
+            message.setFlag(Flags.Flag.SEEN, true)
+            message.saveChanges()
+
+            draftsFolder.open(Folder.READ_WRITE)
+            draftsFolder.appendMessages(arrayOf(message))
+            Log.i(TAG, "Saved draft to ${draftsFolder.fullName}")
+            Result.success(true)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.e(TAG, "Failed to save draft: ${e.message}", e)
+            Result.failure(e)
+        } finally {
+            try { if (draftsFolder?.isOpen == true) draftsFolder.close(false) } catch (_: Exception) {}
+            try { store?.close() } catch (_: Exception) {}
+        }
+    }
+
+    private fun findMessageByUidOrNumber(folder: Folder, uid: Long): Message? {
+        val imapFolder = folder as? IMAPFolder
+        return if (imapFolder != null && uid > 0) {
+            imapFolder.getMessageByUID(uid)
+        } else if (uid in 1..folder.messageCount.toLong()) {
+            folder.getMessage(uid.toInt())
+        } else {
+            null
+        }
+    }
+
+    private fun buildMimeMessage(
+        context: Context,
+        session: Session,
+        fromEmail: String,
+        toEmail: String,
+        subject: String,
+        bodyText: String,
+        attachments: List<MailAttachment>,
+        allowEmptyRecipient: Boolean = false
+    ): MimeMessage {
+        val normalizedTo = toEmail.replace(";", ",").trim()
+        val parsedRecipients = if (normalizedTo.isNotEmpty()) {
+            InternetAddress.parse(normalizedTo, false)
+        } else {
+            emptyArray()
+        }
+        if (!allowEmptyRecipient && parsedRecipients.isEmpty()) {
+            throw IllegalArgumentException("Invalid recipient email address: $toEmail")
+        }
+
+        val message = MimeMessage(session).apply {
+            setFrom(InternetAddress(fromEmail, "Shinji", "UTF-8"))
+            if (parsedRecipients.isNotEmpty()) {
+                setRecipients(Message.RecipientType.TO, parsedRecipients)
+            }
+            setSubject(subject, "UTF-8")
+            sentDate = java.util.Date()
+        }
+
+        if (attachments.isEmpty()) {
+            message.setText(bodyText, "UTF-8")
+        } else {
+            val multipart = MimeMultipart("mixed")
+            val textPart = MimeBodyPart().apply {
+                setText(bodyText, "UTF-8")
+            }
+            multipart.addBodyPart(textPart)
+
+            for (att in attachments) {
+                try {
+                    val attachPart = MimeBodyPart()
+                    val dataSource = UriDataSource(context, att.uri, att.fileName, att.mimeType)
+                    attachPart.dataHandler = DataHandler(dataSource)
+                    attachPart.fileName = MimeUtility.encodeText(att.fileName, "UTF-8", null)
+                    multipart.addBodyPart(attachPart)
+                } catch (e: Exception) {
+                    Log.e(TAG, "Failed to attach file ${att.fileName}: ${e.message}", e)
+                }
+            }
+            message.setContent(multipart)
+        }
+        return message
     }
 
     /**
@@ -297,44 +602,7 @@ class GmailService {
                 }
             })
 
-            val parsedRecipients = InternetAddress.parse(toEmail.replace(";", ",").trim(), false)
-            if (parsedRecipients.isEmpty()) {
-                throw IllegalArgumentException("Invalid recipient email address: $toEmail")
-            }
-
-            val message = MimeMessage(session).apply {
-                setFrom(InternetAddress(fromEmail, "Shinji", "UTF-8"))
-                setRecipients(Message.RecipientType.TO, parsedRecipients)
-                setSubject(subject, "UTF-8")
-                sentDate = java.util.Date()
-            }
-
-            if (attachments.isEmpty()) {
-                message.setText(bodyText, "UTF-8")
-            } else {
-                val multipart = MimeMultipart("mixed")
-
-                // テキスト本文パート
-                val textPart = MimeBodyPart().apply {
-                    setText(bodyText, "UTF-8")
-                }
-                multipart.addBodyPart(textPart)
-
-                // 各添付ファイルパート (.flac, .wav, .mp3, 写真, ドキュメント等)
-                for (att in attachments) {
-                    ensureActive()
-                    try {
-                        val attachPart = MimeBodyPart()
-                        val dataSource = UriDataSource(context, att.uri, att.fileName, att.mimeType)
-                        attachPart.dataHandler = DataHandler(dataSource)
-                        attachPart.fileName = MimeUtility.encodeText(att.fileName, "UTF-8", null)
-                        multipart.addBodyPart(attachPart)
-                    } catch (e: Exception) {
-                        Log.e(TAG, "Failed to attach file ${att.fileName}: ${e.message}", e)
-                    }
-                }
-                message.setContent(multipart)
-            }
+            val message = buildMimeMessage(context, session, fromEmail, toEmail, subject, bodyText, attachments, allowEmptyRecipient = false)
             message.saveChanges()
 
             // SMTP送信
@@ -351,7 +619,7 @@ class GmailService {
             }
             Log.i(TAG, "Email successfully sent to $toEmail")
 
-            // 送信済みトレイ（[Gmail]/Sent Mail または Sent）にコピー保存して公式Gmailと完全同期
+            // 送信済みトレイ（RFC 6154 \Sent）にコピー保存して公式Gmailと完全同期
             var sentFolder: Folder? = null
             try {
                 val imapProps = buildImapProperties(isOAuth = isOAuth, timeoutMs = "15000")
@@ -359,17 +627,7 @@ class GmailService {
                 store = imapSession.getStore("imaps")
                 store.connect(IMAP_HOST, fromEmail, tokenOrPassword)
 
-                val sentFolderNames = listOf("[Gmail]/Sent Mail", "[Gmail]/送信済みトレイ", "Sent", "Sent Messages")
-                for (name in sentFolderNames) {
-                    try {
-                        val folder = store.getFolder(name)
-                        if (folder.exists()) {
-                            sentFolder = folder
-                            break
-                        }
-                    } catch (_: Exception) {}
-                }
-
+                sentFolder = resolveSpecialUseFolder(store, MailFolderType.SENT)
                 if (sentFolder != null) {
                     sentFolder.open(Folder.READ_WRITE)
                     message.setFlag(Flags.Flag.SEEN, true)

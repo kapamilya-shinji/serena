@@ -7,11 +7,14 @@ import android.view.View
 import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.TextView
+import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import com.shinji.serena.mail.R
 import com.shinji.serena.mail.ai.Gemma4MailEngine
+import com.shinji.serena.mail.data.AccountPreferences
 import com.shinji.serena.mail.data.MailMessage
+import com.shinji.serena.mail.service.GmailService
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -20,16 +23,21 @@ import java.util.Locale
 
 /**
  * MailDetailActivity
- * メール詳細閲覧 ＆ Gemma 4 オンデバイス要約 ＆ AI返信画面
+ * メール詳細閲覧 ＆ Gemma 4 オンデバイス要約 ＆ AI返信 ＆ 標準IMAPアクション（スター・アーカイブ・未読・ゴミ箱）画面
  */
 class MailDetailActivity : AppCompatActivity() {
 
     private var currentMail: MailMessage? = null
     private val gemma4Engine by lazy { Gemma4MailEngine.getInstance(this) }
+    private val gmailService = GmailService()
     private val dateFormat = SimpleDateFormat("yyyy/MM/dd HH:mm", Locale.getDefault())
 
     private lateinit var btnSummarizeGemma4: Button
     private lateinit var btnAiReply: Button
+    private lateinit var btnToggleStar: Button
+    private lateinit var btnArchive: Button
+    private lateinit var btnMarkUnread: Button
+    private lateinit var btnDeleteMail: Button
     private lateinit var layoutSummaryCard: LinearLayout
     private lateinit var tvSummaryContent: TextView
     private lateinit var tvSubject: TextView
@@ -57,6 +65,10 @@ class MailDetailActivity : AppCompatActivity() {
 
         btnSummarizeGemma4 = findViewById(R.id.btnSummarizeGemma4)
         btnAiReply = findViewById(R.id.btnAiReply)
+        btnToggleStar = findViewById(R.id.btnToggleStar)
+        btnArchive = findViewById(R.id.btnArchive)
+        btnMarkUnread = findViewById(R.id.btnMarkUnread)
+        btnDeleteMail = findViewById(R.id.btnDeleteMail)
         layoutSummaryCard = findViewById(R.id.layoutSummaryCard)
         tvSummaryContent = findViewById(R.id.tvSummaryContent)
         tvSubject = findViewById(R.id.tvSubject)
@@ -74,11 +86,13 @@ class MailDetailActivity : AppCompatActivity() {
         // アクセシビリティヘッダー設定
         tvSubject.contentDescription = getString(R.string.mail_label_subject, mail.subject)
         tvSender.contentDescription = getString(R.string.mail_label_from, mail.sender)
+        updateStarButtonUI(mail.isStarred)
+
+        val prefs = AccountPreferences(this)
 
         // 未読メールの場合、バックグラウンドでGmailサーバーに即座に既読フラグ（SEEN）を同期
         if (mail.isUnread) {
             mail.isUnread = false
-            val prefs = com.shinji.serena.mail.data.AccountPreferences(this)
             val email = prefs.getEmail()
             val credential = prefs.getAuthCredential()
             val isOAuth = prefs.isOAuth()
@@ -86,8 +100,83 @@ class MailDetailActivity : AppCompatActivity() {
             if (email.isNotEmpty() && credential.isNotEmpty() && uid > 0) {
                 lifecycleScope.launch {
                     withContext(NonCancellable) {
-                        com.shinji.serena.mail.service.GmailService().markAsRead(email, credential, uid, isOAuth)
+                        gmailService.markAsRead(email, credential, uid, isOAuth, mail.folderType, isRead = true)
                     }
+                }
+            }
+        }
+
+        // スター切り替えボタン
+        btnToggleStar.setOnClickListener {
+            val targetMail = currentMail ?: return@setOnClickListener
+            val newStarred = !targetMail.isStarred
+            targetMail.isStarred = newStarred
+            updateStarButtonUI(newStarred)
+
+            val email = prefs.getEmail()
+            val credential = prefs.getAuthCredential()
+            val isOAuth = prefs.isOAuth()
+            if (email.isNotEmpty() && credential.isNotEmpty() && targetMail.uid > 0) {
+                lifecycleScope.launch {
+                    withContext(NonCancellable) {
+                        gmailService.setStarred(email, credential, targetMail.uid, newStarred, isOAuth, targetMail.folderType)
+                    }
+                    Toast.makeText(this@MailDetailActivity, getString(R.string.mail_status_star_updated), Toast.LENGTH_SHORT).show()
+                }
+            }
+        }
+
+        // アーカイブボタン
+        btnArchive.setOnClickListener {
+            val targetMail = currentMail ?: return@setOnClickListener
+            val email = prefs.getEmail()
+            val credential = prefs.getAuthCredential()
+            val isOAuth = prefs.isOAuth()
+            if (email.isNotEmpty() && credential.isNotEmpty() && targetMail.uid > 0) {
+                btnArchive.isEnabled = false
+                lifecycleScope.launch {
+                    withContext(NonCancellable) {
+                        gmailService.archiveMessage(email, credential, targetMail.uid, isOAuth, targetMail.folderType)
+                    }
+                    Toast.makeText(this@MailDetailActivity, getString(R.string.mail_status_archived), Toast.LENGTH_SHORT).show()
+                    finish()
+                }
+            }
+        }
+
+        // 未読に戻すボタン
+        btnMarkUnread.setOnClickListener {
+            val targetMail = currentMail ?: return@setOnClickListener
+            targetMail.isUnread = true
+            val email = prefs.getEmail()
+            val credential = prefs.getAuthCredential()
+            val isOAuth = prefs.isOAuth()
+            if (email.isNotEmpty() && credential.isNotEmpty() && targetMail.uid > 0) {
+                btnMarkUnread.isEnabled = false
+                lifecycleScope.launch {
+                    withContext(NonCancellable) {
+                        gmailService.markAsRead(email, credential, targetMail.uid, isOAuth, targetMail.folderType, isRead = false)
+                    }
+                    Toast.makeText(this@MailDetailActivity, getString(R.string.mail_status_marked_unread), Toast.LENGTH_SHORT).show()
+                    finish()
+                }
+            }
+        }
+
+        // ゴミ箱へ移動ボタン
+        btnDeleteMail.setOnClickListener {
+            val targetMail = currentMail ?: return@setOnClickListener
+            val email = prefs.getEmail()
+            val credential = prefs.getAuthCredential()
+            val isOAuth = prefs.isOAuth()
+            if (email.isNotEmpty() && credential.isNotEmpty() && targetMail.uid > 0) {
+                btnDeleteMail.isEnabled = false
+                lifecycleScope.launch {
+                    withContext(NonCancellable) {
+                        gmailService.moveToTrash(email, credential, targetMail.uid, isOAuth, targetMail.folderType)
+                    }
+                    Toast.makeText(this@MailDetailActivity, getString(R.string.mail_status_moved_trash), Toast.LENGTH_SHORT).show()
+                    finish()
                 }
             }
         }
@@ -132,5 +221,11 @@ class MailDetailActivity : AppCompatActivity() {
             }
             startActivity(replyIntent)
         }
+    }
+
+    private fun updateStarButtonUI(isStarred: Boolean) {
+        val label = if (isStarred) getString(R.string.mail_btn_star_off) else getString(R.string.mail_btn_star_on)
+        btnToggleStar.text = label
+        btnToggleStar.contentDescription = label
     }
 }

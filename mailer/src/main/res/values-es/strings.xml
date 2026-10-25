@@ -98,4 +98,24 @@
     <string name="mail_btn_artist_spotify">🟢 Escuchar en Spotify</string>
     <string name="mail_btn_artist_amazon_music">📦 Escuchar en Amazon Music</string>
     <string name="mail_btn_artist_apple_music">🍎 Escuchar en Apple Music</string>
+    <!-- Open-Standard IMAP Folder & Mail Actions (RFC 6154 SPECIAL-USE) -->
+    <string name="mail_folder_inbox">📥 Recibidos</string>
+    <string name="mail_folder_starred">⭐ Destacados</string>
+    <string name="mail_folder_sent">📤 Enviados</string>
+    <string name="mail_folder_drafts">📝 Borradores</string>
+    <string name="mail_folder_all">📚 Todos</string>
+    <string name="mail_folder_spam">🚫 Spam</string>
+    <string name="mail_folder_trash">🗑️ Papelera</string>
+    <string name="mail_btn_star_on">⭐ Destacar</string>
+    <string name="mail_btn_star_off">★ Quitar estrella</string>
+    <string name="mail_btn_archive">📦 Archivar</string>
+    <string name="mail_btn_delete">🗑️ Mover a la papelera</string>
+    <string name="mail_btn_mark_unread">✉️ Marcar como no leído</string>
+    <string name="mail_btn_save_draft">📝 Guardar borrador</string>
+    <string name="mail_status_archived">Mensaje archivado</string>
+    <string name="mail_status_moved_trash">Movido a la papelera</string>
+    <string name="mail_status_marked_unread">Marcado como no leído</string>
+    <string name="mail_status_star_updated">Estrella actualizada</string>
+    <string name="mail_status_saving_draft">Guardando borrador...</string>
+    <string name="mail_status_draft_saved">Guardado en Borradores</string>
 </resources>

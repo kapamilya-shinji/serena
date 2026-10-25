@@ -6,13 +6,14 @@ import android.view.ViewGroup
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import com.shinji.serena.mail.R
+import com.shinji.serena.mail.data.MailFolderType
 import com.shinji.serena.mail.data.MailMessage
 import java.text.SimpleDateFormat
 import java.util.Locale
 
 /**
  * MailAdapter
- * スクリーンリーダー（TalkBack / Serena）に完全特化したメール一覧アダプター。
+ * スクリーンリーダー（TalkBack / Kapamilya Serena）に完全特化したメール一覧アダプター。
  */
 class MailAdapter(
     private val onItemClick: (MailMessage) -> Unit
@@ -53,9 +54,16 @@ class MailAdapter(
                 context.getString(R.string.mail_read_indicator)
             }
 
+            val displayParty = if ((mail.folderType == MailFolderType.SENT || mail.folderType == MailFolderType.DRAFTS) && mail.recipients.isNotEmpty()) {
+                "To: ${mail.recipients.joinToString(", ")}"
+            } else {
+                mail.sender
+            }
+            val displaySubject = if (mail.isStarred) "⭐ ${mail.subject}" else mail.subject
+
             tvUnreadBadge.visibility = if (mail.isUnread) View.VISIBLE else View.GONE
-            tvSender.text = mail.sender
-            tvSubject.text = mail.subject
+            tvSender.text = displayParty
+            tvSubject.text = displaySubject
             tvSnippet.text = mail.snippet
 
             val dateStr = if (mail.receivedDate != null) dateFormat.format(mail.receivedDate) else ""
@@ -65,8 +73,8 @@ class MailAdapter(
             val a11yDesc = context.getString(
                 R.string.mail_item_a11y_fmt,
                 unreadText,
-                mail.sender,
-                mail.subject,
+                displayParty,
+                displaySubject,
                 dateStr
             )
             itemView.contentDescription = a11yDesc

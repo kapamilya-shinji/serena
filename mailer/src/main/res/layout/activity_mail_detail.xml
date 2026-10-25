@@ -10,12 +10,12 @@
         android:layout_height="wrap_content"
         android:orientation="vertical">
 
-        <!-- アクションボタン群 -->
+        <!-- AI アクションボタン群 -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="horizontal"
-            android:layout_marginBottom="12dp">
+            android:layout_marginBottom="8dp">
 
             <Button
                 android:id="@+id/btnSummarizeGemma4"
@@ -35,6 +35,63 @@
                 android:minHeight="48dp"
                 android:text="@string/mail_btn_ai_reply"
                 android:contentDescription="@string/mail_btn_ai_reply" />
+        </LinearLayout>
+
+        <!-- 標準IMAPメール操作バー (スター / アーカイブ / 未読に戻す / ゴミ箱) -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:layout_marginBottom="12dp">
+
+            <Button
+                android:id="@+id/btnToggleStar"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:minHeight="48dp"
+                android:text="@string/mail_btn_star_on"
+                android:contentDescription="@string/mail_btn_star_on"
+                android:layout_marginEnd="4dp" />
+
+            <Button
+                android:id="@+id/btnArchive"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:minHeight="48dp"
+                android:text="@string/mail_btn_archive"
+                android:contentDescription="@string/mail_btn_archive"
+                android:layout_marginStart="4dp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:layout_marginBottom="12dp">
+
+            <Button
+                android:id="@+id/btnMarkUnread"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:minHeight="48dp"
+                android:text="@string/mail_btn_mark_unread"
+                android:contentDescription="@string/mail_btn_mark_unread"
+                android:layout_marginEnd="4dp" />
+
+            <Button
+                android:id="@+id/btnDeleteMail"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:minHeight="48dp"
+                android:text="@string/mail_btn_delete"
+                android:contentDescription="@string/mail_btn_delete"
+                android:backgroundTint="#8B0000"
+                android:textColor="#FFFFFF"
+                android:layout_marginStart="4dp" />
         </LinearLayout>
 
         <!-- Gemma 4 要約カード -->

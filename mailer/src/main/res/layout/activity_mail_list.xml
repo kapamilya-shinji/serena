@@ -52,6 +52,85 @@
             android:contentDescription="@string/mail_btn_settings" />
     </LinearLayout>
 
+    <!-- RFC 6154 SPECIAL-USE 標準7大トレイ切替バー -->
+    <HorizontalScrollView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="#161622"
+        android:scrollbars="none"
+        android:paddingVertical="6dp"
+        android:paddingHorizontal="8dp">
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical">
+
+            <Button
+                android:id="@+id/btnFolderInbox"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:minHeight="48dp"
+                android:text="@string/mail_folder_inbox"
+                android:contentDescription="@string/mail_folder_inbox"
+                android:layout_marginEnd="6dp" />
+
+            <Button
+                android:id="@+id/btnFolderStarred"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:minHeight="48dp"
+                android:text="@string/mail_folder_starred"
+                android:contentDescription="@string/mail_folder_starred"
+                android:layout_marginEnd="6dp" />
+
+            <Button
+                android:id="@+id/btnFolderSent"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:minHeight="48dp"
+                android:text="@string/mail_folder_sent"
+                android:contentDescription="@string/mail_folder_sent"
+                android:layout_marginEnd="6dp" />
+
+            <Button
+                android:id="@+id/btnFolderDrafts"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:minHeight="48dp"
+                android:text="@string/mail_folder_drafts"
+                android:contentDescription="@string/mail_folder_drafts"
+                android:layout_marginEnd="6dp" />
+
+            <Button
+                android:id="@+id/btnFolderAll"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:minHeight="48dp"
+                android:text="@string/mail_folder_all"
+                android:contentDescription="@string/mail_folder_all"
+                android:layout_marginEnd="6dp" />
+
+            <Button
+                android:id="@+id/btnFolderSpam"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:minHeight="48dp"
+                android:text="@string/mail_folder_spam"
+                android:contentDescription="@string/mail_folder_spam"
+                android:layout_marginEnd="6dp" />
+
+            <Button
+                android:id="@+id/btnFolderTrash"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:minHeight="48dp"
+                android:text="@string/mail_folder_trash"
+                android:contentDescription="@string/mail_folder_trash" />
+        </LinearLayout>
+    </HorizontalScrollView>
+
     <!-- AI セマンティック検索バー (EmbeddingGemma 2) -->
     <LinearLayout
         android:id="@+id/layoutSearch"

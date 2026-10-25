@@ -98,4 +98,24 @@
     <string name="mail_btn_artist_spotify">🟢 Pakinggan sa Spotify</string>
     <string name="mail_btn_artist_amazon_music">📦 Pakinggan sa Amazon Music</string>
     <string name="mail_btn_artist_apple_music">🍎 Pakinggan sa Apple Music</string>
+    <!-- Open-Standard IMAP Folder & Mail Actions (RFC 6154 SPECIAL-USE) -->
+    <string name="mail_folder_inbox">📥 Inbox</string>
+    <string name="mail_folder_starred">⭐ May Bituin</string>
+    <string name="mail_folder_sent">📤 Naipadala</string>
+    <string name="mail_folder_drafts">📝 Mga Draft</string>
+    <string name="mail_folder_all">📚 Lahat ng Mail</string>
+    <string name="mail_folder_spam">🚫 Spam</string>
+    <string name="mail_folder_trash">🗑️ Basurahan</string>
+    <string name="mail_btn_star_on">⭐ Lagyan ng Bituin</string>
+    <string name="mail_btn_star_off">★ Alisin ang Bituin</string>
+    <string name="mail_btn_archive">📦 I-archive</string>
+    <string name="mail_btn_delete">🗑️ Ilipat sa Basurahan</string>
+    <string name="mail_btn_mark_unread">✉️ Markahan bilang Hindi Pa Nababasa</string>
+    <string name="mail_btn_save_draft">📝 I-save bilang Draft</string>
+    <string name="mail_status_archived">Na-archive na ang mensahe</string>
+    <string name="mail_status_moved_trash">Inilipat sa Basurahan</string>
+    <string name="mail_status_marked_unread">Minarkahan bilang hindi pa nababasa</string>
+    <string name="mail_status_star_updated">Na-update ang bituin</string>
+    <string name="mail_status_saving_draft">Sine-save ang draft...</string>
+    <string name="mail_status_draft_saved">Na-save sa Mga Draft</string>
 </resources>

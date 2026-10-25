@@ -131,6 +131,18 @@
             android:orientation="vertical"
             android:layout_marginBottom="16dp" />
 
+        <!-- 下書き保存ボタン -->
+        <Button
+            android:id="@+id/btnSaveDraft"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="48dp"
+            android:text="@string/mail_btn_save_draft"
+            android:contentDescription="@string/mail_btn_save_draft"
+            android:backgroundTint="#37474F"
+            android:textColor="#FFFFFF"
+            android:layout_marginBottom="8dp" />
+
         <!-- 送信ボタン -->
         <Button
             android:id="@+id/btnSend"

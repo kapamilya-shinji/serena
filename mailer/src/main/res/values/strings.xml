@@ -98,4 +98,24 @@
     <string name="mail_btn_artist_spotify">🟢 Spotify アーティストページ</string>
     <string name="mail_btn_artist_amazon_music">📦 Amazon Music で聴く</string>
     <string name="mail_btn_artist_apple_music">🍎 Apple Music で聴く</string>
+    <!-- Open-Standard IMAP Folder & Mail Actions (RFC 6154 SPECIAL-USE) -->
+    <string name="mail_folder_inbox">📥 受信トレイ</string>
+    <string name="mail_folder_starred">⭐ スター付き</string>
+    <string name="mail_folder_sent">📤 送信済み</string>
+    <string name="mail_folder_drafts">📝 下書き</string>
+    <string name="mail_folder_all">📚 すべてのメール</string>
+    <string name="mail_folder_spam">🚫 迷惑メール</string>
+    <string name="mail_folder_trash">🗑️ ゴミ箱</string>
+    <string name="mail_btn_star_on">⭐ スターを付ける</string>
+    <string name="mail_btn_star_off">★ スターを外す</string>
+    <string name="mail_btn_archive">📦 アーカイブ</string>
+    <string name="mail_btn_delete">🗑️ ゴミ箱へ移動</string>
+    <string name="mail_btn_mark_unread">✉️ 未読に戻す</string>
+    <string name="mail_btn_save_draft">📝 下書きとして保存</string>
+    <string name="mail_status_archived">アーカイブしました</string>
+    <string name="mail_status_moved_trash">ゴミ箱へ移動しました</string>
+    <string name="mail_status_marked_unread">未読に戻しました</string>
+    <string name="mail_status_star_updated">スター状態を更新しました</string>
+    <string name="mail_status_saving_draft">下書きを保存しています...</string>
+    <string name="mail_status_draft_saved">下書きトレイに保存しました</string>
 </resources>

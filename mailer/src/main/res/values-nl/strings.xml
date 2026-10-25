@@ -98,4 +98,24 @@
     <string name="mail_btn_artist_spotify">🟢 Luister op Spotify</string>
     <string name="mail_btn_artist_amazon_music">📦 Luister op Amazon Music</string>
     <string name="mail_btn_artist_apple_music">🍎 Luister op Apple Music</string>
+    <!-- Open-Standard IMAP Folder & Mail Actions (RFC 6154 SPECIAL-USE) -->
+    <string name="mail_folder_inbox">📥 Postvak IN</string>
+    <string name="mail_folder_starred">⭐ Met ster</string>
+    <string name="mail_folder_sent">📤 Verzonden</string>
+    <string name="mail_folder_drafts">📝 Concepten</string>
+    <string name="mail_folder_all">📚 Alle e-mail</string>
+    <string name="mail_folder_spam">🚫 Spam</string>
+    <string name="mail_folder_trash">🗑️ Prullenbak</string>
+    <string name="mail_btn_star_on">⭐ Ster toevoegen</string>
+    <string name="mail_btn_star_off">★ Ster verwijderen</string>
+    <string name="mail_btn_archive">📦 Archiveren</string>
+    <string name="mail_btn_delete">🗑️ Naar prullenbak</string>
+    <string name="mail_btn_mark_unread">✉️ Markeren als ongelezen</string>
+    <string name="mail_btn_save_draft">📝 Opslaan als concept</string>
+    <string name="mail_status_archived">Bericht gearchiveerd</string>
+    <string name="mail_status_moved_trash">Verplaatst naar prullenbak</string>
+    <string name="mail_status_marked_unread">Gemarkeerd als ongelezen</string>
+    <string name="mail_status_star_updated">Ster bijgewerkt</string>
+    <string name="mail_status_saving_draft">Concept opslaan...</string>
+    <string name="mail_status_draft_saved">Opgeslagen in Concepten</string>
 </resources>

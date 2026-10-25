@@ -24,7 +24,7 @@ import kotlinx.coroutines.launch
 
 /**
  * ComposeMailActivity
- * メール新規作成 ＆ オーディオ(.flac/.wav/.mp3)・写真・ファイル・ドライブフル添付 ＆ Gemma 4 AI下書き生成 ＆ 送信画面
+ * メール新規作成 ＆ オーディオ(.flac/.wav/.mp3)・写真・ファイル・ドライブフル添付 ＆ Gemma 4 AI下書き生成 ＆ 下書きトレイ保存 ＆ 送信画面
  */
 class ComposeMailActivity : AppCompatActivity() {
 
@@ -40,6 +40,7 @@ class ComposeMailActivity : AppCompatActivity() {
     private lateinit var btnAttachFile: Button
     private lateinit var tvAttachmentHeader: TextView
     private lateinit var layoutAttachments: LinearLayout
+    private lateinit var btnSaveDraft: Button
     private lateinit var btnSend: Button
 
     private val attachmentList = mutableListOf<MailAttachment>()
@@ -72,6 +73,7 @@ class ComposeMailActivity : AppCompatActivity() {
         btnAttachFile = findViewById(R.id.btnAttachFile)
         tvAttachmentHeader = findViewById(R.id.tvAttachmentHeader)
         layoutAttachments = findViewById(R.id.layoutAttachments)
+        btnSaveDraft = findViewById(R.id.btnSaveDraft)
         btnSend = findViewById(R.id.btnSend)
 
         var replyTo = intent.getStringExtra("REPLY_TO") ?: ""
@@ -149,6 +151,10 @@ class ComposeMailActivity : AppCompatActivity() {
         // あらゆるファイル添付ボタン (画像・カメラ写真・ドキュメント・Googleドライブ)
         btnAttachFile.setOnClickListener {
             filePickerLauncher.launch(arrayOf("*/*"))
+        }
+
+        btnSaveDraft.setOnClickListener {
+            saveDraftToServer()
         }
 
         btnSend.setOnClickListener {
@@ -261,6 +267,49 @@ class ComposeMailActivity : AppCompatActivity() {
         }
     }
 
+    private fun saveDraftToServer() {
+        val to = etTo.text.toString().trim()
+        val subject = etSubject.text.toString().trim()
+        val body = etBody.text.toString().trim()
+
+        val myEmail = accountPrefs.getEmail()
+        val myCredential = accountPrefs.getAuthCredential()
+        val isOAuth = accountPrefs.isOAuth()
+
+        if (myEmail.isEmpty() || myCredential.isEmpty()) {
+            Toast.makeText(this, getString(R.string.mail_status_no_account), Toast.LENGTH_LONG).show()
+            return
+        }
+
+        btnSaveDraft.isEnabled = false
+        Toast.makeText(this, getString(R.string.mail_status_saving_draft), Toast.LENGTH_SHORT).show()
+
+        val attachmentsSnapshot = attachmentList.toList()
+        lifecycleScope.launch {
+            val result = gmailService.saveDraft(
+                context = applicationContext,
+                fromEmail = myEmail,
+                tokenOrPassword = myCredential,
+                toEmail = to,
+                subject = subject,
+                bodyText = body,
+                attachments = attachmentsSnapshot,
+                isOAuth = isOAuth
+            )
+            btnSaveDraft.isEnabled = true
+            result.onSuccess {
+                Toast.makeText(this@ComposeMailActivity, getString(R.string.mail_status_draft_saved), Toast.LENGTH_LONG).show()
+                finish()
+            }.onFailure { e ->
+                Toast.makeText(
+                    this@ComposeMailActivity,
+                    getString(R.string.mail_status_send_failed_fmt, e.localizedMessage ?: "Error"),
+                    Toast.LENGTH_LONG
+                ).show()
+            }
+        }
+    }
+
     private fun sendEmail() {
         val to = etTo.text.toString().trim()
         val subject = etSubject.text.toString().trim()
@@ -300,7 +349,11 @@ class ComposeMailActivity : AppCompatActivity() {
                 Toast.makeText(this@ComposeMailActivity, getString(R.string.mail_status_sent), Toast.LENGTH_LONG).show()
                 finish()
             }.onFailure { e ->
-                Toast.makeText(this@ComposeMailActivity, getString(R.string.mail_status_send_failed_fmt, e.localizedMessage ?: "Unknown error"), Toast.LENGTH_LONG).show()
+                Toast.makeText(
+                    this@ComposeMailActivity,
+                    getString(R.string.mail_status_send_failed_fmt, e.localizedMessage ?: "Error"),
+                    Toast.LENGTH_LONG
+                ).show()
             }
         }
     }

@@ -4,6 +4,8 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.content.res.ColorStateList
+import android.graphics.Color
 import android.os.Build
 import android.os.Bundle
 import android.speech.tts.TextToSpeech
@@ -21,6 +23,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.shinji.serena.mail.R
 import com.shinji.serena.mail.ai.EmbeddingGemma2Engine
 import com.shinji.serena.mail.data.AccountPreferences
+import com.shinji.serena.mail.data.MailFolderType
 import com.shinji.serena.mail.data.MailMessage
 import com.shinji.serena.mail.service.GmailService
 import kotlinx.coroutines.Job
@@ -31,8 +34,8 @@ import kotlin.concurrent.thread
 
 /**
  * MailListActivity
- * Kapamilya Serena Mail 受信トレイ画面（メイン画面）
- * 
+ * Kapamilya Serena Mail メイン画面（RFC 6154 SPECIAL-USE 標準7大トレイ対応）
+ *
  * Bayanihan • Magna Carta • Kapamilya
  * 起動した瞬間にそのスマートフォンを「東洋の真珠（Pearl of the Orient）」の温かい家族の家へと変える
  * タガログ語TTSウェルカム挨拶 ＆ Google EmbeddingGemma 2 オンデバイス意味検索搭載
@@ -48,6 +51,7 @@ class MailListActivity : AppCompatActivity() {
     private val gmailService = GmailService()
     private lateinit var mailAdapter: MailAdapter
 
+    private lateinit var tvTitle: TextView
     private lateinit var tvStatus: TextView
     private lateinit var btnRefresh: Button
     private lateinit var btnCompose: Button
@@ -56,6 +60,15 @@ class MailListActivity : AppCompatActivity() {
     private lateinit var btnClearSearch: Button
     private lateinit var recyclerViewMails: RecyclerView
 
+    private lateinit var btnFolderInbox: Button
+    private lateinit var btnFolderStarred: Button
+    private lateinit var btnFolderSent: Button
+    private lateinit var btnFolderDrafts: Button
+    private lateinit var btnFolderAll: Button
+    private lateinit var btnFolderSpam: Button
+    private lateinit var btnFolderTrash: Button
+
+    private var currentFolder: MailFolderType = MailFolderType.INBOX
     private var allMails: List<MailMessage> = emptyList()
     private var fetchJob: Job? = null
     private var searchJob: Job? = null
@@ -74,6 +87,7 @@ class MailListActivity : AppCompatActivity() {
         initKapamilyaTagalogTts()
         registerScreenLockUnlockReceiver()
 
+        tvTitle = findViewById(R.id.tvTitle)
         tvStatus = findViewById(R.id.tvStatus)
         btnRefresh = findViewById(R.id.btnRefresh)
         btnCompose = findViewById(R.id.btnCompose)
@@ -82,7 +96,25 @@ class MailListActivity : AppCompatActivity() {
         btnClearSearch = findViewById(R.id.btnClearSearch)
         recyclerViewMails = findViewById(R.id.recyclerViewMails)
 
+        btnFolderInbox = findViewById(R.id.btnFolderInbox)
+        btnFolderStarred = findViewById(R.id.btnFolderStarred)
+        btnFolderSent = findViewById(R.id.btnFolderSent)
+        btnFolderDrafts = findViewById(R.id.btnFolderDrafts)
+        btnFolderAll = findViewById(R.id.btnFolderAll)
+        btnFolderSpam = findViewById(R.id.btnFolderSpam)
+        btnFolderTrash = findViewById(R.id.btnFolderTrash)
+
         mailAdapter = MailAdapter { mail ->
+            if (mail.folderType == MailFolderType.DRAFTS) {
+                // 下書きトレイのメールをタップした場合は、そのまま作成画面で続きから編集・送信可能にする
+                val draftIntent = Intent(this, ComposeMailActivity::class.java).apply {
+                    putExtra("REPLY_TO", mail.recipients.joinToString(", "))
+                    putExtra("REPLY_SUBJECT", mail.subject)
+                    putExtra(Intent.EXTRA_TEXT, mail.body)
+                }
+                startActivity(draftIntent)
+                return@MailAdapter
+            }
             if (mail.isUnread) {
                 mail.isUnread = false
                 mailAdapter.notifyDataSetChanged()
@@ -97,7 +129,7 @@ class MailListActivity : AppCompatActivity() {
         recyclerViewMails.adapter = mailAdapter
 
         btnRefresh.setOnClickListener {
-            refreshInbox()
+            refreshCurrentFolder()
         }
 
         btnCompose.setOnClickListener {
@@ -107,6 +139,8 @@ class MailListActivity : AppCompatActivity() {
         btnSettings.setOnClickListener {
             startActivity(Intent(this, AccountSettingsActivity::class.java))
         }
+
+        setupFolderButtons()
 
         // EmbeddingGemma 2 によるリアルタイム意味検索
         etSearchQuery.addTextChangedListener(object : TextWatcher {
@@ -129,6 +163,66 @@ class MailListActivity : AppCompatActivity() {
                 com.shinji.serena.mail.update.AutoUpdateManager.getInstance(this).showUpdateDialog(this, info)
             }
         }
+    }
+
+    private fun setupFolderButtons() {
+        val folderMap = mapOf(
+            MailFolderType.INBOX to btnFolderInbox,
+            MailFolderType.STARRED to btnFolderStarred,
+            MailFolderType.SENT to btnFolderSent,
+            MailFolderType.DRAFTS to btnFolderDrafts,
+            MailFolderType.ALL_MAIL to btnFolderAll,
+            MailFolderType.SPAM to btnFolderSpam,
+            MailFolderType.TRASH to btnFolderTrash
+        )
+        folderMap.forEach { (folderType, button) ->
+            button.setOnClickListener {
+                switchFolder(folderType)
+            }
+        }
+        updateFolderHighlight()
+    }
+
+    private fun switchFolder(folderType: MailFolderType) {
+        currentFolder = folderType
+        updateFolderHighlight()
+        refreshCurrentFolder()
+    }
+
+    private fun getFolderDisplayName(folderType: MailFolderType): String {
+        return when (folderType) {
+            MailFolderType.INBOX -> getString(R.string.mail_folder_inbox)
+            MailFolderType.STARRED -> getString(R.string.mail_folder_starred)
+            MailFolderType.SENT -> getString(R.string.mail_folder_sent)
+            MailFolderType.DRAFTS -> getString(R.string.mail_folder_drafts)
+            MailFolderType.ALL_MAIL -> getString(R.string.mail_folder_all)
+            MailFolderType.SPAM -> getString(R.string.mail_folder_spam)
+            MailFolderType.TRASH -> getString(R.string.mail_folder_trash)
+        }
+    }
+
+    private fun updateFolderHighlight() {
+        val folderMap = mapOf(
+            MailFolderType.INBOX to btnFolderInbox,
+            MailFolderType.STARRED to btnFolderStarred,
+            MailFolderType.SENT to btnFolderSent,
+            MailFolderType.DRAFTS to btnFolderDrafts,
+            MailFolderType.ALL_MAIL to btnFolderAll,
+            MailFolderType.SPAM to btnFolderSpam,
+            MailFolderType.TRASH to btnFolderTrash
+        )
+        val activeColor = ColorStateList.valueOf(Color.parseColor("#00579B"))
+        val inactiveColor = ColorStateList.valueOf(Color.parseColor("#2C2C3A"))
+
+        folderMap.forEach { (type, btn) ->
+            val isSelected = (type == currentFolder)
+            btn.backgroundTintList = if (isSelected) activeColor else inactiveColor
+            btn.isSelected = isSelected
+        }
+
+        val folderLabel = getFolderDisplayName(currentFolder)
+        tvTitle.text = folderLabel
+        title = "${getString(R.string.mail_list_title)} - $folderLabel"
     }
 
     private fun initKapamilyaTagalogTts() {
@@ -191,7 +285,6 @@ class MailListActivity : AppCompatActivity() {
                     if (speakResult == TextToSpeech.ERROR) {
                         try { ttsToClose.shutdown() } catch (_: Exception) {}
                     } else {
-                        // UIスレッドをブロックせずにバックグラウンドで安全にシャットダウン保証
                         thread(name = "KapamilyaTtsShutdownGuard") {
                             try {
                                 Thread.sleep(9000)
@@ -216,11 +309,11 @@ class MailListActivity : AppCompatActivity() {
             showStatus(getString(R.string.mail_status_no_account))
             startActivity(Intent(this, AccountSettingsActivity::class.java))
         } else {
-            refreshInbox()
+            refreshCurrentFolder()
         }
     }
 
-    private fun refreshInbox() {
+    private fun refreshCurrentFolder() {
         val email = accountPrefs.getEmail()
         val credential = accountPrefs.getAuthCredential()
         val isOAuth = accountPrefs.isOAuth()
@@ -230,11 +323,13 @@ class MailListActivity : AppCompatActivity() {
             return
         }
 
+        val targetFolder = currentFolder
+        val folderName = getFolderDisplayName(targetFolder)
         fetchJob?.cancel()
-        showStatus(getString(R.string.mail_status_fetching))
+        showStatus("$folderName : ${getString(R.string.mail_status_fetching)}")
 
         fetchJob = lifecycleScope.launch {
-            val result = gmailService.fetchInbox(email, credential, isOAuth = isOAuth, maxCount = 30)
+            val result = gmailService.fetchFolder(email, credential, folderType = targetFolder, isOAuth = isOAuth, maxCount = 30)
             result.onSuccess { list ->
                 allMails = list
                 val currentQuery = etSearchQuery.text.toString().trim()
@@ -242,7 +337,7 @@ class MailListActivity : AppCompatActivity() {
                     performSemanticSearch(currentQuery)
                 } else {
                     mailAdapter.submitList(list)
-                    showStatus(getString(R.string.mail_status_fetched_fmt, list.size))
+                    showStatus("$folderName : ${getString(R.string.mail_status_fetched_fmt, list.size)}")
                 }
             }.onFailure { e ->
                 showStatus(getString(R.string.mail_status_error_fmt, e.localizedMessage ?: "Network error"))
@@ -252,9 +347,10 @@ class MailListActivity : AppCompatActivity() {
 
     private fun performSemanticSearch(query: String) {
         searchJob?.cancel()
+        val folderName = getFolderDisplayName(currentFolder)
         if (query.isEmpty()) {
             mailAdapter.submitList(allMails)
-            showStatus(getString(R.string.mail_status_fetched_fmt, allMails.size))
+            showStatus("$folderName : ${getString(R.string.mail_status_fetched_fmt, allMails.size)}")
             return
         }
 
@@ -264,7 +360,7 @@ class MailListActivity : AppCompatActivity() {
             val scored = EmbeddingGemma2Engine.getInstance(this@MailListActivity).searchMails(query, mailsSnapshot)
             val filtered = scored.filter { it.similarityScore > 0.05f }.map { it.mail }
             mailAdapter.submitList(filtered)
-            showStatus(getString(R.string.mail_search_result_fmt, filtered.size))
+            showStatus("$folderName : ${getString(R.string.mail_search_result_fmt, filtered.size)}")
         }
     }
 
