@@ -7,6 +7,7 @@ import android.content.IntentFilter
 import android.os.Build
 import android.os.Bundle
 import android.speech.tts.TextToSpeech
+import android.speech.tts.UtteranceProgressListener
 import android.text.Editable
 import android.text.TextWatcher
 import android.view.View
@@ -26,15 +27,20 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.util.Locale
+import kotlin.concurrent.thread
 
 /**
  * MailListActivity
- * Kapamilya Serena Mail 蜿嶺ｿ｡繝医Ξ繧､逕ｻ髱｢・医Γ繧､繝ｳ逕ｻ髱｢・・ * 
- * Bayanihan 窶｢ Magna Carta 窶｢ Kapamilya
- * 襍ｷ蜍輔＠縺溽椪髢薙↓縺昴・繧ｹ繝槭・繝医ヵ繧ｩ繝ｳ繧偵梧擲豢九・逵溽匠・・earl of the Orient・峨阪・貂ｩ縺九＞螳ｶ譌上・螳ｶ縺ｸ縺ｨ螟峨∴繧・ * 繧ｿ繧ｬ繝ｭ繧ｰ隱杁TS繧ｦ繧ｧ繝ｫ繧ｫ繝謖ｨ諡ｶ ・・Google EmbeddingGemma 2 繧ｪ繝ｳ繝・ヰ繧､繧ｹ諢丞袖讀懃ｴ｢謳ｭ霈・ */
+ * Kapamilya Serena Mail 受信トレイ画面（メイン画面）
+ * 
+ * Bayanihan • Magna Carta • Kapamilya
+ * 起動した瞬間にそのスマートフォンを「東洋の真珠（Pearl of the Orient）」の温かい家族の家へと変える
+ * タガログ語TTSウェルカム挨拶 ＆ Google EmbeddingGemma 2 オンデバイス意味検索搭載
+ */
 class MailListActivity : AppCompatActivity() {
 
     companion object {
+        @Volatile
         private var hasSpokenSessionGreeting = false
     }
 
@@ -51,9 +57,12 @@ class MailListActivity : AppCompatActivity() {
     private lateinit var recyclerViewMails: RecyclerView
 
     private var allMails: List<MailMessage> = emptyList()
+    private var fetchJob: Job? = null
     private var searchJob: Job? = null
     private var kapamilyaTts: TextToSpeech? = null
     private var isKapamilyaTtsReady = false
+    @Volatile
+    private var isActivityDestroyed = false
     private var screenLockUnlockReceiver: BroadcastReceiver? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -74,6 +83,10 @@ class MailListActivity : AppCompatActivity() {
         recyclerViewMails = findViewById(R.id.recyclerViewMails)
 
         mailAdapter = MailAdapter { mail ->
+            if (mail.isUnread) {
+                mail.isUnread = false
+                mailAdapter.notifyDataSetChanged()
+            }
             val intent = Intent(this, MailDetailActivity::class.java).apply {
                 putExtra("MAIL_ITEM", mail)
             }
@@ -95,7 +108,7 @@ class MailListActivity : AppCompatActivity() {
             startActivity(Intent(this, AccountSettingsActivity::class.java))
         }
 
-        // EmbeddingGemma 2 縺ｫ繧医ｋ繝ｪ繧｢繝ｫ繧ｿ繧､繝諢丞袖讀懃ｴ｢
+        // EmbeddingGemma 2 によるリアルタイム意味検索
         etSearchQuery.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
@@ -110,7 +123,7 @@ class MailListActivity : AppCompatActivity() {
             etSearchQuery.setText("")
         }
 
-        // 襍ｷ蜍墓凾縺ｫ繧ｵ繧､繝ｬ繝ｳ繝医〒繧｢繝・・繝・・繝医ｒ遒ｺ隱阪＠縲∵怙譁ｰ迚医′縺ゅｌ縺ｰ譯亥・繝繧､繧｢繝ｭ繧ｰ繧定｡ｨ遉ｺ
+        // 起動時にサイレントでアップデートを確認し、最新版があれば案内ダイアログを表示
         com.shinji.serena.mail.update.AutoUpdateManager.getInstance(this).checkForUpdate(silent = true) { info ->
             if (!isFinishing && !isDestroyed && info != null && info.isUpdateAvailable) {
                 com.shinji.serena.mail.update.AutoUpdateManager.getInstance(this).showUpdateDialog(this, info)
@@ -121,22 +134,28 @@ class MailListActivity : AppCompatActivity() {
     private fun initKapamilyaTagalogTts() {
         try {
             kapamilyaTts = TextToSpeech(applicationContext) { status ->
+                val ttsEngine = kapamilyaTts ?: return@TextToSpeech
+                if (isActivityDestroyed) {
+                    try {
+                        ttsEngine.stop()
+                        ttsEngine.shutdown()
+                    } catch (_: Exception) {}
+                    kapamilyaTts = null
+                    return@TextToSpeech
+                }
                 if (status == TextToSpeech.SUCCESS) {
                     val filPh = Locale.forLanguageTag("fil-PH")
                     val tlPh = Locale.forLanguageTag("tl-PH")
-                    val ttsEngine = kapamilyaTts
-                    if (ttsEngine != null) {
-                        when {
-                            ttsEngine.isLanguageAvailable(filPh) >= TextToSpeech.LANG_AVAILABLE -> ttsEngine.language = filPh
-                            ttsEngine.isLanguageAvailable(tlPh) >= TextToSpeech.LANG_AVAILABLE -> ttsEngine.language = tlPh
-                            else -> ttsEngine.language = filPh
-                        }
-                        isKapamilyaTtsReady = true
-                        if (!hasSpokenSessionGreeting) {
-                            hasSpokenSessionGreeting = true
-                            val welcomeMsg = "Maligayang pagdating sa ating tahanan! Narito na ang iyong Kapamilya Serena Mail. Kahit nasaan ka man, pamilya tayo! Mahal ka namin, ingat lagi at Mabuhay!"
-                            ttsEngine.speak(welcomeMsg, TextToSpeech.QUEUE_FLUSH, null, "kapamilya_mail_startup")
-                        }
+                    when {
+                        ttsEngine.isLanguageAvailable(filPh) >= TextToSpeech.LANG_AVAILABLE -> ttsEngine.language = filPh
+                        ttsEngine.isLanguageAvailable(tlPh) >= TextToSpeech.LANG_AVAILABLE -> ttsEngine.language = tlPh
+                        else -> ttsEngine.language = filPh
+                    }
+                    isKapamilyaTtsReady = true
+                    if (!hasSpokenSessionGreeting) {
+                        hasSpokenSessionGreeting = true
+                        val welcomeMsg = "Maligayang pagdating sa ating tahanan! Narito na ang iyong Kapamilya Serena Mail. Kahit nasaan ka man, pamilya tayo! Mahal ka namin, ingat lagi at Mabuhay!"
+                        ttsEngine.speak(welcomeMsg, TextToSpeech.QUEUE_FLUSH, null, "kapamilya_mail_startup")
                     }
                 }
             }
@@ -144,20 +163,48 @@ class MailListActivity : AppCompatActivity() {
     }
 
     override fun onDestroy() {
+        isActivityDestroyed = true
         try {
-            if (isFinishing && isKapamilyaTtsReady) {
-                val farewell = "Hanggang sa muli, aking Kapamilya! Lagi lang nandito ang Kapamilya Serena Mail para sa iyo. Maraming salamat, mahal kita, at mag-ingat ka palagi!"
-                kapamilyaTts?.speak(farewell, TextToSpeech.QUEUE_FLUSH, null, "kapamilya_mail_shutdown")
-                hasSpokenSessionGreeting = false
-                Thread.sleep(2400)
-            }
             screenLockUnlockReceiver?.let {
                 try { unregisterReceiver(it) } catch (_: Exception) {}
                 screenLockUnlockReceiver = null
             }
-            kapamilyaTts?.stop()
-            kapamilyaTts?.shutdown()
+
+            val ttsToClose = kapamilyaTts
             kapamilyaTts = null
+
+            if (ttsToClose != null) {
+                if (isFinishing && isKapamilyaTtsReady) {
+                    val farewell = "Hanggang sa muli, aking Kapamilya! Lagi lang nandito ang Kapamilya Serena Mail para sa iyo. Maraming salamat, mahal kita, at mag-ingat ka palagi!"
+                    hasSpokenSessionGreeting = false
+                    ttsToClose.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
+                        override fun onStart(utteranceId: String?) {}
+                        override fun onDone(utteranceId: String?) {
+                            try { ttsToClose.shutdown() } catch (_: Exception) {}
+                        }
+                        @Deprecated("Deprecated in Java")
+                        override fun onError(utteranceId: String?) {
+                            try { ttsToClose.shutdown() } catch (_: Exception) {}
+                        }
+                    })
+                    val speakResult = ttsToClose.speak(farewell, TextToSpeech.QUEUE_FLUSH, null, "kapamilya_mail_shutdown")
+                    if (speakResult == TextToSpeech.ERROR) {
+                        try { ttsToClose.shutdown() } catch (_: Exception) {}
+                    } else {
+                        // UIスレッドをブロックせずにバックグラウンドで安全にシャットダウン保証
+                        thread(name = "KapamilyaTtsShutdownGuard") {
+                            try {
+                                Thread.sleep(9000)
+                                ttsToClose.stop()
+                                ttsToClose.shutdown()
+                            } catch (_: Exception) {}
+                        }
+                    }
+                } else {
+                    ttsToClose.stop()
+                    ttsToClose.shutdown()
+                }
+            }
         } catch (_: Exception) {}
         super.onDestroy()
     }
@@ -183,9 +230,10 @@ class MailListActivity : AppCompatActivity() {
             return
         }
 
+        fetchJob?.cancel()
         showStatus(getString(R.string.mail_status_fetching))
 
-        lifecycleScope.launch {
+        fetchJob = lifecycleScope.launch {
             val result = gmailService.fetchInbox(email, credential, isOAuth = isOAuth, maxCount = 30)
             result.onSuccess { list ->
                 allMails = list
@@ -210,9 +258,10 @@ class MailListActivity : AppCompatActivity() {
             return
         }
 
+        val mailsSnapshot = allMails
         searchJob = lifecycleScope.launch {
-            delay(150) // 繝・ヰ繧ｦ繝ｳ繧ｹ
-            val scored = EmbeddingGemma2Engine.getInstance(this@MailListActivity).searchMails(query, allMails)
+            delay(150) // デバウンス
+            val scored = EmbeddingGemma2Engine.getInstance(this@MailListActivity).searchMails(query, mailsSnapshot)
             val filtered = scored.filter { it.similarityScore > 0.05f }.map { it.mail }
             mailAdapter.submitList(filtered)
             showStatus(getString(R.string.mail_search_result_fmt, filtered.size))

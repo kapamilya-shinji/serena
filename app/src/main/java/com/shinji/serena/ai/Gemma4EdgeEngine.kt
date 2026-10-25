@@ -677,40 +677,44 @@ class Gemma4EdgeEngine(private val context: Context) {
                 connect()
             }
 
-            if (conn.responseCode !in 200..299) {
-                return@withContext Pair(
-                    false,
-                    "すでにスクリーンリーダー内部の Gemma 4 埋め込みマルチモーダルコアが有効です（追加大容量ファイル HTTP ${conn.responseCode}）。そのまま全機能をご利用いただけます。"
-                )
-            }
+            try {
+                if (conn.responseCode !in 200..299) {
+                    return@withContext Pair(
+                        false,
+                        "すでにスクリーンリーダー内部の Gemma 4 埋め込みマルチモーダルコアが有効です（追加大容量ファイル HTTP ${conn.responseCode}）。そのまま全機能をご利用いただけます。"
+                    )
+                }
 
-            val totalBytes = conn.contentLengthLong
-            var downloadedBytes = 0L
-            var lastAnnouncedMilestone = 0
+                val totalBytes = conn.contentLengthLong
+                var downloadedBytes = 0L
+                var lastAnnouncedMilestone = 0
 
-            conn.inputStream.use { input ->
-                FileOutputStream(tempFile).use { output ->
-                    val buffer = ByteArray(64 * 1024)
-                    var bytesRead: Int
-                    while (input.read(buffer).also { bytesRead = it } != -1) {
-                        output.write(buffer, 0, bytesRead)
-                        downloadedBytes += bytesRead
-                        if (totalBytes > 0) {
-                            val percent = ((downloadedBytes * 100L) / totalBytes).toInt().coerceIn(0, 100)
-                            val milestone = when {
-                                percent >= 75 && lastAnnouncedMilestone < 75 -> 75
-                                percent >= 50 && lastAnnouncedMilestone < 50 -> 50
-                                percent >= 25 && lastAnnouncedMilestone < 25 -> 25
-                                else -> 0
-                            }
-                            if (milestone > 0) {
-                                lastAnnouncedMilestone = milestone
-                                onProgressMilestone(milestone, "Gemma 4 AIモデルのダウンロードが ${milestone}% 完了しました。")
+                conn.inputStream.use { input ->
+                    FileOutputStream(tempFile).use { output ->
+                        val buffer = ByteArray(64 * 1024)
+                        var bytesRead: Int
+                        while (input.read(buffer).also { bytesRead = it } != -1) {
+                            output.write(buffer, 0, bytesRead)
+                            downloadedBytes += bytesRead
+                            if (totalBytes > 0) {
+                                val percent = ((downloadedBytes * 100L) / totalBytes).toInt().coerceIn(0, 100)
+                                val milestone = when {
+                                    percent >= 75 && lastAnnouncedMilestone < 75 -> 75
+                                    percent >= 50 && lastAnnouncedMilestone < 50 -> 50
+                                    percent >= 25 && lastAnnouncedMilestone < 25 -> 25
+                                    else -> 0
+                                }
+                                if (milestone > 0) {
+                                    lastAnnouncedMilestone = milestone
+                                    onProgressMilestone(milestone, "Gemma 4 AIモデルのダウンロードが ${milestone}% 完了しました。")
+                                }
                             }
                         }
+                        output.flush()
                     }
-                    output.flush()
                 }
+            } finally {
+                conn.disconnect()
             }
 
             if (tempFile.length() < 1024 * 1024) {

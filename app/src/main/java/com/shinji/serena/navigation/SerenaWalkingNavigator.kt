@@ -194,8 +194,14 @@ class SerenaWalkingNavigator(
                 conn.requestMethod = "GET"
                 conn.setRequestProperty("User-Agent", "SerenaScreenReader/1.0 (Android; Accessibility)")
 
-                if (conn.responseCode == 200) {
-                    val body = conn.inputStream.bufferedReader().use { it.readText() }
+                val body = try {
+                    if (conn.responseCode == 200) {
+                        conn.inputStream.bufferedReader().use { it.readText() }
+                    } else null
+                } finally {
+                    conn.disconnect()
+                }
+                if (body != null) {
                     val json = org.json.JSONObject(body)
                     val elements = json.optJSONArray("elements") ?: continue
 

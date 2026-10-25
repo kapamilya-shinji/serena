@@ -1,5 +1,7 @@
 package com.shinji.serena.mail.ui
 
+import android.content.Intent
+import android.net.MailTo
 import android.net.Uri
 import android.os.Bundle
 import android.provider.OpenableColumns
@@ -72,13 +74,49 @@ class ComposeMailActivity : AppCompatActivity() {
         layoutAttachments = findViewById(R.id.layoutAttachments)
         btnSend = findViewById(R.id.btnSend)
 
-        val replyTo = intent.getStringExtra("REPLY_TO") ?: ""
-        val replySubject = intent.getStringExtra("REPLY_SUBJECT") ?: ""
+        var replyTo = intent.getStringExtra("REPLY_TO") ?: ""
+        var replySubject = intent.getStringExtra("REPLY_SUBJECT") ?: ""
+        var initialBody = ""
         val originalBody = intent.getStringExtra("ORIGINAL_BODY") ?: ""
         val autoGenerate = intent.getBooleanExtra("AUTO_GENERATE_AI", false)
 
+        // mailto: インテントや標準 EXTRA_EMAIL / EXTRA_SUBJECT / EXTRA_TEXT の解析
+        val dataString = intent.dataString
+        if (!dataString.isNullOrEmpty() && MailTo.isMailTo(dataString)) {
+            try {
+                val mailTo = MailTo.parse(dataString)
+                if (replyTo.isEmpty() && !mailTo.to.isNullOrEmpty()) {
+                    replyTo = mailTo.to
+                }
+                if (replySubject.isEmpty() && !mailTo.subject.isNullOrEmpty()) {
+                    replySubject = mailTo.subject
+                }
+                if (!mailTo.body.isNullOrEmpty()) {
+                    initialBody = mailTo.body
+                }
+            } catch (_: Exception) {
+                val rawAddress = intent.data?.schemeSpecificPart?.substringBefore("?")?.trim().orEmpty()
+                if (replyTo.isEmpty() && rawAddress.isNotEmpty()) {
+                    replyTo = rawAddress
+                }
+            }
+        }
+        if (replyTo.isEmpty()) {
+            val extraEmails = intent.getStringArrayExtra(Intent.EXTRA_EMAIL)
+            if (!extraEmails.isNullOrEmpty()) {
+                replyTo = extraEmails.joinToString(", ")
+            }
+        }
+        if (replySubject.isEmpty()) {
+            replySubject = intent.getStringExtra(Intent.EXTRA_SUBJECT) ?: ""
+        }
+        if (initialBody.isEmpty()) {
+            initialBody = intent.getStringExtra(Intent.EXTRA_TEXT) ?: ""
+        }
+
         if (replyTo.isNotEmpty()) etTo.setText(replyTo)
         if (replySubject.isNotEmpty()) etSubject.setText(replySubject)
+        if (initialBody.isNotEmpty()) etBody.setText(initialBody)
 
         if (autoGenerate && originalBody.isNotEmpty()) {
             generateAiDraft(replyTo, replySubject, originalBody)
@@ -120,6 +158,10 @@ class ComposeMailActivity : AppCompatActivity() {
 
     private fun handleSelectedUri(uri: Uri) {
         try {
+            try {
+                contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            } catch (_: Exception) {}
+
             var fileName = "attachment"
             var fileSize = 0L
             val mimeType = contentResolver.getType(uri) ?: "application/octet-stream"
@@ -129,12 +171,16 @@ class ComposeMailActivity : AppCompatActivity() {
                 val sizeIndex = cursor.getColumnIndex(OpenableColumns.SIZE)
                 if (cursor.moveToFirst()) {
                     if (nameIndex != -1) fileName = cursor.getString(nameIndex) ?: fileName
-                    if (sizeIndex != -1) fileSize = cursor.getLong(sizeIndex)
+                    if (sizeIndex != -1 && !cursor.isNull(sizeIndex)) {
+                        fileSize = cursor.getLong(sizeIndex).coerceAtLeast(0L)
+                    }
                 }
             }
 
             // Gmailの添付上限: 25MB (25 * 1024 * 1024 = 26,214,400 bytes)
-            if (fileSize > 25 * 1024 * 1024) {
+            val maxAttachmentBytes = 25L * 1024L * 1024L
+            val currentTotalBytes = attachmentList.sumOf { it.size }
+            if (fileSize > maxAttachmentBytes || (currentTotalBytes + fileSize) > maxAttachmentBytes) {
                 Toast.makeText(this, getString(R.string.mail_attachment_size_too_large, fileName), Toast.LENGTH_LONG).show()
                 return
             }
@@ -202,11 +248,16 @@ class ComposeMailActivity : AppCompatActivity() {
     }
 
     private fun generateAiDraft(sender: String, subject: String, body: String) {
+        btnAiAssist.isEnabled = false
         Toast.makeText(this, getString(R.string.mail_status_generating_reply), Toast.LENGTH_SHORT).show()
         lifecycleScope.launch {
-            val draft = gemma4Engine.generateReplyDraft(sender, subject, body)
-            etBody.setText(draft)
-            etBody.setSelection(draft.length)
+            try {
+                val draft = gemma4Engine.generateReplyDraft(sender, subject, body)
+                etBody.setText(draft)
+                etBody.setSelection(draft.length)
+            } finally {
+                btnAiAssist.isEnabled = true
+            }
         }
     }
 
@@ -232,6 +283,7 @@ class ComposeMailActivity : AppCompatActivity() {
         btnSend.isEnabled = false
         Toast.makeText(this, getString(R.string.mail_status_sending), Toast.LENGTH_SHORT).show()
 
+        val attachmentsSnapshot = attachmentList.toList()
         lifecycleScope.launch {
             val result = gmailService.sendEmail(
                 context = applicationContext,
@@ -240,7 +292,7 @@ class ComposeMailActivity : AppCompatActivity() {
                 toEmail = to,
                 subject = subject,
                 bodyText = body,
-                attachments = attachmentList,
+                attachments = attachmentsSnapshot,
                 isOAuth = isOAuth
             )
             btnSend.isEnabled = true

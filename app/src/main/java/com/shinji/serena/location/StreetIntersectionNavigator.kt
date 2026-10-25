@@ -139,8 +139,15 @@ class StreetIntersectionNavigator(
         conn.setRequestProperty("Content-Type", "application/x-www-form-urlencoded; charset=UTF-8")
         conn.setRequestProperty("User-Agent", "SerenaScreenReader/1.0 (Android Spatial Navigator)")
 
-        conn.outputStream.use { os ->
-            os.write("data=${java.net.URLEncoder.encode(query, "UTF-8")}".toByteArray(Charsets.UTF_8))
+        val jsonStr = try {
+            conn.outputStream.use { os ->
+                os.write("data=${java.net.URLEncoder.encode(query, "UTF-8")}".toByteArray(Charsets.UTF_8))
+            }
+            if (conn.responseCode == 200) {
+                BufferedReader(InputStreamReader(conn.inputStream, Charsets.UTF_8)).use { it.readText() }
+            } else null
+        } finally {
+            conn.disconnect()
         }
 
         var intersectionFound = false
@@ -149,8 +156,7 @@ class StreetIntersectionNavigator(
 
         val nearbyPois = mutableListOf<String>()
 
-        if (conn.responseCode == 200) {
-            val jsonStr = BufferedReader(InputStreamReader(conn.inputStream, Charsets.UTF_8)).readText()
+        if (jsonStr != null) {
             val root = JSONObject(jsonStr)
             val elements = root.optJSONArray("elements")
 

@@ -1,4 +1,4 @@
-﻿package com.shinji.serena.speech
+package com.shinji.serena.speech
 
 import android.content.Context
 import android.content.SharedPreferences
@@ -464,6 +464,9 @@ class KapamilyaVoiceBridge(
                         }
                         secondaryEngineReady[pkgName] = true
                         createdTts?.let { onReady?.invoke(it) }
+                    } else {
+                        secondaryEngines.remove(pkgName)
+                        try { createdTts?.shutdown() } catch (_: Exception) {}
                     }
                 }, pkgName)
                 secondaryEngines[pkgName] = createdTts

@@ -29,6 +29,8 @@ class StatusAnnouncementHelper(private val context: Context) {
 
     val locationHelper = com.shinji.serena.location.LocationAddressHelper(context)
     private val telephonyManager = context.getSystemService(Context.TELEPHONY_SERVICE) as? TelephonyManager
+    private var telephonyCallback: Any? = null
+    private var phoneStateListener: PhoneStateListener? = null
 
     init {
         initTelephonyListener()
@@ -56,6 +58,12 @@ class StatusAnnouncementHelper(private val context: Context) {
             return callback
         }
 
+        fun unregisterTelephonyCallback(tm: TelephonyManager, callback: Any?) {
+            if (callback is TelephonyCallback) {
+                tm.unregisterTelephonyCallback(callback)
+            }
+        }
+
         fun isNrAdvanced(overrideType: Int): Boolean {
             return overrideType == TelephonyDisplayInfo.OVERRIDE_NETWORK_TYPE_NR_ADVANCED
         }
@@ -66,7 +74,7 @@ class StatusAnnouncementHelper(private val context: Context) {
         try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                 // Android 12 (API 31+) TelephonyCallback
-                Api31TelephonyHelper.registerTelephonyCallback(tm, context) { gen ->
+                telephonyCallback = Api31TelephonyHelper.registerTelephonyCallback(tm, context) { gen ->
                     latestNetworkGeneration = gen
                     Log.i(TAG, "TelephonyCallback: updated network generation to $latestNetworkGeneration")
                 }
@@ -81,10 +89,28 @@ class StatusAnnouncementHelper(private val context: Context) {
                     }
                 }
                 @Suppress("DEPRECATION")
+                phoneStateListener = listener
                 tm.listen(listener, PhoneStateListener.LISTEN_DISPLAY_INFO_CHANGED)
             }
         } catch (e: Exception) {
             Log.e(TAG, "Error registering telephony listener: ${e.message}")
+        }
+    }
+
+    fun release() {
+        val tm = telephonyManager ?: return
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && telephonyCallback != null) {
+                Api31TelephonyHelper.unregisterTelephonyCallback(tm, telephonyCallback)
+            } else if (phoneStateListener != null) {
+                @Suppress("DEPRECATION")
+                tm.listen(phoneStateListener, PhoneStateListener.LISTEN_NONE)
+            }
+        } catch (e: Exception) {
+            Log.w(TAG, "Error unregistering telephony listener: ${e.message}")
+        } finally {
+            telephonyCallback = null
+            phoneStateListener = null
         }
     }
 

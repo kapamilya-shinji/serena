@@ -242,7 +242,7 @@ class LiveVisionActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         }
 
         // 音声ガイドを発声中の場合、前の読み上げを遮らずに最後まで聞かせる！
-        if (tts?.isSpeaking == true) {
+        if (tts?.isSpeaking == true || SerenaScreenReaderService.instance?.isSpeaking() == true) {
             imageProxy.close()
             return
         }
@@ -387,12 +387,16 @@ class LiveVisionActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
                 } catch (e: Exception) {
                     null
                 }
-                val walkState = WalkAndTransitVisionHelper.analyzeWalkingScene(
-                    bitmap = bitmap,
-                    imageWidth = imgWidth,
-                    imageHeight = imgHeight,
-                    context = this
-                )
+                val walkState = try {
+                    WalkAndTransitVisionHelper.analyzeWalkingScene(
+                        bitmap = bitmap,
+                        imageWidth = imgWidth,
+                        imageHeight = imgHeight,
+                        context = this
+                    )
+                } finally {
+                    try { bitmap?.recycle() } catch (_: Exception) {}
+                }
 
                 faceDetector.process(image)
                     .addOnSuccessListener { faces ->
@@ -510,6 +514,7 @@ class LiveVisionActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
                                 }
                                 speak(msg, TextToSpeech.QUEUE_FLUSH)
                             }
+                            imageProxy.close()
                         } else {
                             // バーコードがない場合は書類・レシートOCR解析
                             textRecognizer.process(image)
@@ -532,9 +537,12 @@ class LiveVisionActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
                                         }
                                     }
                                 }
+                                .addOnCompleteListener {
+                                    imageProxy.close()
+                                }
                         }
                     }
-                    .addOnCompleteListener {
+                    .addOnFailureListener {
                         imageProxy.close()
                     }
             }
@@ -616,14 +624,18 @@ class LiveVisionActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
                                     speak(announcement, TextToSpeech.QUEUE_FLUSH)
                                 }
                             }
+                            .addOnCompleteListener {
+                                imageProxy.close()
+                            }
                     }
-                    .addOnCompleteListener {
+                    .addOnFailureListener {
                         imageProxy.close()
                     }
             }
             "FASHION" -> {
+                var bitmap: android.graphics.Bitmap? = null
                 try {
-                    val bitmap = imageProxy.toBitmap()
+                    bitmap = imageProxy.toBitmap()
                     val centerX = imgWidth / 2
                     val centerY = imgHeight / 2
                     val sampleRadius = (imgWidth * 0.15f).toInt().coerceAtLeast(10)
@@ -669,6 +681,7 @@ class LiveVisionActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
                 } catch (e: Exception) {
                     Log.e(TAG, "Fashion analysis error: ${e.message}")
                 } finally {
+                    try { bitmap?.recycle() } catch (_: Exception) {}
                     imageProxy.close()
                 }
             }

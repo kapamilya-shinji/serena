@@ -110,13 +110,15 @@ class InstantTranslationHelper(private val context: Context) {
 
     private fun getOrCreateTranslator(sourceLang: String, targetLang: String): Translator? {
         val key = "${sourceLang}_$targetLang"
-        return translatorMap.getOrPut(key) {
+        translatorMap[key]?.let { return it }
+        return run {
             try {
                 val options = TranslatorOptions.Builder()
                     .setSourceLanguage(sourceLang)
                     .setTargetLanguage(targetLang)
                     .build()
                 val client = Translation.getClient(options)
+                translatorMap.putIfAbsent(key, client)
                 client.downloadModelIfNeeded()
                     .addOnSuccessListener {
                         Log.i(TAG, "Translator model $key downloaded/ready.")
@@ -124,6 +126,7 @@ class InstantTranslationHelper(private val context: Context) {
                     .addOnFailureListener { e ->
                         Log.w(TAG, "Model download failed for $key: ${e.message}")
                     }
+                translatorMap.putIfAbsent(key, client)
                 client
             } catch (e: Exception) {
                 Log.e(TAG, "Failed to create translator for $key: ${e.message}")

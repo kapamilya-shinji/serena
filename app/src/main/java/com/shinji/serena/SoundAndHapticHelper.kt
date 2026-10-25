@@ -505,6 +505,7 @@ class SoundAndHapticHelper(private val context: Context) {
     }
 
     private val audioManager = context.getSystemService(Context.AUDIO_SERVICE) as? AudioManager
+    private var cachedDuckFocusRequest: android.media.AudioFocusRequest? = null
 
     fun requestDuckAudioFocus() {
         if (!isAudioDuckingEnabled || audioManager == null) return
@@ -519,6 +520,7 @@ class SoundAndHapticHelper(private val context: Context) {
                     .setAcceptsDelayedFocusGain(false)
                     .setWillPauseWhenDucked(false)
                     .build()
+                cachedDuckFocusRequest = focusRequest
                 audioManager.requestAudioFocus(focusRequest)
             } else {
                 @Suppress("DEPRECATION")
@@ -540,7 +542,7 @@ class SoundAndHapticHelper(private val context: Context) {
                 val focusRequest = android.media.AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK)
                     .setAudioAttributes(playbackAttributes)
                     .build()
-                audioManager.abandonAudioFocusRequest(focusRequest)
+                audioManager.abandonAudioFocusRequest(cachedDuckFocusRequest ?: focusRequest)
             } else {
                 @Suppress("DEPRECATION")
                 audioManager.abandonAudioFocus(null)

@@ -1,4 +1,4 @@
-﻿package com.shinji.serena.update
+package com.shinji.serena.update
 
 import android.app.Activity
 import android.app.AlertDialog
@@ -130,11 +130,16 @@ class AutoUpdateManager(private val context: Context) {
 
                 if (connection.responseCode != HttpURLConnection.HTTP_OK) {
                     Log.w(TAG, "GitHub API returned HTTP ${connection.responseCode}")
+                    connection.disconnect()
                     Handler(Looper.getMainLooper()).post { onResult(null) }
                     return@thread
                 }
 
-                val response = connection.inputStream.bufferedReader().use { it.readText() }
+                val response = try {
+                    connection.inputStream.bufferedReader().use { it.readText() }
+                } finally {
+                    connection.disconnect()
+                }
                 val json = JSONObject(response)
 
                 val tagName = json.optString("tag_name", "")
@@ -307,7 +312,9 @@ class AutoUpdateManager(private val context: Context) {
 
                 val finalConn = conn ?: throw Exception("Connection could not be established")
                 if (finalConn.responseCode != HttpURLConnection.HTTP_OK) {
-                    throw Exception("HTTP ${finalConn.responseCode}")
+                    val errCode = finalConn.responseCode
+                    finalConn.disconnect()
+                    throw Exception("HTTP $errCode")
                 }
 
                 val totalBytes = finalConn.contentLengthLong
@@ -346,10 +353,12 @@ class AutoUpdateManager(private val context: Context) {
                 }
 
                 if (tempFile.length() < 1_000_000L) {
+                    try { finalConn.disconnect() } catch (_: Exception) {}
                     tempFile.delete()
                     throw Exception("Downloaded APK is incomplete (${tempFile.length()} bytes)")
                 }
 
+                try { finalConn.disconnect() } catch (_: Exception) {}
                 if (destinationFile.exists()) {
                     destinationFile.delete()
                 }

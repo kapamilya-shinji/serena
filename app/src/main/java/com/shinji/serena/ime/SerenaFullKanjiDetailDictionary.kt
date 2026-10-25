@@ -17,10 +17,10 @@ object SerenaFullKanjiDetailDictionary {
     private const val ASSET_FILE = "kanji_descriptions.json"
 
     // カスタム詳細読みマップ（Shinjiさん専用上書き設定）
-    private val customDetailsMap = mutableMapOf<String, String>()
+    private val customDetailsMap = java.util.concurrent.ConcurrentHashMap<String, String>()
 
     // アセットから読み込んだ8,200文字以上の大辞書
-    private val assetDescriptionsMap = mutableMapOf<String, String>()
+    private val assetDescriptionsMap = java.util.concurrent.ConcurrentHashMap<String, String>()
 
     // 静的ベースマップ（Shinjiさん特選＋初期化前フォールバック）
     private val staticBaseMap = mapOf(

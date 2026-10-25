@@ -33,8 +33,12 @@ class AutoUpdateInstallReceiver : BroadcastReceiver() {
                 }
 
                 if (confirmIntent != null) {
-                    confirmIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                    context.startActivity(confirmIntent)
+                    try {
+                        confirmIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                        context.startActivity(confirmIntent)
+                    } catch (e: Exception) {
+                        Log.e(TAG, "Failed to start confirmation activity: ${e.message}", e)
+                    }
                 } else {
                     Log.w(TAG, "EXTRA_INTENT was null in STATUS_PENDING_USER_ACTION")
                 }

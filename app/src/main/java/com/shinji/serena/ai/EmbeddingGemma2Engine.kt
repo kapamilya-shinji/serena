@@ -117,7 +117,7 @@ class EmbeddingGemma2Engine(private val context: Context) {
         val ragContextForGemma4: String
     )
 
-    private val prototypes = mutableListOf<PrototypeConcept>()
+    private val prototypes = java.util.concurrent.CopyOnWriteArrayList<PrototypeConcept>()
     private val ragVectorStore = ConcurrentHashMap<String, Pair<FloatArray, String>>()
     private val ragPrefs by lazy {
         context.getSharedPreferences(RAG_PREFS_NAME, Context.MODE_PRIVATE)

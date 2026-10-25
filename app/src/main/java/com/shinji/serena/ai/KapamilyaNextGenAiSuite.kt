@@ -1,4 +1,4 @@
-﻿/*
+/*
  * Copyright (C) 2026 Shinji Sakiyama (shinjisakiyama@gmail.com)
  * Bayanihan • Magna Carta • Kapamilya
  * Licensed under the Apache License, Version 2.0
@@ -716,10 +716,14 @@ class KapamilyaNextGenAiSuite(private val service: SerenaScreenReaderService) {
                         override fun onSuccess(screenshot: android.accessibilityservice.AccessibilityService.ScreenshotResult) {
                             val series = try {
                                 val hw = screenshot.hardwareBuffer
-                                val full = Bitmap.wrapHardwareBuffer(hw, screenshot.colorSpace)
-                                val swBmp = full?.copy(Bitmap.Config.ARGB_8888, false)
-                                full?.recycle()
-                                hw.close()
+                                val swBmp = try {
+                                    val full = Bitmap.wrapHardwareBuffer(hw, screenshot.colorSpace)
+                                    val copied = full?.copy(Bitmap.Config.ARGB_8888, false)
+                                    full?.recycle()
+                                    copied
+                                } finally {
+                                    try { hw.close() } catch (_: Exception) {}
+                                }
                                 val extracted = if (swBmp != null) extractGraphSeriesFromBitmap(swBmp, 12) else defaultDemoCurve()
                                 try { swBmp?.recycle() } catch (_: Exception) {}
                                 extracted
@@ -970,10 +974,14 @@ class KapamilyaNextGenAiSuite(private val service: SerenaScreenReaderService) {
                         override fun onSuccess(screenshot: android.accessibilityservice.AccessibilityService.ScreenshotResult) {
                             val prediction = try {
                                 val hw = screenshot.hardwareBuffer
-                                val full = Bitmap.wrapHardwareBuffer(hw, screenshot.colorSpace)
-                                val swBmp = full?.copy(Bitmap.Config.ARGB_8888, false)
-                                full?.recycle()
-                                hw.close()
+                                val swBmp = try {
+                                    val full = Bitmap.wrapHardwareBuffer(hw, screenshot.colorSpace)
+                                    val copied = full?.copy(Bitmap.Config.ARGB_8888, false)
+                                    full?.recycle()
+                                    copied
+                                } finally {
+                                    try { hw.close() } catch (_: Exception) {}
+                                }
                                 val pred = if (swBmp != null) {
                                     AiVisionFeatureHelper.predict4DHorizonCorridorFromBitmap(swBmp)
                                 } else {

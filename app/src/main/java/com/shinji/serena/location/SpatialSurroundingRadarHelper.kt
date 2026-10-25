@@ -103,12 +103,16 @@ class SpatialSurroundingRadarHelper(
                 conn.readTimeout = 6000
                 conn.setRequestProperty("User-Agent", "SerenaScreenReader/1.0 (Accessibility)")
 
-                if (conn.responseCode == 200) {
-                    val response = BufferedReader(InputStreamReader(conn.inputStream)).readText()
-                    parseOverpassJson(response, lat, lon)
-                } else {
-                    // フォールバック: Photon API 周辺施設検索
-                    fetchPhotonNearby(lat, lon)
+                try {
+                    if (conn.responseCode == 200) {
+                        val response = BufferedReader(InputStreamReader(conn.inputStream)).use { it.readText() }
+                        parseOverpassJson(response, lat, lon)
+                    } else {
+                        // フォールバック: Photon API 周辺施設検索
+                        fetchPhotonNearby(lat, lon)
+                    }
+                } finally {
+                    conn.disconnect()
                 }
             } catch (e: Exception) {
                 Log.e(TAG, "refreshNearbyPois error: ${e.message}")
@@ -131,8 +135,14 @@ class SpatialSurroundingRadarHelper(
             conn.readTimeout = 5000
             conn.setRequestProperty("User-Agent", "SerenaScreenReader/1.0 (Accessibility)")
 
-            if (conn.responseCode == 200) {
-                val response = BufferedReader(InputStreamReader(conn.inputStream)).readText()
+            val response = try {
+                if (conn.responseCode == 200) {
+                    BufferedReader(InputStreamReader(conn.inputStream)).use { it.readText() }
+                } else null
+            } finally {
+                conn.disconnect()
+            }
+            if (response != null) {
                 val root = JSONObject(response)
                 val features = root.optJSONArray("features") ?: return
                 val list = mutableListOf<OsmPoiModel>()

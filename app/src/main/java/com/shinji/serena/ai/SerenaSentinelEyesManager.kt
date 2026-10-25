@@ -99,15 +99,44 @@ class SerenaSentinelEyesManager(
     fun stopSentinelEyes() {
         if (!isSentinelActive) return
         isSentinelActive = false
-        try {
-            cameraProvider?.unbindAll()
-            cameraExecutor?.shutdown()
-            cameraExecutor = null
-            lifecycleRegistry.currentState = Lifecycle.State.DESTROYED
-        } catch (e: Exception) {
-            Log.e(TAG, "Error stopping sentinel eyes: ${e.message}")
+        val stopWork: () -> Unit = {
+            try {
+                cameraProvider?.unbindAll()
+                cameraExecutor?.shutdown()
+                cameraExecutor = null
+                if (lifecycleRegistry.currentState != Lifecycle.State.DESTROYED) {
+                    lifecycleRegistry.currentState = Lifecycle.State.CREATED
+                }
+            } catch (e: Exception) {
+                Log.e(TAG, "Error stopping sentinel eyes: ${e.message}")
+            }
+        }
+        if (Looper.myLooper() == Looper.getMainLooper()) {
+            stopWork()
+        } else {
+            mainHandler.post(stopWork)
         }
         speakCallback(context.getString(R.string.sentinel_stopped))
+    }
+
+    fun release() {
+        isSentinelActive = false
+        val releaseWork: () -> Unit = {
+            try {
+                cameraProvider?.unbindAll()
+                cameraExecutor?.shutdown()
+                cameraExecutor = null
+                lifecycleRegistry.currentState = Lifecycle.State.DESTROYED
+            } catch (_: Exception) {}
+            try {
+                faceDetector.close()
+            } catch (_: Exception) {}
+        }
+        if (Looper.myLooper() == Looper.getMainLooper()) {
+            releaseWork()
+        } else {
+            mainHandler.post(releaseWork)
+        }
     }
 
     @SuppressLint("UnsafeOptInUsageError")

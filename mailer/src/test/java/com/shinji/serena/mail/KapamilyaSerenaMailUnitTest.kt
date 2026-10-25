@@ -47,4 +47,21 @@ class KapamilyaSerenaMailUnitTest {
         )
         assertTrue(acceptDraft.contains("田中太郎"))
     }
+
+    @Test
+    fun testUrlTrailingPunctuationCleaningAndEmptySenderFallback() {
+        val report = com.shinji.serena.mail.ai.Gemma4MailEngine.inspectEmailSecurityAndExtractKeyItems(
+            sender = "Support <support@example.com>",
+            subject = "Details link",
+            body = "Please check (https://example.com/status?id=100)。"
+        )
+        assertTrue(report.extractedUrls.contains("https://example.com/status?id=100"))
+
+        val fallbackReply = com.shinji.serena.mail.ai.Gemma4MailEngine.generateSmartReplyByIntent(
+            originalSender = "<no-name@example.com>",
+            originalSubject = "Schedule",
+            intentType = "QUESTION"
+        )
+        assertTrue(fallbackReply.isNotBlank())
+    }
 }

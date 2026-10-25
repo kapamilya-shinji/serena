@@ -4,6 +4,7 @@ import android.content.Context
 import android.os.Environment
 import android.util.Log
 import com.google.mediapipe.tasks.genai.llminference.LlmInference
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -52,9 +53,14 @@ class Gemma4MailEngine(private val context: Context) {
             val otpRegex = Regex("""(?:コード|番号|code|pin|otp|passcode)[:：\s is]*([0-9]{4,8})""", RegexOption.IGNORE_CASE)
             val otps = otpRegex.findAll("$subject $body").mapNotNull { it.groupValues.getOrNull(1) }.distinct().take(3).toList()
 
-            // URL抽出
+            // URL抽出（末尾の句読点や閉じ括弧を除去）
             val urlRegex = Regex("""https?://[^\s"<>()]+""")
-            val urls = urlRegex.findAll(body).map { it.value }.distinct().take(3).toList()
+            val urls = urlRegex.findAll(body)
+                .map { it.value.trimEnd('.', ',', ';', ')', ']', '」', '】', '。', '、') }
+                .filter { it.length > 8 }
+                .distinct()
+                .take(3)
+                .toList()
 
             val isJa = java.util.Locale.getDefault().language.lowercase() == "ja"
             val verdict = if (isPhishing) {
@@ -80,8 +86,10 @@ class Gemma4MailEngine(private val context: Context) {
         }
 
         fun generateSmartReplyByIntent(originalSender: String, originalSubject: String, intentType: String): String {
-            val cleanName = originalSender.substringBefore("<").trim().replace("\"", "").ifEmpty { "ご担当者" }
             val isJa = java.util.Locale.getDefault().language.lowercase() == "ja"
+            val cleanName = originalSender.substringBefore("<").trim().replace("\"", "").ifEmpty {
+                if (isJa) "ご担当者" else "there"
+            }
             return when (intentType.uppercase(java.util.Locale.ROOT)) {
                 "ACCEPT" -> if (isJa) {
                     "${cleanName}様\n\nご連絡ありがとうございます。承知いたしました。ご提案の内容で問題ございませんので、このまま進めていただけますと幸いです。\n\nよろしくお願いいたします。\nShinji"
@@ -114,6 +122,7 @@ class Gemma4MailEngine(private val context: Context) {
 
     private var llmInference: LlmInference? = null
     private var isInitializing = false
+    private val inferenceLock = Any()
     val embeddingGemma2 by lazy { EmbeddingGemma2Engine.getInstance(context) }
 
     /**
@@ -227,10 +236,11 @@ class Gemma4MailEngine(private val context: Context) {
         subject: String,
         body: String
     ): String = withContext(Dispatchers.Default) {
-        val cleanBody = body.trim()
-        if (cleanBody.isEmpty()) return@withContext "本文が空です。"
-
         val isJa = java.util.Locale.getDefault().language.lowercase() == "ja"
+        val cleanBody = body.trim()
+        if (cleanBody.isEmpty()) {
+            return@withContext if (isJa) "本文が空です。" else "Email body is empty."
+        }
 
         // EmbeddingGemma 2 によるセマンティック重要文抽出（768D ベクトルコサイン類似度）
         val topSemanticSentences = extractTopSemanticSentencesViaEmbeddingGemma2(
@@ -266,11 +276,14 @@ class Gemma4MailEngine(private val context: Context) {
             llmInference?.let { engine ->
                 try {
                     val fullInput = "<start_of_turn>user\n$prompt<end_of_turn>\n<start_of_turn>model\n"
-                    val response = engine.generateResponse(fullInput).trim()
+                    val response = synchronized(inferenceLock) {
+                        engine.generateResponse(fullInput).trim()
+                    }
                     if (response.isNotEmpty()) {
                         return@withContext appendHorizonSecurityAndActionReport(sender, subject, cleanBody, response)
                     }
                 } catch (e: Throwable) {
+                    if (e is CancellationException) throw e
                     Log.w(TAG, "Gemma inference failed: ${e.message}")
                 }
             }
@@ -337,9 +350,12 @@ class Gemma4MailEngine(private val context: Context) {
             llmInference?.let { engine ->
                 try {
                     val fullInput = "<start_of_turn>user\n$prompt<end_of_turn>\n<start_of_turn>model\n"
-                    val response = engine.generateResponse(fullInput).trim()
+                    val response = synchronized(inferenceLock) {
+                        engine.generateResponse(fullInput).trim()
+                    }
                     if (response.isNotEmpty()) return@withContext response
                 } catch (e: Throwable) {
+                    if (e is CancellationException) throw e
                     Log.w(TAG, "Gemma reply generation failed: ${e.message}")
                 }
             }

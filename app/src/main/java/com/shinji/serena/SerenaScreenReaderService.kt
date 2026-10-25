@@ -93,6 +93,7 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
 
     private var tts: TextToSpeech? = null
     var isTtsReady = false
+    fun isSpeaking(): Boolean = try { tts?.isSpeaking == true } catch (_: Exception) { false }
     private var lastSpokenText: String? = null
     private var lastSpokenTime: Long = 0L
     var lastFocusTimeMs: Long = 0L
@@ -3582,7 +3583,9 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
 
         when (event.eventType) {
             AccessibilityEvent.TYPE_NOTIFICATION_STATE_CHANGED -> {
-                val result = notificationFilterHelper?.analyzeEvent(event)
+                val result = notificationFilterHelper?.analyzeEvent(event)?.also {
+                    if (it.shouldAnnounce) notificationFilterHelper?.recordNotification(it)
+                }
                 if (result != null && result.shouldAnnounce) {
                     if (result.isIncomingCall) {
                         soundHelper?.playFocusMove()
@@ -4328,10 +4331,18 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
                         try {
                             val hwBuffer = screenshot.hardwareBuffer
                             val colorSpace = screenshot.colorSpace
-                            val fullBitmap = android.graphics.Bitmap.wrapHardwareBuffer(hwBuffer, colorSpace)
-                            val swBitmap = fullBitmap?.copy(android.graphics.Bitmap.Config.ARGB_8888, false)
-                            fullBitmap?.recycle()
-                            hwBuffer.close()
+                            val swBitmap = try {
+                                val fullBitmap = android.graphics.Bitmap.wrapHardwareBuffer(hwBuffer, colorSpace)
+                                val copied = fullBitmap?.copy(android.graphics.Bitmap.Config.ARGB_8888, false)
+                                fullBitmap?.recycle()
+                                copied
+                            } finally {
+                                try { hwBuffer.close() } catch (_: Exception) {}
+                            }
+
+
+
+
                             if (swBitmap == null) return
 
                             val cropLeft = rect.left.coerceIn(0, (swBitmap.width - 1).coerceAtLeast(0))
@@ -4342,7 +4353,12 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
                             if (cropped != swBitmap) swBitmap.recycle()
 
                             val visualSummary = analyzeBitmapVisualCharacteristics(cropped)
-                            ocrHelper?.recognizeTextFromBitmap(cropped) { ocrText ->
+                            val helper = ocrHelper
+                            if (helper == null) {
+                                try { cropped.recycle() } catch (_: Exception) {}
+                                return
+                            }
+                            helper.recognizeTextFromBitmap(cropped) { ocrText ->
                                 val cleanOcr = if (ocrText == getString(R.string.ocr_no_text_found) || ocrText == getString(R.string.ocr_error)) {
                                     ""
                                 } else {
@@ -5497,7 +5513,28 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
         triggerShutdownFarewellIfNeeded()
         try {
             sentinelEyesManager?.stopSentinelEyes()
+            sentinelEyesManager?.release()
+            sentinelEyesManager = null
             spatialSurroundingRadarHelper?.stopSurroundingRadar()
+            spatialSurroundingRadarHelper = null
+            osmValhallaNavHelper?.stopNavigation()
+            osmValhallaNavHelper = null
+            walkingNavigator?.stopTracking()
+            walkingNavigator = null
+            compassHelper?.stopListening()
+            compassHelper = null
+            colorAndLightHelper?.release()
+            colorAndLightHelper = null
+            spatialObstacleSonarHelper?.stopSonar()
+            spatialObstacleSonarHelper = null
+            screenCurtainHelper?.disableCurtain()
+            screenCurtainHelper = null
+            ocrHelper?.close()
+            ocrHelper = null
+            assistantHelper?.release()
+            assistantHelper = null
+            statusHelper?.release()
+            statusHelper = null
         } catch (_: Exception) {}
         serviceScope.cancel()
         super.onDestroy()

@@ -5,6 +5,7 @@ import android.os.Environment
 import android.util.Log
 import com.shinji.serena.mail.data.MailMessage
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import java.io.File
 import kotlin.math.sqrt
@@ -93,12 +94,13 @@ class EmbeddingGemma2Engine private constructor(private val context: Context) {
             val sign = if ((tokenHash and 1) == 0) 1.0f else -1.0f
             vector[baseIndex] += sign * (1.0f + token.length * 0.1f)
             
-            // サブワード/N-gram特徴
+            // サブワード/N-gram特徴（バイグラム固有の符号を用いて日本語等の部分一致でも符号反転を防止）
             if (token.length >= 2) {
                 for (i in 0 until token.length - 1) {
                     val biHash = (token[i].code * 31 + token[i + 1].code).hashCode()
                     val biIndex = (biHash and 0x7FFFFFFF) % VECTOR_DIM
-                    vector[biIndex] += sign * 0.5f
+                    val biSign = if ((biHash and 1) == 0) 1.0f else -1.0f
+                    vector[biIndex] += biSign * 0.5f
                 }
             }
         }
@@ -143,6 +145,7 @@ class EmbeddingGemma2Engine private constructor(private val context: Context) {
         val qTokens = query.lowercase().split(Regex("[\\s,、.。!！?？\\-_/]+")).filter { it.isNotBlank() }
 
         val scoredList = mails.map { mail ->
+            ensureActive()
             val mailText = "${mail.subject} ${mail.sender} ${mail.senderAddress} ${mail.body}"
             val mailVec = computeEmbedding(mailText)
             var similarity = computeCosineSimilarity(queryVec, mailVec)
@@ -150,9 +153,11 @@ class EmbeddingGemma2Engine private constructor(private val context: Context) {
             // 単語完全一致ボーナス (ハイブリッド検索 RRF)
             val lowerSubject = mail.subject.lowercase()
             val lowerFrom = "${mail.sender} ${mail.senderAddress}".lowercase()
+            val lowerBody = mail.body.lowercase()
             for (token in qTokens) {
                 if (lowerSubject.contains(token)) similarity += 0.35f
                 if (lowerFrom.contains(token)) similarity += 0.40f
+                if (lowerBody.contains(token)) similarity += 0.25f
             }
 
             ScoredMail(mail, similarity.coerceAtMost(1.0f))

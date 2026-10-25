@@ -228,7 +228,7 @@ class SerenaKeyboardView @JvmOverloads constructor(
 
         val glyph = if (activeBrailleMask > 0) SerenaBrailleDecoder.getBrailleGlyph(activeBrailleMask) else "⠀"
         val (previewChar, previewDesc) = if (activeBrailleMask > 0) {
-            val res = SerenaBrailleDecoder.decodeDots(activeBrailleMask)
+            val res = SerenaBrailleDecoder.peekDots(activeBrailleMask)
             // デコーダー状態を消費しないよう仮デコード
             res
         } else Pair("", context.getString(R.string.braille_waiting_input))

@@ -242,10 +242,14 @@ class KapamilyaOmniScreenDeductionEngine(private val service: SerenaScreenReader
                         override fun onSuccess(screenshot: android.accessibilityservice.AccessibilityService.ScreenshotResult) {
                             val cropped = try {
                                 val hw = screenshot.hardwareBuffer
-                                val full = Bitmap.wrapHardwareBuffer(hw, screenshot.colorSpace)
-                                val swBmp = full?.copy(Bitmap.Config.ARGB_8888, false)
-                                full?.recycle()
-                                hw.close()
+                                val swBmp = try {
+                                    val full = Bitmap.wrapHardwareBuffer(hw, screenshot.colorSpace)
+                                    val copied = full?.copy(Bitmap.Config.ARGB_8888, false)
+                                    full?.recycle()
+                                    copied
+                                } finally {
+                                    try { hw.close() } catch (_: Exception) {}
+                                }
                                 if (swBmp != null) {
                                     val left = bounds.left.coerceIn(0, (swBmp.width - 1).coerceAtLeast(0))
                                     val top = bounds.top.coerceIn(0, (swBmp.height - 1).coerceAtLeast(0))
@@ -534,10 +538,14 @@ class KapamilyaOmniScreenDeductionEngine(private val service: SerenaScreenReader
                         override fun onSuccess(screenshot: android.accessibilityservice.AccessibilityService.ScreenshotResult) {
                             try {
                                 val hwBuffer = screenshot.hardwareBuffer
-                                val fullBitmap = Bitmap.wrapHardwareBuffer(hwBuffer, screenshot.colorSpace)
-                                val swBitmap = fullBitmap?.copy(Bitmap.Config.ARGB_8888, false)
-                                fullBitmap?.recycle()
-                                hwBuffer.close()
+                                val swBitmap = try {
+                                    val fullBitmap = Bitmap.wrapHardwareBuffer(hwBuffer, screenshot.colorSpace)
+                                    val copied = fullBitmap?.copy(Bitmap.Config.ARGB_8888, false)
+                                    fullBitmap?.recycle()
+                                    copied
+                                } finally {
+                                    try { hwBuffer.close() } catch (_: Exception) {}
+                                }
 
                                 if (swBitmap != null) {
                                     runGemma4AndMultiScriptOcr(
@@ -779,6 +787,9 @@ class KapamilyaOmniScreenDeductionEngine(private val service: SerenaScreenReader
                     try { bitmap.recycle() } catch (_: Exception) {}
                     presentDeductionResult(semanticElements, appName, pkgName, isFlagSecure, isRestricted, openMenu, gemmaInsight)
                 }
+            }
+            .addOnCompleteListener {
+                try { recognizer.close() } catch (_: Exception) {}
             }
     }
 

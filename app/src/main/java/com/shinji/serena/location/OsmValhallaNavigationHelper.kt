@@ -293,10 +293,10 @@ class OsmValhallaNavigationHelper(
         val lm = locationManager ?: return
         try {
             if (lm.isProviderEnabled(LocationManager.GPS_PROVIDER)) {
-                lm.requestLocationUpdates(LocationManager.GPS_PROVIDER, 1500L, 1.0f, this)
+                lm.requestLocationUpdates(LocationManager.GPS_PROVIDER, 1500L, 1.0f, this, Looper.getMainLooper())
             }
             if (lm.isProviderEnabled(LocationManager.NETWORK_PROVIDER)) {
-                lm.requestLocationUpdates(LocationManager.NETWORK_PROVIDER, 2000L, 2.0f, this)
+                lm.requestLocationUpdates(LocationManager.NETWORK_PROVIDER, 2000L, 2.0f, this, Looper.getMainLooper())
             }
         } catch (e: Exception) {
             Log.e(TAG, "requestLocationUpdates error: ${e.message}")
@@ -333,19 +333,23 @@ class OsmValhallaNavigationHelper(
         conn.readTimeout = 5000
         conn.setRequestProperty("User-Agent", "SerenaScreenReader/1.0 (Android Accessibility)")
 
-        if (conn.responseCode == 200) {
-            val response = BufferedReader(InputStreamReader(conn.inputStream)).readText()
-            val root = JSONObject(response)
-            val features = root.optJSONArray("features")
-            if (features != null && features.length() > 0) {
-                val feat = features.getJSONObject(0)
-                val coords = feat.getJSONObject("geometry").getJSONArray("coordinates")
-                val lon = coords.getDouble(0)
-                val lat = coords.getDouble(1)
-                val props = feat.optJSONObject("properties")
-                val name = props?.optString("name")?.ifEmpty { query } ?: query
-                return Triple(name, lat, lon)
+        try {
+            if (conn.responseCode == 200) {
+                val response = BufferedReader(InputStreamReader(conn.inputStream)).use { it.readText() }
+                val root = JSONObject(response)
+                val features = root.optJSONArray("features")
+                if (features != null && features.length() > 0) {
+                    val feat = features.getJSONObject(0)
+                    val coords = feat.getJSONObject("geometry").getJSONArray("coordinates")
+                    val lon = coords.getDouble(0)
+                    val lat = coords.getDouble(1)
+                    val props = feat.optJSONObject("properties")
+                    val name = props?.optString("name")?.ifEmpty { query } ?: query
+                    return Triple(name, lat, lon)
+                }
             }
+        } finally {
+            conn.disconnect()
         }
         return null
     }
@@ -399,15 +403,19 @@ class OsmValhallaNavigationHelper(
                 conn.setRequestProperty("Content-Type", "application/json; charset=UTF-8")
                 conn.setRequestProperty("User-Agent", "SerenaScreenReader/1.0 (Android Accessibility; Valhalla-v3.4)")
 
-                val os = conn.outputStream
-                os.write(valhallaJson.toString().toByteArray(Charsets.UTF_8))
-                os.flush()
-                os.close()
+                try {
+                    conn.outputStream.use { os ->
+                        os.write(valhallaJson.toString().toByteArray(Charsets.UTF_8))
+                        os.flush()
+                    }
 
-                if (conn.responseCode == 200) {
-                    val response = BufferedReader(InputStreamReader(conn.inputStream, Charsets.UTF_8)).readText()
-                    parseValhallaRouteJson(response)
-                    routeFetched = true
+                    if (conn.responseCode == 200) {
+                        val response = BufferedReader(InputStreamReader(conn.inputStream, Charsets.UTF_8)).use { it.readText() }
+                        parseValhallaRouteJson(response)
+                        routeFetched = true
+                    }
+                } finally {
+                    conn.disconnect()
                 }
             } catch (e: Exception) {
                 Log.w(TAG, "Valhalla primary API failed, falling back to OSRM: ${e.message}")
@@ -422,13 +430,17 @@ class OsmValhallaNavigationHelper(
             connFallback.readTimeout = 6000
             connFallback.setRequestProperty("User-Agent", "SerenaScreenReader/1.0 (Android Accessibility)")
 
-            if (connFallback.responseCode == 200) {
-                val response = BufferedReader(InputStreamReader(connFallback.inputStream, Charsets.UTF_8)).readText()
-                parseRouteJson(response)
-            } else {
-                mainHandler.post {
-                    speakCallback(context.getString(com.shinji.serena.R.string.valhalla_error_route))
+            try {
+                if (connFallback.responseCode == 200) {
+                    val response = BufferedReader(InputStreamReader(connFallback.inputStream, Charsets.UTF_8)).use { it.readText() }
+                    parseRouteJson(response)
+                } else {
+                    mainHandler.post {
+                        speakCallback(context.getString(com.shinji.serena.R.string.valhalla_error_route))
+                    }
                 }
+            } finally {
+                connFallback.disconnect()
             }
         } catch (e: Exception) {
             Log.e(TAG, "fetchPedestrianRoute error: ${e.message}", e)
@@ -497,15 +509,15 @@ class OsmValhallaNavigationHelper(
             return
         }
 
-        maneuvers.clear()
-        maneuvers.addAll(parsedManeuvers)
-        currentManeuverIndex = 0
-        lastSpokenManeuverIndex = -1
-        isNavigating = true
-
-        startLocationUpdates()
-
         mainHandler.post {
+            maneuvers.clear()
+            maneuvers.addAll(parsedManeuvers)
+            currentManeuverIndex = 0
+            lastSpokenManeuverIndex = -1
+            isNavigating = true
+
+            startLocationUpdates()
+
             val distText = if (totalDistanceMeters >= 1000) {
                 String.format(java.util.Locale.US, "%.1f km", totalDistanceMeters / 1000.0)
             } else {

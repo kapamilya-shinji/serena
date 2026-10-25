@@ -433,4 +433,13 @@ class SerenaAiAssistantHelper(private val service: SerenaScreenReaderService) {
         }
         service.speak("serenaアシスタントより。$greeting Salamat po!", TextToSpeech.QUEUE_FLUSH)
     }
+
+    fun release() {
+        mainHandler.removeCallbacksAndMessages(null)
+        if (Looper.myLooper() == Looper.getMainLooper()) {
+            stopListeningInternal()
+        } else {
+            mainHandler.post { stopListeningInternal() }
+        }
+    }
 }

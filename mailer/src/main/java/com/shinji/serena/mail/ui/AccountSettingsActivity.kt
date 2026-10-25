@@ -16,6 +16,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import com.google.android.gms.auth.GoogleAuthUtil
+import com.google.android.gms.auth.UserRecoverableAuthException
 import com.google.android.gms.auth.api.signin.GoogleSignIn
 import com.google.android.gms.auth.api.signin.GoogleSignInAccount
 import com.google.android.gms.auth.api.signin.GoogleSignInClient
@@ -57,6 +58,26 @@ class AccountSettingsActivity : AppCompatActivity() {
 
     private lateinit var tvVersionInfo: TextView
     private lateinit var btnCheckUpdate: Button
+
+    private var pendingOAuthEmail: String? = null
+
+    // Google OAuth スコープ同意画面（UserRecoverableAuthException）用ランチャー
+    private val oauthConsentLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        val email = pendingOAuthEmail
+        pendingOAuthEmail = null
+        if (result.resultCode == Activity.RESULT_OK && !email.isNullOrEmpty()) {
+            fetchOAuthTokenForEmail(email, allowConsentPrompt = false)
+        } else {
+            btnGoogleSignIn.isEnabled = true
+            Toast.makeText(this, getString(R.string.mail_oauth_fallback_hint), Toast.LENGTH_LONG).show()
+            if (!email.isNullOrEmpty()) {
+                etEmail.setText(email)
+            }
+            layoutManualSettings.visibility = View.VISIBLE
+        }
+    }
 
     // Google Sign-In ランチャー
     private val googleSignInLauncher = registerForActivityResult(
@@ -144,8 +165,10 @@ class AccountSettingsActivity : AppCompatActivity() {
         btnLogout.setOnClickListener {
             accountPrefs.clearAccount()
             googleSignInClient.signOut().addOnCompleteListener {
-                Toast.makeText(this, getString(R.string.mail_logged_out), Toast.LENGTH_SHORT).show()
-                updateUiState()
+                if (!isFinishing && !isDestroyed) {
+                    Toast.makeText(this, getString(R.string.mail_logged_out), Toast.LENGTH_SHORT).show()
+                    updateUiState()
+                }
             }
         }
 
@@ -202,6 +225,7 @@ class AccountSettingsActivity : AppCompatActivity() {
         btnCheckUpdate.setOnClickListener {
             btnCheckUpdate.isEnabled = false
             com.shinji.serena.mail.update.AutoUpdateManager.getInstance(this).checkForUpdate(silent = false) { info ->
+                if (isFinishing || isDestroyed) return@checkForUpdate
                 btnCheckUpdate.isEnabled = true
                 if (info != null) {
                     if (info.isUpdateAvailable) {
@@ -268,11 +292,16 @@ class AccountSettingsActivity : AppCompatActivity() {
     /**
      * OAuthトークンを取得してGmail接続テスト＆保存
      */
-    private fun fetchOAuthTokenForEmail(email: String, account: Account? = null) {
+    private fun fetchOAuthTokenForEmail(
+        email: String,
+        account: Account? = null,
+        allowConsentPrompt: Boolean = true
+    ) {
         Toast.makeText(this, getString(R.string.mail_oauth_connecting), Toast.LENGTH_SHORT).show()
         btnGoogleSignIn.isEnabled = false
 
         lifecycleScope.launch {
+            var recoveryIntent: Intent? = null
             val token = withContext(Dispatchers.IO) {
                 try {
                     val targetAccount = account ?: run {
@@ -285,8 +314,21 @@ class AccountSettingsActivity : AppCompatActivity() {
                     // Gmail IMAP / API スコープでトークン取得
                     val scope = "oauth2:https://mail.google.com/"
                     GoogleAuthUtil.getToken(this@AccountSettingsActivity, targetAccount, scope)
+                } catch (e: UserRecoverableAuthException) {
+                    recoveryIntent = e.intent
+                    null
                 } catch (e: Exception) {
                     null
+                }
+            }
+
+            if (allowConsentPrompt && recoveryIntent != null) {
+                try {
+                    pendingOAuthEmail = email
+                    oauthConsentLauncher.launch(recoveryIntent)
+                    return@launch
+                } catch (_: Exception) {
+                    pendingOAuthEmail = null
                 }
             }
 

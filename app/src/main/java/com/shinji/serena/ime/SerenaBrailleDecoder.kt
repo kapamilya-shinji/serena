@@ -79,7 +79,14 @@ object SerenaBrailleDecoder {
         }
 
         // 単一または前置符付き文字の墨訳を実行
-        val byteArray = if (activePrefix != 0) {
+        // 単一または前置符付き文字の墨訳を実行
+        val byteArray = when {
+            activePrefix != 0 -> byteArrayOf(activePrefix.toByte(), cell.toByte())
+            isNumberMode -> byteArrayOf(JapaneseBrailleTranslator.PREFIX_NUMBER.toByte(), cell.toByte())
+            isLatinMode -> byteArrayOf(JapaneseBrailleTranslator.PREFIX_GAIJI.toByte(), cell.toByte())
+            else -> byteArrayOf(cell.toByte())
+        }
+        if (false) {
             byteArrayOf(activePrefix.toByte(), cell.toByte())
         } else {
             byteArrayOf(cell.toByte())
@@ -98,6 +105,17 @@ object SerenaBrailleDecoder {
     /**
      * ドットマスクからUnicode点字文字を取得 (⠁, ⠃, ⠇ 等)
      */
+    fun peekDots(mask: Int): Pair<String, String> {
+        val savedPrefix = activePrefix
+        val savedNum = isNumberMode
+        val savedLatin = isLatinMode
+        val res = decodeDots(mask)
+        activePrefix = savedPrefix
+        isNumberMode = savedNum
+        isLatinMode = savedLatin
+        return res
+    }
+
     fun getBrailleGlyph(mask: Int): String {
         val code = 0x2800 or (mask and 0xFF)
         return code.toChar().toString()

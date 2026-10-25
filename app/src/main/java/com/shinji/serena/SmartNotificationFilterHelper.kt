@@ -212,7 +212,7 @@ class SmartNotificationFilterHelper(private val context: Context) {
         return isAdNoise && !isImportant
     }
 
-    private val appLabelCache = mutableMapOf<String, String>()
+    private val appLabelCache = java.util.concurrent.ConcurrentHashMap<String, String>()
 
     private fun getAppFriendlyName(packageName: String): String {
         if (packageName.isEmpty()) return "通知"
@@ -354,7 +354,7 @@ class SmartNotificationFilterHelper(private val context: Context) {
         }
     }
 
-    private val recentNotifications = mutableListOf<NotificationAnalysisResult>()
+    private val recentNotifications = java.util.concurrent.CopyOnWriteArrayList<NotificationAnalysisResult>()
 
     fun recordNotification(result: NotificationAnalysisResult) {
         recentNotifications.add(0, result)

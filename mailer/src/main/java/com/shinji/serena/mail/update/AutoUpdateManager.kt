@@ -1,4 +1,4 @@
-﻿package com.shinji.serena.mail.update
+package com.shinji.serena.mail.update
 
 import android.app.Activity
 import android.app.AlertDialog
@@ -121,9 +121,10 @@ class AutoUpdateManager private constructor(private val context: Context) {
         }
 
         thread(name = "SerenaMailUpdateChecker") {
+            var connection: HttpURLConnection? = null
             try {
                 val url = URL(GITHUB_LATEST_RELEASE_API)
-                val connection = (url.openConnection() as HttpURLConnection).apply {
+                connection = (url.openConnection() as HttpURLConnection).apply {
                     requestMethod = "GET"
                     connectTimeout = 12000
                     readTimeout = 12000
@@ -132,6 +133,7 @@ class AutoUpdateManager private constructor(private val context: Context) {
                 }
 
                 if (connection.responseCode != HttpURLConnection.HTTP_OK) {
+                    try { connection.errorStream?.close() } catch (_: Exception) {}
                     Log.w(TAG, "GitHub API returned HTTP ${connection.responseCode}")
                     Handler(Looper.getMainLooper()).post { onResult(null) }
                     return@thread
@@ -192,6 +194,8 @@ class AutoUpdateManager private constructor(private val context: Context) {
             } catch (e: Exception) {
                 Log.e(TAG, "Error checking for update: ${e.message}")
                 Handler(Looper.getMainLooper()).post { onResult(null) }
+            } finally {
+                try { connection?.disconnect() } catch (_: Exception) {}
             }
         }
     }
@@ -270,9 +274,9 @@ class AutoUpdateManager private constructor(private val context: Context) {
         Toast.makeText(appContext, startMsg, Toast.LENGTH_SHORT).show()
 
         thread(name = "SerenaMailApkDownloader") {
+            var conn: HttpURLConnection? = null
             try {
                 var currentUrl = downloadUrl
-                var conn: HttpURLConnection? = null
                 var redirects = 0
 
                 while (redirects < 8) {
@@ -293,8 +297,9 @@ class AutoUpdateManager private constructor(private val context: Context) {
                     ) {
                         val location = conn.getHeaderField("Location")
                         conn.disconnect()
+                        conn = null
                         if (location.isNullOrEmpty()) break
-                        currentUrl = location
+                        currentUrl = URL(u, location).toString()
                         redirects++
                     } else {
                         break
@@ -303,6 +308,7 @@ class AutoUpdateManager private constructor(private val context: Context) {
 
                 val finalConn = conn ?: throw Exception("Connection could not be established")
                 if (finalConn.responseCode != HttpURLConnection.HTTP_OK) {
+                    try { finalConn.errorStream?.close() } catch (_: Exception) {}
                     throw Exception("HTTP ${finalConn.responseCode}")
                 }
 
@@ -314,8 +320,9 @@ class AutoUpdateManager private constructor(private val context: Context) {
                 }
 
                 if (tempFile.length() < 100_000L) {
+                    val len = tempFile.length()
                     tempFile.delete()
-                    throw Exception("Downloaded APK is incomplete (${tempFile.length()} bytes)")
+                    throw Exception("Downloaded APK is incomplete ($len bytes)")
                 }
 
                 if (destinationFile.exists()) {
@@ -336,12 +343,15 @@ class AutoUpdateManager private constructor(private val context: Context) {
                     installApk(destinationFile)
                 }
             } catch (e: Exception) {
+                try { if (tempFile.exists()) tempFile.delete() } catch (_: Exception) {}
                 Log.e(TAG, "Failed to download update APK: ${e.message}", e)
                 Handler(Looper.getMainLooper()).post {
                     val errorMsg = appContext.getString(R.string.update_download_failed, e.message ?: "")
                     onStatus?.invoke(errorMsg)
                     Toast.makeText(appContext, errorMsg, Toast.LENGTH_LONG).show()
                 }
+            } finally {
+                try { conn?.disconnect() } catch (_: Exception) {}
             }
         }
     }
@@ -403,18 +413,20 @@ class AutoUpdateManager private constructor(private val context: Context) {
 
         val act = activeActivityRef?.get()
         if (act != null && !act.isFinishing && !act.isDestroyed) {
-            AlertDialog.Builder(act)
-                .setTitle(act.getString(R.string.update_dialog_title, ""))
-                .setMessage(permMsg)
-                .setCancelable(false)
-                .setPositiveButton(android.R.string.ok) { _, _ ->
-                    openSettingsAction()
-                }
-                .setNegativeButton(android.R.string.cancel) { _, _ ->
-                    isWaitingForUnknownSourcesPermission = false
-                }
-                .show()
-            return
+            try {
+                AlertDialog.Builder(act)
+                    .setTitle(act.getString(R.string.update_dialog_title, ""))
+                    .setMessage(permMsg)
+                    .setCancelable(false)
+                    .setPositiveButton(android.R.string.ok) { _, _ ->
+                        openSettingsAction()
+                    }
+                    .setNegativeButton(android.R.string.cancel) { _, _ ->
+                        isWaitingForUnknownSourcesPermission = false
+                    }
+                    .show()
+                return
+            } catch (_: Exception) {}
         }
 
         openSettingsAction()
@@ -508,6 +520,7 @@ class AutoUpdateManager private constructor(private val context: Context) {
     }
 
     private fun tryInstallViaPackageInstallerSession(appContext: Context, file: File): Boolean {
+        var session: PackageInstaller.Session? = null
         try {
             val packageInstaller = appContext.packageManager.packageInstaller
             val params = PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL).apply {
@@ -518,7 +531,7 @@ class AutoUpdateManager private constructor(private val context: Context) {
                 }
             }
             val sessionId = packageInstaller.createSession(params)
-            val session = packageInstaller.openSession(sessionId)
+            session = packageInstaller.openSession(sessionId)
 
             file.inputStream().buffered(64 * 1024).use { input ->
                 session.openWrite("package", 0, file.length()).use { output ->
@@ -531,20 +544,20 @@ class AutoUpdateManager private constructor(private val context: Context) {
                 action = AutoUpdateInstallReceiver.ACTION_INSTALL_STATUS
                 setPackage(appContext.packageName)
             }
-            val flags = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE
-            } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            val flags = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE
             } else {
                 PendingIntent.FLAG_UPDATE_CURRENT
             }
             val pendingIntent = PendingIntent.getBroadcast(appContext, sessionId, intent, flags)
             session.commit(pendingIntent.intentSender)
-            session.close()
             return true
         } catch (e: Exception) {
+            try { session?.abandon() } catch (_: Exception) {}
             Log.w(TAG, "PackageInstaller session failed: ${e.message}")
             return false
+        } finally {
+            try { session?.close() } catch (_: Exception) {}
         }
     }
 
@@ -552,6 +565,7 @@ class AutoUpdateManager private constructor(private val context: Context) {
      * アプリ内更新案内ダイアログの表示
      */
     fun showUpdateDialog(activity: Activity, info: UpdateInfo) {
+        if (activity.isFinishing || activity.isDestroyed) return
         setActiveActivity(activity)
         val title = activity.getString(R.string.update_dialog_title, info.latestVersion)
         val message = activity.getString(
@@ -561,21 +575,27 @@ class AutoUpdateManager private constructor(private val context: Context) {
             info.releaseNotes.take(300) + if (info.releaseNotes.length > 300) "..." else ""
         )
 
-        AlertDialog.Builder(activity)
-            .setTitle(title)
-            .setMessage(message)
-            .setPositiveButton(R.string.update_btn_install_now) { _, _ ->
-                startDownloadAndInstall(info.downloadUrl) { statusMsg ->
-                    activity.findViewById<View>(android.R.id.content)?.announceForAccessibility(statusMsg)
+        try {
+            AlertDialog.Builder(activity)
+                .setTitle(title)
+                .setMessage(message)
+                .setPositiveButton(R.string.update_btn_install_now) { _, _ ->
+                    startDownloadAndInstall(info.downloadUrl) { statusMsg ->
+                        if (!activity.isFinishing && !activity.isDestroyed) {
+                            activity.findViewById<View>(android.R.id.content)?.announceForAccessibility(statusMsg)
+                        }
+                    }
                 }
-            }
-            .setNeutralButton(R.string.update_btn_open_github) { _, _ ->
-                try {
-                    val browserIntent = Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/shinji5683/cocoa/releases"))
-                    activity.startActivity(browserIntent)
-                } catch (_: Exception) {}
-            }
-            .setNegativeButton(R.string.update_btn_later, null)
-            .show()
+                .setNeutralButton(R.string.update_btn_open_github) { _, _ ->
+                    try {
+                        val browserIntent = Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/shinji5683/cocoa/releases"))
+                        activity.startActivity(browserIntent)
+                    } catch (_: Exception) {}
+                }
+                .setNegativeButton(R.string.update_btn_later, null)
+                .show()
+        } catch (e: Exception) {
+            Log.w(TAG, "Failed to show update dialog: ${e.message}")
+        }
     }
 }
