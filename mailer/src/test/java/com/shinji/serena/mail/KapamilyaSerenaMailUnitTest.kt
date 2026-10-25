@@ -64,4 +64,29 @@ class KapamilyaSerenaMailUnitTest {
         )
         assertTrue(fallbackReply.isNotBlank())
     }
+
+    @Test
+    fun testEmbeddingGemma2AndGemma4MailUnifiedPipeline() {
+        val phishingReport = com.shinji.serena.mail.ai.Gemma4MailEngine.inspectEmailSecurityAndExtractKeyItems(
+            sender = "Security <alert@fake-bank.example>",
+            subject = "緊急の本人確認：アカウントが凍結されました",
+            body = "24時間以内にパスワードを再設定し口座情報を更新してください。"
+        )
+        assertTrue(phishingReport.isSuspiciousPhishing)
+        assertTrue(phishingReport.embeddingGemma2PhishingSimilarity > 0f)
+
+        val classifiedDecline = com.shinji.serena.mail.ai.EmbeddingGemma2Engine.classifyReplyIntentSemantic(
+            subject = "イベント参加のお誘い",
+            body = "来週のイベントにご参加いただけますか？",
+            intentHint = "スケジュール都合により辞退・見送り"
+        )
+        assertEquals("DECLINE", classifiedDecline)
+
+        val naturalIntentReply = com.shinji.serena.mail.ai.Gemma4MailEngine.generateSmartReplyByIntent(
+            originalSender = "佐藤花子 <sato@example.com>",
+            originalSubject = "進捗確認の件",
+            intentType = "その後の進捗はいかがでしょうか リマインド"
+        )
+        assertTrue(naturalIntentReply.contains("佐藤花子"))
+    }
 }

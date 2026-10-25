@@ -10,11 +10,11 @@ import kotlinx.coroutines.withContext
 import java.io.File
 
 /**
- * Gemma4MailEngine (v1.0.5 / Serena v2.7.0 — Gemma 4 E4B/E2B + LiteRT 2.3.0 GPU + ML Kit GenAI)
+ * Gemma4MailEngine (v5.0 — EmbeddingGemma 2 + Gemma 4 Unified Pipeline + LiteRT 2.3.0 GPU)
  * 
- * Serena Mail 向け Gemma 4 オンデバイス基盤AIエンジン。
- * メール本文のスマート要約およびAI返信文作成・文章校正（Proofreading / Rewriting）を
- * 完全ローカル・プライバシー100%保護で実行。
+ * Kapamilya Serena Mail 向け Gemma 4 オンデバイス基盤AIエンジン。
+ * すべてのAI機能（メール要約・AI返信文作成・スマート意図返信・フィッシング検閲・検索RAG記憶）において
+ * EmbeddingGemma2Engine (768D Semantic Vector) ⇔ Gemma4MailEngine の双方向パイプラインが100%直結稼働。
  */
 class Gemma4MailEngine(private val context: Context) {
 
@@ -37,17 +37,29 @@ class Gemma4MailEngine(private val context: Context) {
             val isSuspiciousPhishing: Boolean,
             val securityVerdict: String,
             val extractedOtpCodes: List<String>,
-            val extractedUrls: List<String>
+            val extractedUrls: List<String>,
+            val embeddingGemma2PhishingSimilarity: Float = 0f
         )
 
+        /**
+         * EmbeddingGemma 2 の768次元フィッシング意味ベクトル類似度と Gemma 4 セキュリティ規則を直結した
+         * ハイブリッド・フィッシング検閲＆認証コード(OTP)・URL 0秒抽出パイプライン。
+         */
         fun inspectEmailSecurityAndExtractKeyItems(sender: String, subject: String, body: String): EmailSecurityAndActionReport {
             val combined = "$sender $subject $body".lowercase(java.util.Locale.ROOT)
             val phishingKeywords = listOf(
                 "アカウントが凍結", "緊急の本人確認", "24時間以内に", "パスワードを再設定", "未払いの税金", "口座情報を更新",
                 "verify your account immediately", "account suspended", "urgent action required", "unusual sign-in activity", "confirm your billing"
             )
-            val isPhishing = phishingKeywords.count { combined.contains(it) } >= 2 ||
-                    (combined.contains("http://") && (combined.contains("login") || combined.contains("ログイン") || combined.contains("認証")))
+            val keywordHitCount = phishingKeywords.count { combined.contains(it) }
+
+            // EmbeddingGemma 2 (768D Semantic Vector) によるフィッシング意味類似度スコア算出
+            val eg2PhishingSim = EmbeddingGemma2Engine.computePhishingSemanticSimilarity(sender, subject, body)
+
+            val isPhishing = keywordHitCount >= 2 ||
+                    (combined.contains("http://") && (combined.contains("login") || combined.contains("ログイン") || combined.contains("認証"))) ||
+                    (keywordHitCount >= 1 && eg2PhishingSim >= 0.32f) ||
+                    eg2PhishingSim >= 0.55f
 
             // 4〜8桁のワンタイムパスコード（OTP / 認証コード）抽出
             val otpRegex = Regex("""(?:コード|番号|code|pin|otp|passcode)[:：\s is]*([0-9]{4,8})""", RegexOption.IGNORE_CASE)
@@ -81,16 +93,25 @@ class Gemma4MailEngine(private val context: Context) {
                 isSuspiciousPhishing = isPhishing,
                 securityVerdict = verdict,
                 extractedOtpCodes = otps,
-                extractedUrls = urls
+                extractedUrls = urls,
+                embeddingGemma2PhishingSimilarity = eg2PhishingSim
             )
         }
 
+        /**
+         * EmbeddingGemma 2 の768次元意図ベクトル分類と連動したスマート返信生成
+         */
         fun generateSmartReplyByIntent(originalSender: String, originalSubject: String, intentType: String): String {
             val isJa = java.util.Locale.getDefault().language.lowercase() == "ja"
             val cleanName = originalSender.substringBefore("<").trim().replace("\"", "").ifEmpty {
                 if (isJa) "ご担当者" else "there"
             }
-            return when (intentType.uppercase(java.util.Locale.ROOT)) {
+            val resolvedIntent = EmbeddingGemma2Engine.classifyReplyIntentSemantic(
+                subject = originalSubject,
+                body = "",
+                intentHint = intentType
+            )
+            return when (resolvedIntent) {
                 "ACCEPT" -> if (isJa) {
                     "${cleanName}様\n\nご連絡ありがとうございます。承知いたしました。ご提案の内容で問題ございませんので、このまま進めていただけますと幸いです。\n\nよろしくお願いいたします。\nShinji"
                 } else {
@@ -229,7 +250,7 @@ class Gemma4MailEngine(private val context: Context) {
     }
 
     /**
-     * メールのスマート要約（全盲ユーザーが長文メールを一瞬で把握できる2〜3文要約）
+     * メールのスマート要約（EmbeddingGemma 2 セマンティック重要文抽出 ⇔ Gemma 4 要約 ⇔ RAG記憶書き戻し）
      */
     suspend fun summarizeEmail(
         sender: String,
@@ -242,7 +263,9 @@ class Gemma4MailEngine(private val context: Context) {
             return@withContext if (isJa) "本文が空です。" else "Email body is empty."
         }
 
-        // EmbeddingGemma 2 によるセマンティック重要文抽出（768D ベクトルコサイン類似度）
+        val ragKey = "$sender|$subject"
+
+        // Step 1: EmbeddingGemma 2 によるセマンティック重要文抽出（768D ベクトルコサイン類似度）
         val topSemanticSentences = extractTopSemanticSentencesViaEmbeddingGemma2(
             queryOrSubject = "$subject $sender",
             body = cleanBody,
@@ -280,7 +303,9 @@ class Gemma4MailEngine(private val context: Context) {
                         engine.generateResponse(fullInput).trim()
                     }
                     if (response.isNotEmpty()) {
-                        return@withContext appendHorizonSecurityAndActionReport(sender, subject, cleanBody, response)
+                        val finalOutput = appendHorizonSecurityAndActionReport(sender, subject, cleanBody, response)
+                        embeddingGemma2.memorizeGemma4MailInsight(ragKey, finalOutput)
+                        return@withContext finalOutput
                     }
                 } catch (e: Throwable) {
                     if (e is CancellationException) throw e
@@ -289,13 +314,15 @@ class Gemma4MailEngine(private val context: Context) {
             }
         }
 
-        // フォールバック: EmbeddingGemma 2 768D セマンティック重要文要約 + v5.0 セキュリティ検閲＆認証コード0秒抽出
+        // Step 2: EmbeddingGemma 2 768D セマンティック重要文要約 + v5.0 セキュリティ検閲＆認証コード0秒抽出
         val semanticSummary = if (topSemanticSentences.isNotEmpty()) {
             topSemanticSentences.joinToString("。 ")
         } else {
             heuristicSummarize(cleanBody)
         }
-        appendHorizonSecurityAndActionReport(sender, subject, cleanBody, semanticSummary)
+        val finalOutput = appendHorizonSecurityAndActionReport(sender, subject, cleanBody, semanticSummary)
+        embeddingGemma2.memorizeGemma4MailInsight(ragKey, finalOutput)
+        finalOutput
     }
 
     private fun appendHorizonSecurityAndActionReport(sender: String, subject: String, body: String, baseSummary: String): String {
@@ -312,7 +339,7 @@ class Gemma4MailEngine(private val context: Context) {
     }
 
     /**
-     * AI返信文作成（承諾・お礼・丁寧な確認）
+     * AI返信文作成（EmbeddingGemma 2 要点抽出＆意図ベクトル分類 ⇔ Gemma 4 生成 ⇔ RAG記憶書き戻し）
      */
     suspend fun generateReplyDraft(
         sender: String,
@@ -321,9 +348,15 @@ class Gemma4MailEngine(private val context: Context) {
         intent: String = "了解とお礼"
     ): String = withContext(Dispatchers.Default) {
         val isJa = java.util.Locale.getDefault().language.lowercase() == "ja"
+        val ragKey = "$sender|$subject"
+
+        // Step 1: EmbeddingGemma 2 で相手のメール本文から返信すべき最重要センテンスを抽出
         val topPoints = extractTopSemanticSentencesViaEmbeddingGemma2("$subject $intent", body, topK = 2)
+        // Step 2: EmbeddingGemma 2 の768次元ベクトル空間で最適な返信意図（ACCEPT / DECLINE / QUESTION / FOLLOW_UP）を判定
+        val semanticIntent = EmbeddingGemma2Engine.classifyReplyIntentSemantic(subject, body, intent)
+
         val eg2ReplyContext = if (topPoints.isNotEmpty()) {
-            "【EmbeddingGemma 2 抽出要点】: " + topPoints.joinToString(" / ")
+            "【EmbeddingGemma 2 抽出要点 ($semanticIntent)】: " + topPoints.joinToString(" / ")
         } else ""
 
         val prompt = if (isJa) {
@@ -353,7 +386,10 @@ class Gemma4MailEngine(private val context: Context) {
                     val response = synchronized(inferenceLock) {
                         engine.generateResponse(fullInput).trim()
                     }
-                    if (response.isNotEmpty()) return@withContext response
+                    if (response.isNotEmpty()) {
+                        embeddingGemma2.memorizeGemma4MailInsight(ragKey, response)
+                        return@withContext response
+                    }
                 } catch (e: Throwable) {
                     if (e is CancellationException) throw e
                     Log.w(TAG, "Gemma reply generation failed: ${e.message}")
@@ -361,12 +397,30 @@ class Gemma4MailEngine(private val context: Context) {
             }
         }
 
-        // フォールバック返信文
-        if (isJa) {
-            "ご連絡いただきありがとうございます。\n内容を確認いたしました。\n今後ともよろしくお願いいたします。\n\nShinji"
+        // Step 3: オンデバイス即時生成でも EmbeddingGemma 2 の意図分類＋抽出要点を100%反映した返信文を合成
+        val baseSmartReply = generateSmartReplyByIntent(
+            originalSender = sender,
+            originalSubject = subject,
+            intentType = semanticIntent
+        )
+        val synthesizedDraft = if (topPoints.isNotEmpty()) {
+            val quotedPoint = topPoints.first().take(80)
+            if (isJa) {
+                baseSmartReply.replace(
+                    "内容を確認いたしました。",
+                    "「${quotedPoint}」の件、内容を確認いたしました。"
+                )
+            } else {
+                baseSmartReply.replace(
+                    "I have reviewed the details",
+                    "Regarding \"$quotedPoint\", I have reviewed the details"
+                )
+            }
         } else {
-            "Thank you for reaching out.\nI have reviewed the details and will follow up accordingly.\n\nBest regards,\nShinji"
+            baseSmartReply
         }
+        embeddingGemma2.memorizeGemma4MailInsight(ragKey, synthesizedDraft)
+        synthesizedDraft
     }
 
     private fun heuristicSummarize(text: String): String {
