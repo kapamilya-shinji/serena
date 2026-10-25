@@ -1095,6 +1095,88 @@
                     android:alpha="0.2"
                     android:layout_marginBottom="14dp" />
 
+                <!-- Official Portal & Artist Links (Shinji Sakiyama) -->
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/artist_links_section_title"
+                    android:textSize="16sp"
+                    android:textStyle="bold"
+                    android:textColor="@color/serena_primary"
+                    android:layout_marginBottom="6dp" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/artist_links_section_desc"
+                    android:textSize="13sp"
+                    android:textColor="@color/serena_text_dark"
+                    android:lineSpacingExtra="3dp"
+                    android:layout_marginBottom="10dp" />
+
+                <Button
+                    android:id="@+id/btnArtistPortal"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:text="@string/btn_artist_portal"
+                    android:backgroundTint="@color/serena_primary"
+                    android:layout_marginBottom="8dp"
+                    app:cornerRadius="12dp" />
+
+                <Button
+                    android:id="@+id/btnArtistYouTube"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:text="@string/btn_artist_youtube"
+                    android:backgroundTint="@color/serena_secondary"
+                    android:layout_marginBottom="8dp"
+                    app:cornerRadius="12dp" />
+
+                <Button
+                    android:id="@+id/btnArtistYouTubeMusic"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:text="@string/btn_artist_youtube_music"
+                    android:backgroundTint="@color/serena_secondary"
+                    android:layout_marginBottom="8dp"
+                    app:cornerRadius="12dp" />
+
+                <Button
+                    android:id="@+id/btnArtistSpotify"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:text="@string/btn_artist_spotify"
+                    android:backgroundTint="@color/serena_primary"
+                    android:layout_marginBottom="8dp"
+                    app:cornerRadius="12dp" />
+
+                <Button
+                    android:id="@+id/btnArtistAmazonMusic"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:text="@string/btn_artist_amazon_music"
+                    android:backgroundTint="@color/serena_accent"
+                    android:textColor="@color/serena_text_dark"
+                    android:layout_marginBottom="8dp"
+                    app:cornerRadius="12dp" />
+
+                <Button
+                    android:id="@+id/btnArtistAppleMusic"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:text="@string/btn_artist_apple_music"
+                    android:backgroundTint="@color/serena_secondary"
+                    android:layout_marginBottom="16dp"
+                    app:cornerRadius="12dp" />
+
+                <!-- Divider -->
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:background="@color/serena_primary"
+                    android:alpha="0.2"
+                    android:layout_marginBottom="14dp" />
+
                 <!-- Global Contributors Section -->
                 <TextView
                     android:layout_width="wrap_content"

@@ -181,5 +181,85 @@
             android:textColor="#EEEEEE"
             android:layout_marginBottom="16dp" />
 
+        <!-- 開発者＆アーティスト公式リンク (Shinji Sakiyama) -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:background="#1A1A2E"
+            android:padding="16dp"
+            android:layout_marginBottom="16dp">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/mail_artist_links_section_title"
+                android:textColor="#FFD700"
+                android:textSize="18sp"
+                android:textStyle="bold"
+                android:layout_marginBottom="6dp" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/mail_artist_links_section_desc"
+                android:textColor="#CCCCCC"
+                android:textSize="14sp"
+                android:layout_marginBottom="12dp" />
+
+            <Button
+                android:id="@+id/btnMailArtistPortal"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="48dp"
+                android:text="@string/mail_btn_artist_portal"
+                android:contentDescription="@string/mail_btn_artist_portal"
+                android:layout_marginBottom="8dp" />
+
+            <Button
+                android:id="@+id/btnMailArtistYouTube"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="48dp"
+                android:text="@string/mail_btn_artist_youtube"
+                android:contentDescription="@string/mail_btn_artist_youtube"
+                android:layout_marginBottom="8dp" />
+
+            <Button
+                android:id="@+id/btnMailArtistYouTubeMusic"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="48dp"
+                android:text="@string/mail_btn_artist_youtube_music"
+                android:contentDescription="@string/mail_btn_artist_youtube_music"
+                android:layout_marginBottom="8dp" />
+
+            <Button
+                android:id="@+id/btnMailArtistSpotify"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="48dp"
+                android:text="@string/mail_btn_artist_spotify"
+                android:contentDescription="@string/mail_btn_artist_spotify"
+                android:layout_marginBottom="8dp" />
+
+            <Button
+                android:id="@+id/btnMailArtistAmazonMusic"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="48dp"
+                android:text="@string/mail_btn_artist_amazon_music"
+                android:contentDescription="@string/mail_btn_artist_amazon_music"
+                android:layout_marginBottom="8dp" />
+
+            <Button
+                android:id="@+id/btnMailArtistAppleMusic"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="48dp"
+                android:text="@string/mail_btn_artist_apple_music"
+                android:contentDescription="@string/mail_btn_artist_apple_music" />
+        </LinearLayout>
+
     </LinearLayout>
 </ScrollView>

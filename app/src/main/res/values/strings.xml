@@ -1386,4 +1386,13 @@ Sharing this log with developer Shinji helps diagnose and fix the issue quickly.
     <string name="chat_prompt_explain_screen_query">Please explain and summarize what is on the current screen!</string>
     <string name="chat_sender_user">Shinji</string>
     <string name="chat_sender_serena">Kapamilya Serena</string>
+    <!-- Official Portal & Artist Links (Shinji Sakiyama) -->
+    <string name="artist_links_section_title">🎵 開発者・アーティスト公式リンク (Shinji Sakiyama)</string>
+    <string name="artist_links_section_desc">開発者・崎山真治（Shinji Sakiyama）の公式ポータルサイトおよび多重録音アカペラ音楽配信チャンネルです。</string>
+    <string name="btn_artist_portal">🌐 公式ポータルサイト (kapamilya.gitlab.io)</string>
+    <string name="btn_artist_youtube">▶️ YouTube 公式チャンネル (@mate_sachi)</string>
+    <string name="btn_artist_youtube_music">🎧 YouTube Music で聴く</string>
+    <string name="btn_artist_spotify">🟢 Spotify アーティストページ</string>
+    <string name="btn_artist_amazon_music">📦 Amazon Music で聴く</string>
+    <string name="btn_artist_apple_music">🍎 Apple Music で聴く</string>
 </resources>

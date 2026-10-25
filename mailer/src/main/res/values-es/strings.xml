@@ -89,4 +89,13 @@
     <string name="mail_attachment_btn_remove">Eliminar</string>
     <string name="mail_attachment_unit_kb">%1$.1f KB</string>
     <string name="mail_attachment_unit_mb">%1$.1f MB</string>
+    <!-- Official Portal & Artist Links (Shinji Sakiyama) -->
+    <string name="mail_artist_links_section_title">🎵 Portal Oficial y Música (Shinji Sakiyama)</string>
+    <string name="mail_artist_links_section_desc">Portal oficial y canales de música a capela del desarrollador y artista independiente Shinji Sakiyama.</string>
+    <string name="mail_btn_artist_portal">🌐 Portal Oficial (kapamilya.gitlab.io)</string>
+    <string name="mail_btn_artist_youtube">▶️ Canal Oficial de YouTube (@mate_sachi)</string>
+    <string name="mail_btn_artist_youtube_music">🎧 Escuchar en YouTube Music</string>
+    <string name="mail_btn_artist_spotify">🟢 Escuchar en Spotify</string>
+    <string name="mail_btn_artist_amazon_music">📦 Escuchar en Amazon Music</string>
+    <string name="mail_btn_artist_apple_music">🍎 Escuchar en Apple Music</string>
 </resources>

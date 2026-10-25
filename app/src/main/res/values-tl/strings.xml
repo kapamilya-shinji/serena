@@ -1371,4 +1371,13 @@ Ang pagbabahagi ng log na ito sa developer na si Shinji ay makakatulong upang ma
     <string name="chat_prompt_explain_screen_query">Pakipaliwanag at ibuod kung ano ang nasa kasalukuyang screen!</string>
     <string name="chat_sender_user">Shinji</string>
     <string name="chat_sender_serena">Kapamilya Serena</string>
+    <!-- Official Portal & Artist Links (Shinji Sakiyama) -->
+    <string name="artist_links_section_title">🎵 Opisyal na Portal at Musika (Shinji Sakiyama)</string>
+    <string name="artist_links_section_desc">Opisyal na portal at mga a cappella music channel ng developer at indie artist na si Shinji Sakiyama.</string>
+    <string name="btn_artist_portal">🌐 Opisyal na Portal (kapamilya.gitlab.io)</string>
+    <string name="btn_artist_youtube">▶️ Opisyal na YouTube Channel (@mate_sachi)</string>
+    <string name="btn_artist_youtube_music">🎧 Pakinggan sa YouTube Music</string>
+    <string name="btn_artist_spotify">🟢 Pakinggan sa Spotify</string>
+    <string name="btn_artist_amazon_music">📦 Pakinggan sa Amazon Music</string>
+    <string name="btn_artist_apple_music">🍎 Pakinggan sa Apple Music</string>
 </resources>

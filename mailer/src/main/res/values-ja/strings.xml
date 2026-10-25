@@ -89,4 +89,13 @@
     <string name="mail_attachment_btn_remove">削除</string>
     <string name="mail_attachment_unit_kb">%1$.1f KB</string>
     <string name="mail_attachment_unit_mb">%1$.1f MB</string>
+    <!-- Official Portal & Artist Links (Shinji Sakiyama) -->
+    <string name="mail_artist_links_section_title">🎵 開発者・アーティスト公式リンク (Shinji Sakiyama)</string>
+    <string name="mail_artist_links_section_desc">開発者・崎山真治（Shinji Sakiyama）の公式ポータルサイトおよび多重録音アカペラ音楽配信チャンネルです。</string>
+    <string name="mail_btn_artist_portal">🌐 公式ポータルサイト (kapamilya.gitlab.io)</string>
+    <string name="mail_btn_artist_youtube">▶️ YouTube 公式チャンネル (@mate_sachi)</string>
+    <string name="mail_btn_artist_youtube_music">🎧 YouTube Music で聴く</string>
+    <string name="mail_btn_artist_spotify">🟢 Spotify アーティストページ</string>
+    <string name="mail_btn_artist_amazon_music">📦 Amazon Music で聴く</string>
+    <string name="mail_btn_artist_apple_music">🍎 Apple Music で聴く</string>
 </resources>

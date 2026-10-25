@@ -238,6 +238,34 @@ class AccountSettingsActivity : AppCompatActivity() {
                 }
             }
         }
+
+        // 公式ポータル ＆ 音楽ストリーミングリンク (Indie Artist: Shinji Sakiyama)
+        fun openArtistUrl(url: String) {
+            try {
+                startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+            } catch (_: Exception) {
+                Toast.makeText(this, url, Toast.LENGTH_LONG).show()
+            }
+        }
+
+        findViewById<Button>(R.id.btnMailArtistPortal)?.setOnClickListener {
+            openArtistUrl("https://kapamilya.gitlab.io/")
+        }
+        findViewById<Button>(R.id.btnMailArtistYouTube)?.setOnClickListener {
+            openArtistUrl("https://www.youtube.com/@mate_sachi")
+        }
+        findViewById<Button>(R.id.btnMailArtistYouTubeMusic)?.setOnClickListener {
+            openArtistUrl("https://music.youtube.com/channel/UCcGlNKi4PILBbgWYbpGTO2A")
+        }
+        findViewById<Button>(R.id.btnMailArtistSpotify)?.setOnClickListener {
+            openArtistUrl("https://open.spotify.com/artist/6pS4jqJo9ZW5aKZ2wunsQa")
+        }
+        findViewById<Button>(R.id.btnMailArtistAmazonMusic)?.setOnClickListener {
+            openArtistUrl("https://music.amazon.co.jp/search/Shinji+Sakiyama")
+        }
+        findViewById<Button>(R.id.btnMailArtistAppleMusic)?.setOnClickListener {
+            openArtistUrl("https://music.apple.com/jp/artist/shinji-sakiyama/6785027836")
+        }
     }
 
     /**

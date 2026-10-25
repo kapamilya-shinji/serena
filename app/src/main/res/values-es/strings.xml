@@ -1418,4 +1418,13 @@ Compartir este registro con el desarrollador Shinji ayuda a diagnosticar y soluc
     <string name="chat_prompt_explain_screen_query">¡Por favor, explica y resume lo que hay en la pantalla actual!</string>
     <string name="chat_sender_user">Shinji</string>
     <string name="chat_sender_serena">Kapamilya Serena</string>
+    <!-- Official Portal & Artist Links (Shinji Sakiyama) -->
+    <string name="artist_links_section_title">🎵 Portal Oficial y Música (Shinji Sakiyama)</string>
+    <string name="artist_links_section_desc">Portal oficial y canales de música a capela del desarrollador y artista independiente Shinji Sakiyama.</string>
+    <string name="btn_artist_portal">🌐 Portal Oficial (kapamilya.gitlab.io)</string>
+    <string name="btn_artist_youtube">▶️ Canal Oficial de YouTube (@mate_sachi)</string>
+    <string name="btn_artist_youtube_music">🎧 Escuchar en YouTube Music</string>
+    <string name="btn_artist_spotify">🟢 Escuchar en Spotify</string>
+    <string name="btn_artist_amazon_music">📦 Escuchar en Amazon Music</string>
+    <string name="btn_artist_apple_music">🍎 Escuchar en Apple Music</string>
 </resources>

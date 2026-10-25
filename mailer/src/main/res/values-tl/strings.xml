@@ -89,4 +89,13 @@
     <string name="mail_attachment_btn_remove">Alisin</string>
     <string name="mail_attachment_unit_kb">%1$.1f KB</string>
     <string name="mail_attachment_unit_mb">%1$.1f MB</string>
+    <!-- Official Portal & Artist Links (Shinji Sakiyama) -->
+    <string name="mail_artist_links_section_title">🎵 Opisyal na Portal at Musika (Shinji Sakiyama)</string>
+    <string name="mail_artist_links_section_desc">Opisyal na portal at mga a cappella music channel ng developer at indie artist na si Shinji Sakiyama.</string>
+    <string name="mail_btn_artist_portal">🌐 Opisyal na Portal (kapamilya.gitlab.io)</string>
+    <string name="mail_btn_artist_youtube">▶️ Opisyal na YouTube Channel (@mate_sachi)</string>
+    <string name="mail_btn_artist_youtube_music">🎧 Pakinggan sa YouTube Music</string>
+    <string name="mail_btn_artist_spotify">🟢 Pakinggan sa Spotify</string>
+    <string name="mail_btn_artist_amazon_music">📦 Pakinggan sa Amazon Music</string>
+    <string name="mail_btn_artist_apple_music">🍎 Pakinggan sa Apple Music</string>
 </resources>
