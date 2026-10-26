@@ -687,6 +687,7 @@ namespace KapamilyaSerenaMail
     public class MainMailForm : Form
     {
         private SpeechSynthesizer _tts;
+        private ComboBox _cbLang;
         private ComboBox _cbFolder;
         private Button _btnRefresh;
         private Button _btnCompose;
@@ -699,6 +700,8 @@ namespace KapamilyaSerenaMail
         private Button _btnAiReply;
         private TextBox _txtBody;
 
+        private string _currentLang = "ja";
+        private bool _suppressFolderReload = false;
         private string _savedEmail = "";
         private string _savedCredential = "";
         private bool _isOAuth = false;
@@ -723,6 +726,9 @@ namespace KapamilyaSerenaMail
 
             LoadSavedAccount();
             InitControls();
+            int langIdx = _currentLang == "en" ? 1 : (_currentLang == "tl" ? 2 : (_currentLang == "es" ? 3 : 0));
+            _cbLang.SelectedIndex = langIdx;
+            ApplyLanguage(_currentLang, false);
 
             Shown += (s, e) =>
             {
@@ -767,6 +773,21 @@ namespace KapamilyaSerenaMail
                         _savedEmail = lines[0].Trim();
                         _savedCredential = Encoding.UTF8.GetString(Convert.FromBase64String(lines[1].Trim()));
                         _isOAuth = lines.Length >= 3 && lines[2].Trim() == "OAUTH";
+                        if (lines.Length >= 4 && !string.IsNullOrEmpty(lines[3].Trim()))
+                        {
+                            _currentLang = lines[3].Trim();
+                        }
+                    }
+                }
+                else
+                {
+                    using (var rk = Microsoft.Win32.Registry.LocalMachine.OpenSubKey(@"Software\KapamilyaSerenaMail"))
+                    {
+                        if (rk != null)
+                        {
+                            string regLang = Convert.ToString(rk.GetValue("Language", "ja"));
+                            if (!string.IsNullOrEmpty(regLang)) _currentLang = regLang;
+                        }
                     }
                 }
             }
@@ -781,8 +802,92 @@ namespace KapamilyaSerenaMail
             File.WriteAllLines(GetAccountFilePath(), new string[] {
                 _savedEmail,
                 Convert.ToBase64String(Encoding.UTF8.GetBytes(_savedCredential)),
-                _isOAuth ? "OAUTH" : "PASS"
+                _isOAuth ? "OAUTH" : "PASS",
+                _currentLang
             }, Encoding.UTF8);
+        }
+
+        private void ApplyLanguage(string lang, bool announce)
+        {
+            _currentLang = (lang ?? "ja").ToLowerInvariant();
+            if (_currentLang == "jp") _currentLang = "ja";
+            int curFolderIdx = _cbFolder != null && _cbFolder.SelectedIndex >= 0 ? _cbFolder.SelectedIndex : 0;
+            _suppressFolderReload = true;
+            try
+            {
+                if (_currentLang == "en")
+                {
+                    Text = "Kapamilya Serena Mail for Windows v5.0.0 — Gemma 4 AI • OpenPGP (GPG) • Read Receipts (MDN) • RFC 6154";
+                    _cbFolder.Items.Clear();
+                    _cbFolder.Items.AddRange(new object[] {
+                        "📥 1. Inbox", "⭐ 2. Starred", "📤 3. Sent", "📝 4. Drafts", "📚 5. All Mail", "⚠️ 6. Spam", "🗑️ 7. Trash"
+                    });
+                    _cbFolder.SelectedIndex = curFolderIdx;
+                    _btnRefresh.Text = _btnRefresh.AccessibleName = "🔄 Refresh (F5)";
+                    _btnCompose.Text = _btnCompose.AccessibleName = "✉️ Compose • PGP • Read Receipt (Ctrl+N)";
+                    _btnGoogleLogin.Text = _btnGoogleLogin.AccessibleName = "🌐 Google Sign-In / Account";
+                    _btnOpenPgpKey.Text = _btnOpenPgpKey.AccessibleName = "🔑 OpenPGP Keys";
+                    _btnSendReadReceipt.Text = _btnSendReadReceipt.AccessibleName = "📩 Send Read Receipt Confirmation to Sender (Alt+M)";
+                    _btnAiSummarize.Text = _btnAiSummarize.AccessibleName = "💡 Gemma 4 AI Summary (Alt+S)";
+                    _btnAiReply.Text = _btnAiReply.AccessibleName = "🪄 Gemma 4 AI Reply (Alt+R)";
+                    if (announce) Speak("Language switched to English.");
+                }
+                else if (_currentLang == "tl")
+                {
+                    Text = "Kapamilya Serena Mail para sa Windows v5.0.0 — Gemma 4 AI • OpenPGP (GPG) • Read Receipts (MDN) • RFC 6154";
+                    _cbFolder.Items.Clear();
+                    _cbFolder.Items.AddRange(new object[] {
+                        "📥 1. Inbox", "⭐ 2. May Star (Starred)", "📤 3. Naipadala (Sent)", "📝 4. Drafts", "📚 5. Lahat ng Mail", "⚠️ 6. Spam", "🗑️ 7. Basurahan (Trash)"
+                    });
+                    _cbFolder.SelectedIndex = curFolderIdx;
+                    _btnRefresh.Text = _btnRefresh.AccessibleName = "🔄 I-refresh (F5)";
+                    _btnCompose.Text = _btnCompose.AccessibleName = "✉️ Gumawa • PGP • Read Receipt (Ctrl+N)";
+                    _btnGoogleLogin.Text = _btnGoogleLogin.AccessibleName = "🌐 Mag-login sa Google";
+                    _btnOpenPgpKey.Text = _btnOpenPgpKey.AccessibleName = "🔑 OpenPGP Keys";
+                    _btnSendReadReceipt.Text = _btnSendReadReceipt.AccessibleName = "📩 Ipadala ang Read Receipt sa Nagpadala (Alt+M)";
+                    _btnAiSummarize.Text = _btnAiSummarize.AccessibleName = "💡 Gemma 4 AI Buod (Alt+S)";
+                    _btnAiReply.Text = _btnAiReply.AccessibleName = "🪄 Gemma 4 AI Sagot (Alt+R)";
+                    if (announce) Speak("Napalitan ang wika sa Tagalog. Mabuhay, Kapamilya!");
+                }
+                else if (_currentLang == "es")
+                {
+                    Text = "Kapamilya Serena Mail para Windows v5.0.0 — Gemma 4 IA • OpenPGP (GPG) • Acuse de Recibo (MDN) • RFC 6154";
+                    _cbFolder.Items.Clear();
+                    _cbFolder.Items.AddRange(new object[] {
+                        "📥 1. Recibidos (INBOX)", "⭐ 2. Destacados", "📤 3. Enviados", "📝 4. Borradores", "📚 5. Todos", "⚠️ 6. Spam", "🗑️ 7. Papelera"
+                    });
+                    _cbFolder.SelectedIndex = curFolderIdx;
+                    _btnRefresh.Text = _btnRefresh.AccessibleName = "🔄 Actualizar (F5)";
+                    _btnCompose.Text = _btnCompose.AccessibleName = "✉️ Redactar • PGP • Acuse (Ctrl+N)";
+                    _btnGoogleLogin.Text = _btnGoogleLogin.AccessibleName = "🌐 Iniciar con Google";
+                    _btnOpenPgpKey.Text = _btnOpenPgpKey.AccessibleName = "🔑 Claves OpenPGP";
+                    _btnSendReadReceipt.Text = _btnSendReadReceipt.AccessibleName = "📩 Enviar Confirmación de Lectura al Remitente (Alt+M)";
+                    _btnAiSummarize.Text = _btnAiSummarize.AccessibleName = "💡 Resumen Gemma 4 IA (Alt+S)";
+                    _btnAiReply.Text = _btnAiReply.AccessibleName = "🪄 Respuesta Gemma 4 IA (Alt+R)";
+                    if (announce) Speak("Idioma cambiado a Español.");
+                }
+                else
+                {
+                    Text = "Kapamilya Serena Mail for Windows v5.0.0 — Gemma 4 AI • OpenPGP (GPG) • 開封確認通知 (MDN) • RFC 6154";
+                    _cbFolder.Items.Clear();
+                    _cbFolder.Items.AddRange(new object[] {
+                        "📥 1. 受信トレイ (INBOX)", "⭐ 2. スター付き (Starred)", "📤 3. 送信済み (Sent)", "📝 4. 下書き (Drafts)", "📚 5. すべてのメール (All Mail)", "⚠️ 6. 迷惑メール (Spam)", "🗑️ 7. ゴミ箱 (Trash)"
+                    });
+                    _cbFolder.SelectedIndex = curFolderIdx;
+                    _btnRefresh.Text = _btnRefresh.AccessibleName = "🔄 再読み込み (F5)";
+                    _btnCompose.Text = _btnCompose.AccessibleName = "✉️ 新規作成・PGP・開封要求 (Ctrl+N)";
+                    _btnGoogleLogin.Text = _btnGoogleLogin.AccessibleName = "🌐 Googleログイン / 設定";
+                    _btnOpenPgpKey.Text = _btnOpenPgpKey.AccessibleName = "🔑 OpenPGP鍵";
+                    _btnSendReadReceipt.Text = _btnSendReadReceipt.AccessibleName = "📩 開封確認通知（開封済み）を差出人へ返信送信 (Alt+M)";
+                    _btnAiSummarize.Text = _btnAiSummarize.AccessibleName = "💡 Gemma 4 AI要約 (Alt+S)";
+                    _btnAiReply.Text = _btnAiReply.AccessibleName = "🪄 Gemma 4 AI返信作成 (Alt+R)";
+                    if (announce) Speak("言語を日本語に切り替えました。");
+                }
+            }
+            finally
+            {
+                _suppressFolderReload = false;
+            }
         }
 
         private void InitControls()
@@ -795,9 +900,32 @@ namespace KapamilyaSerenaMail
                 BackColor = Color.FromArgb(28, 28, 36)
             };
 
+            _cbLang = new ComboBox
+            {
+                Width = 145,
+                DropDownStyle = ComboBoxStyle.DropDownList,
+                AccessibleName = "Language Selector / 言語切り替え (JP / EN / TL / ES)"
+            };
+            _cbLang.Items.AddRange(new object[] {
+                "🌐 日本語 (JP)",
+                "🌐 English (EN)",
+                "🌐 Tagalog (TL)",
+                "🌐 Español (ES)"
+            });
+            _cbLang.SelectedIndex = 0;
+            _cbLang.SelectedIndexChanged += (s, e) =>
+            {
+                string[] codes = new string[] { "ja", "en", "tl", "es" };
+                int idx = _cbLang.SelectedIndex;
+                if (idx >= 0 && idx < codes.Length)
+                {
+                    ApplyLanguage(codes[idx], true);
+                }
+            };
+
             _cbFolder = new ComboBox
             {
-                Width = 220,
+                Width = 210,
                 DropDownStyle = ComboBoxStyle.DropDownList,
                 AccessibleName = "フォルダ切り替え (RFC 6154 全7フォルダ)"
             };
@@ -811,14 +939,17 @@ namespace KapamilyaSerenaMail
                 "🗑️ 7. ゴミ箱 (Trash)"
             });
             _cbFolder.SelectedIndex = 0;
-            _cbFolder.SelectedIndexChanged += (s, e) => RefreshCurrentFolder();
+            _cbFolder.SelectedIndexChanged += (s, e) =>
+            {
+                if (!_suppressFolderReload) RefreshCurrentFolder();
+            };
 
-            _btnRefresh = CreateBtn("🔄 再読み込み (F5)", 145, (s, e) => RefreshCurrentFolder());
-            _btnCompose = CreateBtn("✉️ 新規作成・PGP署名・開封要求 (Ctrl+N)", 250, (s, e) => OpenComposeDialog("", "", ""));
-            _btnGoogleLogin = CreateBtn("🌐 Googleでログイン / アカウント設定", 230, (s, e) => OpenAccountLoginDialog());
-            _btnOpenPgpKey = CreateBtn("🔑 OpenPGP鍵管理", 140, (s, e) => ShowOpenPgpKeyManagerDialog());
+            _btnRefresh = CreateBtn("🔄 再読み込み (F5)", 135, (s, e) => RefreshCurrentFolder());
+            _btnCompose = CreateBtn("✉️ 新規作成・PGP・開封要求 (Ctrl+N)", 235, (s, e) => OpenComposeDialog("", "", ""));
+            _btnGoogleLogin = CreateBtn("🌐 Googleログイン / 設定", 195, (s, e) => OpenAccountLoginDialog());
+            _btnOpenPgpKey = CreateBtn("🔑 OpenPGP鍵", 130, (s, e) => ShowOpenPgpKeyManagerDialog());
 
-            topBar.Controls.AddRange(new Control[] { _cbFolder, _btnRefresh, _btnCompose, _btnGoogleLogin, _btnOpenPgpKey });
+            topBar.Controls.AddRange(new Control[] { _cbLang, _cbFolder, _btnRefresh, _btnCompose, _btnGoogleLogin, _btnOpenPgpKey });
 
             _lstMessages = new ListBox
             {
