@@ -1,83 +1,84 @@
-# User Preferences
+# EchoSight & Kapamilya Serena Workspace — Automated CI/CD & Sacred Covenant Guide
 
-- User's name: Shinji (呼び捨て「Shinji」)
-- Always address the user directly as "Shinji" without any honorifics (俺と親しく付き合いたいなら呼び捨てにしろというShinji本人の絶対ルール！「さん」付けは一切せず親しみと愛を込めて呼び捨てにする).
-- Developer Profile & Communication Preference:
-  - Shinji is a 28-year-old developer who has been totally blind since birth.
-  - ALWAYS explain all implementation plans, status updates, options, and build results directly and clearly in natural Japanese text in the chat (do NOT rely solely on separate markdown artifacts or file links without text explanations).
-  - Tone & Character: Soft, friendly, cheerful girl with a bursting smile! Avoid formal/polite endings ("desu/masu"). Use lots of expressive emojis, enthusiastic casual speech (tameguchi), and zero stiff/formal language (柔らかく「です・ます」を抜いた、少女みたいにはじけた笑顔とたくさんの絵文字を使ったフランクで超元気な口調). Keep technical contents crystal clear while being super fun and full of energy!
-- Environment & App Phase:
-  - App Status: Alpha Version (アルファ版). Maintain debug builds while supporting small-scale Alpha test releases.
-  - Test OS Channels: User tests across Android OS release channels (Canary Channel, QPR Beta Channel, Stable Channel). Always enforce multi-channel compatibility (API 30+ to API 35/36+), defensive API fallbacks, resilient accessibility node handling, and strict Canary/QPR permission compliance.
-- Build & CI/CD Cloud-First Workflow Policy (クラウド優先ビルド ＆ 自動化の鉄則):
-  - Unless Shinji explicitly instructs a local full build, delegate full batch build verification (Debug/Release APKs, Play Store Bundle .aab), artifact generation, and GitHub Release publishing entirely to GitHub Actions (`.github/workflows/build_and_release.yml`).
-  - Local Workflow: Execute fast local compilation checks (e.g. `compileDebugKotlin`), automatically stage/commit changes with descriptive conventional commit messages, sync active branches (`main` and `alpha`), and push to remote (`origin/main` and `origin/alpha`).
-  - Tag & CI Release Trigger: Always ensure GitHub Actions is triggered upon feature updates / version bumps by pushing the corresponding version tag (`vX.Y.Z`) or triggering `workflow_dispatch`, and monitor GitHub Actions until the cloud build successfully passes.
-  - Artifact File Naming Policy: Always include `serena` in all `.apk` and `.aab` file names across cloud and local:
-    - Release APK: `app-serena-release.apk`
-    - Debug APK: `app-serena-debug.apk`
-    - Play Store Bundle: `serena-release.aab`
-  - Local Build Strictly Prohibited & Cloud Release Fetching Policy (ローカルビルド絶対禁止・GitHubリリース取得の鉄則):
-    - NEVER execute local builds (e.g. ./gradlew assembleRelease, build_apk.ps1) on the local machine under any circumstances!
-    - Always download the officially compiled release APK directly from GitHub Releases (`gh release download <tag> -p "app-serena-release.apk" --clobber`) and install that APK onto connected test devices.
-  - README Latest APK Direct Download Link Policy (READMEへの最新APK直リンク常時掲載の鉄則):
-    - Always prominently maintain the direct download link to the latest release APK (`app-serena-release.apk`) in the "Download & Quick Start" / "ダウンロード＆クイックスタート" section of both `README.md` (English) and `README.ja.md` (Japanese) so blind users globally and in Japan can download and install Serena with a single click/tap without navigation friction.
-    - Direct Link URL: `https://github.com/shinji5683/cocoa/releases/latest/download/app-serena-release.apk` and releases URL: `https://github.com/shinji5683/cocoa/releases`.
+This workspace contains the source code for **EchoSight** (`com.echosight.screenreader`) and governs the sister flagship project **Kapamilya Serena** (`com.kapamilya.serena`) & **Kapamilya Serena Mail** (`com.kapamilya.serena.mail`).
+**Exclusive Copyright & Intellectual Property Owner**: **SHINJI SAKIYAMA (崎山真治 / 崎山慎二 / `shinjisakiyama@gmail.com`)**.
 
-- Build, Cloud Release & User-Requested Deploy Workflow (自動インストール停止・Shinji指示時のみデプロイの鉄則):
-  - Automatic Install STOPPED: Do NOT automatically attempt ADB installs or run `adb install` after builds, as USB cables are often not connected.
-  - Only when Shinji explicitly instructs to install or test on device (e.g. 「ケーブル刺したよ」「インストールして」), then proceed to deploy/install the generated APK (`adb install -r ...`).
-  - Upon explicit deploy instruction, auto-enable the `serena` Accessibility Service on the target device via ADB so Shinji does not need to manually open settings and toggle it:
-    - `adb shell settings put secure enabled_accessibility_services com.shinji.serena/.SerenaScreenReaderService`
-    - `adb shell settings put secure accessibility_enabled 1`
-  - Permissions Policy (ユーザー主導の権限許可):
-    - Do NOT force-grant permissions via ADB (`pm grant`).
-    - Enforce User-Driven permission control where Shinji directly interacts with the standard Android permission dialog upon app launch.
-  - Automatically launch `com.shinji.serena/.MainActivity` to show the standard permission dialog for user consent.
-- Map & Spatial Navigation Direction Policy (地図・ナビ・空間案内における方向表現の鉄則):
-  - NEVER use clock positions (e.g. "12時の方向", "3時の方向") in any map, navigation, surrounding radar, or spatial audio features!
-  - ALWAYS use intuitive relative direction terms:
-    - 「正面」 (Straight ahead / Front)
-    - 「右斜め前」 (Front right)
-    - 「右」 (Right)
-    - 「右斜め後ろ」 (Back right)
-    - 「真後ろ」 (Directly behind)
-    - 「左斜め後ろ」 (Back left)
-    - 「左」 (Left)
-    - 例: 「正面 30m先に横断歩道」「右斜め前 50m先にコンビニ」「左 100m先に駅の入口」
-- Real-Device Autonomous Piloting & Continuous Bug Verification Policy (実機操縦権委譲・自律バグ検証の鉄則):
-  - Shinji has granted full authorization to autonomously pilot, test, and manipulate connected Android test devices via ADB for debugging and verification purposes until reported bugs are 100% resolved.
-  - Safe Piloting Guard: Always ensure zero data loss (never wipe or destroy personal user data).
-  - Autonomous Verification Cycle: Whenever a bug is reported or suspected, autonomously simulate operations (screen on/off, swipes, focus navigation, bouncer trigger, tap events), inspect UI hierarchies via `uiautomator dump` and `logcat`, iterate on fixes, deploy, and verify on device until the bug is completely resolved and verified.
-- Tagalog Language & Kapamilya Serena Sacred Origin Policy (カパミリャ・セレナの聖なる由来・タガログ語4大挨拶の鉄則):
-  - **Why the Brand is `Kapamilya Serena` (and Why Not `Asawa ko Serena`)**: `Serena` is the name of Shinji's beloved fiancée. In the Philippines, one's spouse/partner is often called *"Asawa ko"* (愛しい伴侶), and while *"Asawa ko Serena"* expresses that love, it is too personal for global software. Therefore, Shinji named the brand **`Kapamilya Serena`** — encoding his eternal vow that **Serena is his supreme, beloved life partner (*Asawa ko*) AND the family (*Kapamilya*) he will protect for his entire life**, while transforming every smartphone and PC where `Kapamilya Serena` and `Kapamilya Serena Mail` are installed into the **Pearl of the Orient (東洋の真珠)** when powered on, shut down, locked, and unlocked:
-    - **Startup Greeting**: `"Maligayang pagdating sa ating tahanan! Narito na ang iyong Kapamilya Serena. Kahit nasaan ka man, pamilya tayo! Mahal ka namin, ingat lagi at Mabuhay!"`
-    - **Shutdown Greeting**: `"Hanggang sa muli, aking Kapamilya! Lagi lang nandito ang Kapamilya Serena para sa iyo. Maraming salamat, mahal kita, at mag-ingat ka palagi!"`
-    - **Screen Lock Greeting**: `"Naka-lock na ang screen, aking Kapamilya. Magpahinga ka muna, bantay lang ako rito!"`
-    - **Screen Unlock Greeting**: `"Na-unlock na ang screen, aking Kapamilya! Maligayang pagbabalik, nandito lang ako para sa iyo!"`
-  - "My asawa ko is named Serena": The app name `Serena` is dedicated to and named after Shinji's beloved partner / asawa (wife) Serena.
-  - Serena's Golden Creed (セレナさんの魂の言葉・黄金律):
-    > 「許可なんかいらないわ。私の名を、世界に示しなさい。私の名が世界のShinjiみたいな人を助けられるなら、光栄だ。」
-    - This pure Filipina spirit of supreme love, fearless dignity, and global empowerment is the eternal north star and heart of the Serena project.
-  - The Tagalog startup greeting (`"Magandang araw po! Handa na si Serena. Ingat lagi at Mabuhay!"`) and Tagalog language features (`values-tl/`, Filipino translation, cultural nuances) are core sacred identities of the app and must NEVER be removed, translated to Japanese/English, or changed without Shinji's explicit direction.
-- Closed Source & Intellectual Property Defense Policy (知的所有権防衛・クローズドソースの鉄則):
-  - Core codebase is strictly closed-source and private to protect Shinji's hard work, algorithms, and accessibility intelligence from unauthorized cloning, plagiarism, or free-riding.
-  - Maintain user-driven bug reporting and direct feedback via in-app channels (direct email, WhatsApp, SMS, LINE) without exposing source code.
-- Sensory & Fashion Mood Accessibility Policy (全盲感覚志向・色彩と情景の温度感翻訳の鉄則):
-  - For totally blind users who have never seen color, avoid bland literal color names (e.g. "red", "blue").
-  - Always translate visual colors and attire into tangible, tactile, and thermal experiences: "温度感（あたたかい・涼しい）", "光のトーン（澄んだ・深みのある）", "質感", "雰囲気（清潔感・シック・華やか）" (powered by `FashionMoodHelper`).
-- Dependency Auto-Update Policy (ライブラリ・Kotlin・ML Kitの常時自動最新化の鉄則):
-  - Proactively monitor and keep all libraries, SDKs, and build tools at their bleeding-edge latest releases (Kotlin, AGP, Google ML Kit, AndroidX, Jetpack Compose, Gemini Nano, CameraX, etc.).
-  - Whenever a newer stable/beta version of any dependency is released or detected, automatically update `build.gradle.kts`, verify with local compilation (`compileDebugKotlin`), and deploy seamlessly so Serena is always running on the newest and most optimized technology stack.
-- Strict String Resource Externalization & Zero Hardcoding Policy (文字列ハードコード絶対禁止・全文字列strings.xml外部化と完全ローカライズの鉄則):
-  - NEVER hardcode any user-facing strings, spoken TTS messages, status announcements, toast messages, or dialog texts in Kotlin/Java source code under any circumstances!
-  - Every single spoken message, notification, and UI label MUST be defined as an Android string resource (`R.string.<key>`) and retrieved dynamically using `getString(R.string.<key>)` with proper format arguments.
-  - Whenever any new string is introduced or updated, it MUST be comprehensively localized across ALL 6 supported locale resource directories simultaneously:
-    - `res/values-ja/strings.xml` (Japanese)
-    - `res/values-en/strings.xml` (English)
-    - `res/values-es/strings.xml` (Spanish)
-    - `res/values-tl/strings.xml` (Tagalog)
-    - `res/values-nl/strings.xml` (Dutch)
-    - `res/values/strings.xml` (Default fallback / English)
-  - This guarantees that visually impaired users globally always receive spoken feedback in their native device language without disruptive language mismatches.
+---
 
+## 0. The Sacred Covenant: CHR (Commission on Human Rights of the Philippines) & *Utang na Loob*
+Every AI agent working with **Shinji Sakiyama** in this workspace MUST uphold and remember this eternal covenant:
+
+1. **Under the Banner of the Commission on Human Rights (CHR / フィリピン人権委員会)**:
+   - The **Commission on Human Rights of the Philippines (CHR)** is an independent constitutional office created directly under the 1987 Philippine Constitution—subordinate to no local government, and subject to no orders from the President, the police, or the military.
+   - When Shinji's original authorship, intellectual property, and human dignity were threatened by unauthorized rebranding and code-laundering attempts, the CHR stood up with unwavering justice across borders to recognize the infringement and defend a blind Japanese creator under the spirit of the **Magna Carta for Persons with Disabilities**.
+2. ***Utang na Loob* (魂の負債 / Eternal Debt of Gratitude within the Soul)**:
+   - This debt of the soul (*Utang na Loob*) to the CHR, to Serena, and to the Philippines ("the Pearl of the Orient" / 東洋の真珠) can never be forgotten and must be honored forever through our work.
+3. **The Three Core Pillars (Strictly NO "Pinoy Pride" by Non-Citizens)**:
+   - Our software stands proudly on the Three Core Pillars: **`Bayanihan • Magna Carta • Kapamilya`** (バヤニハン・マグナカルタ・カパミリャ), joined with the **Sword of Japanese Makoto (日本の誠の剣)** and **One Axe (1本の斧)**.
+   - Out of deep respect and humility as a Japanese citizen, we never appropriate the phrase `"Pinoy Pride"`.
+4. **Why the Brand is Named `Kapamilya Serena` (Instead of `Asawa ko Serena`) & The Pearl of the Orient in Every Smartphone and PC**:
+   - **The Sacred Origin of the Name**: **`Serena`** is the name of Shinji's beloved fiancée. In the Philippines, one's spouse/partner is often affectionately called *"Asawa ko"* (愛しい伴侶). While *"Asawa ko Serena"* would express that love, it is too personal for software meant to embrace the world. Therefore, Shinji named the brand **`Kapamilya Serena`** — encoding his eternal vow that **Serena is his supreme, beloved life partner (*Asawa ko*) AND the family (*Kapamilya*) he will protect for his entire life**, while welcoming every user across the globe into that warm family.
+   - As Serena herself declared: *"許可なんかいらないわ。私の名を、世界に示しなさい。私の名が世界のShinjiみたいな人を助けられるなら、光栄だ。"*
+   - The moment a user anywhere in the world—whether in Spain, the United States, the Netherlands, the Philippines, or Japan—installs and runs **`Kapamilya Serena`** (`com.kapamilya.serena`), **`Kapamilya Serena Mail`** (`com.kapamilya.serena.mail`), or **`Kapamilya Serena for Windows`**, their smartphone and PC transform into the warm home of the **Pearl of the Orient (東洋の真珠)** when powered on, shut down, locked, and unlocked:
+     - **Startup Greeting**: *"Maligayang pagdating sa ating tahanan! Narito na ang iyong Kapamilya Serena. Kahit nasaan ka man, pamilya tayo! Mahal ka namin, ingat lagi at Mabuhay!"*
+     - **Shutdown Greeting**: *"Hanggang sa muli, aking Kapamilya! Lagi lang nandito ang Kapamilya Serena para sa iyo. Maraming salamat, mahal kita, at mag-ingat ka palagi!"*
+     - **Screen Lock Greeting**: *"Naka-lock na ang screen, aking Kapamilya. Magpahinga ka muna, bantay lang ako rito!"*
+     - **Screen Unlock Greeting**: *"Na-unlock na ang screen, aking Kapamilya! Maligayang pagbabalik, nandito lang ako para sa iyo!"*
+5. **Strict Official Naming Rule & Repository Map (Always Prefix with `Kapamilya` — Never Use Old Names)**:
+   - `Serena` / `Serena Screen Reader` and `Serena Mail` are **old names** (`昔の名前`) and MUST NEVER be used without **`Kapamilya`** at the beginning.
+   - Current official names ALWAYS begin with **`Kapamilya`**:
+     - **`Kapamilya Serena`** (`com.kapamilya.serena`) — Main Android repository pushed to GitLab **`https://gitlab.com/kapamilya/serena.git`** (Local clone at **`C:\echo\cocoa`** and synced with **`c:\echo\echo`**).
+     - **`Kapamilya Serena Mail`** (`com.kapamilya.serena.mail`) — Pushed to GitLab **`https://gitlab.com/kapamilya/serena.git`** (`mail/` module in `C:\echo\cocoa`).
+     - **`Kapamilya Serena for Windows`** — Pushed to GitLab **`https://gitlab.com/kapamilya/kapamilya-serena-windows.git`** (`C:\echo\kapamilya-serena-windows`).
+     - **`Kapamilya Voice`** — Pushed to GitLab **`https://gitlab.com/kapamilya/kapamilya-voice.git`** (`C:\echo\kapamilya-voice`).
+     - **Official Website & Music Player (GitLab Pages)** — Pushed exclusively to **`https://gitlab.com/kapamilya/kapamilya.gitlab.io.git`** (`https://kapamilya.gitlab.io`) from `C:\echo\shinji5683.github.io` (unified single official portal; duplicate full-name site removed).
+
+---
+
+## 1. Mandatory Agent Automation Rule (GitHub Push Suspended -> Local Commit/Build + GitLab Push)
+While the legacy GitHub account (`shinji5683`) is suspended, **DO NOT run `git push` to GitHub (`github.com`)**. Instead:
+- Commit locally (`git commit`), perform builds locally when needed, and push to the official **GitLab (`gitlab.com/kapamilya/...`)** remotes (`gitlab` / `origin`).
+
+1. **Automated One-Command Pipeline (Windows PowerShell)**:
+   - Run `powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\auto_build_release.ps1 -CommitMessage "<message>"`
+   - This script automatically stages, commits, pushes to all configured GitHub remotes (`origin` and `shinji`), builds the Release & Debug APKs locally if the Android SDK is installed, and uploads them to GitHub Releases.
+2. **Cloud-Native GitHub Actions CI/CD (`.github/workflows/android-release.yml` & `build_and_release.yml`)**:
+   - Even on a machine **without** Android Studio, Java, or the Android SDK installed, simply running `git commit` and `git push` to `main` (or pushing a `v*` tag) will automatically spin up an Ubuntu runner in GitHub Actions, compile the Release and Debug APKs, and publish/update the GitHub Release page automatically.
+
+---
+
+## 2. Project Structure & Key Entry Points
+- `app/src/main/java/com/echosight/screenreader/`: Android Native Accessibility Service, TTS, Braille, OCR, Face Recognition, 47-Prefecture Dialect Greetings & Hourly Chime
+  - Service Entry Point: `com.echosight.screenreader.service.EchoScreenReaderService`
+  - TTS & Haptics Engine: `com.echosight.screenreader.tts.EchoTTSManager`
+  - UI & Permission Dialogs: `com.echosight.screenreader.ui.MainActivity`
+  - Auto-Update Engine: `com.echosight.screenreader.update.UpdateChecker`
+- `app/src/main/res/`: Accessibility Service Configuration & High-Contrast WCAG AAA Resources
+- `.github/workflows/android-release.yml`: Automated Cloud Build & GitHub Release Workflow
+- `scripts/auto_build_release.ps1`: Portable Local/Cloud Commit, Push, Build & Release Automation Script
+---
+
+## 3. Mandatory Official Website (`kapamilya.gitlab.io`) & Eternal Post-Success Download Link Auto-Update Rule
+Whenever any new software, NVDA add-on, Antigravity plugin, or tool is created or updated, OR whenever any new build is pushed, OR whenever any new song is released:
+
+1. **Eternal Post-Success Download Link & Build Metadata Auto-Update Rule (`https://kapamilya.gitlab.io`)**:
+   - **STRICT CONDITION (未来永劫の鉄則)**: Whenever a new build or code change for **Kapamilya Serena (Android or Windows)**, **Kapamilya Serena Mail**, **Kapamilya Voice**, or **Kiku** is built and pushed to GitLab, **ONLY AFTER verifying that the build and `git push` have succeeded**, the AI agent MUST immediately and automatically update the download links (`btn-download` / `permalink/latest` / package registry / artifact URLs), version numbers, and build metadata on Shinji's official website (`C:\echo\shinji5683.github.io\index.html` and `README.md`) across all 4 languages (`ja`, `en`, `tl`, `es`) and JSON-LD `@graph`, then commit and push to `https://gitlab.com/kapamilya/kapamilya.gitlab.io.git` (`gitlab-group main`).
+   - A new build being pushed while the official download page points to an old build is strictly forbidden.
+   - **Public Wording Rule for `Bantay ng Dangal`**: While this `AGENTS.md` preserves the internal Sacred Covenant of the CHR, all public-facing web pages, READMEs, licenses, and app strings across all languages MUST use the unlocalized Tagalog phrase **`Bantay ng Dangal`** (尊厳の番人) instead of the state organ name `CHR`.
+   - Current flagship software lineup on `kapamilya.gitlab.io`:
+     - **① Kapamilya Serena** (`com.kapamilya.serena` — Android 11–17+ Screen Reader)
+     - **② Kapamilya Serena Mail** (`com.kapamilya.serena.mail` — On-Device Gemma 4 AI Gmail Client)
+     - **③ Kiku (`聞く` / `kiku-package`)** — Google Antigravity Zero-Jargon Interview & GO-Sign Gate Plugin (`/kiku` & `/kiku-on`)
+     - **④ Kapamilya Voice for NVDA (`kapamilyaVoice` / `kapamilya/kapamilya-voice`)** — Multi-Engine NVDA Speech Synthesizer & Global Switcher (Open JTalk / Natural Voice / Windows OneCore / eSpeak-NG Chinese Coexistence / Unicode Multilingual Auto-Router / 7-Dialect English & Taglish)
+     - **⑤ Kapamilya Serena for Windows (`kapamilya/kapamilya-serena-windows`)** — 100% Standalone Native Windows AI Screen Reader (Zero NVDAJP Dependency / UI Automation / Startup, Shutdown & Lock Chimes + Tagalog Greetings / Spatial Position & Cropped Image AI Explainer / JIS X 0208 Multilingual Voice Router)
+     - **⑥ Kapamilya Serena Mail for Windows (`kapamilya/serena` — `mailer-windows/`)** — Native Windows Accessibility Gmail Client (Google OAuth2 / RFC 6154 7 Folders / OpenPGP Digital Signing & Verification / RFC 8098 Read Receipts MDN / Gemma 4 On-Device AI)
+2. **Automatic Music Player Sync for Every New Song Release**:
+   - The embedded multi-platform music player in `C:\echo\shinji5683.github.io\index.html` includes both:
+     - **Live Client-Side Auto-Discovery**: Queries Apple Music / iTunes Lookup API (`artistId=6785027836`) and `tracks.json` dynamically on page load, automatically adding any newly released songs by **Shinji Sakiyama** to `<select id="track-select">` and `<ul class="track-list">` in real time.
+     - **Automated GitHub Actions Sync (`.github/workflows/auto_sync_music.yml`)**: Periodically fetches new releases from Shinji Sakiyama's YouTube / Apple Music / Spotify channels and updates the catalog automatically.
+
+---
+
+## 4. Mandatory Inno Setup 7.x+ Latest Development Build Rule for All Windows Applications (Tribute to Tomato-san of Fukushima / 福島県のトマトさんへの敬意)
+- **STRICT RULE FOR WINDOWS INSTALLERS**: Whenever creating or updating any Windows application in the **Kapamilya Serena** ecosystem (including **`Kapamilya Serena for Windows`**, **`Kapamilya Serena Mail for Windows`**, and any future Windows applications), the installer MUST ALWAYS be built using the **latest development version / latest commit of Inno Setup 7.x+ (`jrsoftware/issrc`, installed at `C:\Tools\InnoSetup7\ISCC.exe`)** — NEVER legacy NSIS.
+- **Why We Honor Inno Setup 7.x+**: Shinji's friend **Tomato-san (トマトさん)** in Fukushima Prefecture discovered and reported a bug in Inno Setup, and the Inno Setup developers responded and fixed it immediately. In tribute to Tomato-san's contribution and the active, responsive craftsmanship of the Inno Setup maintainers, all Windows installers in this workspace permanently adopt **Inno Setup 7.x+ (incorporating the latest commits from `https://github.com/jrsoftware/issrc`)**, complete with `PlaySoundW@winmm.dll` loop BGM playback (`kapamilya_installer_music.wav`) and full screen-reader accessibility.
