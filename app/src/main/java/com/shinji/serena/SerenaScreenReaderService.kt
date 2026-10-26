@@ -1605,9 +1605,10 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
         val roots = focusNavigator?.getAllRoots() ?: listOfNotNull(rootInActiveWindow)
         if (roots.isEmpty()) return false
 
-        // Google TalkBack AccessibilityFocusMonitor 準拠: PIN入力欄・PINエリアそのものを最優先捕捉
+        // Google TalkBack AccessibilityFocusMonitor 準拠: PIN入力欄・PINエリア・PIN数字キーを最優先捕捉
         var pinInputField: AccessibilityNodeInfo? = null
         var pinMessageArea: AccessibilityNodeInfo? = null
+        var firstPinDigitButton: AccessibilityNodeInfo? = null
 
         fun scanKeyguardNodes(node: AccessibilityNodeInfo?) {
             if (node == null) return
@@ -1645,6 +1646,15 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
                 }
             }
 
+            // 3. フォールバック: PIN数字キーパッド（「1」キー等）が既に表示されている場合
+            if (firstPinDigitButton == null) {
+                if (viewId.endsWith("key1") || viewId.contains("pin_key_1") || viewId.contains("digit_1") ||
+                    ((text.trim() == "1" || desc.trim().startsWith("1")) && node.isClickable && isKeyboardOrPinKeyNode(node))
+                ) {
+                    firstPinDigitButton = node
+                }
+            }
+
             for (i in 0 until node.childCount) {
                 scanKeyguardNodes(node.getChild(i))
                 if (pinInputField != null) return
@@ -1656,7 +1666,7 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
             if (pinInputField != null) break
         }
 
-        val target = pinInputField ?: pinMessageArea
+        val target = pinInputField ?: pinMessageArea ?: firstPinDigitButton
         if (target != null) {
             lastPinFocusTimeMs = now
             val focused = target.performAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS)
@@ -2822,6 +2832,16 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
         val cls = node.className?.toString()?.lowercase() ?: ""
         if (node.isEditable || cls.contains("edittext") || cls.contains("editable")) {
             return false
+        }
+
+        // 1.5. キーガード（ロック画面 / Direct Boot）のPIN数字パッドキーは Lift to Type 完全対象！
+        if (isKeyguardLocked() && isKeyboardOrPinKeyNode(node)) {
+            val rawTxt = (node.text?.toString() ?: "").trim()
+            val rawDsc = (node.contentDescription?.toString() ?: "").trim()
+            val lbl = (if (rawTxt.isNotEmpty()) rawTxt else rawDsc).lowercase()
+            if (!lbl.contains("緊急") && !lbl.contains("emergency") && !lbl.contains("戻る") && !lbl.contains("back")) {
+                return true
+            }
         }
 
         // 2. ウィンドウタイプが TYPE_INPUT_METHOD (ソフトウェアキーボードウィンドウ) であることを最優先確認
@@ -4003,10 +4023,20 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
                         } else {
                             text
                         }
-                        if (addedText.length == 1 && currentGranularity == GranularityMode.CHARACTERS) {
+                        val hasKanji = addedText.any { ch -> Character.UnicodeBlock.of(ch) == Character.UnicodeBlock.CJK_UNIFIED_IDEOGRAPHS }
+                        if (addedText.length == 1 && (currentGranularity == GranularityMode.CHARACTERS || hasKanji)) {
                             val imeLang = getActiveImeSubtypeLocale().ifBlank { null }
                             val (phonetic, phoneticLocale) = com.shinji.serena.ime.SerenaPhoneticEngine.getPhoneticReadingWithLocale(addedText[0], imeLang)
                             speak(phonetic, TextToSpeech.QUEUE_FLUSH, forcedLocale = phoneticLocale)
+                        } else if (hasKanji && addedText.length in 1..6) {
+                            val detail = com.shinji.serena.ime.SerenaFullKanjiDetailDictionary.getKanjiDetail(addedText).let { d ->
+                                if (d.isNotEmpty() && d != addedText) d else com.shinji.serena.ai.KanjiExplainerHelper.explainWord(addedText)
+                            }
+                            if (detail.isNotEmpty() && detail != addedText) {
+                                speak("$addedText ($detail)", TextToSpeech.QUEUE_FLUSH)
+                            } else {
+                                speak(addedText, TextToSpeech.QUEUE_FLUSH)
+                            }
                         } else {
                             speak(addedText, TextToSpeech.QUEUE_FLUSH)
                         }
@@ -4018,7 +4048,14 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
                             ""
                         }
                         if (deletedText.isNotEmpty()) {
-                            speak(getString(R.string.text_deleted_item, deletedText), TextToSpeech.QUEUE_FLUSH)
+                            val hasKanjiDel = deletedText.length == 1 && Character.UnicodeBlock.of(deletedText[0]) == Character.UnicodeBlock.CJK_UNIFIED_IDEOGRAPHS
+                            val spokenDel = if (hasKanjiDel) {
+                                val d = com.shinji.serena.ime.SerenaFullKanjiDetailDictionary.getKanjiDetail(deletedText)
+                                if (d.isNotEmpty() && d != deletedText) "$deletedText ($d)" else deletedText
+                            } else {
+                                deletedText
+                            }
+                            speak(getString(R.string.text_deleted_item, spokenDel), TextToSpeech.QUEUE_FLUSH)
                         } else {
                             speak(getString(R.string.text_deleted), TextToSpeech.QUEUE_FLUSH)
                         }
@@ -4522,11 +4559,30 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
             }
         }
 
-        // 2. あやめキーボード (jp.yama3nomori.ayame) または IME候補バーの漢字詳細読み上げ拡張
-        if (pkg.contains("ayame", ignoreCase = true) || pkg.contains("markdownhelperkeyboard", ignoreCase = true)) {
-            if (text.isNotEmpty() && text.length in 1..4) {
-                val detail = com.shinji.serena.ime.SerenaFullKanjiDetailDictionary.getKanjiDetail(text)
-                if (detail.isNotEmpty() && detail != text && !text.contains("(")) {
+        // 2. 全日本語IME（Gboard, ATOK, Simeji, Wnn, Samsung, Xperia, あやめキーボード等）の変換候補バー・漢字詳細読み上げ拡張
+        val winTypeForIme = try { node.window?.type } catch (_: Exception) { null }
+        val isAnyImeSource = (winTypeForIme == android.view.accessibility.AccessibilityWindowInfo.TYPE_INPUT_METHOD) ||
+                pkg.contains("inputmethod", ignoreCase = true) ||
+                pkg.contains("gboard", ignoreCase = true) ||
+                pkg.contains("latin", ignoreCase = true) ||
+                pkg.contains("keyboard", ignoreCase = true) ||
+                pkg.contains("atok", ignoreCase = true) ||
+                pkg.contains("simeji", ignoreCase = true) ||
+                pkg.contains("mozc", ignoreCase = true) ||
+                pkg.contains("wnn", ignoreCase = true) ||
+                pkg.contains("honeyboard", ignoreCase = true) ||
+                pkg.contains("ayame", ignoreCase = true) ||
+                pkg.contains("markdownhelperkeyboard", ignoreCase = true)
+        if (isAnyImeSource) {
+            val hasCjkKanji = text.any { ch -> Character.UnicodeBlock.of(ch) == Character.UnicodeBlock.CJK_UNIFIED_IDEOGRAPHS }
+            val viewIdLower = node.viewIdResourceName?.lowercase() ?: ""
+            val isCandidateNode = viewIdLower.contains("candidate") || viewIdLower.contains("suggestion") || hasCjkKanji
+            if (text.isNotEmpty() && text.length in 1..8 && isCandidateNode && !text.contains("(")) {
+                var detail = com.shinji.serena.ime.SerenaFullKanjiDetailDictionary.getKanjiDetail(text)
+                if ((detail.isEmpty() || detail == text) && hasCjkKanji) {
+                    detail = com.shinji.serena.ai.KanjiExplainerHelper.explainWord(text)
+                }
+                if (detail.isNotEmpty() && detail != text) {
                     text = "$text ($detail)"
                 }
             }
@@ -5337,14 +5393,12 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
                         speak("$unlockTagalog ${getString(R.string.screen_unlocked)}", TextToSpeech.QUEUE_FLUSH)
                     }
                     Intent.ACTION_USER_UNLOCKED -> {
-                        Log.i(TAG, "Device unlocked from Direct Boot. Reloading storage & TTS.")
+                        Log.i(TAG, "Device unlocked from Direct Boot. Reloading storage, Kanji dictionary & preferred TTS.")
                         try {
                             val safeCtx = getSafeContext()
                             prefs = safeCtx.getSafeSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-                            updateTtsSettings()
-                            if (tts == null || !isTtsReady) {
-                                initTts(safeCtx)
-                            }
+                            com.shinji.serena.ime.SerenaFullKanjiDetailDictionary.init(this)
+                            initTts(this, forceDefaultEngine = false)
                             soundHelper?.playActionDone()
                         } catch (e: Exception) {
                             Log.e(TAG, "Error handling USER_UNLOCKED: ${e.message}")
