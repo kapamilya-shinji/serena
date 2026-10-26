@@ -5397,8 +5397,8 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
                         try {
                             val safeCtx = getSafeContext()
                             prefs = safeCtx.getSafeSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-                            com.shinji.serena.ime.SerenaFullKanjiDetailDictionary.init(this)
-                            initTts(this, forceDefaultEngine = false)
+                            com.shinji.serena.ime.SerenaFullKanjiDetailDictionary.init(this@SerenaScreenReaderService)
+                            initTts(this@SerenaScreenReaderService, forceDefaultEngine = false)
                             soundHelper?.playActionDone()
                         } catch (e: Exception) {
                             Log.e(TAG, "Error handling USER_UNLOCKED: ${e.message}")
