@@ -82,3 +82,14 @@ Whenever any new software, NVDA add-on, Antigravity plugin, or tool is created o
 ## 4. Mandatory Inno Setup 7.x+ Latest Development Build Rule for All Windows Applications (Tribute to Tomato-san of Fukushima / 福島県のトマトさんへの敬意)
 - **STRICT RULE FOR WINDOWS INSTALLERS**: Whenever creating or updating any Windows application in the **Kapamilya Serena** ecosystem (including **`Kapamilya Serena for Windows`**, **`Kapamilya Serena Mail for Windows`**, and any future Windows applications), the installer MUST ALWAYS be built using the **latest development version / latest commit of Inno Setup 7.x+ (`jrsoftware/issrc`, installed at `C:\Tools\InnoSetup7\ISCC.exe`)** — NEVER legacy NSIS.
 - **Why We Honor Inno Setup 7.x+**: Shinji's friend **Tomato-san (トマトさん)** in Fukushima Prefecture discovered and reported a bug in Inno Setup, and the Inno Setup developers responded and fixed it immediately. In tribute to Tomato-san's contribution and the active, responsive craftsmanship of the Inno Setup maintainers, all Windows installers in this workspace permanently adopt **Inno Setup 7.x+ (incorporating the latest commits from `https://github.com/jrsoftware/issrc`)**, complete with `PlaySoundW@winmm.dll` loop BGM playback (`kapamilya_installer_music.wav`) and full screen-reader accessibility.
+
+---
+
+## 5. Mandatory Version Increment Rule on Every Update & Highest-Quality Natural Multilingual TTS Routing Rule
+- **STRICT VERSION INCREMENT RULE (アップデート＝必ずバージョン番号更新の鉄則)**:
+  - Whenever ANY code change, feature update, bug fix, or new build is released for any application in the **Kapamilya Serena** ecosystem (`Kapamilya Serena`, `Kapamilya Serena Mail`, `Kapamilya Serena for Windows`, `Kapamilya Serena Mail for Windows`, `Kapamilya Voice`, `Kiku`), **you MUST ALWAYS increment the version number** (`versionName` & `versionCode` in `build.gradle.kts`, `CURRENT_VERSION` in C# sources, `version.txt`, `MyAppVersion` in Inno Setup `.iss` scripts, GitLab Generic Package Registry version paths, and official website download links/labels on `kapamilya.gitlab.io`).
+  - Releasing an update while keeping the same version number is strictly forbidden (`アップデートがされるイコールバージョン番号が変わる`).
+- **STRICT HIGHEST-QUALITY NATURAL MULTILINGUAL TTS ROUTING RULE**:
+  - Signature `Kapamilya Serena` menu titles (`Mata ng Kapamilya: Live Tagapagsalaysay`, `Mata ng Kapamilya: Tagasuri ng Paninda`, `Bayanihan Gabay: Tagabasa ng Dokumento at Talaan`, `Kapamilya Bayanihan Link`) and their activation/deactivation voice prompts MUST be unified in pure Tagalog and routed directly to the highest-quality natural Tagalog TTS (`fil-PH` / `tl-PH` / Natural `Blessica` / Piper Tagalog Female).
+  - For all normal OS home screens, web pages, emails, and AI analysis body texts, every language segment (Tagalog, Japanese, English, Spanish, etc.) MUST automatically route to the **highest-quality natural voice** installed for that specific language.
+

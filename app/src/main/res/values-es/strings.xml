@@ -204,7 +204,7 @@ Para mejorar la calidad de la aplicación y la estabilidad en los canales Canary
     <string name="menu_item_translation_lang">Idioma predeterminado para traducción en tiempo real (Actual: %1$s)</string>
     <string name="menu_item_image_explainer">Mata ng Kapamilya Explicación profunda de imágenes por IA</string>
     <string name="menu_item_sound_recognition">Detección de sonidos ambientales, peligros y voces (Actual: %1$s)</string>
-    <string name="menu_item_eyes_camera">Mata ng Kapamilya (Cámara con visión e IA en tiempo real)</string>
+    <string name="menu_item_eyes_camera">Mata ng Kapamilya: Live Tagapagsalaysay</string>
     <string name="menu_item_sentinel_eyes">Mata ng Kapamilya Centinela (Actual: %1$s)</string>
     <string name="menu_item_fashion_scanner">Mata ng Kapamilya Escáner de moda y colores de ropa</string>
     <string name="menu_item_screen_summary">Resumen de pantalla por IA (Análisis rápido)</string>

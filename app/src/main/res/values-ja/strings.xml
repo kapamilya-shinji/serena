@@ -194,7 +194,7 @@
     <string name="menu_item_translation_lang">リアルタイム翻訳のデフォルト言語 (現在: %1$s)</string>
     <string name="menu_item_image_explainer">Mata ng Kapamilya 画像・写真 AIディープエクスプレイヤー (詳細な情景解説)</string>
     <string name="menu_item_sound_recognition">環境音・危険音・呼びかけ検知 (現在: %1$s)</string>
-    <string name="menu_item_eyes_camera">Mata ng Kapamilya (リアルタイムAI視覚＆実況カメラ)</string>
+    <string name="menu_item_eyes_camera">Mata ng Kapamilya: Live Tagapagsalaysay</string>
     <string name="menu_item_sentinel_eyes">Mata ng Kapamilya 常駐見守りアイズ (現在: %1$s)</string>
     <string name="menu_item_fashion_scanner">Mata ng Kapamilya ファッション＆衣服カラー情景スキャナー (温度・質感・印象の実況)</string>
     <string name="menu_item_screen_summary">AI画面要約 (クイックブリーフィング)</string>

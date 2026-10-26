@@ -149,7 +149,26 @@ class KapamilyaVoiceBridge(
             "maligayang pagbabalik",
             "nandito lang ako",
             "magpahinga ka muna",
-            "mata ng kapamilya"
+            "mata ng kapamilya",
+            "live tagapagsalaysay",
+            "tagasuri ng paninda",
+            "tagabasa ng dokumento at talaan",
+            "kapamilya bayanihan link",
+            "tulay ng telepono at pc",
+            "bayanihan gabay",
+            "tinig ng serena",
+            "kapamilya kausap",
+            "bukas na ang mata ng kapamilya",
+            "naka-hinto na ang",
+            "narito na ang mata ng kapamilya",
+            "bukas na ang bayanihan gabay",
+            "bukas na ang kapamilya bayanihan link",
+            "natanggap na mula sa kapamilya",
+            "naipadala na sa kapamilya",
+            "ilalarawan ko na ang buong video",
+            "susuriin ko na ang larawan ng produkto",
+            "aayusin ko ang pdf",
+            "magkakaugnay na ang iyong telepono at pc"
         )
 
         private val CAMEL_LOWER_TO_UPPER_RE = Regex("([a-z])([A-Z])")
@@ -361,6 +380,13 @@ class KapamilyaVoiceBridge(
     private val bgExecutor = Executors.newSingleThreadExecutor()
     private val secondaryEngines = ConcurrentHashMap<String, TextToSpeech>()
     private val secondaryEngineReady = ConcurrentHashMap<String, Boolean>()
+
+    init {
+        // Pre-warm Google Multilingual Natural TTS so Tagalog, English, Japanese, Spanish, etc. speak at highest quality immediately
+        try {
+            getOrInitSecondaryTts("com.google.android.tts")
+        } catch (_: Exception) {}
+    }
 
     var engineMode: KapamilyaEngineMode
         get() = KapamilyaEngineMode.fromId(prefs.getString(KEY_ENGINE_MODE, KapamilyaEngineMode.SYSTEM_DEFAULT.id))
@@ -608,15 +634,22 @@ class KapamilyaVoiceBridge(
                 (vLang == lang || (lang in listOf("fil", "tl") && vLang in listOf("fil", "tl", "tgl")))
             }
             if (matching.isEmpty()) return
-            // Prefer female voice names / features and matching country
+            // Prefer highest-quality Natural / Neural female voice for every language (Tagalog, Japanese, English, Spanish, etc.)
             val bestFemale = matching.sortedByDescending { v ->
                 val n = v.name.lowercase(Locale.ROOT)
                 val f = v.features?.joinToString(",")?.lowercase(Locale.ROOT) ?: ""
                 var score = 0
-                if (v.locale.country.lowercase(Locale.ROOT) == country) score += 10
-                if ("female" in n || "female" in f || "-f-" in n || "sfg" in n || "tpf" in n || "iol" in n || "sfs" in n) score += 20
-                if ("male" in n && "female" !in n) score -= 30
-                if (!v.isNetworkConnectionRequired) score += 5
+                // 1. Acoustic / Natural Voice Quality (QUALITY_VERY_HIGH = 500, QUALITY_HIGH = 400, QUALITY_NORMAL = 300)
+                score += (v.quality / 10)
+                if ("natural" in n || "neural" in n || "wavenet" in n || "studio" in n || "journey" in n) score += 45
+                if ("blessica" in n || "nanami" in n || "kyoko" in n || "aria" in n || "jenny" in n || "natasha" in n) score += 40
+                // 2. Country / Dialect match
+                if (v.locale.country.lowercase(Locale.ROOT) == country) score += 15
+                // 3. Female voice preference
+                if ("female" in n || "female" in f || "-f-" in n || "sfg" in n || "tpf" in n || "iol" in n || "sfs" in n || "htm" in n) score += 25
+                if ("male" in n && "female" !in n) score -= 35
+                // 4. Low latency preference when quality is equal
+                if (!v.isNetworkConnectionRequired) score += 8
                 score
             }.firstOrNull()
             if (bestFemale != null) {

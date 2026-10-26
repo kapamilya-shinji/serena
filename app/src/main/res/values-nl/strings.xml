@@ -194,7 +194,7 @@
     <string name="menu_item_translation_lang">Doeltaal voor realtime vertaling (Huidig: %1$s)</string>
     <string name="menu_item_image_explainer">Mata ng Kapamilya AI Beelduitlegger (Gedetailleerde scènebeschrijving)</string>
     <string name="menu_item_sound_recognition">Omgevingsgeluid &amp; Gevarenwaarschuwing (Huidig: %1$s)</string>
-    <string name="menu_item_eyes_camera">Mata ng Kapamilya (Live AI Vision-camera)</string>
+    <string name="menu_item_eyes_camera">Mata ng Kapamilya: Live Tagapagsalaysay</string>
     <string name="menu_item_sentinel_eyes">Mata ng Kapamilya Sentinel (Huidig: %1$s)</string>
     <string name="menu_item_fashion_scanner">Mata ng Kapamilya Mode- &amp; Kleurstemmingsscanner</string>
     <string name="menu_item_screen_summary">AI Schermoverzicht (Korte samenvatting)</string>

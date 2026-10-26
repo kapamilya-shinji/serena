@@ -178,7 +178,7 @@
     <string name="menu_item_translation_lang">Wika ng Realtime Translation (Kasalukuyan: %1$s)</string>
     <string name="menu_item_image_explainer">Mata ng Kapamilya AI Deep Explainer ng Larawan at Litrato</string>
     <string name="menu_item_sound_recognition">Alerto sa Tunog ng Paligid at Panganib (Kasalukuyan: %1$s)</string>
-    <string name="menu_item_eyes_camera">Mata ng Kapamilya (Live AI Vision Camera)</string>
+    <string name="menu_item_eyes_camera">Mata ng Kapamilya: Live Tagapagsalaysay</string>
     <string name="menu_item_sentinel_eyes">Mata ng Kapamilya Sentinel (Kasalukuyan: %1$s)</string>
     <string name="menu_item_fashion_scanner">Mata ng Kapamilya Scanner ng Kulay at Damit</string>
     <string name="menu_item_screen_summary">AI Buod ng Screen</string>

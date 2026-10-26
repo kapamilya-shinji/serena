@@ -113,9 +113,11 @@ class LiveVisionActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
             "SONAR" -> getString(R.string.eyes_start_sonar)
             "OCR" -> getString(R.string.eyes_start_ocr)
             "FACE" -> getString(R.string.eyes_start_face)
-            else -> getString(R.string.eyes_start_live)
+            else -> com.shinji.serena.ai.KapamilyaFivePillarAiEngine.GREETING_LIVE_ON
         }
-        speak(startAnnounce)
+        if (!intent.getBooleanExtra("ALREADY_SPOKEN_TAGALOG", false)) {
+            speak(startAnnounce)
+        }
 
         if (allPermissionsGranted()) {
             startCamera()
@@ -144,6 +146,7 @@ class LiveVisionActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         val service = SerenaScreenReaderService.instance
         if (service != null) {
             service.speak(text, queueMode)
+            service.fivePillarAiEngine?.onCameraOcrOrObjectResult(text)
         } else if (isTtsReady && tts != null) {
             tts?.speak(text, queueMode, null, "live_vision_${System.currentTimeMillis()}")
         }

@@ -137,6 +137,7 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
     var smartScreenSummaryEngine: com.shinji.serena.ai.SmartScreenSummaryEngine? = null
     var omniScreenDeductionEngine: com.shinji.serena.ai.KapamilyaOmniScreenDeductionEngine? = null
     var nextGenAiSuite: com.shinji.serena.ai.KapamilyaNextGenAiSuite? = null
+    var fivePillarAiEngine: com.shinji.serena.ai.KapamilyaFivePillarAiEngine? = null
     var kapamilyaVoiceBridge: com.shinji.serena.speech.KapamilyaVoiceBridge? = null
     val serviceScope = CoroutineScope(Dispatchers.Main + SupervisorJob())
 
@@ -233,6 +234,7 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
         safeInitHelper("smartScreenSummary") { smartScreenSummaryEngine = com.shinji.serena.ai.SmartScreenSummaryEngine(this) }
         safeInitHelper("omniScreenDeduction") { omniScreenDeductionEngine = com.shinji.serena.ai.KapamilyaOmniScreenDeductionEngine(this) }
         safeInitHelper("nextGenAiSuite") { nextGenAiSuite = com.shinji.serena.ai.KapamilyaNextGenAiSuite(this) }
+        safeInitHelper("fivePillarAi") { fivePillarAiEngine = com.shinji.serena.ai.KapamilyaFivePillarAiEngine(this) }
         safeInitHelper("kapamilyaVoiceBridge") { kapamilyaVoiceBridge = com.shinji.serena.speech.KapamilyaVoiceBridge(safeContext, prefs) }
         safeInitHelper("contextualActionHint") { contextualActionHintHelper = com.shinji.serena.navigation.ContextualActionHintHelper(this) }
         safeInitHelper("spatialHapticTouchMap") {
@@ -833,6 +835,7 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
         soundHelper?.playActionDone()
         val analysis = clipboardHelper?.addClip(text) ?: getString(R.string.clipboard_copied)
         speak(analysis, TextToSpeech.QUEUE_FLUSH)
+        fivePillarAiEngine?.sendOverBayanihanLinkIfActive("CLIPBOARD", text, announceSent = true)
     }
 
     fun scrollPageForward(onComplete: ((Boolean) -> Unit)? = null) {
@@ -2361,8 +2364,17 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
                 soundHelper?.playActionDone()
                 speak(getString(R.string.sound_alert_changed_fmt, nextLevel.getSpokenLabel(this)), TextToSpeech.QUEUE_FLUSH)
             },
-            serenaMenuItem("👀", getString(R.string.menu_item_eyes_camera)) {
-                launchSerenaEyes()
+            serenaMenuItem("🎬", com.shinji.serena.ai.KapamilyaFivePillarAiEngine.MENU_TITLE_LIVE_TAGAPAGSALAYSAY) {
+                fivePillarAiEngine?.toggleLiveTagapagsalaysay(launchCameraIfHome = true)
+            },
+            serenaMenuItem("🛍️", com.shinji.serena.ai.KapamilyaFivePillarAiEngine.MENU_TITLE_TAGASURI_NG_PANINDA) {
+                fivePillarAiEngine?.runTagasuriNgPaninda()
+            },
+            serenaMenuItem("📑", com.shinji.serena.ai.KapamilyaFivePillarAiEngine.MENU_TITLE_TAGABASA_NG_DOKUMENTO) {
+                fivePillarAiEngine?.runTagabasaNgDokumentoAtTalaan()
+            },
+            serenaMenuItem("🤝", com.shinji.serena.ai.KapamilyaFivePillarAiEngine.MENU_TITLE_BAYANIHAN_LINK) {
+                fivePillarAiEngine?.toggleBayanihanLink()
             },
             serenaMenuItem("👁️‍🗨️", getString(R.string.menu_item_sentinel_eyes, if (sentinelEyesManager?.isSentinelActive() == true) onText else offText)) {
                 toggleSentinelEyes()
@@ -2725,12 +2737,22 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
     }
 
     fun launchRealtimeLiveSceneCommentary() {
+        val engine = fivePillarAiEngine
+        if (engine != null) {
+            engine.toggleLiveTagapagsalaysay(launchCameraIfHome = true)
+            return
+        }
         soundHelper?.playActionDone()
-        speak(getString(R.string.service_launch_realtime_camera), TextToSpeech.QUEUE_FLUSH)
+        speak(
+            com.shinji.serena.ai.KapamilyaFivePillarAiEngine.GREETING_LIVE_ON,
+            TextToSpeech.QUEUE_FLUSH,
+            forcedLocale = Locale.forLanguageTag("fil-PH")
+        )
         try {
             val intent = Intent(this, LiveVisionActivity::class.java).apply {
                 flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
                 putExtra("MODE", "OBJECT")
+                putExtra("ALREADY_SPOKEN_TAGALOG", true)
             }
             startActivity(intent)
         } catch (e: Exception) {
@@ -3603,10 +3625,15 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
 
         when (event.eventType) {
             AccessibilityEvent.TYPE_NOTIFICATION_STATE_CHANGED -> {
+                val rawNotifText = event.text.joinToString(" ").trim()
+                if (rawNotifText.isNotEmpty()) {
+                    fivePillarAiEngine?.onNotificationOrTextObservedForOtp(rawNotifText)
+                }
                 val result = notificationFilterHelper?.analyzeEvent(event)?.also {
                     if (it.shouldAnnounce) notificationFilterHelper?.recordNotification(it)
                 }
                 if (result != null && result.shouldAnnounce) {
+                    fivePillarAiEngine?.onNotificationOrTextObservedForOtp(result.formattedAnnouncement)
                     if (result.isIncomingCall) {
                         soundHelper?.playFocusMove()
                         speak(getString(R.string.call_incoming_fmt, result.formattedAnnouncement), TextToSpeech.QUEUE_FLUSH)
@@ -5603,6 +5630,8 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
         instantTranslationHelper?.close()
         instantTranslationHelper = null
         visualAudioDescriptionHelper = null
+        fivePillarAiEngine?.release()
+        fivePillarAiEngine = null
         streetIntersectionNavigator = null
         brailleController?.disconnect()
         brailleController = null

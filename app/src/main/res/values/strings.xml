@@ -194,7 +194,7 @@
     <string name="menu_item_translation_lang">Realtime Translation Target Language (Currently: %1$s)</string>
     <string name="menu_item_image_explainer">Mata ng Kapamilya Image &amp; Photo AI Deep Explainer</string>
     <string name="menu_item_sound_recognition">Environmental Sound &amp; Hazard Alert (Currently: %1$s)</string>
-    <string name="menu_item_eyes_camera">Mata ng Kapamilya (Live AI Vision Camera)</string>
+    <string name="menu_item_eyes_camera">Mata ng Kapamilya: Live Tagapagsalaysay</string>
     <string name="menu_item_sentinel_eyes">Mata ng Kapamilya Sentinel (Currently: %1$s)</string>
     <string name="menu_item_fashion_scanner">Mata ng Kapamilya Fashion &amp; Color Mood Scanner</string>
     <string name="menu_item_screen_summary">AI Screen Summary (Quick Briefing)</string>

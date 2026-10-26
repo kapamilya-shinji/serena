@@ -283,8 +283,8 @@ class SerenaGestureDispatcher(
                 return true
             }
             AccessibilityService.GESTURE_3_FINGER_SWIPE_RIGHT -> {
-                // 3本指右フリック: Serena Eyes（リアルタイムAI視覚＆実況カメラ）を即時起動！
-                service.launchSerenaEyes()
+                // 3本指右フリック: Mata ng Kapamilya: Live Tagapagsalaysay（動画・字幕テロップ・画面共有・カメラ統合実況）を即時起動/停止！
+                service.launchRealtimeLiveSceneCommentary()
                 return true
             }
 

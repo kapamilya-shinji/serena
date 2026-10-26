@@ -159,6 +159,38 @@ class KapamilyaNextGenAiSuite(private val service: SerenaScreenReaderService) {
         val mainHandler = android.os.Handler(android.os.Looper.getMainLooper())
         val items = listOf(
             serenaMenuItem(
+                "🎬",
+                KapamilyaFivePillarAiEngine.MENU_TITLE_LIVE_TAGAPAGSALAYSAY
+            ) {
+                mainHandler.postDelayed({
+                    service.fivePillarAiEngine?.toggleLiveTagapagsalaysay(launchCameraIfHome = true)
+                }, 150L)
+            },
+            serenaMenuItem(
+                "🛍️",
+                KapamilyaFivePillarAiEngine.MENU_TITLE_TAGASURI_NG_PANINDA
+            ) {
+                mainHandler.postDelayed({
+                    service.fivePillarAiEngine?.runTagasuriNgPaninda()
+                }, 150L)
+            },
+            serenaMenuItem(
+                "📑",
+                KapamilyaFivePillarAiEngine.MENU_TITLE_TAGABASA_NG_DOKUMENTO
+            ) {
+                mainHandler.postDelayed({
+                    service.fivePillarAiEngine?.runTagabasaNgDokumentoAtTalaan()
+                }, 150L)
+            },
+            serenaMenuItem(
+                "🤝",
+                KapamilyaFivePillarAiEngine.MENU_TITLE_BAYANIHAN_LINK
+            ) {
+                mainHandler.postDelayed({
+                    service.fivePillarAiEngine?.toggleBayanihanLink()
+                }, 150L)
+            },
+            serenaMenuItem(
                 "🤖",
                 SerenaLocalizationBridge.select(
                     ja = "1. 自律型AI操作エージェント（「セリーナ、これ代わりにやって！」）",

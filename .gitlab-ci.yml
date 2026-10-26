@@ -17,7 +17,7 @@ build_test_deploy:
       .\gradlew.bat :app:assembleRelease :mailer:assembleRelease --console=plain
       Copy-Item "app\build\outputs\apk\release\app-release.apk" "app-kapamilya-serena-release.apk" -Force
       Copy-Item "mailer\build\outputs\apk\release\mailer-release.apk" "app-kapamilya-serena-mail-release.apk" -Force
-      $pkgBase = "$env:CI_API_V4_URL/projects/$env:CI_PROJECT_ID/packages/generic/kapamilya-serena/5.0.0"
+      $pkgBase = "$env:CI_API_V4_URL/projects/$env:CI_PROJECT_ID/packages/generic/kapamilya-serena/5.1.0"
       $authHdr = "JOB-TOKEN: $env:CI_JOB_TOKEN"
       curl.exe --fail --header $authHdr --upload-file "app-kapamilya-serena-release.apk" "$pkgBase/app-kapamilya-serena-release.apk"
       curl.exe --fail --header $authHdr --upload-file "app-kapamilya-serena-mail-release.apk" "$pkgBase/app-kapamilya-serena-mail-release.apk"
