@@ -129,7 +129,43 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:layout_marginBottom="16dp" />
+            android:layout_marginBottom="12dp" />
+
+        <!-- OpenPGP (GPG) 署名 ＆ 開封確認通知 (MDN) セクション -->
+        <CheckBox
+            android:id="@+id/cbSignOpenPgp"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="48dp"
+            android:text="🔐 OpenPGP (GPG) 電子署名を付与して送信する"
+            android:contentDescription="OpenPGP GPG 電子署名を付与して送信する"
+            android:textColor="#80D8FF"
+            android:textSize="15sp"
+            android:checked="true"
+            android:layout_marginBottom="4dp" />
+
+        <CheckBox
+            android:id="@+id/cbRequestReadReceipt"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="48dp"
+            android:text="📩 開封確認通知（Read Receipt / MDN）を相手に要求する"
+            android:contentDescription="開封確認通知を相手に要求する"
+            android:textColor="#FFD54F"
+            android:textSize="15sp"
+            android:checked="false"
+            android:layout_marginBottom="8dp" />
+
+        <Button
+            android:id="@+id/btnShowOpenPgpKey"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="48dp"
+            android:text="🔑 OpenPGP (GPG) 公開鍵の確認・コピー・鍵再生成"
+            android:contentDescription="OpenPGP GPG 公開鍵の確認・クリップボードへのコピー・鍵ペア再生成"
+            android:backgroundTint="#263238"
+            android:textColor="#80D8FF"
+            android:layout_marginBottom="12dp" />
 
         <!-- 下書き保存ボタン -->
         <Button

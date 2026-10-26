@@ -12,6 +12,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import com.shinji.serena.mail.R
 import com.shinji.serena.mail.ai.Gemma4MailEngine
+import com.shinji.serena.mail.crypto.OpenPgpManager
 import com.shinji.serena.mail.data.AccountPreferences
 import com.shinji.serena.mail.data.MailMessage
 import com.shinji.serena.mail.service.GmailService
@@ -77,11 +78,29 @@ class MailDetailActivity : AppCompatActivity() {
         tvBody = findViewById(R.id.tvBody)
         btnReply = findViewById(R.id.btnReply)
 
+        val tvPgpVerificationBanner = findViewById<TextView>(R.id.tvPgpVerificationBanner)
+        val layoutReadReceiptBanner = findViewById<LinearLayout>(R.id.layoutReadReceiptBanner)
+        val tvReadReceiptInfo = findViewById<TextView>(R.id.tvReadReceiptInfo)
+        val btnSendReadReceipt = findViewById<Button>(R.id.btnSendReadReceipt)
+
+        // OpenPGP クリアテキスト署名の自動検証
+        val pgpResult = OpenPgpManager.verifyCleartextMessage(
+            context = this,
+            senderEmail = mail.senderAddress.ifEmpty { mail.sender },
+            rawBody = mail.body,
+            headerPubKeyB64 = mail.openPgpPubKeyHeader
+        )
+        if (pgpResult.isSigned) {
+            tvPgpVerificationBanner.visibility = View.VISIBLE
+            tvPgpVerificationBanner.text = pgpResult.statusSummary
+            tvPgpVerificationBanner.contentDescription = pgpResult.statusSummary
+        }
+
         tvSubject.text = mail.subject
         tvSender.text = getString(R.string.mail_label_from, mail.sender)
         val dateStr = if (mail.receivedDate != null) dateFormat.format(mail.receivedDate) else ""
         tvDate.text = getString(R.string.mail_label_date, dateStr)
-        tvBody.text = mail.body
+        tvBody.text = if (pgpResult.isSigned) pgpResult.cleanBodyText else mail.body
 
         // アクセシビリティヘッダー設定
         tvSubject.contentDescription = getString(R.string.mail_label_subject, mail.subject)
@@ -89,6 +108,41 @@ class MailDetailActivity : AppCompatActivity() {
         updateStarButtonUI(mail.isStarred)
 
         val prefs = AccountPreferences(this)
+
+        // 開封確認通知 (MDN / Read Receipt) 要求の検出＆ワンタップ返信送信
+        if (mail.readReceiptRequestedTo.isNotBlank()) {
+            layoutReadReceiptBanner.visibility = View.VISIBLE
+            val receiptMsg = "📩 差出人（${mail.readReceiptRequestedTo}）から開封確認通知（Read Receipt）が要求されています。"
+            tvReadReceiptInfo.text = receiptMsg
+            tvReadReceiptInfo.contentDescription = receiptMsg
+            btnSendReadReceipt.setOnClickListener {
+                val myEmail = prefs.getEmail()
+                val myCred = prefs.getAuthCredential()
+                val isOAuth = prefs.isOAuth()
+                if (myEmail.isNotEmpty() && myCred.isNotEmpty()) {
+                    btnSendReadReceipt.isEnabled = false
+                    Toast.makeText(this, "開封確認通知を送信しています...", Toast.LENGTH_SHORT).show()
+                    lifecycleScope.launch {
+                        val res = gmailService.sendReadReceiptMdn(
+                            context = applicationContext,
+                            fromEmail = myEmail,
+                            tokenOrPassword = myCred,
+                            receiptToAddress = mail.readReceiptRequestedTo,
+                            originalSubject = mail.subject,
+                            originalMessageId = mail.rfcMessageIdHeader,
+                            isOAuth = isOAuth
+                        )
+                        res.onSuccess {
+                            btnSendReadReceipt.text = "✅ 開封確認通知を送信済み"
+                            Toast.makeText(this@MailDetailActivity, "差出人へ開封確認通知（開封済み）を送信しました！", Toast.LENGTH_LONG).show()
+                        }.onFailure { err ->
+                            btnSendReadReceipt.isEnabled = true
+                            Toast.makeText(this@MailDetailActivity, "開封確認通知の送信に失敗しました: ${err.localizedMessage}", Toast.LENGTH_LONG).show()
+                        }
+                    }
+                }
+            }
+        }
 
         // 未読メールの場合、バックグラウンドでGmailサーバーに即座に既読フラグ（SEEN）を同期
         if (mail.isUnread) {

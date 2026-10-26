@@ -94,6 +94,50 @@
                 android:layout_marginStart="4dp" />
         </LinearLayout>
 
+        <!-- OpenPGP 署名検証ステータスバナー -->
+        <TextView
+            android:id="@+id/tvPgpVerificationBanner"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="#1B5E20"
+            android:textColor="#FFFFFF"
+            android:textSize="15sp"
+            android:textStyle="bold"
+            android:padding="12dp"
+            android:layout_marginBottom="12dp"
+            android:visibility="gone" />
+
+        <!-- 開封確認通知 (MDN / Read Receipt) 要求バナー＆返信送信ボタン -->
+        <LinearLayout
+            android:id="@+id/layoutReadReceiptBanner"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:background="#3E2723"
+            android:padding="12dp"
+            android:layout_marginBottom="12dp"
+            android:visibility="gone">
+
+            <TextView
+                android:id="@+id/tvReadReceiptInfo"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textColor="#FFE082"
+                android:textSize="15sp"
+                android:textStyle="bold"
+                android:layout_marginBottom="8dp" />
+
+            <Button
+                android:id="@+id/btnSendReadReceipt"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="48dp"
+                android:text="📩 開封確認通知（開封済み）を差出人へ返信送信する"
+                android:contentDescription="開封確認通知を差出人へ返信送信する"
+                android:backgroundTint="#FF8F00"
+                android:textColor="#000000" />
+        </LinearLayout>
+
         <!-- Gemma 4 要約カード -->
         <LinearLayout
             android:id="@+id/layoutSummaryCard"

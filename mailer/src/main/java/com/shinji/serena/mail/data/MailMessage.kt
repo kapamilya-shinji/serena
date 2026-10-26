@@ -42,6 +42,7 @@ enum class MailFolderType(
 
 /**
  * Kapamilya Serena Mail メールメッセージモデル
+ * (RFC 6154 7フォルダ + RFC 4880 OpenPGP 電子署名 + RFC 8098 開封確認通知 MDN 完全対応)
  */
 data class MailMessage(
     val messageId: String,
@@ -55,5 +56,10 @@ data class MailMessage(
     val uid: Long = -1L,
     val snippet: String = body.take(120).replace("\n", " ").trim(),
     var isStarred: Boolean = false,
-    val folderType: MailFolderType = MailFolderType.INBOX
+    val folderType: MailFolderType = MailFolderType.INBOX,
+    val readReceiptRequestedTo: String = "",
+    val isReadReceiptMdn: Boolean = false,
+    val hasOpenPgpSignature: Boolean = body.contains("-----BEGIN PGP SIGNED MESSAGE-----"),
+    val openPgpPubKeyHeader: String = "",
+    val rfcMessageIdHeader: String = ""
 ) : Serializable

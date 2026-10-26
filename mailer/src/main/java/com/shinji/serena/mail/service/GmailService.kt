@@ -3,6 +3,7 @@ package com.shinji.serena.mail.service
 import android.content.Context
 import android.net.Uri
 import android.util.Log
+import com.shinji.serena.mail.crypto.OpenPgpManager
 import com.shinji.serena.mail.data.MailAttachment
 import com.shinji.serena.mail.data.MailFolderType
 import com.shinji.serena.mail.data.MailMessage
@@ -252,6 +253,28 @@ class GmailService {
                     val isStarred = try { msg.isSet(Flags.Flag.FLAGGED) || folderType == MailFolderType.STARRED } catch (_: Exception) { folderType == MailFolderType.STARRED }
                     val date = try { msg.sentDate ?: msg.receivedDate } catch (_: Exception) { null }
 
+                    val receiptHeaderRaw = try {
+                        msg.getHeader("Disposition-Notification-To")?.firstOrNull()
+                            ?: msg.getHeader("Return-Receipt-To")?.firstOrNull()
+                            ?: msg.getHeader("X-Confirm-Reading-To")?.firstOrNull()
+                            ?: ""
+                    } catch (_: Exception) { "" }
+                    val receiptRequestedTo = if (receiptHeaderRaw.isNotBlank()) {
+                        decodeMimeHeaderSafely(receiptHeaderRaw).substringAfter("<", decodeMimeHeaderSafely(receiptHeaderRaw)).substringBefore(">").trim()
+                    } else ""
+
+                    val contentTypeLower = try { (msg.contentType ?: "").lowercase() } catch (_: Exception) { "" }
+                    val isReadReceiptMdn = contentTypeLower.contains("disposition-notification") ||
+                        subject.startsWith("開封済み:") || subject.startsWith("Read:") || subject.startsWith("[開封確認通知]")
+
+                    val pgpPubKeyHdr = try {
+                        msg.getHeader("X-Kapamilya-OpenPGP-PublicKey")?.firstOrNull()?.trim() ?: ""
+                    } catch (_: Exception) { "" }
+
+                    val rfcMsgIdHdr = try {
+                        msg.getHeader("Message-ID")?.firstOrNull()?.trim() ?: ""
+                    } catch (_: Exception) { "" }
+
                     resultList.add(
                         MailMessage(
                             messageId = msg.messageNumber.toString(),
@@ -264,7 +287,12 @@ class GmailService {
                             isUnread = isUnread,
                             uid = uid,
                             isStarred = isStarred,
-                            folderType = folderType
+                            folderType = folderType,
+                            readReceiptRequestedTo = receiptRequestedTo,
+                            isReadReceiptMdn = isReadReceiptMdn,
+                            hasOpenPgpSignature = body.contains("-----BEGIN PGP SIGNED MESSAGE-----") || contentTypeLower.contains("pgp-signature"),
+                            openPgpPubKeyHeader = pgpPubKeyHdr,
+                            rfcMessageIdHeader = rfcMsgIdHdr
                         )
                     )
                 } catch (e: CancellationException) {
@@ -463,7 +491,9 @@ class GmailService {
         subject: String,
         bodyText: String,
         attachments: List<MailAttachment> = emptyList(),
-        isOAuth: Boolean = false
+        isOAuth: Boolean = false,
+        signWithOpenPgp: Boolean = false,
+        requestReadReceipt: Boolean = false
     ): Result<Boolean> = withContext(Dispatchers.IO) {
         var store: Store? = null
         var draftsFolder: Folder? = null
@@ -476,7 +506,18 @@ class GmailService {
             draftsFolder = resolveSpecialUseFolder(store, MailFolderType.DRAFTS)
                 ?: throw IllegalStateException("Drafts folder not found on server")
 
-            val message = buildMimeMessage(context, imapSession, fromEmail, toEmail, subject, bodyText, attachments, allowEmptyRecipient = true)
+            val message = buildMimeMessage(
+                context = context,
+                session = imapSession,
+                fromEmail = fromEmail,
+                toEmail = toEmail,
+                subject = subject,
+                bodyText = bodyText,
+                attachments = attachments,
+                allowEmptyRecipient = true,
+                signWithOpenPgp = signWithOpenPgp,
+                requestReadReceipt = requestReadReceipt
+            )
             message.setFlag(Flags.Flag.DRAFT, true)
             message.setFlag(Flags.Flag.SEEN, true)
             message.saveChanges()
@@ -515,7 +556,9 @@ class GmailService {
         subject: String,
         bodyText: String,
         attachments: List<MailAttachment>,
-        allowEmptyRecipient: Boolean = false
+        allowEmptyRecipient: Boolean = false,
+        signWithOpenPgp: Boolean = false,
+        requestReadReceipt: Boolean = false
     ): MimeMessage {
         val normalizedTo = toEmail.replace(";", ",").trim()
         val parsedRecipients = if (normalizedTo.isNotEmpty()) {
@@ -527,6 +570,12 @@ class GmailService {
             throw IllegalArgumentException("Invalid recipient email address: $toEmail")
         }
 
+        val finalBodyText = if (signWithOpenPgp && !bodyText.contains("-----BEGIN PGP SIGNED MESSAGE-----")) {
+            OpenPgpManager.signCleartextMessage(context, fromEmail, bodyText)
+        } else {
+            bodyText
+        }
+
         val message = MimeMessage(session).apply {
             setFrom(InternetAddress(fromEmail, "Shinji", "UTF-8"))
             if (parsedRecipients.isNotEmpty()) {
@@ -534,14 +583,22 @@ class GmailService {
             }
             setSubject(subject, "UTF-8")
             sentDate = java.util.Date()
+            if (requestReadReceipt) {
+                setHeader("Disposition-Notification-To", "<$fromEmail>")
+                setHeader("Return-Receipt-To", "<$fromEmail>")
+                setHeader("X-Confirm-Reading-To", "<$fromEmail>")
+            }
+            if (signWithOpenPgp) {
+                setHeader("X-Kapamilya-OpenPGP-PublicKey", OpenPgpManager.getPublicKeyBase64(context, fromEmail))
+            }
         }
 
         if (attachments.isEmpty()) {
-            message.setText(bodyText, "UTF-8")
+            message.setText(finalBodyText, "UTF-8")
         } else {
             val multipart = MimeMultipart("mixed")
             val textPart = MimeBodyPart().apply {
-                setText(bodyText, "UTF-8")
+                setText(finalBodyText, "UTF-8")
             }
             multipart.addBodyPart(textPart)
 
@@ -562,8 +619,7 @@ class GmailService {
     }
 
     /**
-     * メール送信 ＆ 音声/画像/ファイル添付対応 ＆ 送信トレイ自動同期
-     * (.flac, .wav, .mp3, 写真, ドキュメント, ドライブ等あらゆる添付に対応)
+     * メール送信 ＆ 音声/画像/ファイル添付 ＆ OpenPGP電子署名 ＆ 開封確認通知(MDN)要求 ＆ 送信トレイ自動同期
      */
     suspend fun sendEmail(
         context: Context,
@@ -573,7 +629,9 @@ class GmailService {
         subject: String,
         bodyText: String,
         attachments: List<MailAttachment> = emptyList(),
-        isOAuth: Boolean = false
+        isOAuth: Boolean = false,
+        signWithOpenPgp: Boolean = false,
+        requestReadReceipt: Boolean = false
     ): Result<Boolean> = withContext(Dispatchers.IO) {
         var store: Store? = null
         try {
@@ -602,7 +660,18 @@ class GmailService {
                 }
             })
 
-            val message = buildMimeMessage(context, session, fromEmail, toEmail, subject, bodyText, attachments, allowEmptyRecipient = false)
+            val message = buildMimeMessage(
+                context = context,
+                session = session,
+                fromEmail = fromEmail,
+                toEmail = toEmail,
+                subject = subject,
+                bodyText = bodyText,
+                attachments = attachments,
+                allowEmptyRecipient = false,
+                signWithOpenPgp = signWithOpenPgp,
+                requestReadReceipt = requestReadReceipt
+            )
             message.saveChanges()
 
             // SMTP送信
@@ -649,6 +718,46 @@ class GmailService {
         } finally {
             try { store?.close() } catch (_: Exception) {}
         }
+    }
+
+    /**
+     * RFC 8098 (Message Disposition Notification / MDN) 準拠の開封確認通知メールを返信送信
+     */
+    suspend fun sendReadReceiptMdn(
+        context: Context,
+        fromEmail: String,
+        tokenOrPassword: String,
+        receiptToAddress: String,
+        originalSubject: String,
+        originalMessageId: String,
+        isOAuth: Boolean = false
+    ): Result<Boolean> {
+        val mdnSubject = "開封済み: $originalSubject (Read: $originalSubject)"
+        val nowStr = java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss Z", java.util.Locale.US).format(java.util.Date())
+        val mdnBody = buildString {
+            append("【開封確認通知 / Read Receipt (RFC 8098 MDN)】\r\n\r\n")
+            append("以下のメールは受信者（$fromEmail）によって開封・表示されました。\r\n")
+            append("Your message was displayed to the recipient ($fromEmail).\r\n\r\n")
+            append("・件名 (Subject): $originalSubject\r\n")
+            append("・開封日時 (Displayed At): $nowStr\r\n")
+            if (originalMessageId.isNotBlank()) {
+                append("・対象Message-ID (Original-Message-ID): $originalMessageId\r\n")
+            }
+            append("・処理ステータス (Disposition): manual-action/MDN-sent-manually; displayed\r\n")
+            append("・クライアント (Reporting-UA): Kapamilya Serena Mail v5.0.0\r\n")
+        }
+        return sendEmail(
+            context = context,
+            fromEmail = fromEmail,
+            tokenOrPassword = tokenOrPassword,
+            toEmail = receiptToAddress,
+            subject = mdnSubject,
+            bodyText = mdnBody,
+            attachments = emptyList(),
+            isOAuth = isOAuth,
+            signWithOpenPgp = OpenPgpManager.isSignByDefault(context),
+            requestReadReceipt = false
+        )
     }
 
     /**

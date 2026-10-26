@@ -1,5 +1,8 @@
 package com.shinji.serena.mail.ui
 
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
 import android.content.Intent
 import android.net.MailTo
 import android.net.Uri
@@ -8,15 +11,18 @@ import android.provider.OpenableColumns
 import android.view.LayoutInflater
 import android.view.View
 import android.widget.Button
+import android.widget.CheckBox
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import com.shinji.serena.mail.R
 import com.shinji.serena.mail.ai.Gemma4MailEngine
+import com.shinji.serena.mail.crypto.OpenPgpManager
 import com.shinji.serena.mail.data.AccountPreferences
 import com.shinji.serena.mail.data.MailAttachment
 import com.shinji.serena.mail.service.GmailService
@@ -40,6 +46,9 @@ class ComposeMailActivity : AppCompatActivity() {
     private lateinit var btnAttachFile: Button
     private lateinit var tvAttachmentHeader: TextView
     private lateinit var layoutAttachments: LinearLayout
+    private lateinit var cbSignOpenPgp: CheckBox
+    private lateinit var cbRequestReadReceipt: CheckBox
+    private lateinit var btnShowOpenPgpKey: Button
     private lateinit var btnSaveDraft: Button
     private lateinit var btnSend: Button
 
@@ -73,8 +82,25 @@ class ComposeMailActivity : AppCompatActivity() {
         btnAttachFile = findViewById(R.id.btnAttachFile)
         tvAttachmentHeader = findViewById(R.id.tvAttachmentHeader)
         layoutAttachments = findViewById(R.id.layoutAttachments)
+        cbSignOpenPgp = findViewById(R.id.cbSignOpenPgp)
+        cbRequestReadReceipt = findViewById(R.id.cbRequestReadReceipt)
+        btnShowOpenPgpKey = findViewById(R.id.btnShowOpenPgpKey)
         btnSaveDraft = findViewById(R.id.btnSaveDraft)
         btnSend = findViewById(R.id.btnSend)
+
+        cbSignOpenPgp.isChecked = OpenPgpManager.isSignByDefault(this)
+        cbRequestReadReceipt.isChecked = OpenPgpManager.isReadReceiptByDefault(this)
+
+        cbSignOpenPgp.setOnCheckedChangeListener { _, isChecked ->
+            OpenPgpManager.setSignByDefault(this, isChecked)
+        }
+        cbRequestReadReceipt.setOnCheckedChangeListener { _, isChecked ->
+            OpenPgpManager.setReadReceiptByDefault(this, isChecked)
+        }
+
+        btnShowOpenPgpKey.setOnClickListener {
+            showOpenPgpKeyDialog()
+        }
 
         var replyTo = intent.getStringExtra("REPLY_TO") ?: ""
         var replySubject = intent.getStringExtra("REPLY_SUBJECT") ?: ""
@@ -285,6 +311,8 @@ class ComposeMailActivity : AppCompatActivity() {
         Toast.makeText(this, getString(R.string.mail_status_saving_draft), Toast.LENGTH_SHORT).show()
 
         val attachmentsSnapshot = attachmentList.toList()
+        val signPgp = cbSignOpenPgp.isChecked
+        val reqReceipt = cbRequestReadReceipt.isChecked
         lifecycleScope.launch {
             val result = gmailService.saveDraft(
                 context = applicationContext,
@@ -294,7 +322,9 @@ class ComposeMailActivity : AppCompatActivity() {
                 subject = subject,
                 bodyText = body,
                 attachments = attachmentsSnapshot,
-                isOAuth = isOAuth
+                isOAuth = isOAuth,
+                signWithOpenPgp = signPgp,
+                requestReadReceipt = reqReceipt
             )
             btnSaveDraft.isEnabled = true
             result.onSuccess {
@@ -333,6 +363,8 @@ class ComposeMailActivity : AppCompatActivity() {
         Toast.makeText(this, getString(R.string.mail_status_sending), Toast.LENGTH_SHORT).show()
 
         val attachmentsSnapshot = attachmentList.toList()
+        val signPgp = cbSignOpenPgp.isChecked
+        val reqReceipt = cbRequestReadReceipt.isChecked
         lifecycleScope.launch {
             val result = gmailService.sendEmail(
                 context = applicationContext,
@@ -342,7 +374,9 @@ class ComposeMailActivity : AppCompatActivity() {
                 subject = subject,
                 bodyText = body,
                 attachments = attachmentsSnapshot,
-                isOAuth = isOAuth
+                isOAuth = isOAuth,
+                signWithOpenPgp = signPgp,
+                requestReadReceipt = reqReceipt
             )
             btnSend.isEnabled = true
             result.onSuccess {
@@ -356,5 +390,38 @@ class ComposeMailActivity : AppCompatActivity() {
                 ).show()
             }
         }
+    }
+
+    private fun showOpenPgpKeyDialog() {
+        val email = accountPrefs.getEmail().ifEmpty { "user@gmail.com" }
+        val kp = OpenPgpManager.getOrCreateKeyPair(this, email)
+        val fp = OpenPgpManager.getFingerprint(kp.public)
+        val armoredPub = OpenPgpManager.getArmoredPublicKeyBlock(this, email)
+
+        val message = "【OpenPGP (GPG) 鍵ペア情報 (RSA-2048 / SHA-256)】\n" +
+            "対象アカウント: $email\n" +
+            "鍵指紋 (Fingerprint):\n$fp\n\n" +
+            "※「公開鍵を本文に挿入」または「公開鍵をコピー」を選ぶと、相手にあなたの公開鍵を渡せます。"
+
+        AlertDialog.Builder(this)
+            .setTitle("🔑 OpenPGP (GPG) 電子署名＆公開鍵管理")
+            .setMessage(message)
+            .setPositiveButton("公開鍵をクリップボードにコピー") { _, _ ->
+                val cm = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                cm.setPrimaryClip(ClipData.newPlainText("OpenPGP Public Key", armoredPub))
+                Toast.makeText(this, "OpenPGP 公開鍵ブロックをクリップボードにコピーしました", Toast.LENGTH_LONG).show()
+            }
+            .setNeutralButton("公開鍵をメール本文末尾に挿入") { _, _ ->
+                val cur = etBody.text.toString()
+                val updated = if (cur.isBlank()) armoredPub else "$cur\n\n$armoredPub"
+                etBody.setText(updated)
+                Toast.makeText(this, "OpenPGP 公開鍵を本文末尾に挿入しました", Toast.LENGTH_SHORT).show()
+            }
+            .setNegativeButton("鍵ペアを再生成") { _, _ ->
+                val newKp = OpenPgpManager.regenerateKeyPair(this, email)
+                val newFp = OpenPgpManager.getFingerprint(newKp.public)
+                Toast.makeText(this, "新しい OpenPGP 鍵ペアを生成しました（指紋: ${newFp.take(19)}...）", Toast.LENGTH_LONG).show()
+            }
+            .show()
     }
 }

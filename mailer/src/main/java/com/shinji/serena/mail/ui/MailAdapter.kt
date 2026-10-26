@@ -59,7 +59,13 @@ class MailAdapter(
             } else {
                 mail.sender
             }
-            val displaySubject = if (mail.isStarred) "⭐ ${mail.subject}" else mail.subject
+            val prefixBadges = buildString {
+                if (mail.isStarred) append("⭐ ")
+                if (mail.hasOpenPgpSignature) append("🔐 ")
+                if (mail.isReadReceiptMdn) append("✅ ")
+                else if (mail.readReceiptRequestedTo.isNotBlank()) append("📩 ")
+            }
+            val displaySubject = "$prefixBadges${mail.subject}"
 
             tvUnreadBadge.visibility = if (mail.isUnread) View.VISIBLE else View.GONE
             tvSender.text = displayParty
@@ -69,12 +75,18 @@ class MailAdapter(
             val dateStr = if (mail.receivedDate != null) dateFormat.format(mail.receivedDate) else ""
             tvDate.text = dateStr
 
+            val extraA11yFlags = buildString {
+                if (mail.hasOpenPgpSignature) append("、OpenPGP電子署名付き")
+                if (mail.isReadReceiptMdn) append("、開封確認通知メール")
+                else if (mail.readReceiptRequestedTo.isNotBlank()) append("、差出人からの開封確認通知要求あり")
+            }
+
             // スクリーンリーダー向け完全アクセシビリティ読み上げラベル
             val a11yDesc = context.getString(
                 R.string.mail_item_a11y_fmt,
                 unreadText,
                 displayParty,
-                displaySubject,
+                displaySubject + extraA11yFlags,
                 dateStr
             )
             itemView.contentDescription = a11yDesc
