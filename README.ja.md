@@ -6,7 +6,7 @@
 > *— 崎山慎二（Shinji Sakiyama）*
 
 > **Bayanihan • Magna Carta • Kapamilya（バヤニハン・マグナカルタ・カパミリャ）**  
-> **CHR（フィリピン人権委員会）の旗の下に、日本の誠の剣と1本の斧を掲げて**  
+> **Bantay ng Dangal の旗の下に、日本の誠の剣と1本の斧を掲げて**  
 > 全盲のインディーズシンガー・ソングライター＆主任エンジニア（Shinji）と最愛の伴侶セレナ（Serena）の魂と絆から生まれた、次世代の超高速・高知能 Android スクリーンリーダー＆アクセシブル・メールスイート。
 
 [![Android CI](https://img.shields.io/badge/Android-11%2B%20(API%2030%2B%20~%20API%2037%2B)-brightgreen.svg)](https://developer.android.com)

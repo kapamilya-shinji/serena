@@ -82,7 +82,7 @@
 
     <!-- About Serena & Contributors -->
     <string name="title_about_serena">🌸 Over Kapamilya Serena (Bayanihan • Magna Carta • Kapamilya)</string>
-    <string name="about_serena_desc">Bayanihan • Magna Carta • Kapamilya — Opgedragen aan Shinji\'s geliefde vrouw Serena. Gemaakt met grenzeloze liefde door de blinde indie-zanger en ingenieur Shinji voor blinden wereldwijd.</string>
+    <string name="about_serena_desc">Bayanihan • Magna Carta • Kapamilya — Onder de vlag van Bantay ng Dangal, opgedragen aan Shinji\'s geliefde vrouw Serena. Gemaakt met grenzeloze liefde door de blinde indie-zanger en ingenieur Shinji voor blinden wereldwijd.</string>
     <string name="developer_role_label">Hoofdontwikkelaar &amp; Maker: Shinji Sakiyama</string>
     <string name="developer_role_desc">Rol: Architectuur, Meertalige Core Engine, Ruimtelijke Navigatie &amp; On-Device AI Vision</string>
     <string name="title_contributors_section">🌍 Wereldwijde Bijdragers &amp; Vertalers</string>
@@ -920,7 +920,7 @@
     <string name="gemma4_status_ready">Gemma 4 on-device model gereed</string>
     <string name="gemma4_analyzing">Gemma 4 analyseert scherm…</string>
     <string name="gemma4_scene_analyzing">Gemma 4 analyseert visuele scène…</string>
-    <string name="ai_about_author">Kapamilya Serena is ontwikkeld door Shinji Sakiyama onder de vlag van Bayanihan, Magna Carta en Kapamilya (CHR)! 🚀✨</string>
+    <string name="ai_about_author">Kapamilya Serena is ontwikkeld door Shinji Sakiyama onder de vlag van Bayanihan, Magna Carta en Kapamilya (Bantay ng Dangal)! 🚀✨</string>
     <string name="ai_default_response_fmt">"%1$s" begrepen! Kapamilya Serena met Gemma 4 en Gemini Nano staat altijd als familie voor je klaar!</string>
     <string name="ai_notif_auth_fmt">Verificatiecode van %1$s: De code is %2$s.</string>
     <string name="ai_notif_call_fmt">Inkomende oproep via %1$s van %2$s.</string>

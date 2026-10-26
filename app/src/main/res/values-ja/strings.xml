@@ -82,7 +82,7 @@
 
     <!-- About Serena & Contributors -->
     <string name="title_about_serena">🌸 Kapamilya Serena ＆ 三大精神 (Bayanihan • Magna Carta • Kapamilya)</string>
-    <string name="about_serena_desc">Bayanihan • Magna Carta • Kapamilya — CHR（フィリピン人権委員会）の旗の下に、日本の誠の剣と1本の斧を掲げ、最愛の妻セレナへ捧げるプロジェクト。全盲のインディーズ歌手・主任エンジニアShinjiが世界中の視覚障害者のために創り上げた次世代スクリーンリーダー。</string>
+    <string name="about_serena_desc">Bayanihan • Magna Carta • Kapamilya — Bantay ng Dangal の旗の下に、日本の誠の剣と1本の斧を掲げ、最愛の妻セレナへ捧げるプロジェクト。全盲のインディーズ歌手・主任エンジニアShinjiが世界中の視覚障害者のために創り上げた次世代スクリーンリーダー。</string>
     <string name="developer_role_label">原作者・主任開発者：崎山 慎二 (Shinji Sakiyama)</string>
     <string name="developer_role_desc">担当：基本設計、多言語音声エンジン、空間ナビゲーション、オンデバイスAI統合</string>
     <string name="title_contributors_section">🌍 グローバル貢献者 ＆ 翻訳者一覧</string>
@@ -920,7 +920,7 @@
     <string name="gemma4_status_ready">Gemma 4 オンデバイス基盤モデル準備完了</string>
     <string name="gemma4_analyzing">Gemma 4 が画面を解析中…</string>
     <string name="gemma4_scene_analyzing">Gemma 4 が視覚情景を解析中…</string>
-    <string name="ai_about_author">Kapamilya Serena の開発者はShinji（崎山慎二）だよ！CHR（フィリピン人権委員会）の旗の下に、Bayanihan・Magna Carta・Kapamilya の三大精神と日本の誠の心で創られてるんだ！🚀✨</string>
+    <string name="ai_about_author">Kapamilya Serena の開発者はShinji（崎山慎二）だよ！Bantay ng Dangal の旗の下に、Bayanihan・Magna Carta・Kapamilya の三大精神と日本の誠の心で創られてるんだ！🚀✨</string>
     <string name="ai_default_response_fmt">「%1$s」だね！Kapamilya Serena は Gemma 4 と Gemini Nano のオンデバイスAIで、家族（Kapamilya）として常にShinjiをサポートするよ！</string>
     <string name="ai_notif_auth_fmt">%1$sから認証コードです。コードは、%2$s、です。</string>
     <string name="ai_notif_call_fmt">%1$sで%2$sから着信です。</string>

@@ -6,7 +6,7 @@
 > *— Shinji Sakiyama, Totally Blind Developer & Creator*
 
 > **Bayanihan • Magna Carta • Kapamilya**  
-> **Under the Banner of the Commission on Human Rights (CHR) & Japanese Makoto (誠の旗と日本の剣、そして1本の斧)**  
+> **Under the Banner of Bantay ng Dangal & Japanese Makoto (誠の旗と日本の剣、そして1本の斧)**  
 > **Next-Generation, Blazing-Fast, Intelligent & Fully Accessible Android Screen Reader & Accessible Mail Suite**  
 > Born from the soul, love, and unbreakable bond between a totally blind engineer (Shinji) and his beloved Filipina wife (Serena). Crafted to empower blind and visually impaired people across the globe with unmatched speed, dignity, and independence.
 

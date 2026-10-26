@@ -92,7 +92,7 @@ Para mejorar la calidad de la aplicación y la estabilidad en los canales Canary
 
     <!-- About Serena & Contributors -->
     <string name="title_about_serena">🌸 Acerca de Kapamilya Serena (Bayanihan • Magna Carta • Kapamilya)</string>
-    <string name="about_serena_desc">Bayanihan • Magna Carta • Kapamilya — Dedicado a la amada esposa de Shinji, Serena. Creado con amor incondicional y desarrollado por el cantante independiente e ingeniero totalmente ciego Shinji para personas ciegas en todo el mundo.</string>
+    <string name="about_serena_desc">Bayanihan • Magna Carta • Kapamilya — Bajo el estandarte de Bantay ng Dangal, dedicado a la amada esposa de Shinji, Serena. Creado con amor incondicional y desarrollado por el cantante independiente e ingeniero totalmente ciego Shinji para personas ciegas en todo el mundo.</string>
     <string name="developer_role_label">Desarrollador principal y creador: Shinji Sakiyama</string>
     <string name="developer_role_desc">Rol: Arquitectura, motor multilingüe, navegación espacial e integración de IA local</string>
     <string name="title_contributors_section">🌍 Contribuidores y traductores globales</string>
@@ -951,7 +951,7 @@ Todo el análisis de imágenes por IA y el reconocimiento de voz se realiza de f
     <string name="gemma4_status_ready">Modelo local Gemma 4 listo</string>
     <string name="gemma4_analyzing">Gemma 4 analizando pantalla…</string>
     <string name="gemma4_scene_analyzing">Gemma 4 analizando escena visual…</string>
-    <string name="ai_about_author">¡El creador de Kapamilya Serena es Shinji Sakiyama bajo el espíritu de Bayanihan, Magna Carta y Kapamilya (CHR)! 🚀✨</string>
+    <string name="ai_about_author">¡El creador de Kapamilya Serena es Shinji Sakiyama bajo el espíritu de Bayanihan, Magna Carta y Kapamilya (Bantay ng Dangal)! 🚀✨</string>
     <string name="ai_default_response_fmt">¡Entendido "%1$s"! ¡Kapamilya Serena con Gemma 4 y Gemini Nano siempre te apoya como verdadera familia!</string>
     <string name="ai_notif_auth_fmt">Código de verificación de %1$s: El código es %2$s.</string>
     <string name="ai_notif_call_fmt">Llamada entrante en %1$s de %2$s.</string>

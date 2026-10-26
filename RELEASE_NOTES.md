@@ -1,7 +1,7 @@
 # 🚀 Kapamilya Serena v2.8.2 & Kapamilya Serena Mail v1.1.2 — Official Release Notes
 
 **Bayanihan • Magna Carta • Kapamilya**  
-*Under the Banner of the Commission on Human Rights (CHR), the Sword of Japanese Makoto (誠), and One Axe*
+*Under the Banner of Bantay ng Dangal, the Sword of Japanese Makoto (誠), and One Axe*
 
 ---
 
@@ -14,7 +14,7 @@
 - **Accessible Gmail Client (`:mailer`)**:
   - **App Name**: **`Kapamilya Serena Mail`**
   - **Package ID (`applicationId`)**: **`com.kapamilya.serena.mail`** (`versionCode = 7`, `versionName = "1.1.0"`)
-- **Three Core Pillars**: **`Bayanihan • Magna Carta • Kapamilya`** (バヤニハン・マグナカルタ・カパミリャ) — honoring the spirit of mutual aid, human rights under the Magna Carta for Persons with Disabilities and the Commission on Human Rights (CHR), and family solidarity.
+- **Three Core Pillars**: **`Bayanihan • Magna Carta • Kapamilya`** (バヤニハン・マグナカルタ・カパミリャ) — honoring the spirit of mutual aid, human rights under the Magna Carta for Persons with Disabilities and Bantay ng Dangal, and family solidarity.
 
 ### 2. 🏷️ Unified Tagalog Feature & Menu Names Across All 6 Supported Languages
 - Unified core feature and menu names to authentic Tagalog spellings while preserving each user's native language across all **6 locales** (**English Default**, **English `en`**, **Japanese `ja`**, **Tagalog `tl`**, **Spanish `es`**, and **Dutch `nl`**):

@@ -82,7 +82,7 @@
 
     <!-- About Serena & Contributors -->
     <string name="title_about_serena">🌸 About Kapamilya Serena (Bayanihan • Magna Carta • Kapamilya)</string>
-    <string name="about_serena_desc">Bayanihan • Magna Carta • Kapamilya — Under the banner of truth and human rights, dedicated to Shinji\'s beloved wife Serena. Crafted with supreme love by totally blind indie singer &amp; engineer Shinji for blind individuals worldwide.</string>
+    <string name="about_serena_desc">Bayanihan • Magna Carta • Kapamilya — Under the banner of Bantay ng Dangal, dedicated to Shinji\'s beloved wife Serena. Crafted with supreme love by totally blind indie singer &amp; engineer Shinji for blind individuals worldwide.</string>
     <string name="developer_role_label">Lead Developer &amp; Creator: Shinji Sakiyama</string>
     <string name="developer_role_desc">Role: Architecture, Multilingual Core Engine, Spatial Navigation &amp; On-Device AI Vision</string>
     <string name="title_contributors_section">🌍 Global Contributors &amp; Translators</string>
@@ -919,7 +919,7 @@
     <string name="gemma4_status_ready">Gemma 4 on-device foundation model ready</string>
     <string name="gemma4_analyzing">Gemma 4 analyzing screen…</string>
     <string name="gemma4_scene_analyzing">Gemma 4 analyzing scene…</string>
-    <string name="ai_about_author">Kapamilya Serena was created by developer Shinji Sakiyama under the banner of Bayanihan, Magna Carta, and Kapamilya (CHR)! 🚀✨</string>
+    <string name="ai_about_author">Kapamilya Serena was created by developer Shinji Sakiyama under the banner of Bayanihan, Magna Carta, and Kapamilya (Bantay ng Dangal)! 🚀✨</string>
     <string name="ai_default_response_fmt">"%1$s" received! Kapamilya Serena on-device Gemma 4 and Gemini Nano are always here to support you as family!</string>
     <string name="ai_notif_auth_fmt">Verification code from %1$s: The code is %2$s.</string>
     <string name="ai_notif_call_fmt">Incoming call on %1$s from %2$s.</string>
