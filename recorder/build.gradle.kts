@@ -19,14 +19,16 @@ android {
         applicationId = "com.kapamilya.serena.recorder"
         minSdk = 26
         targetSdk = 36
-        versionCode = 2
-        versionName = "5.4.0"
+        versionCode = 3
+        versionName = "5.5.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         buildConfigField("String", "DEVELOPER_NAME", "\"Shinji Sakiyama\"")
         buildConfigField("String", "DEVELOPER_EMAIL", "\"shinjisakiyama@gmail.com\"")
         buildConfigField("String", "COPYRIGHT_NOTICE", "\"Copyright © 2026 Shinji Sakiyama. All Rights Reserved. Bayanihan • Magna Carta • Kapamilya\"")
+        buildConfigField("String", "PRIMARY_LLM_MODEL", "\"Gemma 4 (google-deepmind/gemma-4-it-int4)\"")
+        buildConfigField("String", "PRIMARY_EMBEDDING_MODEL", "\"EmbeddingGemma 2 (google-deepmind/embedding-gemma-2-multimodal-q4)\"")
     }
 
     signingConfigs {
@@ -81,6 +83,10 @@ android {
     }
 
     packaging {
+        jniLibs {
+            useLegacyPackaging = true
+            pickFirsts += "**/*.so"
+        }
         resources {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
             excludes += "/META-INF/INDEX.LIST"
@@ -114,4 +120,23 @@ dependencies {
     implementation("androidx.activity:activity-ktx:1.14.0-alpha03")
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.10.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0")
+
+    // ML Kit GenAI Bleeding-Edge (Embedding, Prompt, Summarization, Rewriting, Image Description)
+    implementation("com.google.mlkit:genai-common:1.0.0-beta5")
+    implementation("com.google.mlkit:genai-prompt:1.0.0-beta5")
+    implementation("com.google.mlkit:genai-embedding:1.0.0-alpha1")
+    implementation("com.google.mlkit:genai-summarization:1.0.0-beta1")
+    implementation("com.google.mlkit:genai-rewriting:1.0.0-beta1")
+    implementation("com.google.mlkit:genai-image-description:1.0.0-beta1")
+
+    // Google AI Edge / Gemma 4 / EmbeddingGemma 2 / LiteRT-LM / LocalAgents / AICore / MediaPipe Tasks
+    implementation("com.google.ai.edge.aicore:aicore:0.0.1-exp02")
+    implementation("com.google.ai.edge.litertlm:litertlm-android:0.18.1")
+    implementation("com.google.ai.edge.localagents:localagents-fc:0.1.0")
+    implementation("com.google.ai.edge.localagents:localagents-rag:0.3.0")
+    implementation("com.google.mediapipe:tasks-core:1.1.1")
+    implementation("com.google.mediapipe:tasks-genai:0.10.35")
+    implementation("com.google.mediapipe:tasks-text:1.1.1")
+    implementation("com.google.mediapipe:tasks-audio:1.1.1")
+    implementation("com.google.mediapipe:tasks-retrieval:1.1.1")
 }

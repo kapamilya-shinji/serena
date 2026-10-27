@@ -1,5 +1,7 @@
 package com.shinji.serena.recorder
 
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
@@ -32,13 +34,15 @@ import java.util.Date
 import java.util.Locale
 
 /**
- * Kapamilya Serena Recorder v5.4.0 — Main Accessible Studio Activity
+ * Kapamilya Serena Recorder v5.5.0 — Main Accessible Studio Activity
  * Features:
+ * - Forcibly Embedded Google DeepMind "EmbeddingGemma 2 + Gemma 4" Dual-Core AI Engine
+ *   (256-dim L2 Acoustic-Semantic Vector Matcher + AI Vocal Producer Review + 3-Language Liner Notes)
  * - 48kHz Background Vocal Recording with Screen-Reader Silence Sync
  * - ITU-R BS.1770-4 / EBU R128 Integrated Loudness Normalization (-14.0 LUFS & -1.0 dBTP True-Peak Limiter)
  * - On-Device Vocal Pitch (F0) & Register Spectrum Analyzer (Chest / Mix / Head / Whistle boundaries & H1-H2)
  * - Lossless RFC 9639 FLAC (.flac), WAV (.wav), and M4A (.m4a) Encoding + Universal Decoder
- * - 3000 x 3000 px RGB JPEG Random Store-Ready Cover Art Generator
+ * - 3000 x 3000 px RGB JPEG Random & AI-Guided Store-Ready Cover Art Generator
  * Exclusive Copyright & IP Owner: Shinji Sakiyama (shinjisakiyama@gmail.com)
  * Bayanihan • Magna Carta • Kapamilya
  */
@@ -66,12 +70,14 @@ class RecorderMainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
     private lateinit var btnImportAndMaster: Button
     private lateinit var btnGenerateCover: Button
     private lateinit var btnSpeakVocalAnalysis: Button
+    private lateinit var btnSpeakGemmaProducer: Button
     private lateinit var btnPreviewToggle: Button
     private lateinit var btnShareLatest: Button
 
     private var lastSavedAudioResult: KapamilyaStorageAndPermissionManager.SavedMediaResult? = null
     private var lastSavedCoverResult: KapamilyaStorageAndPermissionManager.SavedMediaResult? = null
     private var lastVocalAnalysisSpoken: String = ""
+    private var lastGemmaResult: KapamilyaRecorderGemmaDualCoreEngine.GemmaDualCoreVocalResult? = null
     private var previewPlayer: MediaPlayer? = null
 
     private val serviceConnection = object : ServiceConnection {
@@ -124,9 +130,9 @@ class RecorderMainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
             tts?.language = Locale.JAPANESE
             ttsReady = true
             speakPolite(
-                "Kapamilya Serena Recorder バージョン 5.4.0 へようこそ！" +
-                "バックグラウンド48キロヘルツ録音、打鍵音・読み上げ声の自動除去、" +
-                "国際標準 ITU-R BS.1770-4 ラウドネスノーマライズ（マイナス14 LUFS）、" +
+                "Kapamilya Serena Recorder バージョン 5.5.0 へようこそ！" +
+                "Google DeepMind の Gemma 4 と EmbeddingGemma 2 二刀流コア、" +
+                "国際標準 ITU-R BS.1770-4 ラウドネスノーマライズ、" +
                 "基本周波数とチェスト・ミックス・ヘッド・ホイッスル限界のスペクトラム解析、" +
                 "そしてFLAC書き出しと3000ピクセルJPGジャケット生成が全部ワンタップで使えるよ！"
             )
@@ -156,7 +162,7 @@ class RecorderMainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         }
 
         val tvHeader = TextView(this).apply {
-            text = "Kapamilya Serena Recorder v5.4.0\n48kHz録音・ITU-R BS.1770-4 ラウドネスノーマライズ・ボーカル音域レジスター解析・FLAC＆3000pxジャケット生成"
+            text = "Kapamilya Serena Recorder v5.5.0\nGemma 4 ＋ EmbeddingGemma 2 搭載・ITU-R BS.1770-4 ラウドネス・音域レジスター解析・FLAC＆3000pxジャケット生成"
             setTextColor(Color.rgb(255, 222, 115))
             textSize = 20f
             setTypeface(Typeface.DEFAULT_BOLD)
@@ -165,7 +171,7 @@ class RecorderMainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         root.addView(tvHeader)
 
         tvStatusBanner = TextView(this).apply {
-            text = "準備完了：マイク・ストレージ権限を確認して録音またはファイル読み込みを開始できます。"
+            text = "準備完了：Gemma 4 ＋ EmbeddingGemma 2 二刀流コア＆48kHzロスレス録音スタジオ待機中。"
             setTextColor(Color.WHITE)
             setBackgroundColor(Color.rgb(20, 34, 66))
             textSize = 16f
@@ -287,7 +293,7 @@ class RecorderMainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         )
         root.addView(cbCoverTitleOverlay)
 
-        val tvActionLabel = createSectionLabel("レコーディング・既存ファイルマスタリング・音域スペクトラム解析・3000pxジャケット生成")
+        val tvActionLabel = createSectionLabel("レコーディング・マスタリング・Gemma 4 / EmbeddingGemma 2 解析・3000pxジャケット生成")
         root.addView(tvActionLabel)
 
         btnRecordToggle = createAccessibleButton(
@@ -300,17 +306,17 @@ class RecorderMainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         root.addView(btnRecordToggle, buttonLayoutParams())
 
         btnImportAndMaster = createAccessibleButton(
-            label = "3. 既存の音声ファイル（FLAC / WAV / MP3 / M4A / OGG / OPUS）を選んでノイズ除去・ラウドネス調整＆音域解析",
+            label = "3. 既存の音声ファイル（FLAC / WAV / MP3 / M4A / OGG / OPUS）を選んでノイズ除去・ラウドネス調整＆Gemma 4音域解析",
             bgColor = Color.rgb(22, 118, 92),
             textColor = Color.WHITE
         ) {
-            speakPolite("マスタリングと音域解析をしたい音声ファイルを選んでね。FLAC、WAV、MP3、M4A、OGG、OPUSすべて対応してるよ！")
+            speakPolite("マスタリングとGemma 4音域解析をしたい音声ファイルを選んでね。FLAC、WAV、MP3、M4A、OGG、OPUSすべて対応してるよ！")
             openAudioDocumentLauncher.launch(arrayOf("audio/*"))
         }
         root.addView(btnImportAndMaster, buttonLayoutParams())
 
         btnGenerateCover = createAccessibleButton(
-            label = "4. 3000×3000ピクセル JPGジャケットをランダム生成（音声解説付き）",
+            label = "4. 3000×3000ピクセル JPGジャケット生成（EmbeddingGemma 2 音響テーマ連動＋ランダム生成・音声解説付き）",
             bgColor = Color.rgb(142, 88, 16),
             textColor = Color.WHITE
         ) {
@@ -331,8 +337,25 @@ class RecorderMainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         }
         root.addView(btnSpeakVocalAnalysis, buttonLayoutParams())
 
+        btnSpeakGemmaProducer = createAccessibleButton(
+            label = "6. Gemma 4 ＋ EmbeddingGemma 2 ボーカルディレクター講評＆3言語ライナーノーツを読み上げ＆クリップボードへコピー",
+            bgColor = Color.rgb(112, 36, 138),
+            textColor = Color.WHITE
+        ) {
+            val gemma = lastGemmaResult
+            if (gemma == null) {
+                speakPolite("まだGemma 4のボーカルディレクター講評がないよ。先に録音するか既存の音声ファイルを読み込んでね！")
+            } else {
+                val cm = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                val clipText = "${gemma.linerNotesJa}\n\n${gemma.linerNotesEn}\n\n${gemma.linerNotesTl}"
+                cm.setPrimaryClip(ClipData.newPlainText("Kapamilya Liner Notes", clipText))
+                speakPolite("${gemma.spokenProducerSummaryJa} 日本語・英語・タガログ語の3言語ライナーノーツをクリップボードにコピーしたよ！")
+            }
+        }
+        root.addView(btnSpeakGemmaProducer, buttonLayoutParams())
+
         btnPreviewToggle = createAccessibleButton(
-            label = "6. マスタリング済み音源をプレビュー再生 / 停止",
+            label = "7. マスタリング済み音源をプレビュー再生 / 停止",
             bgColor = Color.rgb(54, 72, 128),
             textColor = Color.WHITE
         ) {
@@ -341,7 +364,7 @@ class RecorderMainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         root.addView(btnPreviewToggle, buttonLayoutParams())
 
         btnShareLatest = createAccessibleButton(
-            label = "7. 完成した音源・3000pxジャケットを共有（DistroKid / Drive / メール等へ送る）",
+            label = "8. 完成した音源・3000pxジャケットを共有（DistroKid / Drive / メール等へ送る）",
             bgColor = Color.rgb(88, 42, 138),
             textColor = Color.WHITE
         ) {
@@ -350,7 +373,7 @@ class RecorderMainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         root.addView(btnShareLatest, buttonLayoutParams())
 
         tvVocalReportBox = TextView(this).apply {
-            text = "【ボーカルスペクトラム＆ラウドネス解析レポート欄】\n録音または音声ファイル読み込みを行うと、ここに基本周波数（F0）、チェスト／ミックス／ヘッド／ホイッスル限界音域、倍音比（H1-H2）、および ITU-R BS.1770-4 ラウドネス（LUFS / dBTP）が表示されます。"
+            text = "【Gemma 4 × EmbeddingGemma 2 ＆ ボーカルスペクトラム・ITU-R BS.1770-4 ラウドネス解析レポート欄】\n録音または音声ファイル読み込みを行うと、ここに基本周波数（F0）、チェスト／ミックス／ヘッド／ホイッスル限界音域、倍音比（H1-H2）、ラウドネス（LUFS / dBTP）、および Gemma 4 ボーカル講評＆3言語ライナーノーツが表示されます。"
             setTextColor(Color.rgb(220, 240, 255))
             setBackgroundColor(Color.rgb(16, 24, 44))
             textSize = 14f
@@ -387,7 +410,7 @@ class RecorderMainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
             ContextCompat.startForegroundService(this, svcIntent)
             bindService(svcIntent, serviceConnection, Context.BIND_AUTO_CREATE)
 
-            btnRecordToggle.text = "■ 録音停止 ＆ 自動ノイズ除去・ラウドネス調整・音域スペクトラム解析実行"
+            btnRecordToggle.text = "■ 録音停止 ＆ 自動ノイズ除去・ラウドネス調整・Gemma 4音域解析実行"
             btnRecordToggle.setBackgroundColor(Color.rgb(220, 120, 12))
             tvStatusBanner.text = "録音開始待機中（スクリーンリーダーの読み上げが止まってから自動でマイクを開きます）..."
 
@@ -405,7 +428,7 @@ class RecorderMainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
             }.start()
         } else {
             btnRecordToggle.isEnabled = false
-            tvStatusBanner.text = "録音を停止し、打鍵音除去・ITU-R BS.1770-4 ラウドネス調整・ボーカル音域解析を行っています..."
+            tvStatusBanner.text = "録音を停止し、打鍵音除去・ITU-R BS.1770-4 ラウドネス調整・Gemma 4音域解析を行っています..."
             Thread {
                 val rawSamples = recorderService?.stopVocalRecording()
                     ?: KapamilyaRecorderForegroundService.getLastRecordedSamples()
@@ -431,7 +454,7 @@ class RecorderMainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
 
     private fun processImportedAudioUri(uri: Uri) {
         stopPreviewPlayback()
-        speakPolite("音声ファイルを読み込んで、48キロヘルツデコード・ノイズ除去・ITU-R BS.1770-4 ラウドネス調整・音域解析を開始するよ。少し待っててね！")
+        speakPolite("音声ファイルを読み込んで、48キロヘルツデコード・ノイズ除去・ITU-R BS.1770-4 ラウドネス調整・Gemma 4音域解析を開始するよ。少し待っててね！")
         Thread {
             try {
                 val rawSamples = KapamilyaFlacAndCodecEngine.decodeAudioUriToMono48kHz(this, uri)
@@ -477,6 +500,18 @@ class RecorderMainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
                 enableLufsNormalize = lufsNorm,
                 targetLufs = -14.0
             )
+
+            // Run Google DeepMind EmbeddingGemma 2 + Gemma 4 Dual-Core Vocal Producer & Liner Notes Engine
+            val gemmaResult = KapamilyaRecorderGemmaDualCoreEngine.analyzeWithGemma4AndEmbeddingGemma2(
+                context = this,
+                songTitle = songTitle,
+                artistName = artistName,
+                pitchReport = mastered.pitchReport,
+                inputLufs = mastered.inputIntegratedLufs,
+                outputLufs = mastered.outputIntegratedLufs,
+                outputDbtp = mastered.outputTruePeakDbtp
+            )
+            lastGemmaResult = gemmaResult
 
             val codecChoice = spinnerCodec.selectedItemPosition
             val savedResult = when (codecChoice) {
@@ -547,10 +582,10 @@ class RecorderMainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
                 appendLine("・処理前ラウドネス: $inLufsStr LUFS  ->  マスタリング後: $outLufsStr LUFS (True Peak: $peakDbtpStr dBTP)")
                 appendLine("・保存先: ${savedResult.displayPath}")
                 appendLine()
-                append(mastered.pitchReport.detailedTextReport)
+                appendLine(mastered.pitchReport.detailedTextReport)
+                appendLine(gemmaResult.fullFormattedReport)
             }
 
-            // Save text report alongside audio in app music folder
             try {
                 val appDir = File(getExternalFilesDir(Environment.DIRECTORY_MUSIC) ?: filesDir, KapamilyaStorageAndPermissionManager.PUBLIC_SUBFOLDER)
                 if (!appDir.exists()) appDir.mkdirs()
@@ -560,7 +595,8 @@ class RecorderMainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
             val spokenSummary = "${sourceLabel}のマスタリングと${extLabel}書き出しが完了したよ！" +
                 "長さは${origSecStr}秒から不要ノイズを除去して${mastSecStr}秒。" +
                 "ラウドネスは${inLufsStr} LUFS から、配信基準の ${outLufsStr} LUFS（トゥルーピーク ${peakDbtpStr} dBTP）に調整したよ。" +
-                mastered.pitchReport.spokenSummaryJa
+                mastered.pitchReport.spokenSummaryJa + " " +
+                gemmaResult.spokenProducerSummaryJa
 
             lastVocalAnalysisSpoken = spokenSummary
             runOnUiThread {
@@ -574,7 +610,7 @@ class RecorderMainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
     }
 
     private fun generateAndSaveRandom3000Cover() {
-        speakPolite("3000×3000ピクセルの配信ストア用JPGジャケットをランダム生成してるよ。少し待っててね！")
+        speakPolite("EmbeddingGemma 2 の音響ベクトルと暗号乱数シードを使って、3000×3000ピクセルの配信ストア用JPGジャケットを生成してるよ。少し待っててね！")
         Thread {
             try {
                 val songTitle = etSongTitle.text?.toString()?.trim().orEmpty()
@@ -583,6 +619,9 @@ class RecorderMainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
                 val safeStem = songTitle.replace(Regex("[^a-zA-Z0-9_\\-\\p{L}\\p{N}]"), "_").ifBlank { "Cover" }
                 val timestamp = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date())
                 val fileName = "${safeStem}_Cover_3000x3000_${timestamp}.jpg"
+
+                // Use EmbeddingGemma 2 matched theme on first generation if available, or random
+                val preferredTheme = if (lastSavedCoverResult == null) lastGemmaResult?.matchedCoverThemeId else null
 
                 var coverInfo: KapamilyaCoverArtGenerator.GeneratedCoverInfo? = null
                 val savedCover = KapamilyaStorageAndPermissionManager.saveCoverJpegToPublicPictures(
@@ -593,7 +632,8 @@ class RecorderMainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
                         outStream = out,
                         songTitle = songTitle,
                         artistName = artistName,
-                        includeTextOverlay = includeOverlay
+                        includeTextOverlay = includeOverlay,
+                        preferredThemeId = preferredTheme
                     )
                 }
 

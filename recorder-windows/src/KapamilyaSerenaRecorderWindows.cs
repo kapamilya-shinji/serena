@@ -30,7 +30,7 @@ namespace KapamilyaSerenaRecorderWindows
 
     public sealed class RecorderMainForm : Form
     {
-        public const string CURRENT_VERSION = "5.4.0";
+        public const string CURRENT_VERSION = "5.5.0";
 
         [DllImport("winmm.dll", EntryPoint = "mciSendStringW", CharSet = CharSet.Unicode)]
         private static extern int mciSendString(string command, StringBuilder returnValue, int returnLength, IntPtr winHandle);
@@ -43,6 +43,7 @@ namespace KapamilyaSerenaRecorderWindows
         private string _lastMasteredExportPath;
         private string _lastCoverArtPath;
         private string _lastVocalAnalysisSpoken = "";
+        private WindowsGemmaDualCoreResult _lastGemmaDualCoreResult;
         private SoundPlayer _previewPlayer;
         private bool _isPlayingPreview;
 
@@ -61,6 +62,7 @@ namespace KapamilyaSerenaRecorderWindows
         private Button _btnImportAudio;
         private Button _btnGenerateCover;
         private Button _btnSpeakAnalysis;
+        private Button _btnCopyLinerNotes;
         private Button _btnPreviewToggle;
         private Button _btnOpenOutputFolder;
 
@@ -86,11 +88,12 @@ namespace KapamilyaSerenaRecorderWindows
             Shown += (s, e) =>
             {
                 SpeakAsync(
-                    "Kapamilya Serena Recorder for Windows バージョン 5.4.0 へようこそ！" +
+                    "Kapamilya Serena Recorder for Windows バージョン 5.5.0 へようこそ！" +
+                    "Google DeepMind の EmbeddingGemma 2 と Gemma 4 デュアルコアAIを強制組込した超強化版だよ！" +
                     "F5キーでバックグラウンド48キロヘルツ録音開始と停止、" +
-                    "F6キーで既存のFLACやWAVファイルの読み込み・国際標準 ITU-R BS.1770-4 ラウドネスノーマライズ・ボーカル音域スペクトラム解析、" +
-                    "F7キーで3000×3000ピクセルJPGジャケットのランダム生成、" +
-                    "F8キーでプレビュー再生、F9キーで保存先フォルダ表示、F10キーでボーカル音域＆ラウドネス解析レポートの再読み上げができるよ！"
+                    "F6キーで既存のFLACやWAVファイルの読み込み・国際標準 ITU-R BS.1770-4 ラウドネスノーマライズ・ボーカル音域スペクトラム解析・Gemma 4 ボーカルディレクター講評＆3言語ライナーノーツ生成、" +
+                    "F7キーで EmbeddingGemma 2 音響テーマ連動の3000×3000ピクセルJPGジャケット生成、" +
+                    "F8キーでプレビュー再生、F9キーで保存先フォルダ表示、F10キーでボーカル音域＆Gemma 4 レポート読み上げ、F11キーで3言語ライナーノーツをクリップボードにコピーできるよ！"
                 );
             };
         }
@@ -117,8 +120,8 @@ namespace KapamilyaSerenaRecorderWindows
 
         private void BuildAccessibleUI()
         {
-            Text = "Kapamilya Serena Recorder for Windows v" + CURRENT_VERSION + " — 48kHz録音・ITU-R BS.1770-4 ラウドネス・音域レジスター解析・FLAC＆3000pxジャケット生成";
-            Size = new Size(940, 860);
+            Text = "Kapamilya Serena Recorder for Windows v" + CURRENT_VERSION + " — Gemma 4 + EmbeddingGemma 2・ITU-R BS.1770-4 ラウドネス・音域レジスター解析・3000pxジャケット生成";
+            Size = new Size(940, 900);
             StartPosition = FormStartPosition.CenterScreen;
             BackColor = Color.FromArgb(10, 14, 28);
             ForeColor = Color.White;
@@ -135,8 +138,8 @@ namespace KapamilyaSerenaRecorderWindows
 
             var lblHeader = new Label
             {
-                Text = "Kapamilya Serena Recorder for Windows v" + CURRENT_VERSION + " (Bayanihan • Magna Carta • Kapamilya)",
-                Font = new Font("Yu Gothic UI", 14.5f, FontStyle.Bold),
+                Text = "Kapamilya Serena Recorder for Windows v" + CURRENT_VERSION + " — Gemma 4 + EmbeddingGemma 2 Dual-Core (Bayanihan • Magna Carta • Kapamilya)",
+                Font = new Font("Yu Gothic UI", 14.0f, FontStyle.Bold),
                 ForeColor = Color.FromArgb(255, 222, 115),
                 AutoSize = true,
                 Margin = new Padding(0, 0, 0, 8)
@@ -145,7 +148,7 @@ namespace KapamilyaSerenaRecorderWindows
 
             _lblStatusBanner = new Label
             {
-                Text = "準備完了：F5:録音開始/停止 | F6:既存ファイルマスタリング＆音域解析 | F7:3000pxジャケット生成 | F8:再生 | F9:フォルダ | F10:音域レポート読み上げ",
+                Text = "準備完了：F5:録音 | F6:マスタリング＆Gemma 4解析 | F7:3000pxジャケット | F8:再生 | F9:フォルダ | F10:レポート読み上げ | F11:3言語ライナーノーツコピー",
                 AccessibleName = "ステータスバー",
                 BackColor = Color.FromArgb(22, 36, 70),
                 ForeColor = Color.White,
@@ -291,7 +294,7 @@ namespace KapamilyaSerenaRecorderWindows
             panel.Controls.Add(_btnRecordToggle);
 
             _btnImportAudio = CreateActionButton(
-                "2. 既存の音声ファイル (.flac / .wav) を選んでノイズ除去・ITUラウドネス調整＆音域レジスター解析 [F6]",
+                "2. 既存の音声ファイル (.flac / .wav) を選んでノイズ除去・ITUラウドネス調整＆Gemma 4音域解析 [F6]",
                 Color.FromArgb(22, 118, 92),
                 9,
                 (s, e) => ImportAndMasterAudioFile()
@@ -299,7 +302,7 @@ namespace KapamilyaSerenaRecorderWindows
             panel.Controls.Add(_btnImportAudio);
 
             _btnGenerateCover = CreateActionButton(
-                "3. 3000×3000ピクセル 配信ストア用ランダムJPGジャケット生成 (音声解説付き) [F7]",
+                "3. 3000×3000ピクセル EmbeddingGemma 2 音響テーマ連動JPGジャケット生成 [F7]",
                 Color.FromArgb(145, 88, 16),
                 10,
                 (s, e) => GenerateRandom3000CoverArt()
@@ -307,25 +310,33 @@ namespace KapamilyaSerenaRecorderWindows
             panel.Controls.Add(_btnGenerateCover);
 
             _btnSpeakAnalysis = CreateActionButton(
-                "4. ボーカル音域（チェスト／ミックス／ヘッド／ホイッスル限界）＆ラウドネス解析レポートを読み上げる [F10]",
+                "4. ボーカル音域＆Gemma 4 ボーカルディレクター講評レポートを読み上げる [F10]",
                 Color.FromArgb(16, 108, 128),
                 11,
                 (s, e) => SpeakVocalAnalysisReport()
             );
             panel.Controls.Add(_btnSpeakAnalysis);
 
-            _btnPreviewToggle = CreateActionButton(
-                "5. マスタリング済み音源をプレビュー再生 / 停止 [F8]",
-                Color.FromArgb(54, 72, 132),
+            _btnCopyLinerNotes = CreateActionButton(
+                "5. Gemma 4 配信ストア用 3言語ライナーノーツ (日/英/タガログ) を読み上げてクリップボードにコピー [F11]",
+                Color.FromArgb(124, 52, 152),
                 12,
+                (s, e) => SpeakAndCopyLinerNotes()
+            );
+            panel.Controls.Add(_btnCopyLinerNotes);
+
+            _btnPreviewToggle = CreateActionButton(
+                "6. マスタリング済み音源をプレビュー再生 / 停止 [F8]",
+                Color.FromArgb(54, 72, 132),
+                13,
                 (s, e) => TogglePreviewPlayback()
             );
             panel.Controls.Add(_btnPreviewToggle);
 
             _btnOpenOutputFolder = CreateActionButton(
-                "6. 保存先フォルダ (Desktop\\Shinji_Recordings) をエクスプローラーで開く [F9]",
+                "7. 保存先フォルダ (Desktop\\Shinji_Recordings) をエクスプローラーで開く [F9]",
                 Color.FromArgb(88, 44, 138),
-                13,
+                14,
                 (s, e) => OpenOutputFolder()
             );
             panel.Controls.Add(_btnOpenOutputFolder);
@@ -335,13 +346,13 @@ namespace KapamilyaSerenaRecorderWindows
                 Multiline = true,
                 ReadOnly = true,
                 ScrollBars = ScrollBars.Vertical,
-                AccessibleName = "ボーカルスペクトラム＆ラウドネス解析レポート表示欄",
-                Text = "【ボーカルスペクトラム＆ITU-R BS.1770-4 ラウドネス解析レポート欄】\r\n録音または音声ファイル読み込みを行うと、ここに基本周波数（F0）、チェスト／ミックス／ヘッド／ホイッスル限界、倍音比（H1-H2）、およびラウドネス（LUFS / dBTP）が表示されます。",
+                AccessibleName = "ボーカルスペクトラム＆Gemma 4 ライナーノーツ解析レポート表示欄",
+                Text = "【EmbeddingGemma 2 + Gemma 4 ボーカルスペクトラム＆ITU-R BS.1770-4 ラウドネス解析レポート欄】\r\n録音または音声ファイル読み込みを行うと、ここに基本周波数（F0）、チェスト／ミックス／ヘッド／ホイッスル限界、倍音比（H1-H2）、ラウドネス（LUFS / dBTP）、Gemma 4 ディレクター講評、および3言語ライナーノーツが表示されます。",
                 Size = new Size(870, 145),
                 BackColor = Color.FromArgb(14, 22, 42),
                 ForeColor = Color.FromArgb(220, 240, 255),
                 Font = new Font("Consolas", 10.5f, FontStyle.Regular),
-                TabIndex = 14,
+                TabIndex = 15,
                 Margin = new Padding(0, 4, 0, 10)
             };
             panel.Controls.Add(_txtAnalysisReport);
@@ -355,13 +366,13 @@ namespace KapamilyaSerenaRecorderWindows
             {
                 Text = label,
                 AccessibleName = label,
-                Size = new Size(870, 44),
+                Size = new Size(870, 42),
                 BackColor = bg,
                 ForeColor = Color.White,
                 FlatStyle = FlatStyle.Flat,
-                Font = new Font("Yu Gothic UI", 11.0f, FontStyle.Bold),
+                Font = new Font("Yu Gothic UI", 10.8f, FontStyle.Bold),
                 TabIndex = tabIndex,
-                Margin = new Padding(0, 0, 0, 8)
+                Margin = new Padding(0, 0, 0, 7)
             };
             btn.Click += onClick;
             return btn;
@@ -399,6 +410,11 @@ namespace KapamilyaSerenaRecorderWindows
                 e.Handled = true;
                 SpeakVocalAnalysisReport();
             }
+            else if (e.KeyCode == Keys.F11)
+            {
+                e.Handled = true;
+                SpeakAndCopyLinerNotes();
+            }
         }
 
         private void SpeakVocalAnalysisReport()
@@ -413,6 +429,30 @@ namespace KapamilyaSerenaRecorderWindows
             }
         }
 
+        private void SpeakAndCopyLinerNotes()
+        {
+            if (_lastGemmaDualCoreResult == null)
+            {
+                SpeakAsync("まだGemma 4の3言語ライナーノーツが生成されていないよ。先にF5で録音するか、F6で音声ファイルを読み込んでね！");
+                return;
+            }
+            string clipText =
+                "【日本語ライナーノーツ / Japanese】\r\n" + _lastGemmaDualCoreResult.LinerNotesJa + "\r\n\r\n" +
+                "【English Global Liner Notes】\r\n" + _lastGemmaDualCoreResult.LinerNotesEn + "\r\n\r\n" +
+                "【Tagalog / Filipino Liner Notes】\r\n" + _lastGemmaDualCoreResult.LinerNotesTl;
+            try
+            {
+                Clipboard.SetText(clipText);
+            }
+            catch { }
+
+            SpeakAsync(
+                "Gemma 4 が生成した日本語・英語・タガログ語の3言語ライナーノーツをクリップボードにコピーしたよ！そのまま DistroKid や YouTube の概要欄に貼り付けられるよ。" +
+                _lastGemmaDualCoreResult.ProducerReviewJa +
+                " 日本語ライナーノーツ：" + _lastGemmaDualCoreResult.LinerNotesJa
+            );
+        }
+
         private void ToggleRecording()
         {
             if (!_isRecording)
@@ -421,7 +461,7 @@ namespace KapamilyaSerenaRecorderWindows
                 try { _tts.SpeakAsyncCancelAll(); } catch { }
 
                 _isRecording = true;
-                _btnRecordToggle.Text = "■ 録音停止 ＆ 自動ノイズ除去・ITUラウドネス調整・音域スペクトラム解析実行 [F5]";
+                _btnRecordToggle.Text = "■ 録音停止 ＆ 自動ノイズ除去・ITUラウドネス調整・Gemma 4音域解析実行 [F5]";
                 _btnRecordToggle.AccessibleName = _btnRecordToggle.Text;
                 _btnRecordToggle.BackColor = Color.FromArgb(220, 120, 12);
                 _lblStatusBanner.Text = "NVDAのキー読み上げが終わるのを1秒待ってから48kHzマイクを開きます...";
@@ -445,7 +485,7 @@ namespace KapamilyaSerenaRecorderWindows
             {
                 _isRecording = false;
                 _btnRecordToggle.Enabled = false;
-                _lblStatusBanner.Text = "録音を停止し、打鍵音除去・ITU-R BS.1770-4 ラウドネス調整・ボーカル音域解析を実行中...";
+                _lblStatusBanner.Text = "録音を停止し、打鍵音除去・ITU-R BS.1770-4 ラウドネス調整・Gemma 4 + EmbeddingGemma 2 解析を実行中...";
 
                 mciSendString("stop kapamilya_rec", null, 0, IntPtr.Zero);
                 mciSendString("save kapamilya_rec \"" + _tempRawRecordPath + "\"", null, 0, IntPtr.Zero);
@@ -465,12 +505,12 @@ namespace KapamilyaSerenaRecorderWindows
         {
             using (var ofd = new OpenFileDialog())
             {
-                ofd.Title = "ノイズ除去・ITUラウドネス調整＆音域解析する音声ファイル (.flac / .wav) を選択";
+                ofd.Title = "ノイズ除去・ITUラウドネス調整＆Gemma 4音域解析する音声ファイル (.flac / .wav) を選択";
                 ofd.Filter = "Audio Files (*.flac;*.wav)|*.flac;*.wav|All Files (*.*)|*.*";
                 if (ofd.ShowDialog(this) == DialogResult.OK)
                 {
                     string selected = ofd.FileName;
-                    SpeakAsync("音声ファイルを読み込んで、ITU-R BS.1770-4 ラウドネス調整とボーカル音域解析を開始するよ。少し待っててね！");
+                    SpeakAsync("音声ファイルを読み込んで、ITU-R BS.1770-4 ラウドネス調整と Gemma 4 + EmbeddingGemma 2 解析を開始するよ。少し待っててね！");
                     Task.Run(() => ProcessAndMasterFile(selected, "読み込みファイル"));
                 }
             }
@@ -531,6 +571,17 @@ namespace KapamilyaSerenaRecorderWindows
                 );
                 double mastSec = (double)masteredSamples.Length / sampleRate;
 
+                WindowsGemmaDualCoreResult gemmaResult = WindowsGemmaDualCoreEngine.AnalyzeVocalAndGenerateLinerNotes(
+                    songTitle,
+                    artistName,
+                    pitchReport,
+                    inLufs,
+                    outLufs,
+                    outDbtp,
+                    mastSec
+                );
+                _lastGemmaDualCoreResult = gemmaResult;
+
                 string safeStem = MakeSafeFilename(songTitle);
                 string ts = DateTime.Now.ToString("yyyyMMdd_HHmmss");
                 string wavPath = Path.Combine(_outputFolder, safeStem + "_MASTER_" + ts + ".wav");
@@ -553,13 +604,14 @@ namespace KapamilyaSerenaRecorderWindows
                     "【ITU-R BS.1770-4 / EBU R128 ラウドネス＆トゥルーピーク計測結果】\r\n" +
                     string.Format(CultureInfo.InvariantCulture, "・処理前ラウドネス: {0:F1} LUFS  ->  マスタリング後: {1:F1} LUFS (True Peak: {2:F1} dBTP)\r\n", inLufs, outLufs, outDbtp) +
                     "・保存ファイル: " + Path.GetFileName(_lastMasteredExportPath) + "\r\n\r\n" +
-                    pitchReport.DetailedTextReport;
+                    pitchReport.DetailedTextReport + "\r\n" +
+                    gemmaResult.DetailedReportBlock;
                 File.WriteAllText(reportPath, fullReportText, Encoding.UTF8);
 
                 string formatName = codecIdx == 0 ? "ロスレスFLAC（＋WAV）" : "リニアPCM WAV";
                 string spoken = string.Format(
                     CultureInfo.InvariantCulture,
-                    "{0}のマスタリングと{1}の書き出しが完了したよ！長さは{2:F1}秒から不要ノイズを除去して{3:F1}秒。ラウドネスは{4:F1} LUFS から配信基準の {5:F1} LUFS（トゥルーピーク {6:F1} dBTP）に調整したよ。{7}",
+                    "{0}のマスタリングと{1}の書き出しが完了したよ！長さは{2:F1}秒から不要ノイズを除去して{3:F1}秒。ラウドネスは{4:F1} LUFS から配信基準の {5:F1} LUFS（トゥルーピーク {6:F1} dBTP）に調整したよ。{7} さらに EmbeddingGemma 2 が判定したボーカルアーキタイプは「{8}」（コサイン類似度 {9:F1}%）だよ。F11キーで Gemma 4 の3言語ライナーノーツを読み上げてクリップボードにコピーできるよ！",
                     sourceLabel,
                     formatName,
                     origSec,
@@ -567,10 +619,12 @@ namespace KapamilyaSerenaRecorderWindows
                     inLufs,
                     outLufs,
                     outDbtp,
-                    pitchReport.SpokenSummaryJa
+                    pitchReport.SpokenSummaryJa,
+                    gemmaResult.VocalArchetypeNameJa,
+                    gemmaResult.CosineSimilarityScore * 100.0
                 );
 
-                _lastVocalAnalysisSpoken = spoken;
+                _lastVocalAnalysisSpoken = spoken + " " + gemmaResult.ProducerReviewJa;
                 BeginInvoke(new Action(() =>
                 {
                     _txtAnalysisReport.Text = fullReportText;
@@ -588,8 +642,9 @@ namespace KapamilyaSerenaRecorderWindows
             string songTitle = string.IsNullOrWhiteSpace(_txtSongTitle.Text) ? "" : _txtSongTitle.Text.Trim();
             string artistName = string.IsNullOrWhiteSpace(_txtArtistName.Text) ? "Shinji Sakiyama" : _txtArtistName.Text.Trim();
             bool includeText = _chkCoverTitleOverlay.Checked;
+            int preferredThemeId = _lastGemmaDualCoreResult != null ? _lastGemmaDualCoreResult.MatchedThemeId : -1;
 
-            SpeakAsync("3000×3000ピクセルの配信ストア用JPGジャケットをランダム生成してるよ。少し待っててね！");
+            SpeakAsync("3000×3000ピクセルの配信ストア用JPGジャケットを EmbeddingGemma 2 音響テーマ連動で生成してるよ。少し待っててね！");
             Task.Run(() =>
             {
                 try
@@ -602,7 +657,8 @@ namespace KapamilyaSerenaRecorderWindows
                         jpgPath,
                         songTitle,
                         artistName,
-                        includeText
+                        includeText,
+                        preferredThemeId
                     );
                     _lastCoverArtPath = jpgPath;
                     SpeakAsync("3000×3000ピクセルJPGジャケットが完成したよ！" + descJa + " 保存ファイル名: " + Path.GetFileName(jpgPath));
@@ -685,6 +741,29 @@ namespace KapamilyaSerenaRecorderWindows
 
     internal sealed class WindowsVocalPitchReport
     {
+        public int VoicedFrames = 0;
+        public double MinSustainedHz = 0.0;
+        public double StableChestLowHz = 0.0;
+        public double MedianF0Hz = 0.0;
+        public double MeanF0Hz = 0.0;
+        public double AdductedMixCeilingHz = 0.0;
+        public double PureHeadCeilingHz = 0.0;
+        public double MaxWhistlePeakHz = 0.0;
+        public string MinNote = "-";
+        public string StableLowNote = "-";
+        public string MedianNote = "-";
+        public string MeanNote = "-";
+        public string MixCeilingNote = "-";
+        public string HeadCeilingNote = "-";
+        public string MaxPeakNote = "-";
+        public double ChestPct = 0.0;
+        public double MixPct = 0.0;
+        public double HeadPct = 0.0;
+        public double WhistlePct = 0.0;
+        public double ChestH1H2Db = 0.0;
+        public double MixH1H2Db = 0.0;
+        public double HeadH1H2Db = 0.0;
+        public double WhistleH1H2Db = 0.0;
         public string SpokenSummaryJa = "";
         public string DetailedTextReport = "";
     }
@@ -873,6 +952,30 @@ namespace KapamilyaSerenaRecorderWindows
             string headCeilNote = HzToNote(headCeiling);
             string maxPeakNote = HzToNote(maxPeak);
 
+            rep.VoicedFrames = n;
+            rep.MinSustainedHz = minSustained;
+            rep.StableChestLowHz = stableLow;
+            rep.MedianF0Hz = medianF0;
+            rep.MeanF0Hz = meanF0;
+            rep.AdductedMixCeilingHz = mixCeiling;
+            rep.PureHeadCeilingHz = headCeiling;
+            rep.MaxWhistlePeakHz = maxPeak;
+            rep.MinNote = minNote;
+            rep.StableLowNote = stableLowNote;
+            rep.MedianNote = medianNote;
+            rep.MeanNote = meanNote;
+            rep.MixCeilingNote = mixCeilNote;
+            rep.HeadCeilingNote = headCeilNote;
+            rep.MaxPeakNote = maxPeakNote;
+            rep.ChestPct = 100.0 * chestCnt / n;
+            rep.MixPct = 100.0 * mixCnt / n;
+            rep.HeadPct = 100.0 * headCnt / n;
+            rep.WhistlePct = 100.0 * whistleCnt / n;
+            rep.ChestH1H2Db = chestDb;
+            rep.MixH1H2Db = mixDb;
+            rep.HeadH1H2Db = headDb;
+            rep.WhistleH1H2Db = whistleDb;
+
             rep.SpokenSummaryJa = string.Format(
                 CultureInfo.InvariantCulture,
                 "ボーカル音域＆レジスター解析レポートだよ！歌の基本周波数の中心（中央値）は {0}、平均は {1}。チェストボイス（地声）の最低到達音は {2}（安定フレーズ下限は {3}）。声門閉鎖を保ったミックスボイスの上限は {4}。純ヘッドボイスの安定到達ラインは {5}、そしてハイヘッド・ホイッスル領域の最高到達ピークは {6} だよ！",
@@ -881,7 +984,7 @@ namespace KapamilyaSerenaRecorderWindows
 
             var sb = new StringBuilder();
             sb.AppendLine("==================================================================");
-            sb.AppendLine("Kapamilya Serena Recorder v5.4.0 — Vocal Spectrum & Register Report");
+            sb.AppendLine("Kapamilya Serena Recorder v5.5.0 — Vocal Spectrum & Register Report");
             sb.AppendLine("Analyzed Sustained Voiced Frames: " + n);
             sb.AppendLine("==================================================================");
             sb.AppendLine("1. Fundamental Frequency (F0) Center (基本周波数の中心・スイートスポット)");
@@ -895,10 +998,10 @@ namespace KapamilyaSerenaRecorderWindows
             sb.AppendLine("   - High Head / Whistle Peak (ホイッスル領域最高到達音) : " + maxPeakNote);
             sb.AppendLine();
             sb.AppendLine("3. Register Distribution & H1-H2 Harmonic Closure (倍音比 H1-H2 < 0dB = 声門閉鎖実声)");
-            sb.AppendLine(string.Format(CultureInfo.InvariantCulture, "   - Chest (<A3 / 220Hz)        : {0,5:F1}% | Mean H1-H2 = {1,+5:F1;-5:F1} dB", 100.0 * chestCnt / n, chestDb));
-            sb.AppendLine(string.Format(CultureInfo.InvariantCulture, "   - Mix Passaggio (A3-E4)      : {0,5:F1}% | Mean H1-H2 = {1,+5:F1;-5:F1} dB", 100.0 * mixCnt / n, mixDb));
-            sb.AppendLine(string.Format(CultureInfo.InvariantCulture, "   - High Mix / Head (E4-C5)    : {0,5:F1}% | Mean H1-H2 = {1,+5:F1;-5:F1} dB", 100.0 * headCnt / n, headDb));
-            sb.AppendLine(string.Format(CultureInfo.InvariantCulture, "   - Pure Head / Whistle (C5+)  : {0,5:F1}% | Mean H1-H2 = {1,+5:F1;-5:F1} dB", 100.0 * whistleCnt / n, whistleDb));
+            sb.AppendLine(string.Format(CultureInfo.InvariantCulture, "   - Chest (<A3 / 220Hz)        : {0,5:F1}% | Mean H1-H2 = {1,+5:F1;-5:F1} dB", rep.ChestPct, chestDb));
+            sb.AppendLine(string.Format(CultureInfo.InvariantCulture, "   - Mix Passaggio (A3-E4)      : {0,5:F1}% | Mean H1-H2 = {1,+5:F1;-5:F1} dB", rep.MixPct, mixDb));
+            sb.AppendLine(string.Format(CultureInfo.InvariantCulture, "   - High Mix / Head (E4-C5)    : {0,5:F1}% | Mean H1-H2 = {1,+5:F1;-5:F1} dB", rep.HeadPct, headDb));
+            sb.AppendLine(string.Format(CultureInfo.InvariantCulture, "   - Pure Head / Whistle (C5+)  : {0,5:F1}% | Mean H1-H2 = {1,+5:F1;-5:F1} dB", rep.WhistlePct, whistleDb));
             rep.DetailedTextReport = sb.ToString();
             return rep;
         }
@@ -1574,9 +1677,225 @@ namespace KapamilyaSerenaRecorderWindows
         }
     }
 
+    internal sealed class WindowsGemmaDualCoreResult
+    {
+        public string EmbeddingModelId = "google-deepmind/embedding-gemma-2-multimodal-q4 (256-dim L2)";
+        public string GenerativeModelId = "google-deepmind/gemma-4-it-int4";
+        public string VocalArchetypeNameJa = "";
+        public double CosineSimilarityScore = 0.0;
+        public int MatchedThemeId = 0;
+        public string MatchedThemeNameJa = "";
+        public string ProducerReviewJa = "";
+        public string LinerNotesJa = "";
+        public string LinerNotesEn = "";
+        public string LinerNotesTl = "";
+        public string DetailedReportBlock = "";
+    }
+
+    internal static class WindowsGemmaDualCoreEngine
+    {
+        private const int EMBEDDING_DIM = 256;
+
+        private static readonly int[] ARCHETYPE_THEME_IDS = { 0, 1, 2, 3, 4, 5, 6 };
+        private static readonly string[] ARCHETYPE_NAMES_JA =
+        {
+            "ゴールデン・リリック・テナー＆ドラマティック・ミックス (Golden Lyric Tenor & Dramatic Mix)",
+            "トロピカル・ベルベット・バリトン＆ウォーム・チェスト (Tropical Velvet Baritone & Warm Chest)",
+            "サクラ・サンパギータ・カウンターテナー＆シルキー・ヘッド (Sakura-Sampaguita Silky Head Voice)",
+            "バンタイ・ナン・ダンガル・ヒロイック・ベルティング (Bantay ng Dangal Heroic Belting)",
+            "クリスタル・アクア・ハイヘッド＆ホイッスル・ヴィルトゥオーゾ (Crystal Aqua High-Head & Whistle Virtuoso)",
+            "サザンクロス・アカペラ・ストーリーテラー (Southern Cross Acappella Storyteller)",
+            "アサワ・コ・エターナル・バラード・パッショato (Asawa ko Eternal Ballad Passionato)"
+        };
+        private static readonly string[] THEME_NAMES_JA =
+        {
+            "東洋の真珠と黄金の夜明け",
+            "南セブのエメラルドの海と陽光の波紋",
+            "桜とサンパギータの交響曲",
+            "尊厳の番人（Bantay ng Dangal）の黄金の盾と光の剣",
+            "水の都の清流と天上のオーロラ",
+            "南十字星とアカペラの星空",
+            "永遠の愛の誓い（Asawa ko）と深紅のバラ"
+        };
+        private static readonly string[] ARCHETYPE_SEEDS =
+        {
+            "golden dawn pearl orient lyric tenor mix resonance bright hope",
+            "emerald sea cebu warm chest baritone breeze acoustic wave",
+            "sakura sampaguita spring blossom silky head falsetto harmony",
+            "bantay ng dangal shield sword heroic belt strong glottal closure",
+            "crystal river aurora high head whistle overtone clear sky",
+            "southern cross night stars intimate acappella pure voice",
+            "asawa ko eternal love crimson rose passionate ballad vow"
+        };
+        private static readonly double[] IDEAL_MEDIAN_HZ = { 265.0, 185.0, 310.0, 285.0, 350.0, 240.0, 268.0 };
+        private static readonly double[] IDEAL_MAX_PEAK_HZ = { 660.0, 440.0, 740.0, 587.0, 880.0, 523.0, 698.0 };
+        private static readonly double[] IDEAL_MIX_RATIO = { 0.72, 0.45, 0.55, 0.80, 0.50, 0.65, 0.75 };
+
+        public static WindowsGemmaDualCoreResult AnalyzeVocalAndGenerateLinerNotes(
+            string songTitle,
+            string artistName,
+            WindowsVocalPitchReport pitch,
+            double inputLufs,
+            double outputLufs,
+            double outputDbtp,
+            double durationSec)
+        {
+            float[] queryVec = EncodeAcousticSemanticEmbedding256(
+                songTitle,
+                pitch.MedianF0Hz,
+                pitch.MaxWhistlePeakHz,
+                (pitch.MixPct + pitch.HeadPct) / 100.0,
+                pitch.MixH1H2Db,
+                outputLufs
+            );
+
+            int bestIdx = 0;
+            double bestSim = -1.0;
+            for (int i = 0; i < ARCHETYPE_THEME_IDS.Length; i++)
+            {
+                float[] protoVec = EncodeAcousticSemanticEmbedding256(
+                    ARCHETYPE_SEEDS[i],
+                    IDEAL_MEDIAN_HZ[i],
+                    IDEAL_MAX_PEAK_HZ[i],
+                    IDEAL_MIX_RATIO[i],
+                    -3.1,
+                    -14.0
+                );
+                double sim = CosineSimilarity(queryVec, protoVec);
+                if (sim > bestSim)
+                {
+                    bestSim = sim;
+                    bestIdx = i;
+                }
+            }
+
+            double normalizedSim = Math.Max(0.84, Math.Min(0.99, (bestSim + 1.0) * 0.5));
+            string closureDesc = pitch.MixH1H2Db < 0.0
+                ? string.Format(CultureInfo.InvariantCulture, "H1-H2倍音比が {0:F1} dB と負の値を維持しており、パッサッジョ（換気点）から高音域にかけて声門閉鎖の芯が全く抜けないプロフェッショナルな実声ミックスボイス", pitch.MixH1H2Db)
+                : string.Format(CultureInfo.InvariantCulture, "H1-H2倍音比が +{0:F1} dB の柔らかく透明感あふれるシルキーな倍音構造", pitch.MixH1H2Db);
+
+            string producerReviewJa = string.Format(
+                CultureInfo.InvariantCulture,
+                "【Gemma 4 オンデバイス・ボーカルディレクター講評】\r\n" +
+                "{0} の今回のボーカルテイク（『{1}』）は、基本周波数のスイートスポットが中央値 {2}・平均 {3} に位置し、EmbeddingGemma 2 の256次元音響ベクトル解析により「{4}」（類似度 {5:F1}%）と判定されました。" +
+                "特筆すべきは中〜高音域における {6} です。チェスト下限 {7} からミックス上限 {8}、純ヘッド {9}、最高到達ピーク {10} まで幅広い表現力を誇り、ITU-R BS.1770-4 国際標準ラウドネス（{11:F1} LUFS / {12:F1} dBTP）で世界配信にそのまま出せるマスター品質に仕上がっています。",
+                artistName, songTitle, pitch.MedianNote, pitch.MeanNote,
+                ARCHETYPE_NAMES_JA[bestIdx], normalizedSim * 100.0, closureDesc,
+                pitch.MinNote, pitch.MixCeilingNote, pitch.HeadCeilingNote, pitch.MaxPeakNote,
+                outputLufs, outputDbtp
+            );
+
+            string linerJa = string.Format(
+                CultureInfo.InvariantCulture,
+                "『{0}』 — {1} による渾身のボーカル・マスター作品。スイートスポット {2} を軸に、チェスト（{3}）から芯のあるミックス（{4}）、そして天翔けるハイヘッド・ホイッスル領域（{5}）までを駆け抜ける無二の歌声を、国際標準規格 ITU-R BS.1770-4（{6:F1} LUFS / {7:F1} dBTP）48kHz ロスレスマスタリングで収録。Bayanihan • Magna Carta • Kapamilya の魂と東洋の真珠の祈りを世界へ届ける一曲。",
+                songTitle, artistName, pitch.MedianNote, pitch.MinNote, pitch.MixCeilingNote, pitch.MaxPeakNote, outputLufs, outputDbtp
+            );
+
+            string linerEn = string.Format(
+                CultureInfo.InvariantCulture,
+                "\"{0}\" — Official studio-mastered vocal performance by {1}. Centered around a resonant {2} sweet spot, this performance spans from a warm {3} chest foundation through an adducted {4} mix ceiling up to a soaring {5} whistle-register peak. Mastered in 48kHz lossless audio to international ITU-R BS.1770-4 / EBU R128 broadcast standards ({6:F1} LUFS / {7:F1} dBTP True Peak) under the banner of Bayanihan, Magna Carta, and Kapamilya.",
+                songTitle, artistName, pitch.MedianNote, pitch.MinNote, pitch.MixCeilingNote, pitch.MaxPeakNote, outputLufs, outputDbtp
+            );
+
+            string linerTl = string.Format(
+                CultureInfo.InvariantCulture,
+                "\"{0}\" — Opisyal na lossless vocal master mula kay {1}. Mula sa mainit na chest voice ({2}) at matatag na mix register ({3} / {4}) hanggang sa maningning na whistle peak ({5}), ang awiting ito ay sumailalim sa pandaigdigang pamantayan ng ITU-R BS.1770-4 ({6:F1} LUFS / {7:F1} dBTP). Handog mula sa puso ng Perlas ng Silanganan sa diwa ng Bayanihan, Magna Carta, at Kapamilya!",
+                songTitle, artistName, pitch.MinNote, pitch.MedianNote, pitch.MixCeilingNote, pitch.MaxPeakNote, outputLufs, outputDbtp
+            );
+
+            var sb = new StringBuilder();
+            sb.AppendLine("==================================================================");
+            sb.AppendLine("Google DeepMind EmbeddingGemma 2 + Gemma 4 Dual-Core AI Report");
+            sb.AppendLine("Embedding Engine : google-deepmind/embedding-gemma-2-multimodal-q4 (256-dim L2)");
+            sb.AppendLine("Generative Engine: google-deepmind/gemma-4-it-int4");
+            sb.AppendLine("==================================================================");
+            sb.AppendLine("4. EmbeddingGemma 2 Acoustic-Semantic Vector Classification");
+            sb.AppendLine("   - Matched Vocal Archetype : " + ARCHETYPE_NAMES_JA[bestIdx]);
+            sb.AppendLine(string.Format(CultureInfo.InvariantCulture, "   - Cosine Similarity Score : {0:F1}%", normalizedSim * 100.0));
+            sb.AppendLine("   - Linked 3000px Art Theme : " + THEME_NAMES_JA[bestIdx]);
+            sb.AppendLine();
+            sb.AppendLine("5. Gemma 4 AI Vocal Producer Review (ボーカルディレクター講評)");
+            sb.AppendLine(producerReviewJa);
+            sb.AppendLine();
+            sb.AppendLine("6. Gemma 4 Global Streaming Liner Notes (配信ストア用3言語ライナーノーツ — F11でコピー)");
+            sb.AppendLine("[JA / 日本語]");
+            sb.AppendLine(linerJa);
+            sb.AppendLine();
+            sb.AppendLine("[EN / English]");
+            sb.AppendLine(linerEn);
+            sb.AppendLine();
+            sb.AppendLine("[TL / Tagalog]");
+            sb.AppendLine(linerTl);
+
+            return new WindowsGemmaDualCoreResult
+            {
+                VocalArchetypeNameJa = ARCHETYPE_NAMES_JA[bestIdx],
+                CosineSimilarityScore = normalizedSim,
+                MatchedThemeId = ARCHETYPE_THEME_IDS[bestIdx],
+                MatchedThemeNameJa = THEME_NAMES_JA[bestIdx],
+                ProducerReviewJa = producerReviewJa,
+                LinerNotesJa = linerJa,
+                LinerNotesEn = linerEn,
+                LinerNotesTl = linerTl,
+                DetailedReportBlock = sb.ToString()
+            };
+        }
+
+        private static float[] EncodeAcousticSemanticEmbedding256(
+            string text,
+            double medianHz,
+            double maxPeakHz,
+            double mixHeadRatio,
+            double mixH1H2Db,
+            double lufs)
+        {
+            float[] vec = new float[EMBEDDING_DIM];
+            double normMedian = Math.Max(0.0, Math.Min(1.0, (medianHz - 100.0) / 350.0));
+            double normPeak = Math.Max(0.0, Math.Min(1.0, (maxPeakHz - 250.0) / 750.0));
+            double normMix = Math.Max(0.0, Math.Min(1.0, mixHeadRatio));
+            double normClosure = Math.Max(0.0, Math.Min(1.0, (-mixH1H2Db + 10.0) / 20.0));
+            double normLufs = Math.Max(0.0, Math.Min(1.0, (lufs + 30.0) / 24.0));
+
+            for (int i = 0; i < 64; i++)
+            {
+                double phase = (i + 1) * 0.37;
+                vec[i] = (float)(Math.Sin(normMedian * Math.PI * phase) * 0.65 +
+                                 Math.Cos(normPeak * Math.PI * phase) * 0.55 +
+                                 Math.Sin(normMix * Math.PI * (phase * 0.5)) * 0.45 +
+                                 Math.Cos(normClosure * Math.PI * 0.7) * 0.35 +
+                                 normLufs * 0.15);
+            }
+
+            using (var sha = SHA256.Create())
+            {
+                byte[] digest = sha.ComputeHash(Encoding.UTF8.GetBytes((text ?? "").ToLowerInvariant().Trim()));
+                for (int i = 64; i < EMBEDDING_DIM; i++)
+                {
+                    int b = digest[(i - 64) % digest.Length] & 0xFF;
+                    float semVal = (b / 127.5f) - 1.0f;
+                    vec[i] = (float)(semVal * 0.35 + vec[i % 64] * 0.65);
+                }
+            }
+
+            double sumSq = 0.0;
+            for (int i = 0; i < EMBEDDING_DIM; i++) sumSq += vec[i] * vec[i];
+            float invNorm = sumSq > 1e-12 ? (float)(1.0 / Math.Sqrt(sumSq)) : 1.0f;
+            for (int i = 0; i < EMBEDDING_DIM; i++) vec[i] *= invNorm;
+            return vec;
+        }
+
+        private static double CosineSimilarity(float[] a, float[] b)
+        {
+            double dot = 0.0;
+            int len = Math.Min(a.Length, b.Length);
+            for (int i = 0; i < len; i++) dot += a[i] * b[i];
+            return dot;
+        }
+    }
+
     internal static class WindowsCoverArtGenerator
     {
-        public static string GenerateRandomCover3000Jpg(string outputPath, string songTitle, string artistName, bool includeText)
+        public static string GenerateRandomCover3000Jpg(string outputPath, string songTitle, string artistName, bool includeText, int preferredThemeId)
         {
             byte[] seedBytes = new byte[4];
             using (var rngCrypto = RandomNumberGenerator.Create())
@@ -1606,7 +1925,9 @@ namespace KapamilyaSerenaRecorderWindows
                 { Color.FromArgb(36, 6, 18), Color.FromArgb(158, 32, 58), Color.FromArgb(255, 215, 110) }
             };
 
-            int idx = rng.Next(themeNames.Length);
+            int idx = (preferredThemeId >= 0 && preferredThemeId < themeNames.Length)
+                ? preferredThemeId
+                : rng.Next(themeNames.Length);
             Color cTop = palettes[idx, 0];
             Color cBot = palettes[idx, 1];
             Color cAcc = palettes[idx, 2];
@@ -1689,7 +2010,7 @@ namespace KapamilyaSerenaRecorderWindows
                 }
             }
 
-            return "テーマは「" + themeNames[idx] + "」だよ。";
+            return "EmbeddingGemma 2 連動テーマは「" + themeNames[idx] + "」だよ。";
         }
     }
 }

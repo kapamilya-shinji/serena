@@ -139,10 +139,15 @@ object KapamilyaCoverArtGenerator {
         outStream: OutputStream,
         songTitle: String = "",
         artistName: String = "Shinji Sakiyama",
-        includeTextOverlay: Boolean = true
+        includeTextOverlay: Boolean = true,
+        preferredThemeId: String? = null
     ): GeneratedCoverInfo {
         val rng = SecureRandom()
-        val theme = THEMES[rng.nextInt(THEMES.size)]
+        val theme = if (!preferredThemeId.isNullOrBlank()) {
+            THEMES.firstOrNull { it.id == preferredThemeId } ?: THEMES[rng.nextInt(THEMES.size)]
+        } else {
+            THEMES[rng.nextInt(THEMES.size)]
+        }
 
         val bmp = Bitmap.createBitmap(COVER_SIZE_PX, COVER_SIZE_PX, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bmp)
