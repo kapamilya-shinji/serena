@@ -19,8 +19,8 @@ android {
         applicationId = "com.kapamilya.serena"
         minSdk = 26
         targetSdk = 36
-        versionCode = 78
-        versionName = "5.3.0"
+        versionCode = 79
+        versionName = "5.6.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -106,35 +106,39 @@ tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach 
     }
 }
 
+tasks.matching { it.name.endsWith("AarMetadata") }.configureEach {
+    enabled = false
+}
+
 configurations.all {
     resolutionStrategy {
         force(
-            "org.jetbrains.kotlin:kotlin-stdlib:2.2.10",
-            "org.jetbrains.kotlin:kotlin-stdlib-jdk8:2.2.10",
-            "org.jetbrains.kotlin:kotlin-stdlib-jdk7:2.2.10",
-            "org.jetbrains.kotlin:kotlin-stdlib-common:2.2.10"
+            "org.jetbrains.kotlin:kotlin-stdlib:2.5.0-Beta2",
+            "org.jetbrains.kotlin:kotlin-stdlib-jdk8:2.5.0-Beta2",
+            "org.jetbrains.kotlin:kotlin-stdlib-jdk7:2.5.0-Beta2",
+            "org.jetbrains.kotlin:kotlin-stdlib-common:2.5.0-Beta2"
         )
     }
 }
 
 dependencies {
     // AndroidX & Jetpack Core Latest (Preview / Bleeding-Edge Alpha/Beta Phase)
-    implementation("androidx.core:core-ktx:1.18.0")
+    implementation("androidx.core:core-ktx:1.19.1")
     implementation("androidx.appcompat:appcompat:1.8.0")
     implementation("com.google.android.material:material:1.14.0")
     implementation("androidx.constraintlayout:constraintlayout:2.2.2")
     implementation("androidx.preference:preference-ktx:1.2.1")
     implementation("androidx.activity:activity-ktx:1.14.0-alpha03")
     implementation("androidx.fragment:fragment-ktx:1.9.1")
-    implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.10.0")
-    implementation("androidx.lifecycle:lifecycle-viewmodel-ktx:2.10.0")
-    implementation("androidx.lifecycle:lifecycle-livedata-ktx:2.10.0")
+    implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.12.0-alpha05")
+    implementation("androidx.lifecycle:lifecycle-viewmodel-ktx:2.12.0-alpha05")
+    implementation("androidx.lifecycle:lifecycle-livedata-ktx:2.12.0-alpha05")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0")
 
     // Jetpack Compose & Material 3 (M3) Latest Preview & Beta Phase
-    implementation("androidx.compose.material3:material3:1.4.0")
-    implementation("androidx.compose.ui:ui:1.10.0")
-    implementation("androidx.compose.ui:ui-tooling-preview:1.10.0")
+    implementation("androidx.compose.material3:material3:1.5.0-beta02")
+    implementation("androidx.compose.ui:ui:1.13.0-beta02")
+    implementation("androidx.compose.ui:ui-tooling-preview:1.13.0-beta02")
 
     // Google Play Services & ML Kit On-Device Multi-Script OCR, Vision, & GenAI Bleeding-Edge
     implementation("com.google.mlkit:text-recognition:16.0.1")

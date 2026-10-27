@@ -130,7 +130,7 @@ class RecorderMainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
             tts?.language = Locale.JAPANESE
             ttsReady = true
             speakPolite(
-                "Kapamilya Serena Recorder バージョン 5.5.0 へようこそ！" +
+                "Kapamilya Serena Recorder バージョン 5.6.0 へようこそ！" +
                 "Google DeepMind の Gemma 4 と EmbeddingGemma 2 二刀流コア、" +
                 "国際標準 ITU-R BS.1770-4 ラウドネスノーマライズ、" +
                 "基本周波数とチェスト・ミックス・ヘッド・ホイッスル限界のスペクトラム解析、" +
@@ -162,7 +162,7 @@ class RecorderMainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         }
 
         val tvHeader = TextView(this).apply {
-            text = "Kapamilya Serena Recorder v5.5.0\nGemma 4 ＋ EmbeddingGemma 2 搭載・ITU-R BS.1770-4 ラウドネス・音域レジスター解析・FLAC＆3000pxジャケット生成"
+            text = "Kapamilya Serena Recorder v5.6.0\nGemma 4 ＋ EmbeddingGemma 2 搭載・ITU-R BS.1770-4 ラウドネス・音域レジスター解析・FLAC＆3000pxジャケット生成"
             setTextColor(Color.rgb(255, 222, 115))
             textSize = 20f
             setTypeface(Typeface.DEFAULT_BOLD)

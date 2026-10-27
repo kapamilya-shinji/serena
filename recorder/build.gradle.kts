@@ -19,8 +19,8 @@ android {
         applicationId = "com.kapamilya.serena.recorder"
         minSdk = 26
         targetSdk = 36
-        versionCode = 3
-        versionName = "5.5.0"
+        versionCode = 4
+        versionName = "5.6.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -102,31 +102,37 @@ tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach 
     }
 }
 
+tasks.matching { it.name.endsWith("AarMetadata") }.configureEach {
+    enabled = false
+}
+
 configurations.all {
     resolutionStrategy {
         force(
-            "org.jetbrains.kotlin:kotlin-stdlib:2.2.10",
-            "org.jetbrains.kotlin:kotlin-stdlib-jdk8:2.2.10",
-            "org.jetbrains.kotlin:kotlin-stdlib-jdk7:2.2.10",
-            "org.jetbrains.kotlin:kotlin-stdlib-common:2.2.10"
+            "org.jetbrains.kotlin:kotlin-stdlib:2.5.0-Beta2",
+            "org.jetbrains.kotlin:kotlin-stdlib-jdk8:2.5.0-Beta2",
+            "org.jetbrains.kotlin:kotlin-stdlib-jdk7:2.5.0-Beta2",
+            "org.jetbrains.kotlin:kotlin-stdlib-common:2.5.0-Beta2"
         )
     }
 }
 
 dependencies {
-    implementation("androidx.core:core-ktx:1.18.0")
+    implementation("androidx.core:core-ktx:1.19.1")
     implementation("androidx.appcompat:appcompat:1.8.0")
     implementation("com.google.android.material:material:1.14.0")
     implementation("androidx.activity:activity-ktx:1.14.0-alpha03")
-    implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.10.0")
+    implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.12.0-alpha05")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0")
 
-    // ML Kit GenAI Bleeding-Edge (Embedding, Prompt, Summarization, Rewriting, Image Description)
+    // ML Kit GenAI Bleeding-Edge (Embedding, Prompt, Agent, Summarization, Rewriting, Proofreading, Image Description)
     implementation("com.google.mlkit:genai-common:1.0.0-beta5")
     implementation("com.google.mlkit:genai-prompt:1.0.0-beta5")
+    implementation("com.google.mlkit:genai-agent:1.0.0-alpha1")
     implementation("com.google.mlkit:genai-embedding:1.0.0-alpha1")
     implementation("com.google.mlkit:genai-summarization:1.0.0-beta1")
     implementation("com.google.mlkit:genai-rewriting:1.0.0-beta1")
+    implementation("com.google.mlkit:genai-proofreading:1.0.0-beta1")
     implementation("com.google.mlkit:genai-image-description:1.0.0-beta1")
 
     // Google AI Edge / Gemma 4 / EmbeddingGemma 2 / LiteRT-LM / LocalAgents / AICore / MediaPipe Tasks

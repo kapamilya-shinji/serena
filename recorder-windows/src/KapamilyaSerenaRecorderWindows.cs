@@ -30,7 +30,7 @@ namespace KapamilyaSerenaRecorderWindows
 
     public sealed class RecorderMainForm : Form
     {
-        public const string CURRENT_VERSION = "5.5.0";
+        public const string CURRENT_VERSION = "5.6.0";
 
         [DllImport("winmm.dll", EntryPoint = "mciSendStringW", CharSet = CharSet.Unicode)]
         private static extern int mciSendString(string command, StringBuilder returnValue, int returnLength, IntPtr winHandle);
@@ -88,7 +88,7 @@ namespace KapamilyaSerenaRecorderWindows
             Shown += (s, e) =>
             {
                 SpeakAsync(
-                    "Kapamilya Serena Recorder for Windows バージョン 5.5.0 へようこそ！" +
+                    "Kapamilya Serena Recorder for Windows バージョン 5.6.0 へようこそ！" +
                     "Google DeepMind の EmbeddingGemma 2 と Gemma 4 デュアルコアAIを強制組込した超強化版だよ！" +
                     "F5キーでバックグラウンド48キロヘルツ録音開始と停止、" +
                     "F6キーで既存のFLACやWAVファイルの読み込み・国際標準 ITU-R BS.1770-4 ラウドネスノーマライズ・ボーカル音域スペクトラム解析・Gemma 4 ボーカルディレクター講評＆3言語ライナーノーツ生成、" +
@@ -984,7 +984,7 @@ namespace KapamilyaSerenaRecorderWindows
 
             var sb = new StringBuilder();
             sb.AppendLine("==================================================================");
-            sb.AppendLine("Kapamilya Serena Recorder v5.5.0 — Vocal Spectrum & Register Report");
+            sb.AppendLine("Kapamilya Serena Recorder v5.6.0 — Vocal Spectrum & Register Report");
             sb.AppendLine("Analyzed Sustained Voiced Frames: " + n);
             sb.AppendLine("==================================================================");
             sb.AppendLine("1. Fundamental Frequency (F0) Center (基本周波数の中心・スイートスポット)");

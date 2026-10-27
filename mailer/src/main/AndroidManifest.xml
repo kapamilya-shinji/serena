@@ -2,7 +2,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <uses-sdk tools:overrideLibrary="com.google.ai.edge.aicore,com.google.ai.edge.litertlm,com.google.mlkit.genai.summarization,com.google.mlkit.genai.proofreading,com.google.mlkit.genai.rewriting,com.google.mlkit.genai.prompt,com.google.mlkit.genai.common" />
+    <uses-sdk tools:overrideLibrary="com.google.ai.edge.aicore,com.google.ai.edge.litertlm,com.google.ai.edge.localagents.rag,com.google.ai.edge.localagents.fc,com.google.mlkit.genai.summarization,com.google.mlkit.genai.proofreading,com.google.mlkit.genai.rewriting,com.google.mlkit.genai.prompt,com.google.mlkit.genai.embedding,com.google.mlkit.genai.agent,com.google.mlkit.genai.imagedescription,com.google.mlkit.genai.common" />
 
     <queries>
         <package android:name="com.google.android.aicore" />

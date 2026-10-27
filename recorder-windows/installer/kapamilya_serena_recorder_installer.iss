@@ -1,5 +1,5 @@
 ; ============================================================================
-; Kapamilya Serena Recorder for Windows v5.5.0 — Official Inno Setup 7.x+ Installer
+; Kapamilya Serena Recorder for Windows v5.6.0 — Official Inno Setup 7.x+ Installer
 ; Built with Inno Setup 7.1.0+ (jrsoftware/issrc Latest Commit)
 ; 4-Language Selector Included: Japanese (ja), English (en), Tagalog (tl), Spanish (es)
 ; Special Tribute: Honoring Tomato-san (福島県のトマトさん) for contributing to Inno Setup
@@ -9,7 +9,7 @@
 
 #define MyAppName "Kapamilya Serena Recorder for Windows"
 #define MyAppShortName "Kapamilya Serena Recorder"
-#define MyAppVersion "5.5.0"
+#define MyAppVersion "5.6.0"
 #define MyAppPublisher "SHINJI SAKIYAMA (Bayanihan • Magna Carta • Kapamilya)"
 #define MyAppURL "https://kapamilya.gitlab.io"
 #define MyAppExeName "KapamilyaSerenaRecorder.exe"
@@ -37,7 +37,7 @@ ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 ShowLanguageDialog=yes
 UsePreviousLanguage=no
-VersionInfoVersion=5.5.0.0
+VersionInfoVersion=5.6.0.0
 VersionInfoCompany={#MyAppPublisher}
 VersionInfoDescription={#MyAppName} Official Inno Setup 7.x+ 4-Language Installer (JA/EN/TL/ES with Kapamilya BGM — Tribute to Tomato-san of Fukushima)
 VersionInfoCopyright=Copyright (c) 2026 SHINJI SAKIYAMA. All Rights Reserved.
