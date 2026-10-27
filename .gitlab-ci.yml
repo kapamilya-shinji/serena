@@ -8,16 +8,10 @@ build_test_deploy:
       Write-Host "Building Kapamilya Serena & Kapamilya Serena Mail on Local Windows Runner..."
       $env:ANDROID_HOME = "C:\Users\shinj\AppData\Local\Android\Sdk"
       Set-Content -Path "local.properties" -Value "sdk.dir=C\:\\Users\\shinj\\AppData\\Local\\Android\\Sdk" -Encoding ASCII
-      if (-not (Test-Path "app\serena-release-key.jks")) {
-        keytool -genkeypair -v -keystore "app\serena-release-key.jks" -alias serena_key -keyalg RSA -keysize 2048 -validity 10000 -storepass serena2026 -keypass serena2026 -dname "CN=Shinji, OU=KapamilyaSerena, O=Shinji, L=Tokyo, C=JP"
-      }
-      if (-not (Test-Path "mailer\serena-release-key.jks")) {
-        Copy-Item "app\serena-release-key.jks" "mailer\serena-release-key.jks" -Force -ErrorAction SilentlyContinue
-      }
       .\gradlew.bat :app:assembleRelease :mailer:assembleRelease --console=plain
       Copy-Item "app\build\outputs\apk\release\app-release.apk" "app-kapamilya-serena-release.apk" -Force
       Copy-Item "mailer\build\outputs\apk\release\mailer-release.apk" "app-kapamilya-serena-mail-release.apk" -Force
-      $pkgBase = "$env:CI_API_V4_URL/projects/$env:CI_PROJECT_ID/packages/generic/kapamilya-serena/5.1.0"
+      $pkgBase = "$env:CI_API_V4_URL/projects/$env:CI_PROJECT_ID/packages/generic/kapamilya-serena/5.3.0"
       $authHdr = "JOB-TOKEN: $env:CI_JOB_TOKEN"
       curl.exe --fail --header $authHdr --upload-file "app-kapamilya-serena-release.apk" "$pkgBase/app-kapamilya-serena-release.apk"
       curl.exe --fail --header $authHdr --upload-file "app-kapamilya-serena-mail-release.apk" "$pkgBase/app-kapamilya-serena-mail-release.apk"
