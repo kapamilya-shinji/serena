@@ -1,5 +1,14 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
+}
+
+val localProps = Properties().apply {
+    val propFile = rootProject.file("local.properties")
+    if (propFile.exists()) {
+        propFile.inputStream().use { load(it) }
+    }
 }
 
 android {
@@ -10,9 +19,8 @@ android {
         applicationId = "com.kapamilya.serena"
         minSdk = 26
         targetSdk = 36
-        versionCode = 77
-        versionName = "5.2.0"
-
+        versionCode = 78
+        versionName = "5.3.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -27,10 +35,19 @@ android {
 
     signingConfigs {
         create("release") {
-            storeFile = file("serena-release-key.jks")
-            storePassword = "serena2026"
-            keyAlias = "serena_key"
-            keyPassword = "serena2026"
+            val keystorePath = localProps.getProperty("SERENA_STORE_FILE")
+                ?: System.getenv("SERENA_STORE_FILE")
+                ?: "serena-release-key.jks"
+            storeFile = file(keystorePath)
+            storePassword = localProps.getProperty("SERENA_STORE_PASSWORD")
+                ?: System.getenv("SERENA_STORE_PASSWORD")
+                ?: ""
+            keyAlias = localProps.getProperty("SERENA_KEY_ALIAS")
+                ?: System.getenv("SERENA_KEY_ALIAS")
+                ?: ""
+            keyPassword = localProps.getProperty("SERENA_KEY_PASSWORD")
+                ?: System.getenv("SERENA_KEY_PASSWORD")
+                ?: ""
             enableV1Signing = true
             enableV2Signing = true
             enableV3Signing = true
@@ -40,7 +57,10 @@ android {
 
     buildTypes {
         release {
-            signingConfig = signingConfigs.getByName("release")
+            val releaseSign = signingConfigs.getByName("release")
+            if (releaseSign.storeFile?.exists() == true && !releaseSign.storePassword.isNullOrEmpty()) {
+                signingConfig = releaseSign
+            }
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
@@ -48,7 +68,10 @@ android {
             )
         }
         debug {
-            signingConfig = signingConfigs.getByName("release")
+            val releaseSign = signingConfigs.getByName("release")
+            if (releaseSign.storeFile?.exists() == true && !releaseSign.storePassword.isNullOrEmpty()) {
+                signingConfig = releaseSign
+            }
         }
     }
 
@@ -66,10 +89,31 @@ android {
         jniLibs {
             useLegacyPackaging = true
             excludes += "**/libimage_processing_util_jni.so"
+            pickFirsts += "**/*.so"
         }
         resources {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
+            excludes += "/META-INF/INDEX.LIST"
+            excludes += "/META-INF/DEPENDENCIES"
+            pickFirsts += "META-INF/**"
         }
+    }
+}
+
+tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach {
+    compilerOptions {
+        freeCompilerArgs.add("-Xskip-metadata-version-check")
+    }
+}
+
+configurations.all {
+    resolutionStrategy {
+        force(
+            "org.jetbrains.kotlin:kotlin-stdlib:2.2.10",
+            "org.jetbrains.kotlin:kotlin-stdlib-jdk8:2.2.10",
+            "org.jetbrains.kotlin:kotlin-stdlib-jdk7:2.2.10",
+            "org.jetbrains.kotlin:kotlin-stdlib-common:2.2.10"
+        )
     }
 }
 
@@ -92,7 +136,7 @@ dependencies {
     implementation("androidx.compose.ui:ui:1.10.0")
     implementation("androidx.compose.ui:ui-tooling-preview:1.10.0")
 
-    // Google Play Services & ML Kit On-Device Multi-Script OCR, Vision, & GenAI Early Access
+    // Google Play Services & ML Kit On-Device Multi-Script OCR, Vision, & GenAI Bleeding-Edge
     implementation("com.google.mlkit:text-recognition:16.0.1")
     implementation("com.google.mlkit:text-recognition-japanese:16.0.1")
     implementation("com.google.mlkit:text-recognition-chinese:16.0.1")
@@ -115,19 +159,32 @@ dependencies {
     implementation("com.google.mlkit:pose-detection-accurate:18.0.0-beta5")
     implementation("com.google.mlkit:segmentation-selfie:16.0.0-beta6")
 
-    // ML Kit GenAI Early-Access Beta (Gemini Nano On-Device Summarization, Proofreading, Rewriting, Image Description)
+    // ML Kit GenAI Bleeding-Edge (Gemini Nano On-Device Prompt, Agent, Embedding, Speech, Summarization, Proofreading, Rewriting, Image Description)
+    implementation("com.google.mlkit:genai-common:1.0.0-beta5")
+    implementation("com.google.mlkit:genai-prompt:1.0.0-beta5")
+    implementation("com.google.mlkit:genai-agent:1.0.0-alpha1")
+    implementation("com.google.mlkit:genai-embedding:1.0.0-alpha1")
+    implementation("com.google.mlkit:genai-speech-recognition:1.0.0-alpha2")
+    implementation("com.google.mlkit:genai-speech-translation:1.0.0-alpha1")
+    implementation("com.google.mlkit:genai-text-to-speech:1.0.0-alpha1")
     implementation("com.google.mlkit:genai-summarization:1.0.0-beta1")
     implementation("com.google.mlkit:genai-proofreading:1.0.0-beta1")
     implementation("com.google.mlkit:genai-rewriting:1.0.0-beta1")
     implementation("com.google.mlkit:genai-image-description:1.0.0-beta1")
 
-    // Google AI Edge / Gemma 4 / LiteRT 2.3.0 GPU / AICore Experimental / MediaPipe Tasks Latest
+    // Google AI Edge / Gemma 4 / LiteRT-LM / LocalAgents / AICore Experimental / MediaPipe Tasks Latest
     implementation("com.google.ai.client.generativeai:generativeai:0.9.0")
     implementation("com.google.ai.edge.aicore:aicore:0.0.1-exp02")
+    implementation("com.google.ai.edge.litertlm:litertlm-android:0.18.1")
+    implementation("com.google.ai.edge.localagents:localagents-fc:0.1.0")
+    implementation("com.google.ai.edge.localagents:localagents-rag:0.3.0")
+    implementation("com.google.mediapipe:tasks-core:1.1.1")
     implementation("com.google.mediapipe:tasks-genai:0.10.35")
     implementation("com.google.mediapipe:tasks-vision:1.1.1")
     implementation("com.google.mediapipe:tasks-text:1.1.1")
     implementation("com.google.mediapipe:tasks-audio:1.1.1")
+    implementation("com.google.mediapipe:tasks-decision:1.1.1")
+    implementation("com.google.mediapipe:tasks-retrieval:1.1.1")
 
     // CameraX for Live Vision and Camera Capture Bleeding-Edge Alpha (v1.7.0-alpha03)
     implementation("androidx.camera:camera-core:1.7.0-alpha03")

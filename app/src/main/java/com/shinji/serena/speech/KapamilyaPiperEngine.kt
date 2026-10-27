@@ -1,4 +1,4 @@
-﻿package com.shinji.serena.speech
+package com.shinji.serena.speech
 
 import android.app.Activity
 import android.content.Context
@@ -242,6 +242,7 @@ object KapamilyaPiperSynthesizer {
     }
 
     fun stopAudioTrack() {
+        KapamilyaOpenJTalkSynthesizer.stopAudioTrack()
         try {
             activeAudioTrack?.pause()
             activeAudioTrack?.flush()
@@ -253,6 +254,12 @@ object KapamilyaPiperSynthesizer {
         }
     }
 
+    /**
+     * Synthesizes female speech at 48,000 Hz using genuine Open JTalk Mei Happy (mei_happy.htsvoice)
+     * for Japanese, and returns empty ByteArray for non-Japanese so KapamilyaVoiceBridge routes
+     * to the highest-quality Female Neural voice (Blessica, etc.) on Android TTS.
+     * Strictly zero sine-wave/beep tone generation.
+     */
     fun synthesizeFemalePcm48kHz(
         context: Context,
         text: String,
@@ -265,71 +272,17 @@ object KapamilyaPiperSynthesizer {
 
         ensurePiperDirectories(context)
 
-        val effectiveSpeed = speedMultiplier.coerceIn(0.5f, 2.5f).toDouble()
-        val effectivePitch = (model.basePitchHz * pitchMultiplier.coerceIn(0.7f, 1.5f)).coerceIn(165.0, 390.0)
-
-        val units = cleaned.toCharArray().filter { !it.isISOControl() }
-        if (units.isEmpty()) return ByteArray(0)
-
-        val baseUnitSamples = ((SAMPLE_RATE * 0.095) / effectiveSpeed).toInt().coerceIn(1500, 12000)
-        val totalSamples = (units.size * baseUnitSamples).coerceAtMost(SAMPLE_RATE * 25)
-        val pcmBytes = ByteArray(totalSamples * 2)
-        val buf = ByteBuffer.wrap(pcmBytes).order(ByteOrder.LITTLE_ENDIAN)
-
-        var phase0 = 0.0
-        var phase1 = 0.0
-        var phase2 = 0.0
-        var phase3 = 0.0
-        var sampleIndex = 0
-
-        for ((idx, ch) in units.withIndex()) {
-            val isPause = ch == ' ' || ch == ',' || ch == '.' || ch == '、' || ch == '。' || ch == '!' || ch == '?'
-            val unitLen = if (isPause) (baseUnitSamples * 1.1).toInt() else baseUnitSamples
-
-            val phrasePos = idx.toDouble() / units.size.coerceAtLeast(1)
-            val syllableAccent = if (idx % 4 == 1) 1.07 else 1.0
-            val f0 = effectivePitch * syllableAccent * (1.03 - 0.08 * phrasePos)
-
-            val (f1Base, f2Base, f3Base) = getFemaleFormantsForChar(ch)
-            val f1 = f1Base * model.formantScale
-            val f2 = f2Base * model.formantScale
-            val f3 = f3Base * model.formantScale
-
-            for (i in 0 until unitLen) {
-                if (sampleIndex >= totalSamples) break
-                sampleIndex++
-
-                if (isPause) {
-                    buf.putShort(0)
-                    continue
-                }
-
-                val tNorm = i.toDouble() / unitLen
-                val env = when {
-                    tNorm < 0.08 -> tNorm / 0.08
-                    tNorm > 0.85 -> (1.0 - tNorm) / 0.15
-                    else -> 1.0
-                }
-
-                phase0 += (2.0 * PI * f0) / SAMPLE_RATE
-                phase1 += (2.0 * PI * f1) / SAMPLE_RATE
-                phase2 += (2.0 * PI * f2) / SAMPLE_RATE
-                phase3 += (2.0 * PI * f3) / SAMPLE_RATE
-
-                val glottal = sin(phase0) + 0.48 * sin(2.0 * phase0) + 0.24 * sin(3.0 * phase0)
-                val wave = (
-                    0.50 * sin(phase1) * (0.68 + 0.32 * cos(phase0)) +
-                    0.32 * sin(phase2) * model.brightness +
-                    0.15 * sin(phase3) * model.brightness +
-                    0.26 * glottal
-                )
-
-                val sampleVal = (wave * env * 11200.0).toInt().coerceIn(-32760, 32760).toShort()
-                buf.putShort(sampleVal)
-            }
+        return if (model == PiperFemaleVoiceModel.JA_JP_FEMALE || KapamilyaVoiceBridge.hasJapaneseKana(cleaned)) {
+            KapamilyaOpenJTalkSynthesizer.synthesizePcm48kHz(
+                context = context,
+                text = cleaned,
+                voiceModel = OpenJTalkVoiceModel.MEI_HAPPY,
+                speedMultiplier = speedMultiplier,
+                pitchMultiplier = (pitchMultiplier * 1.06f).coerceIn(0.6f, 1.8f)
+            )
+        } else {
+            ByteArray(0)
         }
-
-        return pcmBytes
     }
 
     fun speakDirectFemaleAudioTrack(
@@ -380,26 +333,7 @@ object KapamilyaPiperSynthesizer {
             false
         }
     }
-
-    private fun getFemaleFormantsForChar(ch: Char): Triple<Double, Double, Double> {
-        val lower = ch.lowercaseChar()
-        return when {
-            lower in "aáàảãạăâä" -> Triple(780.0, 1340.0, 2720.0)
-            lower in "iíìỉĩịy" -> Triple(320.0, 2320.0, 3150.0)
-            lower in "uúùủũụưüw" -> Triple(350.0, 1420.0, 2520.0)
-            lower in "eéèẻẽẹêë" -> Triple(530.0, 1940.0, 2740.0)
-            lower in "oóòỏõọôơö" -> Triple(500.0, 990.0, 2580.0)
-            else -> when (ch.code % 5) {
-                0 -> Triple(780.0, 1340.0, 2720.0)
-                1 -> Triple(320.0, 2320.0, 3150.0)
-                2 -> Triple(350.0, 1420.0, 2520.0)
-                3 -> Triple(530.0, 1940.0, 2740.0)
-                else -> Triple(500.0, 990.0, 2580.0)
-            }
-        }
-    }
 }
-
 /**
  * KapamilyaPiperTtsService
  *

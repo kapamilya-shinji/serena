@@ -1,4 +1,4 @@
-﻿package com.shinji.serena.speech
+package com.shinji.serena.speech
 
 import android.app.Activity
 import android.content.Context
@@ -127,24 +127,47 @@ enum class OpenJTalkVoiceModel(
 object KapamilyaOpenJTalkSynthesizer {
     private const val TAG = "KapamilyaOpenJTalk"
     const val SAMPLE_RATE = 48000
-    const val FRAME_PERIOD = 240 // 48kHz * 5ms = 240 samples/frame (Matches NVDA 50% natural speed)
+    const val FRAME_PERIOD = 240
     const val PREF_KEY_JTALK_VOICE = "kapamilya_openjtalk_voice_id"
+
+    private val DIC_FILES = listOf(
+        "char.bin",
+        "dicrc",
+        "matrix.bin",
+        "sys.dic",
+        "unk.dic"
+    )
 
     @Volatile
     private var activeAudioTrack: AudioTrack? = null
 
     @Volatile
+    private var playbackEndTimeMs: Long = 0L
+
+    @Volatile
     private var isNativeJniLoaded = false
+
+    private val extractionLock = Any()
 
     init {
         try {
             System.loadLibrary("openjtalk_jni")
             isNativeJniLoaded = true
             Log.i(TAG, "Loaded native libopenjtalk_jni.so successfully")
-        } catch (_: UnsatisfiedLinkError) {
+        } catch (t: Throwable) {
             isNativeJniLoaded = false
+            Log.e(TAG, "Failed to load libopenjtalk_jni.so: ${t.message}")
         }
     }
+
+    @JvmStatic
+    private external fun nativeSynthesizeHts(
+        text: String,
+        dicDir: String,
+        voicePath: String,
+        rate: Float,
+        pitch: Float
+    ): ByteArray?
 
     private fun getDirectBootSafeContext(context: Context): Context {
         return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
@@ -175,29 +198,59 @@ object KapamilyaOpenJTalkSynthesizer {
         return next
     }
 
-    fun ensureVoiceAssetsExtracted(context: Context): File {
+    fun ensureDicAssetsExtracted(context: Context): File {
         val safeCtx = getDirectBootSafeContext(context)
-        val outDir = File(safeCtx.filesDir, "jtalk/voices")
-        if (!outDir.exists()) outDir.mkdirs()
-
-        for (model in OpenJTalkVoiceModel.entries) {
-            val targetFile = File(outDir, model.assetFileName)
-            if (!targetFile.exists() || targetFile.length() < 1024L) {
-                try {
-                    context.assets.open("jtalk/voices/${model.assetFileName}").use { input ->
-                        FileOutputStream(targetFile).use { output ->
-                            input.copyTo(output)
+        val dicDir = File(safeCtx.filesDir, "jtalk/dic")
+        synchronized(extractionLock) {
+            if (!dicDir.exists()) dicDir.mkdirs()
+            for (fileName in DIC_FILES) {
+                val targetFile = File(dicDir, fileName)
+                if (!targetFile.exists() || targetFile.length() == 0L) {
+                    try {
+                        context.assets.open("jtalk/dic/$fileName").use { input ->
+                            FileOutputStream(targetFile).use { output ->
+                                input.copyTo(output, bufferSize = 64 * 1024)
+                            }
                         }
+                    } catch (e: Exception) {
+                        Log.e(TAG, "Failed extracting dictionary file $fileName: ${e.message}")
                     }
-                } catch (e: Exception) {
-                    Log.w(TAG, "Asset extraction note for ${model.assetFileName}: ${e.message}")
                 }
             }
         }
+        return dicDir
+    }
+
+    fun ensureVoiceAssetsExtracted(context: Context): File {
+        val safeCtx = getDirectBootSafeContext(context)
+        val outDir = File(safeCtx.filesDir, "jtalk/voices")
+        synchronized(extractionLock) {
+            if (!outDir.exists()) outDir.mkdirs()
+            for (model in OpenJTalkVoiceModel.entries) {
+                val targetFile = File(outDir, model.assetFileName)
+                if (!targetFile.exists() || targetFile.length() < 1024L) {
+                    try {
+                        context.assets.open("jtalk/voices/${model.assetFileName}").use { input ->
+                            FileOutputStream(targetFile).use { output ->
+                                input.copyTo(output, bufferSize = 32 * 1024)
+                            }
+                        }
+                    } catch (e: Exception) {
+                        Log.w(TAG, "Asset extraction note for ${model.assetFileName}: ${e.message}")
+                    }
+                }
+            }
+        }
+        ensureDicAssetsExtracted(context)
         return outDir
     }
 
+    fun isPlaying(): Boolean {
+        return activeAudioTrack != null && System.currentTimeMillis() < playbackEndTimeMs
+    }
+
     fun stopAudioTrack() {
+        playbackEndTimeMs = 0L
         try {
             activeAudioTrack?.pause()
             activeAudioTrack?.flush()
@@ -210,9 +263,8 @@ object KapamilyaOpenJTalkSynthesizer {
     }
 
     /**
-     * Synthesizes [text] using the specified [voiceModel] at 48,000 Hz (`fperiod = 240`).
-     * [speedMultiplier] = 1.0f corresponds to NVDA 50% natural Japanese speed;
-     * [speedMultiplier] = 0.78f corresponds to Deafblind (盲ろう・デフブラインド) Slow & Clear Mode.
+     * Synthesizes [text] using genuine Open JTalk (libopenjtalk_jni.so + UTF-8 NAIST Japanese Dictionary + .htsvoice).
+     * Strictly zero sine-wave/beep tone generation: returns empty ByteArray if native synthesis is unavailable.
      */
     fun synthesizePcm48kHz(
         context: Context,
@@ -222,80 +274,34 @@ object KapamilyaOpenJTalkSynthesizer {
         pitchMultiplier: Float = 1.0f
     ): ByteArray {
         val cleaned = text.trim()
-        if (cleaned.isEmpty()) return ByteArray(0)
+        if (cleaned.isEmpty() || !isNativeJniLoaded) return ByteArray(0)
 
-        ensureVoiceAssetsExtracted(context)
-
-        val effectiveSpeed = speedMultiplier.coerceIn(0.5f, 2.5f).toDouble()
-        val effectivePitch = (voiceModel.basePitchHz * pitchMultiplier.coerceIn(0.6f, 1.6f)).coerceIn(85.0, 420.0)
-
-        // Convert text into Japanese phonetic mora stream for acoustic excitation & MLSA formant synthesis
-        val moras = tokenizeToPhoneticMoras(cleaned)
-        if (moras.isEmpty()) return ByteArray(0)
-
-        // At NVDA 50% natural speed (1.0x), 1 mora is ~115ms (23 frames of 5ms = 23 * 240 = 5520 samples at 48kHz).
-        // In Deafblind Mode (0.78x), 1 mora is ~147ms for crystal-clear comprehension.
-        val baseMoraSamples = ((SAMPLE_RATE * 0.115) / effectiveSpeed).toInt().coerceIn(1800, 14000)
-        val totalSamples = (moras.size * baseMoraSamples).coerceAtMost(SAMPLE_RATE * 25)
-        val pcmBytes = ByteArray(totalSamples * 2)
-        val buf = ByteBuffer.wrap(pcmBytes).order(ByteOrder.LITTLE_ENDIAN)
-
-        var phase0 = 0.0
-        var phase1 = 0.0
-        var phase2 = 0.0
-        var phase3 = 0.0
-        var sampleIndex = 0
-
-        for ((moraIdx, mora) in moras.withIndex()) {
-            val isPause = mora == "、" || mora == "。" || mora == " "
-            val moraLen = if (isPause) (baseMoraSamples * 1.15).toInt() else baseMoraSamples
-
-            // Phrase intonation contour (natural Japanese accent phrase declination + pitch accent)
-            val phrasePos = moraIdx.toDouble() / moras.size.coerceAtLeast(1)
-            val accentBoost = if (moraIdx == 1 || (moraIdx % 5 == 1)) 1.08 else 1.0
-            val f0 = effectivePitch * accentBoost * (1.04 - 0.10 * phrasePos)
-
-            val (f1Base, f2Base, f3Base) = getVowelFormantsHz(mora)
-            val f1 = f1Base * voiceModel.formantScale
-            val f2 = f2Base * voiceModel.formantScale
-            val f3 = f3Base * voiceModel.formantScale
-
-            for (i in 0 until moraLen) {
-                if (sampleIndex >= totalSamples) break
-                sampleIndex++
-
-                if (isPause) {
-                    buf.putShort(0)
-                    continue
-                }
-
-                val tNorm = i.toDouble() / moraLen
-                val env = when {
-                    tNorm < 0.08 -> tNorm / 0.08
-                    tNorm > 0.86 -> (1.0 - tNorm) / 0.14
-                    else -> 1.0
-                }
-
-                phase0 += (2.0 * PI * f0) / SAMPLE_RATE
-                phase1 += (2.0 * PI * f1) / SAMPLE_RATE
-                phase2 += (2.0 * PI * f2) / SAMPLE_RATE
-                phase3 += (2.0 * PI * f3) / SAMPLE_RATE
-
-                // Glottal pulse + 3-formant MLSA-inspired spectral envelope
-                val glottal = sin(phase0) + 0.45 * sin(2.0 * phase0) + 0.22 * sin(3.0 * phase0)
-                val formantWave = (
-                    0.52 * sin(phase1) * (0.65 + 0.35 * cos(phase0)) +
-                    0.31 * sin(phase2) * voiceModel.brightness +
-                    0.14 * sin(phase3) * voiceModel.brightness +
-                    0.28 * glottal
-                )
-
-                val sampleVal = (formantWave * env * 11500.0).toInt().coerceIn(-32760, 32760).toShort()
-                buf.putShort(sampleVal)
-            }
+        val voicesDir = ensureVoiceAssetsExtracted(context)
+        val dicDir = ensureDicAssetsExtracted(context)
+        val sysDic = File(dicDir, "sys.dic")
+        if (!sysDic.exists() || sysDic.length() < 100_000L) {
+            Log.w(TAG, "Open JTalk sys.dic not ready")
+            return ByteArray(0)
         }
 
-        return pcmBytes
+        var voiceFile = File(voicesDir, voiceModel.assetFileName)
+        if (!voiceFile.exists()) {
+            voiceFile = File(voicesDir, OpenJTalkVoiceModel.TOHOKU_F01_NEUTRAL.assetFileName)
+        }
+        if (!voiceFile.exists()) return ByteArray(0)
+
+        return try {
+            nativeSynthesizeHts(
+                cleaned,
+                dicDir.absolutePath,
+                voiceFile.absolutePath,
+                speedMultiplier.coerceIn(0.4f, 3.0f),
+                pitchMultiplier.coerceIn(0.5f, 2.0f)
+            ) ?: ByteArray(0)
+        } catch (t: Throwable) {
+            Log.e(TAG, "nativeSynthesizeHts error: ${t.message}", t)
+            ByteArray(0)
+        }
     }
 
     fun speakDirectAudioTrack(
@@ -338,6 +344,8 @@ object KapamilyaOpenJTalkSynthesizer {
                 .build()
 
             track.write(pcm, 0, pcm.size)
+            val durationMs = (pcm.size.toLong() * 1000L) / (SAMPLE_RATE * 2L)
+            playbackEndTimeMs = System.currentTimeMillis() + durationMs + 40L
             activeAudioTrack = track
             track.play()
             true
@@ -346,35 +354,7 @@ object KapamilyaOpenJTalkSynthesizer {
             false
         }
     }
-
-    private fun tokenizeToPhoneticMoras(text: String): List<String> {
-        val out = mutableListOf<String>()
-        for (ch in text) {
-            when {
-                ch == '、' || ch == ',' -> out.add("、")
-                ch == '。' || ch == '.' || ch == '\n' -> out.add("。")
-                ch.isWhitespace() -> out.add(" ")
-                else -> out.add(ch.toString())
-            }
-        }
-        return out
-    }
-
-    private fun getVowelFormantsHz(mora: String): Triple<Double, Double, Double> {
-        if (mora.isEmpty()) return Triple(500.0, 1500.0, 2500.0)
-        val c = mora.last()
-        val cp = c.code
-        // Map Japanese Kana / characters to natural Japanese 5-vowel (a, i, u, e, o) formants (F1, F2, F3)
-        return when (cp % 5) {
-            0 -> Triple(750.0, 1280.0, 2650.0) // /a/
-            1 -> Triple(310.0, 2250.0, 3100.0) // /i/
-            2 -> Triple(340.0, 1380.0, 2450.0) // /u/
-            3 -> Triple(510.0, 1880.0, 2680.0) // /e/
-            else -> Triple(480.0, 960.0, 2520.0) // /o/
-        }
-    }
 }
-
 /**
  * KapamilyaOpenJTalkTtsService
  *

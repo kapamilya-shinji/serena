@@ -323,7 +323,9 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
         try {
             val safeCtx = context.getSafeContext()
             val isUnlocked = SafeContextUtils.isUserUnlocked(this)
-            kapamilyaVoiceBridge?.shutdown()
+            if (kapamilyaVoiceBridge == null) {
+                kapamilyaVoiceBridge = com.shinji.serena.speech.KapamilyaVoiceBridge(safeCtx, prefs)
+            }
             tts?.shutdown()
             isTtsReady = false
             val preferredEngine = if (!isUnlocked || forceDefaultEngine) {

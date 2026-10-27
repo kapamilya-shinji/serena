@@ -3,6 +3,8 @@ package com.shinji.serena.speech
 import android.content.Context
 import android.content.SharedPreferences
 import android.media.AudioAttributes
+import android.media.MediaPlayer
+import com.shinji.serena.translation.SerenaLocalizationBridge
 import android.os.Build
 import android.os.Bundle
 import android.speech.tts.TextToSpeech
@@ -662,6 +664,7 @@ class KapamilyaVoiceBridge(
 
     private fun isAnyTtsSpeaking(primaryTts: TextToSpeech?): Boolean {
         try {
+            if (KapamilyaOpenJTalkSynthesizer.isPlaying()) return true
             if (primaryTts?.isSpeaking == true) return true
         } catch (_: Exception) {}
         for ((_, engine) in secondaryEngines) {

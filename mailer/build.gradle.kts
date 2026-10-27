@@ -1,5 +1,14 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
+}
+
+val localProps = Properties().apply {
+    val propFile = rootProject.file("local.properties")
+    if (propFile.exists()) {
+        propFile.inputStream().use { load(it) }
+    }
 }
 
 android {
@@ -10,8 +19,8 @@ android {
         applicationId = "com.kapamilya.serena.mail"
         minSdk = 26
         targetSdk = 36
-        versionCode = 12
-        versionName = "5.0.0"
+        versionCode = 13
+        versionName = "5.3.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -20,16 +29,25 @@ android {
         buildConfigField("String", "COPYRIGHT_NOTICE", "\"Copyright © 2026 Shinji. All Rights Reserved. Bayanihan • Magna Carta • Kapamilya\"")
         buildConfigField("String", "AI_ENGINE_ATTRIBUTION", "\"Gemma 4 (Developed by Google DeepMind)\"")
         buildConfigField("String", "GITLAB_PROJECT_URL", "\"https://gitlab.com/kapamilya/serena\"")
-        buildConfigField("String", "REPO_RELEASE_TAG", "\"v5.0.0\"")
+        buildConfigField("String", "REPO_RELEASE_TAG", "\"v5.3.0\"")
 
     }
 
     signingConfigs {
         create("release") {
-            storeFile = rootProject.file("app/serena-release-key.jks")
-            storePassword = "serena2026"
-            keyAlias = "serena_key"
-            keyPassword = "serena2026"
+            val keystorePath = localProps.getProperty("SERENA_STORE_FILE")
+                ?: System.getenv("SERENA_STORE_FILE")
+                ?: "serena-release-key.jks"
+            storeFile = rootProject.file("app/$keystorePath")
+            storePassword = localProps.getProperty("SERENA_STORE_PASSWORD")
+                ?: System.getenv("SERENA_STORE_PASSWORD")
+                ?: ""
+            keyAlias = localProps.getProperty("SERENA_KEY_ALIAS")
+                ?: System.getenv("SERENA_KEY_ALIAS")
+                ?: ""
+            keyPassword = localProps.getProperty("SERENA_KEY_PASSWORD")
+                ?: System.getenv("SERENA_KEY_PASSWORD")
+                ?: ""
             enableV1Signing = true
             enableV2Signing = true
             enableV3Signing = true
@@ -39,7 +57,10 @@ android {
 
     buildTypes {
         release {
-            signingConfig = signingConfigs.getByName("release")
+            val releaseSign = signingConfigs.getByName("release")
+            if (releaseSign.storeFile?.exists() == true && !releaseSign.storePassword.isNullOrEmpty()) {
+                signingConfig = releaseSign
+            }
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
@@ -47,7 +68,10 @@ android {
             )
         }
         debug {
-            signingConfig = signingConfigs.getByName("release")
+            val releaseSign = signingConfigs.getByName("release")
+            if (releaseSign.storeFile?.exists() == true && !releaseSign.storePassword.isNullOrEmpty()) {
+                signingConfig = releaseSign
+            }
         }
     }
 
@@ -62,10 +86,33 @@ android {
     }
 
     packaging {
+        jniLibs {
+            pickFirsts += "**/*.so"
+        }
         resources {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
             excludes += "/META-INF/{NOTICE.md,LICENSE.md,NOTICE,LICENSE}"
+            excludes += "/META-INF/INDEX.LIST"
+            excludes += "/META-INF/DEPENDENCIES"
+            pickFirsts += "META-INF/**"
         }
+    }
+}
+
+tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach {
+    compilerOptions {
+        freeCompilerArgs.add("-Xskip-metadata-version-check")
+    }
+}
+
+configurations.all {
+    resolutionStrategy {
+        force(
+            "org.jetbrains.kotlin:kotlin-stdlib:2.2.10",
+            "org.jetbrains.kotlin:kotlin-stdlib-jdk8:2.2.10",
+            "org.jetbrains.kotlin:kotlin-stdlib-jdk7:2.2.10",
+            "org.jetbrains.kotlin:kotlin-stdlib-common:2.2.10"
+        )
     }
 }
 
@@ -90,9 +137,13 @@ dependencies {
     implementation("com.sun.mail:android-mail:1.6.7")
     implementation("com.sun.mail:android-activation:1.6.7")
 
-    // Google AI Edge / Gemma 4 / LiteRT 2.3.0 / AICore / ML Kit GenAI Early-Access Beta
+    // Google AI Edge / Gemma 4 / LiteRT-LM / LocalAgents / AICore / ML Kit GenAI Bleeding-Edge
+    implementation("com.google.mediapipe:tasks-core:1.1.1")
     implementation("com.google.mediapipe:tasks-genai:0.10.35")
     implementation("com.google.ai.edge.aicore:aicore:0.0.1-exp02")
+    implementation("com.google.ai.edge.litertlm:litertlm-android:0.18.1")
+    implementation("com.google.mlkit:genai-common:1.0.0-beta5")
+    implementation("com.google.mlkit:genai-prompt:1.0.0-beta5")
     implementation("com.google.mlkit:genai-summarization:1.0.0-beta1")
     implementation("com.google.mlkit:genai-rewriting:1.0.0-beta1")
     implementation("com.google.mlkit:genai-proofreading:1.0.0-beta1")
