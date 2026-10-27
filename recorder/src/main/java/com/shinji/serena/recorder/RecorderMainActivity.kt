@@ -8,8 +8,8 @@ import android.graphics.Color
 import android.graphics.Typeface
 import android.media.MediaPlayer
 import android.net.Uri
-import android.os.Build
 import android.os.Bundle
+import android.os.Environment
 import android.os.IBinder
 import android.speech.tts.TextToSpeech
 import android.text.InputType
@@ -32,7 +32,13 @@ import java.util.Date
 import java.util.Locale
 
 /**
- * Kapamilya Serena Recorder v5.3.0 — Main Accessible Studio Activity
+ * Kapamilya Serena Recorder v5.4.0 — Main Accessible Studio Activity
+ * Features:
+ * - 48kHz Background Vocal Recording with Screen-Reader Silence Sync
+ * - ITU-R BS.1770-4 / EBU R128 Integrated Loudness Normalization (-14.0 LUFS & -1.0 dBTP True-Peak Limiter)
+ * - On-Device Vocal Pitch (F0) & Register Spectrum Analyzer (Chest / Mix / Head / Whistle boundaries & H1-H2)
+ * - Lossless RFC 9639 FLAC (.flac), WAV (.wav), and M4A (.m4a) Encoding + Universal Decoder
+ * - 3000 x 3000 px RGB JPEG Random Store-Ready Cover Art Generator
  * Exclusive Copyright & IP Owner: Shinji Sakiyama (shinjisakiyama@gmail.com)
  * Bayanihan • Magna Carta • Kapamilya
  */
@@ -46,22 +52,26 @@ class RecorderMainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
 
     private lateinit var tvStatusBanner: TextView
     private lateinit var tvPermissionStatus: TextView
+    private lateinit var tvVocalReportBox: TextView
     private lateinit var etSongTitle: EditText
     private lateinit var etArtistName: EditText
     private lateinit var spinnerCodec: Spinner
     private lateinit var cbAutoTrimTts: CheckBox
     private lateinit var cbRemoveClicks: CheckBox
+    private lateinit var cbItuLoudnessNormalize: CheckBox
     private lateinit var cbHallReverb: CheckBox
     private lateinit var cbCoverTitleOverlay: CheckBox
 
     private lateinit var btnRecordToggle: Button
     private lateinit var btnImportAndMaster: Button
     private lateinit var btnGenerateCover: Button
+    private lateinit var btnSpeakVocalAnalysis: Button
     private lateinit var btnPreviewToggle: Button
     private lateinit var btnShareLatest: Button
 
     private var lastSavedAudioResult: KapamilyaStorageAndPermissionManager.SavedMediaResult? = null
     private var lastSavedCoverResult: KapamilyaStorageAndPermissionManager.SavedMediaResult? = null
+    private var lastVocalAnalysisSpoken: String = ""
     private var previewPlayer: MediaPlayer? = null
 
     private val serviceConnection = object : ServiceConnection {
@@ -102,7 +112,6 @@ class RecorderMainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         tts = TextToSpeech(this, this)
         buildAccessibleStudioUI()
 
-        // Automatically check & request runtime permissions on first launch
         if (!KapamilyaStorageAndPermissionManager.hasAllRuntimePermissions(this)) {
             permissionLauncher.launch(KapamilyaStorageAndPermissionManager.getRequiredRuntimePermissions())
         } else {
@@ -115,9 +124,11 @@ class RecorderMainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
             tts?.language = Locale.JAPANESE
             ttsReady = true
             speakPolite(
-                "Kapamilya Serena Recorder バージョン 5.3.0 へようこそ！" +
-                "バックグラウンド48キロヘルツ録音、NVDAやスクリーンリーダー読み上げ声・打鍵音の自動消去、" +
-                "FLAC・WAV・M4Aマスタリング、そして3000×3000ピクセルJPGジャケット生成がワンタップで使えるよ！"
+                "Kapamilya Serena Recorder バージョン 5.4.0 へようこそ！" +
+                "バックグラウンド48キロヘルツ録音、打鍵音・読み上げ声の自動除去、" +
+                "国際標準 ITU-R BS.1770-4 ラウドネスノーマライズ（マイナス14 LUFS）、" +
+                "基本周波数とチェスト・ミックス・ヘッド・ホイッスル限界のスペクトラム解析、" +
+                "そしてFLAC書き出しと3000ピクセルJPGジャケット生成が全部ワンタップで使えるよ！"
             )
         }
     }
@@ -145,7 +156,7 @@ class RecorderMainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         }
 
         val tvHeader = TextView(this).apply {
-            text = "Kapamilya Serena Recorder v5.3.0\nアカペラ録音・打鍵/読み上げノイズ除去・FLACマスタリング＆3000pxジャケット生成"
+            text = "Kapamilya Serena Recorder v5.4.0\n48kHz録音・ITU-R BS.1770-4 ラウドネスノーマライズ・ボーカル音域レジスター解析・FLAC＆3000pxジャケット生成"
             setTextColor(Color.rgb(255, 222, 115))
             textSize = 20f
             setTypeface(Typeface.DEFAULT_BOLD)
@@ -166,7 +177,6 @@ class RecorderMainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
             ViewGroup.LayoutParams.WRAP_CONTENT
         ).apply { bottomMargin = dp(14) })
 
-        // Section 1: Android 11-17+ Permissions & Storage Status
         tvPermissionStatus = TextView(this).apply {
             text = KapamilyaStorageAndPermissionManager.getPermissionStatusSummary(this@RecorderMainActivity)
             setTextColor(Color.rgb(165, 245, 210))
@@ -202,8 +212,7 @@ class RecorderMainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         }
         root.addView(btnAllFilesAccess, buttonLayoutParams())
 
-        // Section 2: Track Metadata & Mastering Settings
-        val tvMetaLabel = createSectionLabel("曲タイトル・アーティスト名・出力コーデック設定")
+        val tvMetaLabel = createSectionLabel("曲タイトル・アーティスト名・出力コーデック・ラウドネス設定")
         root.addView(tvMetaLabel)
 
         etSongTitle = EditText(this).apply {
@@ -244,7 +253,7 @@ class RecorderMainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
                 android.R.layout.simple_spinner_dropdown_item,
                 codecOptions
             )
-            setSelection(0) // Default to FLAC as Shinji requested!
+            setSelection(0)
         }
         root.addView(spinnerCodec, buttonLayoutParams())
 
@@ -255,10 +264,16 @@ class RecorderMainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         root.addView(cbAutoTrimTts)
 
         cbRemoveClicks = createAccessibleCheckBox(
-            label = "歌の最中のキーボード打鍵音・クリックノイズ除去＆80Hzローカット＋音圧マスタリング（-1.0 dBFS）を適用",
+            label = "歌唱中のキーボード打鍵音・クリックノイズ除去＆80Hzローカット＋ボーカルコンプレッサーを適用",
             checked = true
         )
         root.addView(cbRemoveClicks)
+
+        cbItuLoudnessNormalize = createAccessibleCheckBox(
+            label = "国際標準規格 ITU-R BS.1770-4 / EBU R128 ラウドネスノーマライズ（-14.0 LUFS ＆ -1.0 dBTP トゥルーピーク制限）を適用",
+            checked = true
+        )
+        root.addView(cbItuLoudnessNormalize)
 
         cbHallReverb = createAccessibleCheckBox(
             label = "ナチュラル・アコースティックホールリバーブ（軽い響き）を追加する",
@@ -272,8 +287,7 @@ class RecorderMainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         )
         root.addView(cbCoverTitleOverlay)
 
-        // Section 3: Recording & Mastering Actions
-        val tvActionLabel = createSectionLabel("レコーディング・既存ファイルマスタリング・3000pxジャケット生成")
+        val tvActionLabel = createSectionLabel("レコーディング・既存ファイルマスタリング・音域スペクトラム解析・3000pxジャケット生成")
         root.addView(tvActionLabel)
 
         btnRecordToggle = createAccessibleButton(
@@ -286,11 +300,11 @@ class RecorderMainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         root.addView(btnRecordToggle, buttonLayoutParams())
 
         btnImportAndMaster = createAccessibleButton(
-            label = "3. 既存の音声ファイル（FLAC / WAV / MP3 / M4A / OGG / OPUS）を選んでノイズ除去＆マスタリング",
+            label = "3. 既存の音声ファイル（FLAC / WAV / MP3 / M4A / OGG / OPUS）を選んでノイズ除去・ラウドネス調整＆音域解析",
             bgColor = Color.rgb(22, 118, 92),
             textColor = Color.WHITE
         ) {
-            speakPolite("マスタリングしたい音声ファイルを選んでね。FLAC、WAV、MP3、M4A、OGG、OPUSすべて対応してるよ！")
+            speakPolite("マスタリングと音域解析をしたい音声ファイルを選んでね。FLAC、WAV、MP3、M4A、OGG、OPUSすべて対応してるよ！")
             openAudioDocumentLauncher.launch(arrayOf("audio/*"))
         }
         root.addView(btnImportAndMaster, buttonLayoutParams())
@@ -304,8 +318,21 @@ class RecorderMainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         }
         root.addView(btnGenerateCover, buttonLayoutParams())
 
+        btnSpeakVocalAnalysis = createAccessibleButton(
+            label = "5. ボーカル音域（チェスト／ミックス／ヘッド／ホイッスル限界）＆ラウドネス解析レポートを読み上げる",
+            bgColor = Color.rgb(16, 108, 128),
+            textColor = Color.WHITE
+        ) {
+            if (lastVocalAnalysisSpoken.isBlank()) {
+                speakPolite("まだ解析レポートがないよ。先に録音するか、既存の音声ファイルを読み込んでマスタリングを実行してね！")
+            } else {
+                speakPolite(lastVocalAnalysisSpoken)
+            }
+        }
+        root.addView(btnSpeakVocalAnalysis, buttonLayoutParams())
+
         btnPreviewToggle = createAccessibleButton(
-            label = "5. マスタリング済み音源をプレビュー再生 / 停止",
+            label = "6. マスタリング済み音源をプレビュー再生 / 停止",
             bgColor = Color.rgb(54, 72, 128),
             textColor = Color.WHITE
         ) {
@@ -314,13 +341,24 @@ class RecorderMainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         root.addView(btnPreviewToggle, buttonLayoutParams())
 
         btnShareLatest = createAccessibleButton(
-            label = "6. 完成した音源・3000pxジャケットを共有（DistroKid / Drive / メール等へ送る）",
+            label = "7. 完成した音源・3000pxジャケットを共有（DistroKid / Drive / メール等へ送る）",
             bgColor = Color.rgb(88, 42, 138),
             textColor = Color.WHITE
         ) {
             shareLatestOutputs()
         }
         root.addView(btnShareLatest, buttonLayoutParams())
+
+        tvVocalReportBox = TextView(this).apply {
+            text = "【ボーカルスペクトラム＆ラウドネス解析レポート欄】\n録音または音声ファイル読み込みを行うと、ここに基本周波数（F0）、チェスト／ミックス／ヘッド／ホイッスル限界音域、倍音比（H1-H2）、および ITU-R BS.1770-4 ラウドネス（LUFS / dBTP）が表示されます。"
+            setTextColor(Color.rgb(220, 240, 255))
+            setBackgroundColor(Color.rgb(16, 24, 44))
+            textSize = 14f
+            typeface = Typeface.MONOSPACE
+            val p = dp(12)
+            setPadding(p, p, p, p)
+        }
+        root.addView(tvVocalReportBox, buttonLayoutParams())
 
         scroll.addView(root)
         setContentView(scroll)
@@ -343,18 +381,16 @@ class RecorderMainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
                 return
             }
 
-            // Stop any preview playback first
             stopPreviewPlayback()
 
             val svcIntent = Intent(this, KapamilyaRecorderForegroundService::class.java)
             ContextCompat.startForegroundService(this, svcIntent)
             bindService(svcIntent, serviceConnection, Context.BIND_AUTO_CREATE)
 
-            btnRecordToggle.text = "■ 録音停止 ＆ 自動ノイズ除去・FLAC/WAVマスタリング実行"
+            btnRecordToggle.text = "■ 録音停止 ＆ 自動ノイズ除去・ラウドネス調整・音域スペクトラム解析実行"
             btnRecordToggle.setBackgroundColor(Color.rgb(220, 120, 12))
             tvStatusBanner.text = "録音開始待機中（スクリーンリーダーの読み上げが止まってから自動でマイクを開きます）..."
 
-            // Wait slightly so TalkBack/Kapamilya Serena finishes reading the button click, then start 48kHz capture
             Thread {
                 var waitCount = 0
                 while (recorderService == null && waitCount < 30) {
@@ -369,7 +405,7 @@ class RecorderMainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
             }.start()
         } else {
             btnRecordToggle.isEnabled = false
-            tvStatusBanner.text = "録音を停止し、打鍵音・読み上げ声の除去とマスタリングを行っています..."
+            tvStatusBanner.text = "録音を停止し、打鍵音除去・ITU-R BS.1770-4 ラウドネス調整・ボーカル音域解析を行っています..."
             Thread {
                 val rawSamples = recorderService?.stopVocalRecording()
                     ?: KapamilyaRecorderForegroundService.getLastRecordedSamples()
@@ -395,7 +431,7 @@ class RecorderMainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
 
     private fun processImportedAudioUri(uri: Uri) {
         stopPreviewPlayback()
-        speakPolite("音声ファイルを読み込んで、48キロヘルツへのデコードとノイズ除去・マスタリングを開始するよ。少し待っててね！")
+        speakPolite("音声ファイルを読み込んで、48キロヘルツデコード・ノイズ除去・ITU-R BS.1770-4 ラウドネス調整・音域解析を開始するよ。少し待っててね！")
         Thread {
             try {
                 val rawSamples = KapamilyaFlacAndCodecEngine.decodeAudioUriToMono48kHz(this, uri)
@@ -414,6 +450,7 @@ class RecorderMainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         try {
             val trimTts = cbAutoTrimTts.isChecked
             val removeClicks = cbRemoveClicks.isChecked
+            val lufsNorm = cbItuLoudnessNormalize.isChecked
             val hallReverb = cbHallReverb.isChecked
             val songTitle = etSongTitle.text?.toString()?.trim().orEmpty().ifBlank { "Vocal_Master_Take" }
             val artistName = etArtistName.text?.toString()?.trim().orEmpty().ifBlank { "Shinji Sakiyama" }
@@ -425,24 +462,25 @@ class RecorderMainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
                 context = this,
                 fileName = "${safeFileStem}_RAW_${timestamp}.wav",
                 mimeType = "audio/wav",
-                title = "${songTitle} (Raw)"
+                title = "$songTitle (Raw)"
             ) { out ->
                 KapamilyaFlacAndCodecEngine.writeWav(rawSamples, KapamilyaFlacAndCodecEngine.SAMPLE_RATE, out)
             }
 
-            // Run Vocal Mastering Engine
+            // Run Vocal Mastering + ITU-R BS.1770-4 Loudness Normalizer + Pitch/Register Spectrum Analyzer
             val mastered = KapamilyaVocalMasteringEngine.masterVocalTake(
                 rawSamples = rawSamples,
                 sampleRate = KapamilyaFlacAndCodecEngine.SAMPLE_RATE,
                 trimStartEnd = trimTts,
                 removeClicksAndNoise = removeClicks,
-                applyHallReverb = hallReverb
+                applyHallReverb = hallReverb,
+                enableLufsNormalize = lufsNorm,
+                targetLufs = -14.0
             )
 
             val codecChoice = spinnerCodec.selectedItemPosition
             val savedResult = when (codecChoice) {
                 0 -> {
-                    // Lossless FLAC (.flac)
                     KapamilyaStorageAndPermissionManager.saveAudioToPublicMusic(
                         context = this,
                         fileName = "${safeFileStem}_MASTER_${timestamp}.flac",
@@ -459,7 +497,6 @@ class RecorderMainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
                     }
                 }
                 1 -> {
-                    // Lossless WAV (.wav)
                     KapamilyaStorageAndPermissionManager.saveAudioToPublicMusic(
                         context = this,
                         fileName = "${safeFileStem}_MASTER_${timestamp}.wav",
@@ -474,7 +511,6 @@ class RecorderMainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
                     }
                 }
                 else -> {
-                    // AAC M4A (.m4a)
                     val tempM4a = File(cacheDir, "temp_master_${timestamp}.m4a")
                     KapamilyaFlacAndCodecEngine.writeM4aFile(
                         samples = mastered.samples,
@@ -502,12 +538,36 @@ class RecorderMainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
             }
             val origSecStr = String.format(Locale.US, "%.1f", mastered.originalDurationSec)
             val mastSecStr = String.format(Locale.US, "%.1f", mastered.masteredDurationSec)
+            val inLufsStr = String.format(Locale.US, "%.1f", mastered.inputIntegratedLufs)
+            val outLufsStr = String.format(Locale.US, "%.1f", mastered.outputIntegratedLufs)
+            val peakDbtpStr = String.format(Locale.US, "%.1f", mastered.outputTruePeakDbtp)
 
-            speakPolite(
-                "${sourceLabel}のマスタリングと${extLabel}書き出しが完了したよ！" +
-                "元の長さ${origSecStr}秒から前後の不要ノイズを自動カットして、${mastSecStr}秒のクリアなボーカルに仕上げました。" +
-                "保存先は ${savedResult.displayPath} だよ！"
-            )
+            val fullReportText = buildString {
+                appendLine("【ITU-R BS.1770-4 / EBU R128 ラウドネス＆トゥルーピーク計測結果】")
+                appendLine("・処理前ラウドネス: $inLufsStr LUFS  ->  マスタリング後: $outLufsStr LUFS (True Peak: $peakDbtpStr dBTP)")
+                appendLine("・保存先: ${savedResult.displayPath}")
+                appendLine()
+                append(mastered.pitchReport.detailedTextReport)
+            }
+
+            // Save text report alongside audio in app music folder
+            try {
+                val appDir = File(getExternalFilesDir(Environment.DIRECTORY_MUSIC) ?: filesDir, KapamilyaStorageAndPermissionManager.PUBLIC_SUBFOLDER)
+                if (!appDir.exists()) appDir.mkdirs()
+                File(appDir, "${safeFileStem}_VocalAnalysis_${timestamp}.txt").writeText(fullReportText, Charsets.UTF_8)
+            } catch (_: Exception) {}
+
+            val spokenSummary = "${sourceLabel}のマスタリングと${extLabel}書き出しが完了したよ！" +
+                "長さは${origSecStr}秒から不要ノイズを除去して${mastSecStr}秒。" +
+                "ラウドネスは${inLufsStr} LUFS から、配信基準の ${outLufsStr} LUFS（トゥルーピーク ${peakDbtpStr} dBTP）に調整したよ。" +
+                mastered.pitchReport.spokenSummaryJa
+
+            lastVocalAnalysisSpoken = spokenSummary
+            runOnUiThread {
+                tvVocalReportBox.text = fullReportText
+                tvVocalReportBox.contentDescription = spokenSummary
+            }
+            speakPolite(spokenSummary)
         } catch (e: Exception) {
             speakPolite("マスタリング中にエラーが発生したよ：${e.message}")
         }

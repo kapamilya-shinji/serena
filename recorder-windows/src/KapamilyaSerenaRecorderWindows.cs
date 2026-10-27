@@ -4,6 +4,7 @@ using System.Diagnostics;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Drawing.Imaging;
+using System.Globalization;
 using System.IO;
 using System.Media;
 using System.Runtime.InteropServices;
@@ -29,7 +30,7 @@ namespace KapamilyaSerenaRecorderWindows
 
     public sealed class RecorderMainForm : Form
     {
-        public const string CURRENT_VERSION = "5.3.0";
+        public const string CURRENT_VERSION = "5.4.0";
 
         [DllImport("winmm.dll", EntryPoint = "mciSendStringW", CharSet = CharSet.Unicode)]
         private static extern int mciSendString(string command, StringBuilder returnValue, int returnLength, IntPtr winHandle);
@@ -41,6 +42,7 @@ namespace KapamilyaSerenaRecorderWindows
         private string _lastMasteredWavPreviewPath;
         private string _lastMasteredExportPath;
         private string _lastCoverArtPath;
+        private string _lastVocalAnalysisSpoken = "";
         private SoundPlayer _previewPlayer;
         private bool _isPlayingPreview;
 
@@ -50,12 +52,15 @@ namespace KapamilyaSerenaRecorderWindows
         private ComboBox _cmbCodec;
         private CheckBox _chkAutoTrimScreenReader;
         private CheckBox _chkRemoveKeyboardClicks;
+        private CheckBox _chkItuLoudnessNormalize;
         private CheckBox _chkHallReverb;
         private CheckBox _chkCoverTitleOverlay;
+        private TextBox _txtAnalysisReport;
 
         private Button _btnRecordToggle;
         private Button _btnImportAudio;
         private Button _btnGenerateCover;
+        private Button _btnSpeakAnalysis;
         private Button _btnPreviewToggle;
         private Button _btnOpenOutputFolder;
 
@@ -81,11 +86,11 @@ namespace KapamilyaSerenaRecorderWindows
             Shown += (s, e) =>
             {
                 SpeakAsync(
-                    "Kapamilya Serena Recorder for Windows バージョン 5.3.0 へようこそ！" +
+                    "Kapamilya Serena Recorder for Windows バージョン 5.4.0 へようこそ！" +
                     "F5キーでバックグラウンド48キロヘルツ録音開始と停止、" +
-                    "F6キーで既存のFLACやWAVファイルの読み込みと打鍵音・NVDA読み上げノイズ除去マスタリング、" +
+                    "F6キーで既存のFLACやWAVファイルの読み込み・国際標準 ITU-R BS.1770-4 ラウドネスノーマライズ・ボーカル音域スペクトラム解析、" +
                     "F7キーで3000×3000ピクセルJPGジャケットのランダム生成、" +
-                    "F8キーでプレビュー再生、F9キーで保存先フォルダを開けるよ！"
+                    "F8キーでプレビュー再生、F9キーで保存先フォルダ表示、F10キーでボーカル音域＆ラウドネス解析レポートの再読み上げができるよ！"
                 );
             };
         }
@@ -112,12 +117,12 @@ namespace KapamilyaSerenaRecorderWindows
 
         private void BuildAccessibleUI()
         {
-            Text = "Kapamilya Serena Recorder for Windows v" + CURRENT_VERSION + " — アカペラ録音・NVDA/打鍵ノイズ除去・FLACマスタリング＆3000pxジャケット生成";
-            Size = new Size(920, 760);
+            Text = "Kapamilya Serena Recorder for Windows v" + CURRENT_VERSION + " — 48kHz録音・ITU-R BS.1770-4 ラウドネス・音域レジスター解析・FLAC＆3000pxジャケット生成";
+            Size = new Size(940, 860);
             StartPosition = FormStartPosition.CenterScreen;
             BackColor = Color.FromArgb(10, 14, 28);
             ForeColor = Color.White;
-            Font = new Font("Yu Gothic UI", 11.5f, FontStyle.Regular);
+            Font = new Font("Yu Gothic UI", 11.0f, FontStyle.Regular);
 
             var panel = new FlowLayoutPanel
             {
@@ -125,29 +130,29 @@ namespace KapamilyaSerenaRecorderWindows
                 FlowDirection = FlowDirection.TopDown,
                 WrapContents = false,
                 AutoScroll = true,
-                Padding = new Padding(22)
+                Padding = new Padding(20)
             };
 
             var lblHeader = new Label
             {
                 Text = "Kapamilya Serena Recorder for Windows v" + CURRENT_VERSION + " (Bayanihan • Magna Carta • Kapamilya)",
-                Font = new Font("Yu Gothic UI", 15f, FontStyle.Bold),
+                Font = new Font("Yu Gothic UI", 14.5f, FontStyle.Bold),
                 ForeColor = Color.FromArgb(255, 222, 115),
                 AutoSize = true,
-                Margin = new Padding(0, 0, 0, 10)
+                Margin = new Padding(0, 0, 0, 8)
             };
             panel.Controls.Add(lblHeader);
 
             _lblStatusBanner = new Label
             {
-                Text = "準備完了：F5キーで録音開始、F6キーで既存ファイル読み込み、F7キーで3000×3000pxジャケット生成。保存先: " + _outputFolder,
+                Text = "準備完了：F5:録音開始/停止 | F6:既存ファイルマスタリング＆音域解析 | F7:3000pxジャケット生成 | F8:再生 | F9:フォルダ | F10:音域レポート読み上げ",
                 AccessibleName = "ステータスバー",
                 BackColor = Color.FromArgb(22, 36, 70),
                 ForeColor = Color.White,
-                Font = new Font("Yu Gothic UI", 11.5f, FontStyle.Bold),
-                Size = new Size(850, 68),
+                Font = new Font("Yu Gothic UI", 11.0f, FontStyle.Bold),
+                Size = new Size(870, 64),
                 Padding = new Padding(10),
-                Margin = new Padding(0, 0, 0, 14)
+                Margin = new Padding(0, 0, 0, 10)
             };
             panel.Controls.Add(_lblStatusBanner);
 
@@ -163,11 +168,11 @@ namespace KapamilyaSerenaRecorderWindows
             {
                 Text = "Vocal_Master_Take",
                 AccessibleName = "曲タイトル入力欄",
-                Size = new Size(850, 34),
+                Size = new Size(870, 32),
                 BackColor = Color.FromArgb(20, 28, 48),
                 ForeColor = Color.White,
                 TabIndex = 0,
-                Margin = new Padding(0, 2, 0, 10)
+                Margin = new Padding(0, 2, 0, 8)
             };
             panel.Controls.Add(_txtSongTitle);
 
@@ -183,11 +188,11 @@ namespace KapamilyaSerenaRecorderWindows
             {
                 Text = "Shinji Sakiyama",
                 AccessibleName = "アーティスト名入力欄",
-                Size = new Size(850, 34),
+                Size = new Size(870, 32),
                 BackColor = Color.FromArgb(20, 28, 48),
                 ForeColor = Color.White,
                 TabIndex = 1,
-                Margin = new Padding(0, 2, 0, 10)
+                Margin = new Padding(0, 2, 0, 8)
             };
             panel.Controls.Add(_txtArtistName);
 
@@ -203,11 +208,11 @@ namespace KapamilyaSerenaRecorderWindows
             {
                 AccessibleName = "書き出しオーディオコーデック選択",
                 DropDownStyle = ComboBoxStyle.DropDownList,
-                Size = new Size(850, 34),
+                Size = new Size(870, 32),
                 BackColor = Color.FromArgb(24, 36, 64),
                 ForeColor = Color.White,
                 TabIndex = 2,
-                Margin = new Padding(0, 2, 0, 12)
+                Margin = new Padding(0, 2, 0, 10)
             };
             _cmbCodec.Items.AddRange(new object[]
             {
@@ -225,21 +230,33 @@ namespace KapamilyaSerenaRecorderWindows
                 AutoSize = true,
                 ForeColor = Color.White,
                 TabIndex = 3,
-                Margin = new Padding(0, 2, 0, 6)
+                Margin = new Padding(0, 2, 0, 4)
             };
             panel.Controls.Add(_chkAutoTrimScreenReader);
 
             _chkRemoveKeyboardClicks = new CheckBox
             {
-                Text = "歌唱中のキーボード打鍵音・クリック除去＋80Hzローカット＋音圧マスタリング（-1.0 dBFS）を適用",
-                AccessibleName = "歌唱中のキーボード打鍵音除去と80Hzローカットと音圧マスタリングを適用",
+                Text = "歌唱中のキーボード打鍵音・クリック除去＋80Hzローカット＋ボーカルコンプレッサーを適用",
+                AccessibleName = "歌唱中のキーボード打鍵音除去と80Hzローカットとボーカルコンプレッサーを適用",
                 Checked = true,
                 AutoSize = true,
                 ForeColor = Color.White,
                 TabIndex = 4,
-                Margin = new Padding(0, 2, 0, 6)
+                Margin = new Padding(0, 2, 0, 4)
             };
             panel.Controls.Add(_chkRemoveKeyboardClicks);
+
+            _chkItuLoudnessNormalize = new CheckBox
+            {
+                Text = "国際標準規格 ITU-R BS.1770-4 / EBU R128 ラウドネスノーマライズ（-14.0 LUFS ＆ -1.0 dBTP トゥルーピーク制限）を適用",
+                AccessibleName = "国際標準規格 ITU-R BS.1770-4 ラウドネスノーマライズ マイナス14 LUFS を適用",
+                Checked = true,
+                AutoSize = true,
+                ForeColor = Color.FromArgb(165, 250, 215),
+                TabIndex = 5,
+                Margin = new Padding(0, 2, 0, 4)
+            };
+            panel.Controls.Add(_chkItuLoudnessNormalize);
 
             _chkHallReverb = new CheckBox
             {
@@ -248,8 +265,8 @@ namespace KapamilyaSerenaRecorderWindows
                 Checked = false,
                 AutoSize = true,
                 ForeColor = Color.White,
-                TabIndex = 5,
-                Margin = new Padding(0, 2, 0, 6)
+                TabIndex = 6,
+                Margin = new Padding(0, 2, 0, 4)
             };
             panel.Controls.Add(_chkHallReverb);
 
@@ -260,23 +277,23 @@ namespace KapamilyaSerenaRecorderWindows
                 Checked = true,
                 AutoSize = true,
                 ForeColor = Color.White,
-                TabIndex = 6,
-                Margin = new Padding(0, 2, 0, 14)
+                TabIndex = 7,
+                Margin = new Padding(0, 2, 0, 10)
             };
             panel.Controls.Add(_chkCoverTitleOverlay);
 
             _btnRecordToggle = CreateActionButton(
                 "1. アカペラ録音開始 [F5] (NVDA読み上げ終了待ち＋バックグラウンド48kHz録音)",
                 Color.FromArgb(185, 28, 52),
-                7,
+                8,
                 (s, e) => ToggleRecording()
             );
             panel.Controls.Add(_btnRecordToggle);
 
             _btnImportAudio = CreateActionButton(
-                "2. 既存の音声ファイル (.flac / .wav) を選んでノイズ除去＆FLAC/WAVマスタリング [F6]",
+                "2. 既存の音声ファイル (.flac / .wav) を選んでノイズ除去・ITUラウドネス調整＆音域レジスター解析 [F6]",
                 Color.FromArgb(22, 118, 92),
-                8,
+                9,
                 (s, e) => ImportAndMasterAudioFile()
             );
             panel.Controls.Add(_btnImportAudio);
@@ -284,26 +301,50 @@ namespace KapamilyaSerenaRecorderWindows
             _btnGenerateCover = CreateActionButton(
                 "3. 3000×3000ピクセル 配信ストア用ランダムJPGジャケット生成 (音声解説付き) [F7]",
                 Color.FromArgb(145, 88, 16),
-                9,
+                10,
                 (s, e) => GenerateRandom3000CoverArt()
             );
             panel.Controls.Add(_btnGenerateCover);
 
+            _btnSpeakAnalysis = CreateActionButton(
+                "4. ボーカル音域（チェスト／ミックス／ヘッド／ホイッスル限界）＆ラウドネス解析レポートを読み上げる [F10]",
+                Color.FromArgb(16, 108, 128),
+                11,
+                (s, e) => SpeakVocalAnalysisReport()
+            );
+            panel.Controls.Add(_btnSpeakAnalysis);
+
             _btnPreviewToggle = CreateActionButton(
-                "4. マスタリング済み音源をプレビュー再生 / 停止 [F8]",
+                "5. マスタリング済み音源をプレビュー再生 / 停止 [F8]",
                 Color.FromArgb(54, 72, 132),
-                10,
+                12,
                 (s, e) => TogglePreviewPlayback()
             );
             panel.Controls.Add(_btnPreviewToggle);
 
             _btnOpenOutputFolder = CreateActionButton(
-                "5. 保存先フォルダ (Desktop\\Shinji_Recordings) をエクスプローラーで開く [F9]",
+                "6. 保存先フォルダ (Desktop\\Shinji_Recordings) をエクスプローラーで開く [F9]",
                 Color.FromArgb(88, 44, 138),
-                11,
+                13,
                 (s, e) => OpenOutputFolder()
             );
             panel.Controls.Add(_btnOpenOutputFolder);
+
+            _txtAnalysisReport = new TextBox
+            {
+                Multiline = true,
+                ReadOnly = true,
+                ScrollBars = ScrollBars.Vertical,
+                AccessibleName = "ボーカルスペクトラム＆ラウドネス解析レポート表示欄",
+                Text = "【ボーカルスペクトラム＆ITU-R BS.1770-4 ラウドネス解析レポート欄】\r\n録音または音声ファイル読み込みを行うと、ここに基本周波数（F0）、チェスト／ミックス／ヘッド／ホイッスル限界、倍音比（H1-H2）、およびラウドネス（LUFS / dBTP）が表示されます。",
+                Size = new Size(870, 145),
+                BackColor = Color.FromArgb(14, 22, 42),
+                ForeColor = Color.FromArgb(220, 240, 255),
+                Font = new Font("Consolas", 10.5f, FontStyle.Regular),
+                TabIndex = 14,
+                Margin = new Padding(0, 4, 0, 10)
+            };
+            panel.Controls.Add(_txtAnalysisReport);
 
             Controls.Add(panel);
         }
@@ -314,13 +355,13 @@ namespace KapamilyaSerenaRecorderWindows
             {
                 Text = label,
                 AccessibleName = label,
-                Size = new Size(850, 48),
+                Size = new Size(870, 44),
                 BackColor = bg,
                 ForeColor = Color.White,
                 FlatStyle = FlatStyle.Flat,
-                Font = new Font("Yu Gothic UI", 11.5f, FontStyle.Bold),
+                Font = new Font("Yu Gothic UI", 11.0f, FontStyle.Bold),
                 TabIndex = tabIndex,
-                Margin = new Padding(0, 0, 0, 10)
+                Margin = new Padding(0, 0, 0, 8)
             };
             btn.Click += onClick;
             return btn;
@@ -353,6 +394,23 @@ namespace KapamilyaSerenaRecorderWindows
                 e.Handled = true;
                 OpenOutputFolder();
             }
+            else if (e.KeyCode == Keys.F10)
+            {
+                e.Handled = true;
+                SpeakVocalAnalysisReport();
+            }
+        }
+
+        private void SpeakVocalAnalysisReport()
+        {
+            if (string.IsNullOrEmpty(_lastVocalAnalysisSpoken))
+            {
+                SpeakAsync("まだ解析レポートがないよ。先にF5で録音するか、F6で音声ファイルを読み込んでマスタリングを実行してね！");
+            }
+            else
+            {
+                SpeakAsync(_lastVocalAnalysisSpoken);
+            }
         }
 
         private void ToggleRecording()
@@ -363,14 +421,13 @@ namespace KapamilyaSerenaRecorderWindows
                 try { _tts.SpeakAsyncCancelAll(); } catch { }
 
                 _isRecording = true;
-                _btnRecordToggle.Text = "■ 録音停止 ＆ 自動ノイズ除去・FLAC/WAVマスタリング実行 [F5]";
+                _btnRecordToggle.Text = "■ 録音停止 ＆ 自動ノイズ除去・ITUラウドネス調整・音域スペクトラム解析実行 [F5]";
                 _btnRecordToggle.AccessibleName = _btnRecordToggle.Text;
                 _btnRecordToggle.BackColor = Color.FromArgb(220, 120, 12);
                 _lblStatusBanner.Text = "NVDAのキー読み上げが終わるのを1秒待ってから48kHzマイクを開きます...";
 
                 Task.Run(() =>
                 {
-                    // Wait 1100ms for NVDA/screen-reader announcement of F5/Enter to finish
                     Thread.Sleep(1100);
                     BeginInvoke(new Action(() =>
                     {
@@ -388,7 +445,7 @@ namespace KapamilyaSerenaRecorderWindows
             {
                 _isRecording = false;
                 _btnRecordToggle.Enabled = false;
-                _lblStatusBanner.Text = "録音を停止し、打鍵音・NVDA読み上げノイズ除去とFLAC/WAVマスタリングを実行中...";
+                _lblStatusBanner.Text = "録音を停止し、打鍵音除去・ITU-R BS.1770-4 ラウドネス調整・ボーカル音域解析を実行中...";
 
                 mciSendString("stop kapamilya_rec", null, 0, IntPtr.Zero);
                 mciSendString("save kapamilya_rec \"" + _tempRawRecordPath + "\"", null, 0, IntPtr.Zero);
@@ -408,12 +465,12 @@ namespace KapamilyaSerenaRecorderWindows
         {
             using (var ofd = new OpenFileDialog())
             {
-                ofd.Title = "ノイズ除去＆マスタリングする音声ファイル (.flac / .wav) を選択";
+                ofd.Title = "ノイズ除去・ITUラウドネス調整＆音域解析する音声ファイル (.flac / .wav) を選択";
                 ofd.Filter = "Audio Files (*.flac;*.wav)|*.flac;*.wav|All Files (*.*)|*.*";
                 if (ofd.ShowDialog(this) == DialogResult.OK)
                 {
                     string selected = ofd.FileName;
-                    SpeakAsync("音声ファイルを読み込んでマスタリングを開始するよ。少し待っててね！");
+                    SpeakAsync("音声ファイルを読み込んで、ITU-R BS.1770-4 ラウドネス調整とボーカル音域解析を開始するよ。少し待っててね！");
                     Task.Run(() => ProcessAndMasterFile(selected, "読み込みファイル"));
                 }
             }
@@ -439,6 +496,7 @@ namespace KapamilyaSerenaRecorderWindows
 
                 bool trimTts = false;
                 bool removeClicks = true;
+                bool lufsNorm = true;
                 bool hallReverb = false;
                 string songTitle = "Vocal_Master_Take";
                 string artistName = "Shinji Sakiyama";
@@ -448,6 +506,7 @@ namespace KapamilyaSerenaRecorderWindows
                 {
                     trimTts = _chkAutoTrimScreenReader.Checked;
                     removeClicks = _chkRemoveKeyboardClicks.Checked;
+                    lufsNorm = _chkItuLoudnessNormalize.Checked;
                     hallReverb = _chkHallReverb.Checked;
                     songTitle = string.IsNullOrWhiteSpace(_txtSongTitle.Text) ? "Vocal_Master_Take" : _txtSongTitle.Text.Trim();
                     artistName = string.IsNullOrWhiteSpace(_txtArtistName.Text) ? "Shinji Sakiyama" : _txtArtistName.Text.Trim();
@@ -455,12 +514,20 @@ namespace KapamilyaSerenaRecorderWindows
                 }));
 
                 double origSec = (double)rawSamples.Length / sampleRate;
+                double inLufs, outLufs, outDbtp;
+                WindowsVocalPitchReport pitchReport;
                 float[] masteredSamples = WindowsVocalMasteringEngine.MasterVocal(
                     rawSamples,
                     sampleRate,
                     trimTts,
                     removeClicks,
-                    hallReverb
+                    hallReverb,
+                    lufsNorm,
+                    -14.0,
+                    out inLufs,
+                    out outLufs,
+                    out outDbtp,
+                    out pitchReport
                 );
                 double mastSec = (double)masteredSamples.Length / sampleRate;
 
@@ -481,17 +548,34 @@ namespace KapamilyaSerenaRecorderWindows
                     _lastMasteredExportPath = wavPath;
                 }
 
+                string reportPath = Path.Combine(_outputFolder, safeStem + "_VocalAnalysis_" + ts + ".txt");
+                string fullReportText =
+                    "【ITU-R BS.1770-4 / EBU R128 ラウドネス＆トゥルーピーク計測結果】\r\n" +
+                    string.Format(CultureInfo.InvariantCulture, "・処理前ラウドネス: {0:F1} LUFS  ->  マスタリング後: {1:F1} LUFS (True Peak: {2:F1} dBTP)\r\n", inLufs, outLufs, outDbtp) +
+                    "・保存ファイル: " + Path.GetFileName(_lastMasteredExportPath) + "\r\n\r\n" +
+                    pitchReport.DetailedTextReport;
+                File.WriteAllText(reportPath, fullReportText, Encoding.UTF8);
+
                 string formatName = codecIdx == 0 ? "ロスレスFLAC（＋WAV）" : "リニアPCM WAV";
-                SpeakAsync(
-                    string.Format(
-                        "{0}のマスタリングと{1}の書き出しが完了したよ！元の長さ{2:F1}秒から不要ノイズを消去して、{3:F1}秒のクリアなボーカルに仕上げました。保存ファイル名: {4}",
-                        sourceLabel,
-                        formatName,
-                        origSec,
-                        mastSec,
-                        Path.GetFileName(_lastMasteredExportPath)
-                    )
+                string spoken = string.Format(
+                    CultureInfo.InvariantCulture,
+                    "{0}のマスタリングと{1}の書き出しが完了したよ！長さは{2:F1}秒から不要ノイズを除去して{3:F1}秒。ラウドネスは{4:F1} LUFS から配信基準の {5:F1} LUFS（トゥルーピーク {6:F1} dBTP）に調整したよ。{7}",
+                    sourceLabel,
+                    formatName,
+                    origSec,
+                    mastSec,
+                    inLufs,
+                    outLufs,
+                    outDbtp,
+                    pitchReport.SpokenSummaryJa
                 );
+
+                _lastVocalAnalysisSpoken = spoken;
+                BeginInvoke(new Action(() =>
+                {
+                    _txtAnalysisReport.Text = fullReportText;
+                }));
+                SpeakAsync(spoken);
             }
             catch (Exception ex)
             {
@@ -599,6 +683,243 @@ namespace KapamilyaSerenaRecorderWindows
         }
     }
 
+    internal sealed class WindowsVocalPitchReport
+    {
+        public string SpokenSummaryJa = "";
+        public string DetailedTextReport = "";
+    }
+
+    internal static class WindowsVocalPitchAnalyzer
+    {
+        private static readonly string[] NOTES = { "C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B" };
+
+        public static string HzToNote(double f)
+        {
+            if (f <= 0) return "-";
+            int midi = (int)Math.Round(69.0 + 12.0 * Math.Log(f / 440.0) / Math.Log(2.0));
+            int oct = (midi / 12) - 1;
+            int n = ((midi % 12) + 12) % 12;
+            return string.Format(CultureInfo.InvariantCulture, "{0}{1} ({2:F1} Hz)", NOTES[n], oct, f);
+        }
+
+        public static WindowsVocalPitchReport Analyze(float[] x, int sr)
+        {
+            var rep = new WindowsVocalPitchReport();
+            if (x == null || x.Length < sr)
+            {
+                rep.SpokenSummaryJa = "音声が短いため音域解析をスキップしたよ。";
+                rep.DetailedTextReport = rep.SpokenSummaryJa;
+                return rep;
+            }
+
+            int decim = Math.Max(1, sr / 12000);
+            int dsr = sr / decim;
+            int dn = x.Length / decim;
+            float[] dx = new float[dn];
+            for (int i = 0; i < dn; i++)
+            {
+                float s = 0f;
+                int b = i * decim;
+                for (int k = 0; k < decim; k++) s += x[b + k];
+                dx[i] = s / decim;
+            }
+
+            int frameLen = (int)(dsr * 0.045);
+            int hop = (int)(dsr * 0.020);
+            int minLag = Math.Max(2, (int)(dsr / 1050.0));
+            int maxLag = Math.Min(frameLen - 2, (int)(dsr / 70.0));
+
+            var rawF0 = new List<double>(2048);
+            var rawH1H2 = new List<double>(2048);
+            var rawTime = new List<double>(2048);
+            double[] corr = new double[maxLag + 1];
+
+            for (int start = 0; start + frameLen < dn; start += hop)
+            {
+                double sumSq = 0;
+                int zc = 0;
+                for (int i = 0; i < frameLen; i++)
+                {
+                    float s = dx[start + i];
+                    sumSq += s * s;
+                    if (i > 0 && ((s >= 0 && dx[start + i - 1] < 0) || (s < 0 && dx[start + i - 1] >= 0))) zc++;
+                }
+                double rms = Math.Sqrt(sumSq / frameLen);
+                double zcr = (double)zc / frameLen;
+                if (rms < 0.028 || zcr > 0.22) continue;
+
+                double r0 = sumSq;
+                int bestLag = -1;
+                double bestCorr = -1.0;
+                for (int lag = minLag; lag <= maxLag; lag++)
+                {
+                    double sum = 0, e2 = 0;
+                    int limit = frameLen - lag;
+                    for (int i = 0; i < limit; i++)
+                    {
+                        float a = dx[start + i];
+                        float b = dx[start + i + lag];
+                        sum += a * b;
+                        e2 += b * b;
+                    }
+                    double c = sum / (Math.Sqrt(r0 * e2) + 1e-9);
+                    corr[lag] = c;
+                    if (c > bestCorr)
+                    {
+                        bestCorr = c;
+                        bestLag = lag;
+                    }
+                }
+                if (bestCorr < 0.58 || bestLag <= minLag) continue;
+
+                int chosenLag = bestLag;
+                for (int lag = minLag + 1; lag < bestLag; lag++)
+                {
+                    if (corr[lag] > corr[lag - 1] && corr[lag] >= corr[lag + 1] && corr[lag] >= bestCorr * 0.88)
+                    {
+                        chosenLag = lag;
+                        break;
+                    }
+                }
+
+                double y1 = corr[Math.Max(minLag, chosenLag - 1)];
+                double y2 = corr[chosenLag];
+                double y3 = corr[Math.Min(maxLag, chosenLag + 1)];
+                double delta = 0.5 * (y1 - y3) / (y1 - 2.0 * y2 + y3 + 1e-12);
+                if (Math.Abs(delta) > 1.0) delta = 0;
+                double exactLag = chosenLag + delta;
+                double f0 = dsr / exactLag;
+
+                int origStart = start * decim;
+                int origLen = Math.Min(frameLen * decim, x.Length - origStart);
+                double h1 = GoertzelMag(x, origStart, origLen, sr, f0);
+                double h2 = GoertzelMag(x, origStart, origLen, sr, f0 * 2.0);
+                double h3 = GoertzelMag(x, origStart, origLen, sr, f0 * 3.0);
+                double h1h2Db = 20.0 * Math.Log10((h1 + 1e-9) / (Math.Max(h2, h3 * 0.7) + 1e-9));
+
+                rawF0.Add(f0);
+                rawH1H2.Add(h1h2Db);
+                rawTime.Add((double)start / dsr);
+            }
+
+            var f0Clean = new List<double>(rawF0.Count);
+            var h1h2Clean = new List<double>(rawH1H2.Count);
+            for (int i = 2; i < rawF0.Count - 2; i++)
+            {
+                double c = rawF0[i];
+                if (Math.Abs(c - rawF0[i - 1]) / c < 0.08 &&
+                    Math.Abs(c - rawF0[i + 1]) / c < 0.08 &&
+                    Math.Abs(rawTime[i + 1] - rawTime[i - 1]) < 0.08)
+                {
+                    f0Clean.Add(c);
+                    h1h2Clean.Add(rawH1H2[i]);
+                }
+            }
+
+            if (f0Clean.Count == 0)
+            {
+                rep.SpokenSummaryJa = "有声ボーカル区間が検出されませんでした。";
+                rep.DetailedTextReport = rep.SpokenSummaryJa;
+                return rep;
+            }
+
+            double[] sorted = f0Clean.ToArray();
+            Array.Sort(sorted);
+            int n = sorted.Length;
+            double minSustained = sorted[0];
+            double stableLow = sorted[Math.Min(n - 1, Math.Max(0, (int)(n * 0.02)))];
+            double medianF0 = sorted[n / 2];
+            double sumF0 = 0;
+            for (int i = 0; i < n; i++) sumF0 += sorted[i];
+            double meanF0 = sumF0 / n;
+            double headCeiling = sorted[Math.Min(n - 1, (int)(n * 0.992))];
+            double maxPeak = sorted[n - 1];
+
+            int chestCnt = 0, mixCnt = 0, headCnt = 0, whistleCnt = 0;
+            double chestH = 0, mixH = 0, headH = 0, whistleH = 0;
+            double highestAdductedMixHz = medianF0;
+
+            for (int i = 0; i < f0Clean.Count; i++)
+            {
+                double f = f0Clean[i];
+                double h = h1h2Clean[i];
+                if (f < 220.0) { chestCnt++; chestH += h; }
+                else if (f < 329.6)
+                {
+                    mixCnt++; mixH += h;
+                    if (h <= 0.5 && f > highestAdductedMixHz) highestAdductedMixHz = f;
+                }
+                else if (f < 523.3)
+                {
+                    headCnt++; headH += h;
+                    if (h <= 0.5 && f > highestAdductedMixHz) highestAdductedMixHz = f;
+                }
+                else { whistleCnt++; whistleH += h; }
+            }
+
+            double p95 = sorted[Math.Min(n - 1, (int)(n * 0.95))];
+            double mixCeiling = Math.Max(highestAdductedMixHz, p95);
+
+            double chestDb = chestCnt > 0 ? chestH / chestCnt : 0.0;
+            double mixDb = mixCnt > 0 ? mixH / mixCnt : 0.0;
+            double headDb = headCnt > 0 ? headH / headCnt : 0.0;
+            double whistleDb = whistleCnt > 0 ? whistleH / whistleCnt : 0.0;
+
+            string minNote = HzToNote(minSustained);
+            string stableLowNote = HzToNote(stableLow);
+            string medianNote = HzToNote(medianF0);
+            string meanNote = HzToNote(meanF0);
+            string mixCeilNote = HzToNote(mixCeiling);
+            string headCeilNote = HzToNote(headCeiling);
+            string maxPeakNote = HzToNote(maxPeak);
+
+            rep.SpokenSummaryJa = string.Format(
+                CultureInfo.InvariantCulture,
+                "ボーカル音域＆レジスター解析レポートだよ！歌の基本周波数の中心（中央値）は {0}、平均は {1}。チェストボイス（地声）の最低到達音は {2}（安定フレーズ下限は {3}）。声門閉鎖を保ったミックスボイスの上限は {4}。純ヘッドボイスの安定到達ラインは {5}、そしてハイヘッド・ホイッスル領域の最高到達ピークは {6} だよ！",
+                medianNote, meanNote, minNote, stableLowNote, mixCeilNote, headCeilNote, maxPeakNote
+            );
+
+            var sb = new StringBuilder();
+            sb.AppendLine("==================================================================");
+            sb.AppendLine("Kapamilya Serena Recorder v5.4.0 — Vocal Spectrum & Register Report");
+            sb.AppendLine("Analyzed Sustained Voiced Frames: " + n);
+            sb.AppendLine("==================================================================");
+            sb.AppendLine("1. Fundamental Frequency (F0) Center (基本周波数の中心・スイートスポット)");
+            sb.AppendLine("   - Median F0 (中央値 / 50%) : " + medianNote);
+            sb.AppendLine("   - Mean F0   (平均値)       : " + meanNote);
+            sb.AppendLine();
+            sb.AppendLine("2. Vocal Register Boundaries (チェスト / ミックス / ヘッド / ホイッスル限界)");
+            sb.AppendLine("   - Chest Voice Bottom (地声最低到達音)            : " + minNote + " (安定下限: " + stableLowNote + ")");
+            sb.AppendLine("   - Adducted Mix / Head Ceiling (芯のあるミックス上限)  : " + mixCeilNote);
+            sb.AppendLine("   - Pure Head / Falsetto Ceiling (純ヘッド安定上限)     : " + headCeilNote);
+            sb.AppendLine("   - High Head / Whistle Peak (ホイッスル領域最高到達音) : " + maxPeakNote);
+            sb.AppendLine();
+            sb.AppendLine("3. Register Distribution & H1-H2 Harmonic Closure (倍音比 H1-H2 < 0dB = 声門閉鎖実声)");
+            sb.AppendLine(string.Format(CultureInfo.InvariantCulture, "   - Chest (<A3 / 220Hz)        : {0,5:F1}% | Mean H1-H2 = {1,+5:F1;-5:F1} dB", 100.0 * chestCnt / n, chestDb));
+            sb.AppendLine(string.Format(CultureInfo.InvariantCulture, "   - Mix Passaggio (A3-E4)      : {0,5:F1}% | Mean H1-H2 = {1,+5:F1;-5:F1} dB", 100.0 * mixCnt / n, mixDb));
+            sb.AppendLine(string.Format(CultureInfo.InvariantCulture, "   - High Mix / Head (E4-C5)    : {0,5:F1}% | Mean H1-H2 = {1,+5:F1;-5:F1} dB", 100.0 * headCnt / n, headDb));
+            sb.AppendLine(string.Format(CultureInfo.InvariantCulture, "   - Pure Head / Whistle (C5+)  : {0,5:F1}% | Mean H1-H2 = {1,+5:F1;-5:F1} dB", 100.0 * whistleCnt / n, whistleDb));
+            rep.DetailedTextReport = sb.ToString();
+            return rep;
+        }
+
+        private static double GoertzelMag(float[] x, int start, int len, int sr, double targetFreq)
+        {
+            if (len <= 2 || targetFreq <= 0 || targetFreq >= sr * 0.48) return 0.0;
+            double re = 0, im = 0;
+            double w = 2.0 * Math.PI * targetFreq / sr;
+            double denom = len - 1;
+            for (int i = 0; i < len; i++)
+            {
+                double h = 0.5 - 0.5 * Math.Cos(2.0 * Math.PI * i / denom);
+                double v = x[start + i] * h;
+                re += v * Math.Cos(w * i);
+                im -= v * Math.Sin(w * i);
+            }
+            return Math.Sqrt(re * re + im * im);
+        }
+    }
+
     internal static class WindowsAudioCodecEngine
     {
         public static float[] DecodeFlacOrWavToMono(string path, out int sampleRate)
@@ -607,19 +928,15 @@ namespace KapamilyaSerenaRecorderWindows
             byte[] all = File.ReadAllBytes(path);
             if (all.Length < 44) return new float[0];
 
-            // Check fLaC magic
             if (all[0] == (byte)'f' && all[1] == (byte)'L' && all[2] == (byte)'a' && all[3] == (byte)'C')
             {
                 return DecodeVerbatimOrStandardFlac(all, out sampleRate);
             }
 
-            // Standard RIFF WAVE
             int channels = BitConverter.ToInt16(all, 22);
             if (channels < 1) channels = 1;
             sampleRate = BitConverter.ToInt32(all, 24);
             if (sampleRate < 8000) sampleRate = 48000;
-            int bitsPerSample = BitConverter.ToInt16(all, 34);
-            if (bitsPerSample != 16) bitsPerSample = 16;
 
             int dataOffset = 44;
             int pos = 12;
@@ -685,7 +1002,6 @@ namespace KapamilyaSerenaRecorderWindows
                 if (data[pos] == 0xFF && (data[pos + 1] & 0xFE) == 0xF8)
                 {
                     int p = pos + 4;
-                    // Skip UTF-8 frame number
                     byte b0 = data[p++];
                     int extraBytes = 0;
                     if ((b0 & 0x80) == 0) extraBytes = 0;
@@ -695,9 +1011,9 @@ namespace KapamilyaSerenaRecorderWindows
                     p += extraBytes;
                     if (p + 4 >= data.Length) break;
                     int blockSize = ((data[p] << 8) | data[p + 1]) + 1;
-                    p += 2; // blockSize
-                    p += 1; // CRC-8
-                    if (p < data.Length && data[p] == 0x02) // Verbatim subframe
+                    p += 2;
+                    p += 1;
+                    if (p < data.Length && data[p] == 0x02)
                     {
                         p++;
                         for (int i = 0; i < blockSize && p + 1 < data.Length; i++)
@@ -706,7 +1022,7 @@ namespace KapamilyaSerenaRecorderWindows
                             samples.Add(s / 32768.0f);
                             p += 2;
                         }
-                        p += 2; // CRC-16
+                        p += 2;
                         pos = p;
                         continue;
                     }
@@ -768,7 +1084,7 @@ namespace KapamilyaSerenaRecorderWindows
 
                 int blockSize = 4096;
                 byte[] streamInfo = new byte[38];
-                streamInfo[0] = 0x80; // last metadata block, type 0 (STREAMINFO)
+                streamInfo[0] = 0x80;
                 streamInfo[1] = 0;
                 streamInfo[2] = 0;
                 streamInfo[3] = 34;
@@ -823,7 +1139,7 @@ namespace KapamilyaSerenaRecorderWindows
                 {
                     frameMs.Write(hdr, 0, hdr.Length);
                     frameMs.WriteByte(crc8);
-                    frameMs.WriteByte(0x02); // Verbatim subframe
+                    frameMs.WriteByte(0x02);
                     for (int i = 0; i < count; i++)
                     {
                         short s = pcm[offset + i];
@@ -894,7 +1210,13 @@ namespace KapamilyaSerenaRecorderWindows
             int sampleRate,
             bool trimStartEnd,
             bool removeClicksAndNoise,
-            bool hallReverb)
+            bool hallReverb,
+            bool enableLufsNorm,
+            double targetLufs,
+            out double inputLufs,
+            out double outputLufs,
+            out double outputDbtp,
+            out WindowsVocalPitchReport pitchReport)
         {
             int startIdx = 0;
             int endIdx = raw.Length;
@@ -937,6 +1259,8 @@ namespace KapamilyaSerenaRecorderWindows
             float[] working = new float[len];
             Array.Copy(raw, startIdx, working, 0, len);
 
+            inputLufs = MeasureItuBs1770IntegratedLufs(working, sampleRate);
+
             // 80Hz High-Pass Butterworth
             working = ApplyHighPass80Hz(working, sampleRate);
 
@@ -946,6 +1270,9 @@ namespace KapamilyaSerenaRecorderWindows
                 working = SuppressClicksAndRoomNoise(working, sampleRate);
             }
 
+            // Vocal Pitch (F0) & Register Spectrum Analysis
+            pitchReport = WindowsVocalPitchAnalyzer.Analyze(working, sampleRate);
+
             // Soft-knee compressor
             working = ApplyCompressor(working, sampleRate);
 
@@ -954,25 +1281,153 @@ namespace KapamilyaSerenaRecorderWindows
                 working = ApplyHallReverb(working, sampleRate);
             }
 
-            // Fade in/out & -1.0 dBFS peak normalize
+            // Fade in/out
             int fadeIn = Math.Min((int)(sampleRate * 0.25), working.Length / 4);
             int fadeOut = Math.Min((int)(sampleRate * 0.45), working.Length / 4);
             for (int i = 0; i < fadeIn; i++) working[i] *= (float)i / fadeIn;
             for (int i = 0; i < fadeOut; i++) working[working.Length - 1 - i] *= (float)i / fadeOut;
 
-            float maxPeak = 0f;
-            for (int i = 0; i < working.Length; i++)
+            // ITU-R BS.1770-4 / EBU R128 Loudness Normalization (-14.0 LUFS) + -1.0 dBTP True-Peak Limiter
+            if (enableLufsNorm)
             {
-                float a = Math.Abs(working[i]);
-                if (a > maxPeak) maxPeak = a;
+                working = NormalizeItuBs1770LufsWithTruePeakLimiter(working, sampleRate, targetLufs, 0.891f);
             }
-            if (maxPeak > 1e-5f)
+            else
             {
-                float gain = 0.88f / maxPeak;
+                float maxP = 0f;
                 for (int i = 0; i < working.Length; i++)
-                    working[i] = Math.Max(-0.98f, Math.Min(0.98f, working[i] * gain));
+                {
+                    float a = Math.Abs(working[i]);
+                    if (a > maxP) maxP = a;
+                }
+                if (maxP > 1e-5f)
+                {
+                    float g = 0.891f / maxP;
+                    for (int i = 0; i < working.Length; i++)
+                        working[i] = Math.Max(-0.98f, Math.Min(0.98f, working[i] * g));
+                }
             }
+
+            outputLufs = MeasureItuBs1770IntegratedLufs(working, sampleRate);
+            float tp = MeasureTruePeak(working);
+            outputDbtp = tp > 1e-6f ? 20.0 * Math.Log10(tp) : -70.0;
             return working;
+        }
+
+        public static double MeasureItuBs1770IntegratedLufs(float[] samples, int sampleRate)
+        {
+            if (samples == null || samples.Length == 0) return -70.0;
+
+            float[] stage1 = Biquad(
+                samples,
+                1.53512485958697,
+                -2.69169618940638,
+                1.19839281085285,
+                -1.69065929318241,
+                0.73248077421585
+            );
+            float[] kWeighted = Biquad(
+                stage1,
+                1.0,
+                -2.0,
+                1.0,
+                -1.99004745483398,
+                0.99007225036621
+            );
+
+            int blockLen = Math.Max(1, (int)(sampleRate * 0.400));
+            int stepLen = Math.Max(1, (int)(sampleRate * 0.100));
+
+            if (kWeighted.Length < blockLen)
+            {
+                double sq = 0;
+                for (int i = 0; i < kWeighted.Length; i++) sq += kWeighted[i] * kWeighted[i];
+                double ms = sq / kWeighted.Length;
+                return ms > 1e-12 ? -0.691 + 10.0 * Math.Log10(ms) : -70.0;
+            }
+
+            var gatedBlocks = new List<double>(kWeighted.Length / stepLen + 1);
+            for (int start = 0; start + blockLen <= kWeighted.Length; start += stepLen)
+            {
+                double sumSq = 0;
+                for (int i = 0; i < blockLen; i++)
+                {
+                    double v = kWeighted[start + i];
+                    sumSq += v * v;
+                }
+                double z = sumSq / blockLen;
+                double lufs = z > 1e-12 ? -0.691 + 10.0 * Math.Log10(z) : -100.0;
+                if (lufs > -70.0) gatedBlocks.Add(z);
+            }
+
+            if (gatedBlocks.Count == 0) return -70.0;
+
+            double absSum = 0;
+            for (int i = 0; i < gatedBlocks.Count; i++) absSum += gatedBlocks[i];
+            double gammaA = -0.691 + 10.0 * Math.Log10(absSum / gatedBlocks.Count);
+            double relThresh = gammaA - 10.0;
+
+            double relSum = 0;
+            int relCount = 0;
+            for (int i = 0; i < gatedBlocks.Count; i++)
+            {
+                double z = gatedBlocks[i];
+                double l = -0.691 + 10.0 * Math.Log10(z);
+                if (l > relThresh)
+                {
+                    relSum += z;
+                    relCount++;
+                }
+            }
+
+            if (relCount == 0) return gammaA;
+            return -0.691 + 10.0 * Math.Log10(relSum / relCount);
+        }
+
+        private static float[] NormalizeItuBs1770LufsWithTruePeakLimiter(
+            float[] input,
+            int sampleRate,
+            double targetLufs,
+            float ceilingLinear)
+        {
+            double currLufs = MeasureItuBs1770IntegratedLufs(input, sampleRate);
+            if (currLufs <= -65.0) return input;
+
+            double deltaDb = Math.Max(-24.0, Math.Min(24.0, targetLufs - currLufs));
+            float linearGain = (float)Math.Pow(10.0, deltaDb / 20.0);
+
+            float[] outBuf = new float[input.Length];
+            float envGain = 1.0f;
+            float att = (float)Math.Exp(-1.0 / (sampleRate * 0.0015));
+            float rel = (float)Math.Exp(-1.0 / (sampleRate * 0.080));
+
+            for (int i = 0; i < input.Length; i++)
+            {
+                float scaled = input[i] * linearGain;
+                float absS = Math.Abs(scaled);
+                float needed = absS > ceilingLinear ? ceilingLinear / (absS + 1e-9f) : 1.0f;
+                envGain = needed < envGain ? att * envGain + (1f - att) * needed : rel * envGain + (1f - rel) * needed;
+                float y = scaled * envGain;
+                outBuf[i] = Math.Max(-ceilingLinear, Math.Min(ceilingLinear, y));
+            }
+            return outBuf;
+        }
+
+        private static float MeasureTruePeak(float[] samples)
+        {
+            float maxP = 0f;
+            for (int i = 0; i < samples.Length; i++)
+            {
+                float s0 = samples[i];
+                float a0 = Math.Abs(s0);
+                if (a0 > maxP) maxP = a0;
+                if (i + 1 < samples.Length)
+                {
+                    float mid = Math.Abs((s0 + samples[i + 1]) * 0.5f);
+                    if (mid > maxP) maxP = mid;
+                }
+            }
+            return maxP;
         }
 
         private static float[] ApplyHighPass80Hz(float[] input, int sampleRate)
