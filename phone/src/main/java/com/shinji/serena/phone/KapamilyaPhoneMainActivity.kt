@@ -35,6 +35,9 @@ import android.os.Looper
 import android.os.SystemClock
 import android.provider.CallLog
 import android.provider.ContactsContract
+import android.speech.RecognitionListener
+import android.speech.RecognizerIntent
+import android.speech.SpeechRecognizer
 import android.speech.tts.TextToSpeech
 import android.telecom.Call
 import android.telecom.TelecomManager
@@ -64,13 +67,14 @@ import java.util.Locale
 /**
  * KapamilyaPhoneMainActivity
  *
- * 『Kapamilya Serena Phone』 (v5.8.0)
+ * 『Kapamilya Serena Phone』 (v5.10.0)
  * 1. Android 標準電話アプリ（ROLE_DIALER / InCallService）完全対応
- * 2. WebRTC による通話料0円の音声通話 ＆ ビデオ通話（STUN P2P / ルーム接続）
+ * 2. WebRTC による通話料0円の音声通話 ＆ ビデオ通話（AES-256-GCM 完全暗号化・ビデオ最大6人 / 音声最大10人）
  * 3. Google DeepMind `Gemma 4` ＋ `EmbeddingGemma 2` ＋ `ML Kit GenAI / Face Detection` による:
  *    - 相手の表情・笑顔・うなずき・見せている物のリアルタイムAI説明
  *    - こちらのカメラ（インカメラ／アウトカメラ）が何を捉えているか・顔が中央にあるか・部屋の明るさのAI説明
- * 4. 通話終了時の 1秒単位の正確な通話時間（〇時間〇分〇秒）自動読み上げ
+ * 4. Kapamilya Serena AI テストボット（1対1・6人ビデオ・10人音声・マイク音声対話＆表情変化テスト）
+ * 5. 通話終了時の 1秒単位の正確な通話時間（〇時間〇分〇秒）自動読み上げ
  */
 class KapamilyaPhoneMainActivity : AppCompatActivity(), TextToSpeech.OnInitListener, KapamilyaInCallService.CallStateObserver {
 
@@ -81,6 +85,7 @@ class KapamilyaPhoneMainActivity : AppCompatActivity(), TextToSpeech.OnInitListe
     private var tts: TextToSpeech? = null
     private var isTtsReady = false
     private var toneGenerator: ToneGenerator? = null
+    private var speechRecognizer: SpeechRecognizer? = null
     private val mainHandler = Handler(Looper.getMainLooper())
     private lateinit var videoAiNarrator: KapamilyaVideoCallAiNarrator
     private lateinit var aesGcmMeshEngine: KapamilyaAes256GcmMeshEngine
@@ -103,6 +108,12 @@ class KapamilyaPhoneMainActivity : AppCompatActivity(), TextToSpeech.OnInitListe
 
     private val requestRoleLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
         updateDefaultDialerStatus()
+    }
+
+    private val speechRecognizeIntentLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { res ->
+        val matches = res.data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)
+        val spokenText = matches?.firstOrNull()?.trim().orEmpty()
+        handleSpokenToTestBot(spokenText)
     }
 
     private val requestPermissionsLauncher = registerForActivityResult(
@@ -184,7 +195,7 @@ class KapamilyaPhoneMainActivity : AppCompatActivity(), TextToSpeech.OnInitListe
                 }
                 tts?.language = Locale.JAPANESE
                 isTtsReady = true
-                speak("Kapamilya Serena Phone バージョン 5.9.0 へようこそ！すべての通信を AES-256-GCM で完全暗号化し、ビデオ通話は最大6人、音声通話は最大10人まで同時参加できます。Gemma 4 と EmbeddingGemma 2 による相手の表情・自分のカメラAI説明も準備完了です。")
+                speak("Kapamilya Serena Phone バージョン 5.10.0 へようこそ！すべての通信を AES-256-GCM で完全暗号化し、ビデオ通話は最大6人、音声通話は最大10人まで同時参加できます。声で会話できるセレナAIテストボットと、Gemma 4 ＆ EmbeddingGemma 2 による表情・カメラAI説明も準備完了です。")
             } catch (_: Exception) {}
         }
     }
@@ -209,7 +220,7 @@ class KapamilyaPhoneMainActivity : AppCompatActivity(), TextToSpeech.OnInitListe
         }
 
         val tvHeader = TextView(this).apply {
-            text = "🌺 Kapamilya Serena Phone v5.9.0\n全通信 AES-256-GCM 完全暗号化 • ビデオ最大6人 / 音声最大10人 • Gemma 4 + EmbeddingGemma 2"
+            text = "🌺 Kapamilya Serena Phone v5.10.0\n全通信 AES-256-GCM 完全暗号化 • ビデオ最大6人 / 音声最大10人 • AIテストボット音声対話 • Gemma 4 + EmbeddingGemma 2"
             setTextColor(Color.parseColor("#FFD54F"))
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 20f)
             setTypeface(typeface, Typeface.BOLD)
@@ -412,8 +423,38 @@ class KapamilyaPhoneMainActivity : AppCompatActivity(), TextToSpeech.OnInitListe
             }
         )
 
+        // === 🤖 Kapamilya Serena AI テストボット（音声＆表情対話・1対1 / 6人ビデオ / 10人音声） ===
+        val tvSectionBot = createSectionHeader("🤖 3. セレナAIテストボットと通話・会話テスト（AES-256-GCM 検証）")
+        root.addView(tvSectionBot)
+
+        root.addView(
+            createAccessibleButton("🤖 1対1 セレナAIテストボットと通話開始 (音声＆ビデオ表情対話)", "#00695C") {
+                startTestBotCall(botCount = 2, withVideo = true)
+            }
+        )
+        root.addView(
+            createAccessibleButton("👥 6人ビデオ通話テストボット招集 (最大6人全員の表情AI実況テスト)", "#0277BD") {
+                startTestBotCall(botCount = KapamilyaAes256GcmMeshEngine.MAX_VIDEO_PARTICIPANTS, withVideo = true)
+            }
+        )
+        root.addView(
+            createAccessibleButton("👥 10人音声通話テストボット招集 (最大10人フルメッシュ通話テスト)", "#283593") {
+                startTestBotCall(botCount = KapamilyaAes256GcmMeshEngine.MAX_AUDIO_PARTICIPANTS, withVideo = false)
+            }
+        )
+        root.addView(
+            createAccessibleButton("🎙️ マイクでテストボットに話しかける (音声認識 ＆ AES-256-GCM 応答)", "#AD1457") {
+                startVoiceListeningForTestBot()
+            }
+        )
+        root.addView(
+            createAccessibleButton("💬 テストボットに今すぐ返事してもらう (ワンタップ音声＆表情対話テスト)", "#4A148C") {
+                handleSpokenToTestBot("")
+            }
+        )
+
         // === 🧠 Gemma 4 & EmbeddingGemma 2 カメラ＆相手表情AI説明セクション ===
-        val tvSectionAi = createSectionHeader("🧠 3. Gemma 4 & EmbeddingGemma 2 ビデオAI説明")
+        val tvSectionAi = createSectionHeader("🧠 4. Gemma 4 & EmbeddingGemma 2 ビデオAI説明")
         root.addView(tvSectionAi)
 
         tvAiLiveCommentary = TextView(this).apply {
@@ -807,6 +848,101 @@ class KapamilyaPhoneMainActivity : AppCompatActivity(), TextToSpeech.OnInitListe
     }
 
     // =========================================================================
+    // Kapamilya Serena AI テストボット（1対1 / 6人ビデオ / 10人音声）対話エンジン
+    // =========================================================================
+    private fun startTestBotCall(botCount: Int, withVideo: Boolean) {
+        val roomName = when {
+            botCount <= 2 -> "kapamilya-serena-test-bot"
+            withVideo -> "kapamilya-serena-test-video6"
+            else -> "kapamilya-serena-test-audio10"
+        }
+        etPhoneNumberOrRoom.setText(roomName)
+        if (!isWebRtcActive) {
+            startWebRtcCall(withVideo = withVideo)
+        } else {
+            isWebRtcVideoEnabled = withVideo
+            syncRoomEncryptionKey(withVideo)
+        }
+
+        val spawnMsg = aesGcmMeshEngine.spawnTestBots(botCount, withVideo)
+        updateMeshBannerUi()
+        tvAiLiveCommentary.text = spawnMsg
+        speak(spawnMsg)
+    }
+
+    private fun startVoiceListeningForTestBot() {
+        if (!isWebRtcActive) {
+            startTestBotCall(botCount = 2, withVideo = true)
+        }
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+            requestNecessaryPermissions()
+            speak("マイクの権限を許可すると、声でテストボットとお話しできます。まずはテストボットからの挨拶を再生します。")
+            handleSpokenToTestBot("")
+            return
+        }
+
+        try {
+            tts?.stop()
+        } catch (_: Exception) {}
+
+        val recIntent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+            putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+            putExtra(RecognizerIntent.EXTRA_LANGUAGE, "ja-JP")
+            putExtra(RecognizerIntent.EXTRA_PROMPT, "🤖 セレナAIテストボットに話しかけてください（例：もしもし、今どんな顔してる？、暗号化テスト）")
+        }
+
+        if (SpeechRecognizer.isRecognitionAvailable(this)) {
+            try {
+                speechRecognizer?.destroy()
+                speechRecognizer = SpeechRecognizer.createSpeechRecognizer(this).apply {
+                    setRecognitionListener(object : RecognitionListener {
+                        override fun onReadyForSpeech(params: Bundle?) {
+                            tvStatusBanner.text = "🎙️ テストボットがあなたの声を聞いています... どうぞ話しかけてください！"
+                        }
+                        override fun onBeginningOfSpeech() {}
+                        override fun onRmsChanged(rmsdB: Float) {}
+                        override fun onBufferReceived(buffer: ByteArray?) {}
+                        override fun onEndOfSpeech() {}
+                        override fun onError(error: Int) {
+                            handleSpokenToTestBot("")
+                        }
+                        override fun onResults(results: Bundle?) {
+                            val list = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
+                            val text = list?.firstOrNull()?.trim().orEmpty()
+                            handleSpokenToTestBot(text)
+                        }
+                        override fun onPartialResults(partialResults: Bundle?) {}
+                        override fun onEvent(eventType: Int, params: Bundle?) {}
+                    })
+                    startListening(recIntent)
+                }
+                return
+            } catch (_: Exception) {}
+        }
+
+        try {
+            speechRecognizeIntentLauncher.launch(recIntent)
+        } catch (_: Exception) {
+            handleSpokenToTestBot("")
+        }
+    }
+
+    private fun handleSpokenToTestBot(spokenText: String) {
+        if (!isWebRtcActive) {
+            startTestBotCall(botCount = 2, withVideo = true)
+        }
+        val botReply = aesGcmMeshEngine.processUserSpeechWithTestBot(spokenText)
+        updateMeshBannerUi()
+        tvAiLiveCommentary.text = botReply
+        tvStatusBanner.text = if (spokenText.isNotBlank()) {
+            "🗣️ あなた: 「$spokenText」 → $botReply"
+        } else {
+            "🤖 $botReply"
+        }
+        speak(botReply)
+    }
+
+    // =========================================================================
     // Camera2 ＆ WebRTC フレームキャプチャによる Gemma 4 / EmbeddingGemma 2 AI実況
     // =========================================================================
     @SuppressLint("MissingPermission")
@@ -1110,6 +1246,7 @@ class KapamilyaPhoneMainActivity : AppCompatActivity(), TextToSpeech.OnInitListe
         aesGcmMeshEngine.stopMeshSignalingService()
         mainHandler.removeCallbacksAndMessages(null)
         try {
+            speechRecognizer?.destroy()
             toneGenerator?.release()
             tts?.stop()
             tts?.shutdown()
