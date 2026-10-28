@@ -191,6 +191,7 @@ class StatusAnnouncementHelper(private val context: Context) {
                     val svc = SerenaScreenReaderService.instance
                     val msg = svc?.getString(R.string.status_location_format, locStr) ?: "Location: $locStr"
                     svc?.speak(msg, android.speech.tts.TextToSpeech.QUEUE_ADD)
+                    svc?.dailyLifeHub?.getShortWeatherForStatus { weatherStr -> if (weatherStr.isNotEmpty()) svc.speak(weatherStr, android.speech.tts.TextToSpeech.QUEUE_ADD) }
                 }
             }
         }

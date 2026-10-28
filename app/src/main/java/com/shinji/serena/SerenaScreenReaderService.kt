@@ -138,6 +138,7 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
     var omniScreenDeductionEngine: com.shinji.serena.ai.KapamilyaOmniScreenDeductionEngine? = null
     var nextGenAiSuite: com.shinji.serena.ai.KapamilyaNextGenAiSuite? = null
     var fivePillarAiEngine: com.shinji.serena.ai.KapamilyaFivePillarAiEngine? = null
+    var dailyLifeHub: com.shinji.serena.ai.KapamilyaDailyLifeIntelligenceHub? = null
     var kapamilyaVoiceBridge: com.shinji.serena.speech.KapamilyaVoiceBridge? = null
     val serviceScope = CoroutineScope(Dispatchers.Main + SupervisorJob())
 
@@ -235,6 +236,7 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
         safeInitHelper("omniScreenDeduction") { omniScreenDeductionEngine = com.shinji.serena.ai.KapamilyaOmniScreenDeductionEngine(this) }
         safeInitHelper("nextGenAiSuite") { nextGenAiSuite = com.shinji.serena.ai.KapamilyaNextGenAiSuite(this) }
         safeInitHelper("fivePillarAi") { fivePillarAiEngine = com.shinji.serena.ai.KapamilyaFivePillarAiEngine(this) }
+        safeInitHelper("dailyLifeHub") { dailyLifeHub = com.shinji.serena.ai.KapamilyaDailyLifeIntelligenceHub(this) }
         safeInitHelper("kapamilyaVoiceBridge") { kapamilyaVoiceBridge = com.shinji.serena.speech.KapamilyaVoiceBridge(safeContext, prefs) }
         safeInitHelper("contextualActionHint") { contextualActionHintHelper = com.shinji.serena.navigation.ContextualActionHintHelper(this) }
         safeInitHelper("spatialHapticTouchMap") {
@@ -2288,6 +2290,22 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
             },
             serenaMenuItem("🎙️", getString(R.string.menu_item_ai_assistant)) {
                 launchAiAssistant()
+            },
+            serenaMenuItem("🌤️", com.shinji.serena.translation.SerenaLocalizationBridge.select(
+                ja = "生活・天気・3大ニュース全文・地震・為替・世界時計ハブ",
+                en = "Daily Life Hub: Weather, Full-Text News (NHK/ABS-CBN/BBC), Quake & Currency",
+                tl = "Sentro ng Panahon, Buong Balita (ABS-CBN/BBC/NHK), Lindol at Pera",
+                es = "Centro diario: Clima, Noticias completas (NHK/ABS-CBN/BBC), Sismos y Divisas"
+            )) {
+                dailyLifeHub?.showDailyLifeHubMenu()
+            },
+            serenaMenuItem("📰", com.shinji.serena.translation.SerenaLocalizationBridge.select(
+                ja = "3大公式ニュース全文リーダー (NHKニュース / ABS-CBN / BBC)",
+                en = "Ad-Free Full-Text News Reader (NHK / ABS-CBN / BBC)",
+                tl = "Buong Balita Reader (ABS-CBN News / BBC / NHK)",
+                es = "Lector de noticias a texto completo (NHK / ABS-CBN / BBC)"
+            )) {
+                dailyLifeHub?.showGlobalNewsSourceMenu()
             },
             serenaMenuItem("🔄", modeLabel) {
                 toggleTalkBackMode()

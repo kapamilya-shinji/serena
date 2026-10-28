@@ -62,6 +62,7 @@ class MorningSummaryHelper(
         
         android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
             service.speak(greetingText, TextToSpeech.QUEUE_ADD)
+            service.dailyLifeHub?.getShortWeatherForStatus { weatherStr -> if (weatherStr.isNotEmpty()) service.speak(weatherStr, TextToSpeech.QUEUE_ADD) }
         }, 500)
     }
 }

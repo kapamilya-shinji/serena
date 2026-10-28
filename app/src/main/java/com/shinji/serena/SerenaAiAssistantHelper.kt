@@ -349,7 +349,53 @@ class SerenaAiAssistantHelper(private val service: SerenaScreenReaderService) {
             }
 
             // === 環境・照明・お日様・コンパス ===
-            query.contains("日") || query.contains("太陽") || query.contains("お日様") || query.contains("天気") || query.contains("昼") || query.contains("夜") -> {
+            // === ① リアルタイム天気・気温・体感温度（服装＆傘アドバイス）・UV・気圧（頭痛アラート） ===
+            query.contains("天気") || query.contains("気温") || query.contains("降水") || query.contains("雨") || query.contains("傘") || query.contains("気圧") || query.contains("頭痛") || query.contains("紫外線") || query.contains("湿度") || query.contains("体感温度") -> {
+                service.dailyLifeHub?.announceDetailedWeatherAndAdvice()
+            }
+
+            // === ② 地震速報・津波情報 (P2P地震情報 ＆ 米国USGS) ===
+            query.contains("地震") || query.contains("津波") || query.contains("震度") || query.contains("震源") || query.contains("揺れ") -> {
+                service.dailyLifeHub?.announceLatestEarthquakeInfo()
+            }
+
+            // === ③ リアルタイム為替・通貨換算 (ペソ / ドル / 円 / ユーロ) ===
+            query.contains("為替") || query.contains("レート") || query.contains("ペソ") || query.contains("peso") || query.contains("ドル") || query.contains("dollar") || query.contains("ユーロ") || query.contains("euro") || query.contains("ポンド") || query.contains("何円") -> {
+                service.dailyLifeHub?.announceCurrencyConversion(inputQuery)
+            }
+
+            // === ⑤ 世界の時間・時差計算 (フィリピン・マニラ / アメリカ / ヨーロッパ) ===
+            query.contains("世界時計") || query.contains("時差") || ((query.contains("何時") || query.contains("時間") || query.contains("時計")) && (query.contains("フィリピン") || query.contains("マニラ") || query.contains("セブ") || query.contains("アメリカ") || query.contains("ニューヨーク") || query.contains("ロサンゼルス") || query.contains("ロンドン") || query.contains("イギリス") || query.contains("スペイン") || query.contains("マドリード") || query.contains("オランダ") || query.contains("オーストラリア") || query.contains("韓国"))) -> {
+                service.dailyLifeHub?.announceWorldTime(inputQuery)
+            }
+
+            // === ⑥ 広告ゼロ・全文読み上げ 3大公式ニュースリーダー (NHK / ABS-CBN / BBC) ===
+            query.contains("ニュース") || query.contains("news") || query.contains("nhk") || query.contains("abs") || query.contains("cbn") || query.contains("bbc") -> {
+                service.dailyLifeHub?.handleVoiceNewsRequest(inputQuery)
+            }
+
+            // === ④ Wikipedia 連動「なんでも用語・人物辞典」 ===
+            query.contains("ウィキペディア") || query.contains("wikipedia") || query.contains("って何") || query.contains("って誰") || query.contains("とは何") || query.contains("について教えて") || query.contains("について調べて") || query.contains("を調べて") -> {
+                val hub = service.dailyLifeHub
+                if (hub != null) {
+                    hub.lookupWikipediaAndExplain(inputQuery) { found ->
+                        if (!found) {
+                            service.serviceScope.launch {
+                                val resp = gemma4Engine.generateResponse(inputQuery).ifEmpty { nanoEngine.executePromptOnDevice(inputQuery) }
+                                service.speak(resp, TextToSpeech.QUEUE_FLUSH)
+                            }
+                        }
+                    }
+                } else {
+                    service.serviceScope.launch {
+                        val resp = gemma4Engine.generateResponse(inputQuery).ifEmpty { nanoEngine.executePromptOnDevice(inputQuery) }
+                        service.speak(resp, TextToSpeech.QUEUE_FLUSH)
+                    }
+                }
+            }
+
+            // === 環境・照明・お日様・コンパス ===
+            query.contains("太陽") || query.contains("お日様") || query.contains("日の出") || query.contains("日没") || query.contains("昼") || query.contains("夜") -> {
                 val sunReport = service.colorAndLightHelper?.getSunAndDaylightStatus()
                     ?: "お日様の位置情報を取得できませんでした。"
                 service.speak(sunReport, TextToSpeech.QUEUE_FLUSH)
