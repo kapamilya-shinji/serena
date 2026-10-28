@@ -2307,6 +2307,19 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
             )) {
                 dailyLifeHub?.showGlobalNewsSourceMenu()
             },
+            serenaMenuItem("📞", com.shinji.serena.translation.SerenaLocalizationBridge.select(
+                ja = "Kapamilya Serena Phone を起動 (標準電話 ＆ WebRTC AIビデオ通話)",
+                en = "Launch Kapamilya Serena Phone (Default Dialer & WebRTC AI Video Call)",
+                tl = "Buksan ang Kapamilya Serena Phone (Tawag at WebRTC AI Video)",
+                es = "Abrir Kapamilya Serena Phone (Teléfono y videollamada IA WebRTC)"
+            )) {
+                try {
+                    val launchIntent = packageManager.getLaunchIntentForPackage("com.kapamilya.serena.phone")
+                        ?: Intent(Intent.ACTION_DIAL).apply { addFlags(Intent.FLAG_ACTIVITY_NEW_TASK) }
+                    launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    startActivity(launchIntent)
+                } catch (_: Exception) {}
+            },
             serenaMenuItem("🔄", modeLabel) {
                 toggleTalkBackMode()
             },
@@ -4162,7 +4175,9 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
         lastCallCheckTimeMs = now
 
         val isCallPkg = isCallRelatedPackage(pkgName)
-        if (!isCallPkg) return
+        callManager?.checkCallState(pkgName, rootInActiveWindow)
+        if (callManager != null) return
+        if (!isCallPkg && !isCallActive) return
 
         val root = rootInActiveWindow
         val windowText = if (root != null) parseCallerFromRootNode() else ""

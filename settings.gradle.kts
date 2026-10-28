@@ -17,3 +17,4 @@ rootProject.name = "cocoa"
 include(":app")
 include(":mailer")
 include(":recorder")
+include(":phone")

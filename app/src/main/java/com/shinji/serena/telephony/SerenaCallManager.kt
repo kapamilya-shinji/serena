@@ -67,9 +67,32 @@ class SerenaCallManager(
 
     private var telephonyCallback: Any? = null
     private var phoneStateListener: PhoneStateListener? = null
+    private val monitorHandler = android.os.Handler(android.os.Looper.getMainLooper())
+    private val monitorRunnable = object : Runnable {
+        override fun run() {
+            try {
+                val mode = audioManager?.mode ?: AudioManager.MODE_NORMAL
+                val inAudioCall = (mode == AudioManager.MODE_IN_CALL || mode == AudioManager.MODE_IN_COMMUNICATION)
+                if (inAudioCall && !isCallActive) {
+                    val pkg = service.currentActivePackage ?: ""
+                    onCallStarted(getMessagingAppName(pkg), callerName)
+                } else if (!inAudioCall && isCallActive) {
+                    val pkg = service.currentActivePackage ?: ""
+                    val root = try { service.rootInActiveWindow } catch (_: Exception) { null }
+                    val txt = if (root != null) parseCallerFromNode(root) else ""
+                    val stillShowingCallUi = isCallRelatedPackage(pkg) && (txt.contains("通話中") || txt.contains("通話時間"))
+                    if (!stillShowingCallUi) {
+                        onCallEnded(activeCallApp)
+                    }
+                }
+            } catch (_: Exception) {}
+            monitorHandler.postDelayed(this, 1000L)
+        }
+    }
 
     init {
         initTelephonyListener()
+        monitorHandler.postDelayed(monitorRunnable, 1000L)
     }
 
     private fun initTelephonyListener() {
@@ -161,7 +184,7 @@ class SerenaCallManager(
     fun onCallEnded(appName: String = activeCallApp) {
         if (!isCallActive) return
         isCallActive = false
-        val elapsedMs = (SystemClock.elapsedRealtime() - callStartTimeMs).coerceAtLeast(1000L)
+        val elapsedMs = resolveExactCallDurationMs((SystemClock.elapsedRealtime() - callStartTimeMs).coerceAtLeast(1000L))
         val durationText = formatDuration(elapsedMs)
         val appLabel = if (appName.isNotEmpty()) appName else if (activeCallApp.isNotEmpty()) activeCallApp else service.getString(R.string.call_app_phone)
         val currentTime = formatCurrentTime()
@@ -393,6 +416,31 @@ class SerenaCallManager(
         service.dispatchGesture(gesture, null, null)
     }
 
+    private fun resolveExactCallDurationMs(fallbackMs: Long): Long {
+        try {
+            if (androidx.core.content.ContextCompat.checkSelfPermission(service, android.Manifest.permission.READ_CALL_LOG) == android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                val cursor = service.contentResolver.query(
+                    android.provider.CallLog.Calls.CONTENT_URI,
+                    arrayOf(android.provider.CallLog.Calls.DATE, android.provider.CallLog.Calls.DURATION),
+                    null,
+                    null,
+                    "${android.provider.CallLog.Calls.DATE} DESC"
+                )
+                cursor?.use { c ->
+                    if (c.moveToFirst()) {
+                        val dateMs = c.getLong(0)
+                        val durSec = c.getLong(1)
+                        val endApproxMs = dateMs + (durSec * 1000L)
+                        if (durSec > 0 && kotlin.math.abs(System.currentTimeMillis() - endApproxMs) < 20_000L) {
+                            return durSec * 1000L
+                        }
+                    }
+                }
+            }
+        } catch (_: Exception) {}
+        return fallbackMs
+    }
+
     fun formatDuration(millis: Long): String {
         val totalSeconds = (millis / 1000).coerceAtLeast(0)
         val hours = totalSeconds / 3600
@@ -430,7 +478,16 @@ class SerenaCallManager(
                p.contains("discord") ||
                p.contains("messenger") ||
                p.contains("rakuten") ||
-               p.contains("zoom")
+               p.contains("zoom") ||
+               p.contains("meet") ||
+               p.contains("tachyon") ||
+               p.contains("teams") ||
+               p.contains("telegram") ||
+               p.contains("viber") ||
+               p.contains("kakao") ||
+               p.contains("tencent.mm") ||
+               p.contains("kapamilya.serena.phone") ||
+               p.contains("webrtc")
     }
 
     private fun getMessagingAppName(pkgName: String): String {
@@ -442,6 +499,13 @@ class SerenaCallManager(
             p.contains("whatsapp") -> "WhatsApp"
             p.contains("messenger") -> "Messenger"
             p.contains("rakuten") -> "Rakuten Link"
+            p.contains("kapamilya.serena.phone") -> "Kapamilya Serena Phone"
+            p.contains("meet") || p.contains("tachyon") -> "Google Meet"
+            p.contains("teams") -> "Microsoft Teams"
+            p.contains("telegram") -> "Telegram"
+            p.contains("viber") -> "Viber"
+            p.contains("kakao") -> "KakaoTalk"
+            p.contains("tencent.mm") -> "WeChat"
             p.contains("zoom") -> "Zoom"
             else -> service.getString(R.string.call_app_phone)
         }
