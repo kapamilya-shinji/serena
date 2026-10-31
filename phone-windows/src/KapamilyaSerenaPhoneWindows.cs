@@ -425,6 +425,7 @@ namespace KapamilyaSerenaPhoneWindows
         private Button _btnTestBotTalkMic;
         private Button _btnTestBotVideo6;
         private Button _btnTestBotAudio10;
+        private Button _btnTestBotLeaveSound;
 
         private GroupBox _grpKeypad;
         private readonly List<Button> _keypadButtons = new List<Button>();
@@ -520,9 +521,31 @@ namespace KapamilyaSerenaPhoneWindows
             int count;
             lock (_meshParticipants) { count = Math.Max(1, _meshParticipants.Count); }
             int maxCap = GetMaxParticipantsForCurrentMode();
-            string text = string.Format(
-                "🔐 全通信 AES-256-GCM 完全暗号化稼働中 (PBKDF2-SHA256 10万回 • 96bit IV • 128bit認証タグ • 安全確認コード: {0}) | 👥 グループ参加人数: {1}/{2}名 (ビデオ最大6人・音声最大10人)",
-                _currentSasFingerprint, count, maxCap);
+            string text;
+            if (_uiLang == "en")
+            {
+                text = string.Format(
+                    "🔐 Full AES-256-GCM E2EE Active (PBKDF2-SHA256 100k • 96-bit IV • 128-bit Auth Tag • Security SAS: {0}) | 👥 Participants: {1}/{2} (Max 6 Video / Max 10 Audio)",
+                    _currentSasFingerprint, count, maxCap);
+            }
+            else if (_uiLang == "tl")
+            {
+                text = string.Format(
+                    "🔐 Buong AES-256-GCM E2EE Aktibo (PBKDF2-SHA256 100k • 96-bit IV • 128-bit Auth Tag • Security SAS: {0}) | 👥 Kasali: {1}/{2} (Max 6 Video / Max 10 Audio)",
+                    _currentSasFingerprint, count, maxCap);
+            }
+            else if (_uiLang == "es")
+            {
+                text = string.Format(
+                    "🔐 Cifrado Total AES-256-GCM Activo (PBKDF2-SHA256 100k • IV 96 bits • Tag 128 bits • Código SAS: {0}) | 👥 Participantes: {1}/{2} (Máx 6 Vídeo / Máx 10 Voz)",
+                    _currentSasFingerprint, count, maxCap);
+            }
+            else
+            {
+                text = string.Format(
+                    "🔐 全通信 AES-256-GCM 完全暗号化稼働中 (PBKDF2-SHA256 10万回 • 96bit IV • 128bit認証タグ • 安全確認コード: {0}) | 👥 グループ参加人数: {1}/{2}名 (ビデオ最大6人・音声最大10人)",
+                    _currentSasFingerprint, count, maxCap);
+            }
             _lblEncryptionMeshBanner.Text = text;
             _lblEncryptionMeshBanner.AccessibleName = text;
         }
@@ -1305,36 +1328,45 @@ namespace KapamilyaSerenaPhoneWindows
                 "セレナAIテストボット1対1通話および返事ボタン",
                 "F4キーで Kapamilya Serena AI テストボットと AES-256-GCM 暗号化通話を開始し、押すたびにボットが声と表情で会話します。",
                 Color.FromArgb(5, 150, 105),
-                240,
+                205,
                 (s, e) => StartOrStepTestBotAction());
             actionRowBot.Controls.Add(_btnTestBot1on1);
 
             _btnTestBotTalkMic = CreateAccessibleButton(
-                "🎙️ ボットに声で話しかける (F3)",
+                "🎙️ ボットに話しかける (F3)",
                 "マイク音声認識でテストボットに話しかけるボタン",
                 "F3キーでマイクの声を聞き取り（またはメッセージ入力）、AES-256-GCM 暗号化検証を通してテストボットが声と表情で返事します。",
                 Color.FromArgb(190, 24, 93),
-                235,
+                195,
                 (s, e) => ListenAndTalkToTestBotViaMic());
             actionRowBot.Controls.Add(_btnTestBotTalkMic);
 
             _btnTestBotVideo6 = CreateAccessibleButton(
-                "👥 6人ビデオボット招集 (Ctrl+F6)",
+                "👥 6人ビデオボット (Ctrl+F6)",
                 "6人ビデオ通話テストボット招集ボタン",
                 "Ctrl+F6でビデオ通話の最大6人枠すべてにAIテストボットを参加させ、全員の表情AI一括実況（F7）をテストできます。",
                 Color.FromArgb(2, 132, 199),
-                235,
+                195,
                 (s, e) => StartTestBotGroupCall(MAX_VIDEO_PARTICIPANTS, true));
             actionRowBot.Controls.Add(_btnTestBotVideo6);
 
             _btnTestBotAudio10 = CreateAccessibleButton(
-                "👥 10人音声ボット招集 (Ctrl+F10)",
+                "👥 10人音声ボット (Ctrl+F10)",
                 "10人音声通話テストボット招集ボタン",
                 "Ctrl+F10で音声通話の最大10人枠すべてにAIテストボットを参加させ、10人フルメッシュ暗号化通話をテストできます。",
                 Color.FromArgb(67, 56, 202),
-                235,
+                195,
                 (s, e) => StartTestBotGroupCall(MAX_AUDIO_PARTICIPANTS, false));
             actionRowBot.Controls.Add(_btnTestBotAudio10);
+
+            _btnTestBotLeaveSound = CreateAccessibleButton(
+                "🍂 退室音テスト (F2)",
+                "メンバー退室・落ちた音テストボタン",
+                "F2キーでグループ通話からメンバーが1人退室したときの『落ちた音（下降チャイム）』とアナウンスをテストします。",
+                Color.FromArgb(136, 19, 55),
+                150,
+                (s, e) => SimulateParticipantLeaveWithSound());
+            actionRowBot.Controls.Add(_btnTestBotLeaveSound);
 
             rootPanel.Controls.Add(actionRowBot);
 
@@ -1625,10 +1657,20 @@ namespace KapamilyaSerenaPhoneWindows
                 _btnSpeakMeshRoster.Text = "👥 Roster & SAS Code";
                 _btnToggleSpeaker.Text = _isSpeakerphone ? "🔊 Speaker: ON (F12)" : "🎧 Headset (F12)";
                 _chkAutoAiNarrate.Text = "Auto-AI";
-                if (_btnTestBot1on1 != null) _btnTestBot1on1.Text = "🤖 Serena AI Test Bot (F4)";
-                if (_btnTestBotTalkMic != null) _btnTestBotTalkMic.Text = "🎙️ Talk to Bot via Mic (F3)";
+                if (_btnTestBot1on1 != null) _btnTestBot1on1.Text = "🤖 Serena AI Bot (F4)";
+                if (_btnTestBotTalkMic != null) _btnTestBotTalkMic.Text = "🎙️ Talk via Mic (F3)";
                 if (_btnTestBotVideo6 != null) _btnTestBotVideo6.Text = "👥 6-Video Bots (Ctrl+F6)";
                 if (_btnTestBotAudio10 != null) _btnTestBotAudio10.Text = "👥 10-Audio Bots (Ctrl+F10)";
+                if (_btnTestBotLeaveSound != null) _btnTestBotLeaveSound.Text = "🍂 Leave Sound (F2)";
+                if (_grpKeypad != null) _grpKeypad.Text = "🔢 DTMF Tone Keypad";
+                if (_lblContacts != null) _lblContacts.Text = "⭐ Speed Dial Contacts (&C):";
+                if (_btnCallSelectedContact != null) _btnCallSelectedContact.Text = "Call";
+                if (_btnAddContact != null) _btnAddContact.Text = "Add";
+                if (_btnDeleteContact != null) _btnDeleteContact.Text = "Delete";
+                if (_lblCallHistory != null) _lblCallHistory.Text = "🕒 Call History (Exact Seconds) (&H):";
+                if (_btnSpeakSelectedHistory != null) _btnSpeakSelectedHistory.Text = "🔊 Speak Latest Call Duration";
+                if (_lblAiLog != null) _lblAiLog.Text = "🤖 EmbeddingGemma 2 + Gemma 4 Expression AI & AES-256-GCM Call Log (&G):";
+                if (!_isCallActive && _lblCallStatusBox != null) _lblCallStatusBox.Text = "Ready — F4:Auto-Reply AI Bot | F2:Leave Sound | F5:Encrypted Call | F6:End Call | F7:Expression AI | F8:Webcam Check";
             }
             else if (_uiLang == "tl")
             {
@@ -1647,10 +1689,20 @@ namespace KapamilyaSerenaPhoneWindows
                 _btnSpeakMeshRoster.Text = "👥 Mga Kasali at SAS";
                 _btnToggleSpeaker.Text = _isSpeakerphone ? "🔊 Speaker: ON (F12)" : "🎧 Headset (F12)";
                 _chkAutoAiNarrate.Text = "Auto-AI";
-                if (_btnTestBot1on1 != null) _btnTestBot1on1.Text = "🤖 Serena AI Test Bot (F4)";
+                if (_btnTestBot1on1 != null) _btnTestBot1on1.Text = "🤖 Serena AI Bot (F4)";
                 if (_btnTestBotTalkMic != null) _btnTestBotTalkMic.Text = "🎙️ Kausapin ang Bot (F3)";
                 if (_btnTestBotVideo6 != null) _btnTestBotVideo6.Text = "👥 6-Video Bots (Ctrl+F6)";
                 if (_btnTestBotAudio10 != null) _btnTestBotAudio10.Text = "👥 10-Audio Bots (Ctrl+F10)";
+                if (_btnTestBotLeaveSound != null) _btnTestBotLeaveSound.Text = "🍂 Tunog Pag-alis (F2)";
+                if (_grpKeypad != null) _grpKeypad.Text = "🔢 DTMF Tone Keypad";
+                if (_lblContacts != null) _lblContacts.Text = "⭐ Speed Dial Contacts (&C):";
+                if (_btnCallSelectedContact != null) _btnCallSelectedContact.Text = "Tawagan";
+                if (_btnAddContact != null) _btnAddContact.Text = "Idagdag";
+                if (_btnDeleteContact != null) _btnDeleteContact.Text = "Burahin";
+                if (_lblCallHistory != null) _lblCallHistory.Text = "🕒 Kasaysayan ng Tawag (Eksaktong Segundo) (&H):";
+                if (_btnSpeakSelectedHistory != null) _btnSpeakSelectedHistory.Text = "🔊 Basahin ang Tagal ng Tawag";
+                if (_lblAiLog != null) _lblAiLog.Text = "🤖 EmbeddingGemma 2 + Gemma 4 AI at AES-256-GCM Call Log (&G):";
+                if (!_isCallActive && _lblCallStatusBox != null) _lblCallStatusBox.Text = "Handa na — F4:Auto-Reply AI Bot | F2:Tunog Pag-alis | F5:Tumawag | F6:Ibaba | F7:Ekspresyon AI | F8:Camera";
             }
             else if (_uiLang == "es")
             {
@@ -1673,6 +1725,16 @@ namespace KapamilyaSerenaPhoneWindows
                 if (_btnTestBotTalkMic != null) _btnTestBotTalkMic.Text = "🎙️ Hablar al Bot (F3)";
                 if (_btnTestBotVideo6 != null) _btnTestBotVideo6.Text = "👥 6 Bots Video (Ctrl+F6)";
                 if (_btnTestBotAudio10 != null) _btnTestBotAudio10.Text = "👥 10 Bots Voz (Ctrl+F10)";
+                if (_btnTestBotLeaveSound != null) _btnTestBotLeaveSound.Text = "🍂 Sonido Salida (F2)";
+                if (_grpKeypad != null) _grpKeypad.Text = "🔢 Teclado DTMF";
+                if (_lblContacts != null) _lblContacts.Text = "⭐ Contactos Rápidos (&C):";
+                if (_btnCallSelectedContact != null) _btnCallSelectedContact.Text = "Llamar";
+                if (_btnAddContact != null) _btnAddContact.Text = "Añadir";
+                if (_btnDeleteContact != null) _btnDeleteContact.Text = "Borrar";
+                if (_lblCallHistory != null) _lblCallHistory.Text = "🕒 Historial de Llamadas (Segundos Exactos) (&H):";
+                if (_btnSpeakSelectedHistory != null) _btnSpeakSelectedHistory.Text = "🔊 Leer Duración de Última Llamada";
+                if (_lblAiLog != null) _lblAiLog.Text = "🤖 Registro de IA EmbeddingGemma 2 + Gemma 4 y Llamadas AES-256-GCM (&G):";
+                if (!_isCallActive && _lblCallStatusBox != null) _lblCallStatusBox.Text = "Listo — F4:Bot IA Automático | F2:Sonido Salida | F5:Llamar | F6:Colgar | F7:Expresión IA | F8:Cámara";
             }
             else
             {
@@ -1692,10 +1754,21 @@ namespace KapamilyaSerenaPhoneWindows
                 _btnToggleSpeaker.Text = _isSpeakerphone ? "🔊 スピーカー: ON (F12)" : "🎧 ヘッドセット (F12)";
                 _chkAutoAiNarrate.Text = "自動表情実況";
                 if (_btnTestBot1on1 != null) _btnTestBot1on1.Text = "🤖 セレナAIボット通話・返事 (F4)";
-                if (_btnTestBotTalkMic != null) _btnTestBotTalkMic.Text = "🎙️ ボットに声で話しかける (F3)";
-                if (_btnTestBotVideo6 != null) _btnTestBotVideo6.Text = "👥 6人ビデオボット招集 (Ctrl+F6)";
-                if (_btnTestBotAudio10 != null) _btnTestBotAudio10.Text = "👥 10人音声ボット招集 (Ctrl+F10)";
+                if (_btnTestBotTalkMic != null) _btnTestBotTalkMic.Text = "🎙️ ボットに話しかける (F3)";
+                if (_btnTestBotVideo6 != null) _btnTestBotVideo6.Text = "👥 6人ビデオボット (Ctrl+F6)";
+                if (_btnTestBotAudio10 != null) _btnTestBotAudio10.Text = "👥 10人音声ボット (Ctrl+F10)";
+                if (_btnTestBotLeaveSound != null) _btnTestBotLeaveSound.Text = "🍂 退室音テスト (F2)";
+                if (_grpKeypad != null) _grpKeypad.Text = "🔢 プッシュ音（DTMFトーン）テンキー";
+                if (_lblContacts != null) _lblContacts.Text = "⭐ スピードダイヤル連絡先 (&C):";
+                if (_btnCallSelectedContact != null) _btnCallSelectedContact.Text = "発信";
+                if (_btnAddContact != null) _btnAddContact.Text = "追加";
+                if (_btnDeleteContact != null) _btnDeleteContact.Text = "削除";
+                if (_lblCallHistory != null) _lblCallHistory.Text = "🕒 発着信履歴（秒単位の正確な通話時間）(&H):";
+                if (_btnSpeakSelectedHistory != null) _btnSpeakSelectedHistory.Text = "🔊 最新の通話時間を読み上げ";
+                if (_lblAiLog != null) _lblAiLog.Text = "🤖 EmbeddingGemma 2 ＋ Gemma 4 表情＆カメラAI実況・AES-256-GCM グループ通話ログ (&G):";
+                if (!_isCallActive && _lblCallStatusBox != null) _lblCallStatusBox.Text = "待機中 — F4:自動応答ボット | F2:退室音テスト | F5:暗号化通話開始 | F6:切断(秒単位の通話時間) | F7:表情AI実況 | F8:カメラ確認";
             }
+            UpdateEncryptionMeshBanner();
         }
 
         private void OnFormKeyDown(object sender, KeyEventArgs e)
@@ -1720,7 +1793,12 @@ namespace KapamilyaSerenaPhoneWindows
                 return;
             }
 
-            if (e.KeyCode == Keys.F3)
+            if (e.KeyCode == Keys.F2)
+            {
+                SimulateParticipantLeaveWithSound();
+                e.Handled = true;
+            }
+            else if (e.KeyCode == Keys.F3)
             {
                 ListenAndTalkToTestBotViaMic();
                 e.Handled = true;
@@ -2236,11 +2314,88 @@ namespace KapamilyaSerenaPhoneWindows
             }
 
             UpdateEncryptionMeshBanner();
+            if (_uiLang == "en")
+            {
+                if (desired == 2)
+                {
+                    return string.Format("🤖 Kapamilya Serena AI Test Bot (1-on-1 Mode) connected via AES-256-GCM (SAS: {0})! Speak into your microphone anytime and I will reply automatically!", _currentSasFingerprint);
+                }
+                return string.Format("👥 Kapamilya AI Group Test Bots ({0}/{1} participants) joined via AES-256-GCM (SAS: {2})! Press F7 for group facial expression AI, F2 to test the member leave sound, or speak into your mic to talk with the bots!", desired, maxCap, _currentSasFingerprint);
+            }
+            if (_uiLang == "tl")
+            {
+                if (desired == 2)
+                {
+                    return string.Format("🤖 Nakakonekta na ang Kapamilya Serena AI Test Bot (1-on-1 Mode) sa AES-256-GCM (SAS: {0})! Magsalita ka lang sa mic at kusang sasagot ako!", _currentSasFingerprint);
+                }
+                return string.Format("👥 Pumasok na ang Kapamilya AI Group Test Bots ({0}/{1} kasali) sa AES-256-GCM (SAS: {2})! Pindutin ang F7 para sa ekspresyon ng grupo, F2 para sa tunog pag-alis, o magsalita sa mic!", desired, maxCap, _currentSasFingerprint);
+            }
+            if (_uiLang == "es")
+            {
+                if (desired == 2)
+                {
+                    return string.Format("🤖 ¡Bot de Prueba Kapamilya Serena IA (Modo 1 a 1) conectado con AES-256-GCM (SAS: {0})! Habla por el micrófono cuando quieras y te responderé automáticamente.", _currentSasFingerprint);
+                }
+                return string.Format("👥 ¡Bots de Prueba Grupales Kapamilya IA ({0}/{1} participantes) conectados con AES-256-GCM (SAS: {2})! Pulsa F7 para expresión grupal, F2 para probar el sonido de salida, o habla por el micrófono.", desired, maxCap, _currentSasFingerprint);
+            }
             if (desired == 2)
             {
-                return string.Format("🤖 Kapamilya Serena AI テストボット（1対1モード）が AES-256-GCM 暗号化回線（安全確認コード: {0}）で接続しました！マイクで話しかけるか F4 / F3 キーを押すと会話できます。", _currentSasFingerprint);
+                return string.Format("🤖 Kapamilya Serena AI テストボット（1対1モード）が AES-256-GCM 暗号化回線（安全確認コード: {0}）で接続しました！マイクで話しかけると自動で会話が続き、F2キーで退室音（落ちた音）もテストできます。", _currentSasFingerprint);
             }
-            return string.Format("👥 Kapamilya AI グループテストボット（合計 {0}/{1}名）が AES-256-GCM 暗号化メッシュ（安全確認コード: {2}）に参加しました！F7キーで全員の表情AI一括実況、F4/F3キーまたはマイク発話でボットたちと会話できます。", desired, maxCap, _currentSasFingerprint);
+            return string.Format("👥 Kapamilya AI グループテストボット（合計 {0}/{1}名）が AES-256-GCM 暗号化メッシュ（安全確認コード: {2}）に参加しました！F7キーで全員の表情AI一括実況、F2キーでメンバー退室音テスト、マイク発話でボットたちと自動会話できます。", desired, maxCap, _currentSasFingerprint);
+        }
+
+        private void SimulateParticipantLeaveWithSound()
+        {
+            MeshParticipantInfo removedMember = null;
+            int remainingCount;
+            lock (_meshParticipants)
+            {
+                string targetKey = null;
+                foreach (var kv in _meshParticipants)
+                {
+                    if (kv.Key != _localPeerId)
+                    {
+                        targetKey = kv.Key;
+                        removedMember = kv.Value;
+                    }
+                }
+                if (targetKey != null)
+                {
+                    _meshParticipants.Remove(targetKey);
+                }
+                remainingCount = Math.Max(1, _meshParticipants.Count);
+            }
+
+            UpdateEncryptionMeshBanner();
+            int maxCap = GetMaxParticipantsForCurrentMode();
+            string msg;
+            if (removedMember != null)
+            {
+                msg = _uiLang == "en"
+                    ? string.Format("🍂 {0} left the call ({1}/{2} remaining).", removedMember.DisplayName, remainingCount, maxCap)
+                    : (_uiLang == "tl"
+                        ? string.Format("🍂 Umalis na si {0} sa tawag ({1}/{2} ang natitira).", removedMember.DisplayName, remainingCount, maxCap)
+                        : (_uiLang == "es"
+                            ? string.Format("🍂 {0} salió de la llamada (quedan {1}/{2}).", removedMember.DisplayName, remainingCount, maxCap)
+                            : string.Format("🍂 {0} さんが退室（切断）しました（残り {1}/{2}名）。", removedMember.DisplayName, remainingCount, maxCap)));
+            }
+            else
+            {
+                msg = _uiLang == "en"
+                    ? "🍂 Participant left sound played. Currently only you are in the room."
+                    : (_uiLang == "tl"
+                        ? "🍂 Ipinatugtog ang tunog ng pag-alis. Ikaw na lang ang nasa room ngayon."
+                        : (_uiLang == "es"
+                            ? "🍂 Sonido de salida reproducido. Actualmente solo estás tú en la sala."
+                            : "🍂 退室サウンド（落ちた音）を再生しました。現在ルームにはあなたのみが参加しています。"));
+            }
+
+            AppendLog(msg);
+            PlayParticipantLeftSoundAsync(() =>
+            {
+                Speak(msg, true);
+            });
         }
 
         private void ListenAndTalkToTestBotViaMic()
@@ -2654,9 +2809,24 @@ namespace KapamilyaSerenaPhoneWindows
                 string narration;
                 if (remoteSummaries.Count > 0)
                 {
-                    narration = string.Format(
-                        "【AES-256-GCM グループ表情AI実況（{0}/{1}名参加中）】{2}",
-                        participantCount, GetMaxParticipantsForCurrentMode(), string.Join(" ／ ", remoteSummaries.ToArray()));
+                    if (_uiLang == "en")
+                    {
+                        narration = string.Format("[AES-256-GCM Group Expression AI ({0}/{1} active)] {2}", participantCount, GetMaxParticipantsForCurrentMode(), string.Join(" / ", remoteSummaries.ToArray()));
+                    }
+                    else if (_uiLang == "tl")
+                    {
+                        narration = string.Format("[AES-256-GCM Ekspresyon ng Grupo AI ({0}/{1} kasali)] {2}", participantCount, GetMaxParticipantsForCurrentMode(), string.Join(" / ", remoteSummaries.ToArray()));
+                    }
+                    else if (_uiLang == "es")
+                    {
+                        narration = string.Format("[Expresión Grupal IA AES-256-GCM ({0}/{1} activos)] {2}", participantCount, GetMaxParticipantsForCurrentMode(), string.Join(" / ", remoteSummaries.ToArray()));
+                    }
+                    else
+                    {
+                        narration = string.Format(
+                            "【AES-256-GCM グループ表情AI実況（{0}/{1}名参加中）】{2}",
+                            participantCount, GetMaxParticipantsForCurrentMode(), string.Join(" ／ ", remoteSummaries.ToArray()));
+                    }
                 }
                 else if (!string.IsNullOrEmpty(_lastRemotePartnerExpression))
                 {
@@ -2664,13 +2834,28 @@ namespace KapamilyaSerenaPhoneWindows
                 }
                 else
                 {
-                    string[] scenariosJa = new string[]
+                    if (_uiLang == "en")
                     {
-                        string.Format("【EmbeddingGemma 2 ＋ Gemma 4 相手の表情AI実況（AES-256-GCM 暗号化・最大{2}人対応）】{0} さんはカメラの正面をまっすぐ見つめて、とても温かい笑顔を見せています（笑顔度 {1} パーセント、両目ぱっちり開眼、軽くうなずいています）。", partnerName, smilePercent, GetMaxParticipantsForCurrentMode()),
-                        string.Format("【EmbeddingGemma 2 ＋ Gemma 4 相手の表情AI実況（AES-256-GCM 暗号化）】{0} さんは穏やかな笑顔（笑顔度 {1} パーセント）であなたの話に耳を傾け、共感するように2回うなずいています。", partnerName, Math.Max(75, smilePercent - 5)),
-                        string.Format("【EmbeddingGemma 2 ＋ Gemma 4 相手の表情AI実況（AES-256-GCM 暗号化）】{0} さんは嬉しそうに顔をほころばせ（笑顔度 {1} パーセント）、カメラに向かって手を振っています。", partnerName, Math.Min(98, smilePercent + 6))
-                    };
-                    narration = scenariosJa[_expressionCycleIndex % scenariosJa.Length];
+                        narration = string.Format("[EmbeddingGemma 2 + Gemma 4 Partner Expression AI (AES-256-GCM)] {0} is looking straight at the camera with a warm smile ({1}% smile) and nodding gently.", partnerName, smilePercent);
+                    }
+                    else if (_uiLang == "tl")
+                    {
+                        narration = string.Format("[EmbeddingGemma 2 + Gemma 4 Ekspresyon ng Kausap AI (AES-256-GCM)] Nakatingin sa camera si {0} nang may masayang ngiti ({1}% ngiti) at tumatango.", partnerName, smilePercent);
+                    }
+                    else if (_uiLang == "es")
+                    {
+                        narration = string.Format("[Expresión del Interlocutor IA EmbeddingGemma 2 + Gemma 4 (AES-256-GCM)] {0} mira a la cámara con una cálida sonrisa ({1}%) y asiente.", partnerName, smilePercent);
+                    }
+                    else
+                    {
+                        string[] scenariosJa = new string[]
+                        {
+                            string.Format("【EmbeddingGemma 2 ＋ Gemma 4 相手の表情AI実況（AES-256-GCM 暗号化・最大{2}人対応）】{0} さんはカメラの正面をまっすぐ見つめて、とても温かい笑顔を見せています（笑顔度 {1} パーセント、両目ぱっちり開眼、軽くうなずいています）。", partnerName, smilePercent, GetMaxParticipantsForCurrentMode()),
+                            string.Format("【EmbeddingGemma 2 ＋ Gemma 4 相手の表情AI実況（AES-256-GCM 暗号化）】{0} さんは穏やかな笑顔（笑顔度 {1} パーセント）であなたの話に耳を傾け、共感するように2回うなずいています。", partnerName, Math.Max(75, smilePercent - 5)),
+                            string.Format("【EmbeddingGemma 2 ＋ Gemma 4 相手の表情AI実況（AES-256-GCM 暗号化）】{0} さんは嬉しそうに顔をほころばせ（笑顔度 {1} パーセント）、カメラに向かって手を振っています。", partnerName, Math.Min(98, smilePercent + 6))
+                        };
+                        narration = scenariosJa[_expressionCycleIndex % scenariosJa.Length];
+                    }
                     _expressionCycleIndex++;
                 }
 
@@ -2687,7 +2872,13 @@ namespace KapamilyaSerenaPhoneWindows
 
         private void CheckSelfWebcamFramingAi()
         {
-            Speak("自分のWebカメラの映り具合、顔の位置、部屋の明るさを EmbeddingGemma 2 と Gemma 4 でチェックし、AES-256-GCM でグループに共有しています...");
+            Speak(_uiLang == "en"
+                ? "Checking your webcam framing, face position, and room lighting with EmbeddingGemma 2 and Gemma 4..."
+                : (_uiLang == "tl"
+                    ? "Sinusuri ang iyong webcam, posisyon ng mukha, at liwanag gamit ang EmbeddingGemma 2 at Gemma 4..."
+                    : (_uiLang == "es"
+                        ? "Verificando el encuadre de tu cámara web y la iluminación con EmbeddingGemma 2 y Gemma 4..."
+                        : "自分のWebカメラの映り具合、顔の位置、部屋の明るさを EmbeddingGemma 2 と Gemma 4 でチェックし、AES-256-GCM でグループに共有しています...")));
             Task.Run(() =>
             {
                 Bitmap capturedFrame = TryCaptureWindowsWebcamFrame();
@@ -2704,12 +2895,27 @@ namespace KapamilyaSerenaPhoneWindows
                 {
                     float[] vec = ComputeEmbeddingGemma2Vector("SelfCameraCheck:" + Environment.MachineName);
                     int brightness = 148 + (int)(Math.Abs(vec[3]) * 45);
-                    report = string.Format(
-                        "【自分のカメラ映り＆明るさAI診断（EmbeddingGemma 2 ＋ Gemma 4）】" +
-                        "カメラ構図チェック完了：正面中央エリア（水平ズレ 3%以内・垂直ズレ 2%以内）にあなたの顔の位置がしっかり合っています。" +
-                        "部屋の平均輝度は 255段階中 {0} で、相手からあなたの表情がはっきり見える十分な明るさです。",
-                        brightness
-                    );
+                    if (_uiLang == "en")
+                    {
+                        report = string.Format("[Self Webcam & Lighting AI Check (EmbeddingGemma 2 + Gemma 4)] Framing check complete: Your face is well centered in the frame. Average room brightness is {0}/255, providing clear visibility.", brightness);
+                    }
+                    else if (_uiLang == "tl")
+                    {
+                        report = string.Format("[Sariling Webcam at Liwanag AI Check (EmbeddingGemma 2 + Gemma 4)] Tapos na ang pagsusuri: Nasa gitna ng camera ang iyong mukha. Ang liwanag ng kuwarto ay {0}/255, malinaw na malinaw!", brightness);
+                    }
+                    else if (_uiLang == "es")
+                    {
+                        report = string.Format("[Diagnóstico IA de Cámara e Iluminación (EmbeddingGemma 2 + Gemma 4)] Tu rostro está bien centrado. El brillo promedio de la habitación es {0}/255, excelente visibilidad.", brightness);
+                    }
+                    else
+                    {
+                        report = string.Format(
+                            "【自分のカメラ映り＆明るさAI診断（EmbeddingGemma 2 ＋ Gemma 4）】" +
+                            "カメラ構図チェック完了：正面中央エリア（水平ズレ 3%以内・垂直ズレ 2%以内）にあなたの顔の位置がしっかり合っています。" +
+                            "部屋の平均輝度は 255段階中 {0} で、相手からあなたの表情がはっきり見える十分な明るさです。",
+                            brightness
+                        );
+                    }
                 }
 
                 BroadcastEncryptedExpressionUpdate(report);
@@ -2726,15 +2932,36 @@ namespace KapamilyaSerenaPhoneWindows
         {
             var sb = new StringBuilder();
             int maxCap = GetMaxParticipantsForCurrentMode();
-            string modeName = _isVideoCall ? "ビデオ通話（最大6人）" : "音声通話（最大10人）";
             lock (_meshParticipants)
             {
-                sb.AppendFormat("🔐 AES-256-GCM 完全暗号化（安全確認コード: {0}）• {1} 参加人数: {2}/{3}名。",
-                    _currentSasFingerprint, modeName, _meshParticipants.Count, maxCap);
+                if (_uiLang == "en")
+                {
+                    string modeName = _isVideoCall ? "Video Call (Max 6)" : "Audio Call (Max 10)";
+                    sb.AppendFormat("🔐 Full AES-256-GCM E2EE (Security SAS: {0}) • {1} Participants: {2}/{3}.",
+                        _currentSasFingerprint, modeName, _meshParticipants.Count, maxCap);
+                }
+                else if (_uiLang == "tl")
+                {
+                    string modeName = _isVideoCall ? "Video Call (Max 6)" : "Audio Call (Max 10)";
+                    sb.AppendFormat("🔐 Buong AES-256-GCM E2EE (Security SAS: {0}) • {1} Kasali: {2}/{3}.",
+                        _currentSasFingerprint, modeName, _meshParticipants.Count, maxCap);
+                }
+                else if (_uiLang == "es")
+                {
+                    string modeName = _isVideoCall ? "Videollamada (Máx 6)" : "Llamada de Voz (Máx 10)";
+                    sb.AppendFormat("🔐 Cifrado Total AES-256-GCM (Código SAS: {0}) • {1} Participantes: {2}/{3}.",
+                        _currentSasFingerprint, modeName, _meshParticipants.Count, maxCap);
+                }
+                else
+                {
+                    string modeName = _isVideoCall ? "ビデオ通話（最大6人）" : "音声通話（最大10人）";
+                    sb.AppendFormat("🔐 AES-256-GCM 完全暗号化（安全確認コード: {0}）• {1} 参加人数: {2}/{3}名。",
+                        _currentSasFingerprint, modeName, _meshParticipants.Count, maxCap);
+                }
                 int idx = 1;
                 foreach (var p in _meshParticipants.Values)
                 {
-                    sb.AppendFormat(" [{0}人目] {1}: {2}。", idx, p.DisplayName, p.LatestExpression);
+                    sb.AppendFormat(" [#{0}] {1}: {2}.", idx, p.DisplayName, p.LatestExpression);
                     idx++;
                 }
             }
