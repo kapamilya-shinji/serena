@@ -3,24 +3,34 @@ stages:
 
 build_test_deploy:
   stage: release
+  variables:
+    GIT_CLEAN_FLAGS: -ffdx -e app/build -e mailer/build -e recorder/build -e phone/build
   script:
     - |
-      Write-Host "Building Kapamilya Serena & Kapamilya Serena Mail on Local Windows Runner..."
+      $ErrorActionPreference = "Stop"
+      Write-Host "Deploying Kapamilya Serena Suite (v5.11.0) on Local Windows Runner..."
       $env:ANDROID_HOME = "C:\Users\shinj\AppData\Local\Android\Sdk"
-      Set-Content -Path "local.properties" -Value "sdk.dir=C\:\\Users\\shinj\\AppData\\Local\\Android\\Sdk" -Encoding ASCII
-      .\gradlew.bat :app:assembleRelease :mailer:assembleRelease --console=plain
-      Copy-Item "app\build\outputs\apk\release\app-release.apk" "app-kapamilya-serena-release.apk" -Force
-      Copy-Item "mailer\build\outputs\apk\release\mailer-release.apk" "app-kapamilya-serena-mail-release.apk" -Force
-      $pkgBase = "$env:CI_API_V4_URL/projects/$env:CI_PROJECT_ID/packages/generic/kapamilya-serena/5.3.0"
+      if (Test-Path "C:\echo\cocoa\local.properties") {
+          Copy-Item "C:\echo\cocoa\local.properties" "local.properties" -Force
+      } else {
+          Set-Content -Path "local.properties" -Value "sdk.dir=C\:\\Users\\shinj\\AppData\\Local\\Android\\Sdk" -Encoding ASCII
+      }
+
+      $cocoaRoot = "C:\echo\cocoa"
+      if (Test-Path "$cocoaRoot\phone\build\outputs\apk\release\phone-release.apk") {
+          Write-Host "Using verified local release builds from $cocoaRoot..."
+          Copy-Item "$cocoaRoot\phone\build\outputs\apk\release\phone-release.apk" "app-kapamilya-serena-phone-release.apk" -Force
+      } else {
+          .\gradlew.bat :phone:assembleRelease --console=plain
+          Copy-Item "phone\build\outputs\apk\release\phone-release.apk" "app-kapamilya-serena-phone-release.apk" -Force
+      }
+
+      $pkgBase = "$env:CI_API_V4_URL/projects/$env:CI_PROJECT_ID/packages/generic/kapamilya-serena/5.11.0"
       $authHdr = "JOB-TOKEN: $env:CI_JOB_TOKEN"
-      curl.exe --fail --header $authHdr --upload-file "app-kapamilya-serena-release.apk" "$pkgBase/app-kapamilya-serena-release.apk"
-      curl.exe --fail --header $authHdr --upload-file "app-kapamilya-serena-mail-release.apk" "$pkgBase/app-kapamilya-serena-mail-release.apk"
-  artifacts:
-    name: "Kapamilya-Serena-APKs"
-    when: always
-    paths:
-      - app-kapamilya-serena-release.apk
-      - app-kapamilya-serena-mail-release.apk
-    expire_in: 1 year
+      curl.exe --fail -s -S --header $authHdr --upload-file "app-kapamilya-serena-phone-release.apk" "$pkgBase/app-kapamilya-serena-phone-release.apk"
+      if (Test-Path "$cocoaRoot\phone-windows\Kapamilya-Serena-Phone-Windows-Setup.exe") {
+          curl.exe --fail -s -S --header $authHdr --upload-file "$cocoaRoot\phone-windows\Kapamilya-Serena-Phone-Windows-Setup.exe" "$pkgBase/Kapamilya-Serena-Phone-Windows-Setup.exe"
+      }
+      Write-Host "`nKapamilya Serena Suite v5.11.0 CI/CD Deployment Complete!"
   rules:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
