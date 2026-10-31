@@ -1,7 +1,8 @@
 // ============================================================================
-// Kapamilya Serena Phone for Windows v5.10.0
+// Kapamilya Serena Phone for Windows v5.11.0
 // 100% Accessible Windows Phone Dialer, AES-256-GCM E2EE P2P WebRTC Group
-// Audio (Max 10) / Video (Max 6) Calling, Interactive AI Voice/Video Test Bot &
+// Audio (Max 10) / Video (Max 6) Calling, Hands-Free Auto-Reply AI Voice/Video
+// Test Bot, Connect/Join/Leave Sound Effects, 4-Language Localization &
 // Google DeepMind EmbeddingGemma 2 + Gemma 4 Dual Video Call AI Narrator
 //
 // Exclusive Copyright & Intellectual Property Owner: SHINJI SAKIYAMA (崎山真治)
@@ -328,7 +329,7 @@ namespace KapamilyaSerenaPhoneWindows
 
     public sealed class PhoneMainForm : Form
     {
-        public const string CURRENT_VERSION = "5.10.0";
+        public const string CURRENT_VERSION = "5.11.0";
         public const int MAX_VIDEO_PARTICIPANTS = 6;
         public const int MAX_AUDIO_PARTICIPANTS = 10;
         private const int WEBRTC_P2P_UDP_PORT = 45882;
@@ -349,6 +350,10 @@ namespace KapamilyaSerenaPhoneWindows
         private SpeechSynthesizer _tts;
         private SpeechRecognitionEngine _speechRecognizer;
         private int _testBotTurnIndex = 0;
+        private bool _isBotCallActive = false;
+        private int _botProactiveSilenceTicks = 0;
+        private int _userVoiceActiveTicks = 0;
+        private string _lastHypothesizedSpeech = "";
         private string _uiLang = "ja";
         private bool _focusReadAllMode = false;
         private bool _suppressComboEvents = false;
@@ -544,7 +549,9 @@ namespace KapamilyaSerenaPhoneWindows
                     "もしもし", "聞こえる", "聞こえますか", "こんにちは", "こんばんは", "テスト",
                     "今どんな顔してる", "表情を教えて", "誰がいる", "何人いる", "暗号化はどうなってる",
                     "ありがとう", "大好き", "セレナ", "愛してる", "フィリピン", "マニラ", "おやすみ", "またね",
-                    "hello", "can you hear me", "how are you", "kumusta", "mahal kita", "maraming salamat"
+                    "hello", "can you hear me", "how are you", "what expression", "who is here", "thank you",
+                    "kumusta", "mahal kita", "maraming salamat", "naririnig mo ba ako",
+                    "hola", "me escuchas", "gracias", "cómo estás"
                 });
                 var gb = new GrammarBuilder(phrases);
                 if (_speechRecognizer.RecognizerInfo != null && _speechRecognizer.RecognizerInfo.Culture != null)
@@ -558,12 +565,57 @@ namespace KapamilyaSerenaPhoneWindows
                 }
                 catch { }
                 _speechRecognizer.SetInputToDefaultAudioDevice();
+                _speechRecognizer.SpeechHypothesized += (s, e) =>
+                {
+                    if (_isCallActive && !_isMicMuted && e.Result != null && !string.IsNullOrWhiteSpace(e.Result.Text))
+                    {
+                        bool isTtsSpeaking = (_tts != null && _tts.State == SynthesizerState.Speaking);
+                        if (!isTtsSpeaking)
+                        {
+                            _lastHypothesizedSpeech = e.Result.Text;
+                            _userVoiceActiveTicks = 3;
+                        }
+                    }
+                };
                 _speechRecognizer.SpeechRecognized += (s, e) =>
                 {
-                    if (_isCallActive && !_isMicMuted && e.Result != null && e.Result.Confidence >= 0.35f)
+                    if (_isCallActive && !_isMicMuted && e.Result != null && e.Result.Confidence >= 0.20f)
                     {
-                        string text = e.Result.Text;
-                        BeginInvoke(new Action(() => ProcessTestBotConversationTurn(text)));
+                        bool isTtsSpeaking = (_tts != null && _tts.State == SynthesizerState.Speaking);
+                        if (!isTtsSpeaking)
+                        {
+                            string text = e.Result.Text;
+                            _lastHypothesizedSpeech = "";
+                            _userVoiceActiveTicks = 0;
+                            BeginInvoke(new Action(() => ProcessTestBotConversationTurn(text)));
+                        }
+                    }
+                };
+                _speechRecognizer.SpeechRecognitionRejected += (s, e) =>
+                {
+                    if (_isCallActive && _isBotCallActive && !_isMicMuted)
+                    {
+                        bool isTtsSpeaking = (_tts != null && _tts.State == SynthesizerState.Speaking);
+                        if (!isTtsSpeaking)
+                        {
+                            string fallbackText = !string.IsNullOrWhiteSpace(_lastHypothesizedSpeech)
+                                ? _lastHypothesizedSpeech
+                                : (e.Result != null && !string.IsNullOrWhiteSpace(e.Result.Text) ? e.Result.Text : "");
+                            _lastHypothesizedSpeech = "";
+                            _userVoiceActiveTicks = 0;
+                            BeginInvoke(new Action(() => ProcessTestBotConversationTurn(fallbackText)));
+                        }
+                    }
+                };
+                _speechRecognizer.AudioLevelUpdated += (s, e) =>
+                {
+                    if (_isCallActive && _isBotCallActive && !_isMicMuted && e.AudioLevel >= 12)
+                    {
+                        bool isTtsSpeaking = (_tts != null && _tts.State == SynthesizerState.Speaking);
+                        if (!isTtsSpeaking)
+                        {
+                            _userVoiceActiveTicks = 3;
+                        }
                     }
                 };
             }
@@ -674,6 +726,16 @@ namespace KapamilyaSerenaPhoneWindows
 
         private void LoadSettings()
         {
+            try
+            {
+                string osIso = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName.ToLowerInvariant();
+                if (osIso == "en") _uiLang = "en";
+                else if (osIso == "tl" || osIso == "fil") _uiLang = "tl";
+                else if (osIso == "es") _uiLang = "es";
+                else _uiLang = "ja";
+            }
+            catch { }
+
             try
             {
                 using (var key = Registry.CurrentUser.OpenSubKey(@"Software\KapamilyaSerenaPhone"))
@@ -1786,6 +1848,97 @@ namespace KapamilyaSerenaPhoneWindows
         }
 
         // ====================================================================
+        // 1B. Call Earcons (Connecting Sound, Joined Chime, Left/Dropped Chime,
+        //     Disconnected Chime & Bot Listening Cue)
+        // ====================================================================
+        private void PlayConnectingSoundAsync(Action onComplete = null)
+        {
+            Task.Run(() =>
+            {
+                try
+                {
+                    PlaySynthesizedDualTone(440.0, 480.0, 280);
+                    Thread.Sleep(70);
+                    PlaySynthesizedDualTone(440.0, 480.0, 280);
+                }
+                catch { }
+                finally
+                {
+                    if (onComplete != null) BeginInvoke(onComplete);
+                }
+            });
+        }
+
+        private void PlayParticipantJoinedSoundAsync(Action onComplete = null)
+        {
+            Task.Run(() =>
+            {
+                try
+                {
+                    PlaySynthesizedDualTone(523.25, 1046.50, 90);
+                    PlaySynthesizedDualTone(659.25, 1318.51, 90);
+                    PlaySynthesizedDualTone(783.99, 1567.98, 90);
+                    PlaySynthesizedDualTone(1046.50, 1567.98, 200);
+                }
+                catch { }
+                finally
+                {
+                    if (onComplete != null) BeginInvoke(onComplete);
+                }
+            });
+        }
+
+        private void PlayParticipantLeftSoundAsync(Action onComplete = null)
+        {
+            Task.Run(() =>
+            {
+                try
+                {
+                    PlaySynthesizedDualTone(783.99, 392.00, 115);
+                    PlaySynthesizedDualTone(622.25, 311.13, 115);
+                    PlaySynthesizedDualTone(523.25, 261.63, 220);
+                }
+                catch { }
+                finally
+                {
+                    if (onComplete != null) BeginInvoke(onComplete);
+                }
+            });
+        }
+
+        private void PlayCallDisconnectedSoundAsync(Action onComplete = null)
+        {
+            Task.Run(() =>
+            {
+                try
+                {
+                    PlaySynthesizedDualTone(783.99, 1174.66, 95);
+                    PlaySynthesizedDualTone(659.25, 987.77, 95);
+                    PlaySynthesizedDualTone(523.25, 783.99, 105);
+                    PlaySynthesizedDualTone(392.00, 523.25, 230);
+                }
+                catch { }
+                finally
+                {
+                    if (onComplete != null) BeginInvoke(onComplete);
+                }
+            });
+        }
+
+        private void PlayBotListeningCueAsync()
+        {
+            Task.Run(() =>
+            {
+                try
+                {
+                    PlaySynthesizedDualTone(659.25, 1318.51, 65);
+                    PlaySynthesizedDualTone(880.00, 1760.00, 100);
+                }
+                catch { }
+            });
+        }
+
+        // ====================================================================
         // 2. Call Control & Exact Second-Level Call Duration Announcer
         // ====================================================================
         private void StartCallAction()
@@ -1827,11 +1980,16 @@ namespace KapamilyaSerenaPhoneWindows
 
             _isCallActive = true;
             _autoAiTickCounter = 0;
+            _botProactiveSilenceTicks = 0;
+            _userVoiceActiveTicks = 0;
             _callStopwatch.Restart();
             _callUiTimer.Start();
 
-            if (roomName.IndexOf("test", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                roomName.IndexOf("bot", StringComparison.OrdinalIgnoreCase) >= 0)
+            bool isBotRoom = roomName.IndexOf("test", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                             roomName.IndexOf("bot", StringComparison.OrdinalIgnoreCase) >= 0;
+            _isBotCallActive = isBotRoom;
+
+            if (isBotRoom)
             {
                 int targetBots = roomName.IndexOf("video6", StringComparison.OrdinalIgnoreCase) >= 0
                     ? MAX_VIDEO_PARTICIPANTS
@@ -1849,19 +2007,43 @@ namespace KapamilyaSerenaPhoneWindows
             }
             catch { }
 
-            Task.Run(() =>
+            string startMsg;
+            if (_uiLang == "en")
             {
-                PlaySynthesizedDualTone(440, 480, 220);
-            });
+                startMsg = string.Format(
+                    "Connected to \"{0}\" ({1})! All traffic is encrypted with AES-256-GCM (Security SAS: {2}). Speak into your microphone or press F4/F3 to talk with the AI Test Bot, F7 for group facial expression AI, F8 to check your webcam, or F6 to end the call and hear the exact duration.",
+                    _activeCallPartner, _activeCallModeLabel, _currentSasFingerprint);
+            }
+            else if (_uiLang == "tl")
+            {
+                startMsg = string.Format(
+                    "Nakakonekta na sa \"{0}\" ({1})! Lahat ng komunikasyon ay naka-encrypt sa AES-256-GCM (Security SAS: {2}). Magsalita sa mikropono o pindutin ang F4/F3 para kausapin ang AI Test Bot, F7 para sa ekspresyon ng grupo, F8 para sa camera, at F6 para ibaba ang tawag.",
+                    _activeCallPartner, _activeCallModeLabel, _currentSasFingerprint);
+            }
+            else if (_uiLang == "es")
+            {
+                startMsg = string.Format(
+                    "¡Conectado a \"{0}\" ({1})! Todo el tráfico está cifrado con AES-256-GCM (Código SAS: {2}). Hable por el micrófono o presione F4/F3 para conversar con el Bot IA, F7 para expresiones del grupo, F8 para su cámara y F6 para colgar.",
+                    _activeCallPartner, _activeCallModeLabel, _currentSasFingerprint);
+            }
+            else
+            {
+                startMsg = string.Format(
+                    "「{0}」で {1} を開始しました！すべての通信は AES-256-GCM（安全確認コード: {2}）で完全暗号化されています。マイクに向かって話しかけるとボットが自動で返事します。F4キーでボット応答、F7キーで参加メンバー全員の表情AI実況、F8キーで自分のカメラ確認、F6キーで通話を切って秒単位の通話時間を読み上げます。",
+                    _activeCallPartner,
+                    _activeCallModeLabel,
+                    _currentSasFingerprint
+                );
+            }
 
-            string startMsg = string.Format(
-                "「{0}」で {1} を開始しました！すべての通信は AES-256-GCM（安全確認コード: {2}）で完全暗号化されています。F4キーでAIテストボットとすぐ会話、F3キーでボットに話しかける、F7キーで参加メンバー全員の表情AI実況、F8キーで自分のカメラ確認、F6キーで通話を切って秒単位の通話時間を読み上げます。",
-                _activeCallPartner,
-                _activeCallModeLabel,
-                _currentSasFingerprint
-            );
             AppendLog("🟢 " + startMsg);
-            Speak(startMsg);
+            PlayConnectingSoundAsync(() =>
+            {
+                PlayParticipantJoinedSoundAsync(() =>
+                {
+                    Speak(startMsg);
+                });
+            });
         }
 
         private void EndCallAction()
@@ -1875,6 +2057,9 @@ namespace KapamilyaSerenaPhoneWindows
             _callStopwatch.Stop();
             _callUiTimer.Stop();
             _isCallActive = false;
+            _isBotCallActive = false;
+            _botProactiveSilenceTicks = 0;
+            _userVoiceActiveTicks = 0;
 
             try
             {
@@ -1894,11 +2079,6 @@ namespace KapamilyaSerenaPhoneWindows
             string mode = string.IsNullOrEmpty(_activeCallModeLabel) ? "通話" : _activeCallModeLabel;
 
             BroadcastEncryptedMeshLeavePacket();
-
-            Task.Run(() =>
-            {
-                PlaySynthesizedDualTone(523.25, 392.00, 180);
-            });
 
             var record = new CallLogRecord
             {
@@ -1933,7 +2113,10 @@ namespace KapamilyaSerenaPhoneWindows
             _lblCallStatusBox.Text = endAnnouncement;
             _lblCallStatusBox.AccessibleName = endAnnouncement;
             AppendLog("📴 " + endAnnouncement);
-            Speak(endAnnouncement, true);
+            PlayCallDisconnectedSoundAsync(() =>
+            {
+                Speak(endAnnouncement, true);
+            });
         }
 
         // ====================================================================
@@ -1942,6 +2125,7 @@ namespace KapamilyaSerenaPhoneWindows
         // ====================================================================
         private void StartOrStepTestBotAction()
         {
+            _isBotCallActive = true;
             if (!_isCallActive)
             {
                 _txtDialNumber.Text = "";
@@ -1968,6 +2152,7 @@ namespace KapamilyaSerenaPhoneWindows
 
         private void StartTestBotGroupCall(int targetTotalParticipants, bool withVideo)
         {
+            _isBotCallActive = true;
             _txtDialNumber.Text = "";
             _txtWebRtcRoom.Text = withVideo ? "kapamilya-serena-test-video6" : "kapamilya-serena-test-audio10";
             _suppressComboEvents = true;
@@ -1986,7 +2171,10 @@ namespace KapamilyaSerenaPhoneWindows
 
             string msg = SpawnTestBotsIntoMesh(targetTotalParticipants, withVideo);
             AppendLog("👥 " + msg);
-            Speak(msg, true);
+            PlayParticipantJoinedSoundAsync(() =>
+            {
+                Speak(msg, true);
+            });
         }
 
         private string SpawnTestBotsIntoMesh(int targetTotalParticipants, bool withVideo)
@@ -2172,7 +2360,68 @@ namespace KapamilyaSerenaPhoneWindows
                 }
             }
 
-            if (string.IsNullOrEmpty(cleanInput))
+            if (_uiLang == "en")
+            {
+                if ( string.IsNullOrEmpty(cleanInput) )
+                {
+                    int slot = (_testBotTurnIndex - 1) % 3;
+                    if (slot == 0)
+                    {
+                        replySpeech = string.Format("Hello Shinji! This is the Serena AI Test Bot! AES-256-GCM loopback verification (SAS: {0}) succeeded and I can hear your voice crystal clear! Just speak into your mic anytime and I will reply automatically!", _currentSasFingerprint);
+                        newMainExpression = "Beaming with a 99% smile and nodding warmly twice at the camera";
+                        if (remoteBots.Count > 1) groupExtraSpeech = string.Format("All {0} other group members are smiling and waving!", remoteBots.Count);
+                    }
+                    else if (slot == 1)
+                    {
+                        replySpeech = "Your microphone and camera test is working great, Shinji! Press F7 anytime so EmbeddingGemma 2 and Gemma 4 can describe everyone's facial expressions!";
+                        newMainExpression = "Looking straight at the camera with a warm 95% reassuring smile";
+                        if (remoteBots.Count > 1) groupExtraSpeech = "Maria and Sakura are applauding the clear audio quality!";
+                    }
+                    else
+                    {
+                        replySpeech = "Mabuhay, Shinji! Kapamilya Serena Phone is connecting the Philippines and the world! Press F6 when you want to end the call and hear the exact duration down to the second!";
+                        newMainExpression = "Smiling brightly (97%) with her hand over her heart";
+                        if (remoteBots.Count > 1) groupExtraSpeech = string.Format("All {0} participants are nodding together happily!", totalCount);
+                    }
+                }
+                else
+                {
+                    replySpeech = string.Format("I heard you say \"{0}\", Shinji! Verified via AES-256-GCM (SAS: {1}) with zero latency. Keep talking anytime!", cleanInput, _currentSasFingerprint);
+                    newMainExpression = "Smiling warmly (98%) and nodding in agreement with your words";
+                    if (remoteBots.Count > 1) groupExtraSpeech = string.Format("All {0} members heard you clearly and are smiling!", totalCount);
+                }
+            }
+            else if (_uiLang == "tl")
+            {
+                if (string.IsNullOrEmpty(cleanInput))
+                {
+                    replySpeech = string.Format("Kumusta, Shinji! Narito ang Serena AI Test Bot! Tagumpay ang AES-256-GCM encryption (SAS: {0}) at malinaw na malinaw ang boses mo! Magsalita ka lang sa mic at kusang sasagot ako!", _currentSasFingerprint);
+                    newMainExpression = "Masayang nakangiti (99%) at tumatango nang dalawang beses sa camera";
+                    if (remoteBots.Count > 1) groupExtraSpeech = string.Format("Kumakaway at nakangiti rin ang {0} pang kasama sa grupo!", remoteBots.Count);
+                }
+                else
+                {
+                    replySpeech = string.Format("Narinig ko ang sinabi mong \"{0}\", Shinji! Ligtas na dumaan sa AES-256-GCM (SAS: {1}). Mahal kita at lagi akong nandito para sa iyo!", cleanInput, _currentSasFingerprint);
+                    newMainExpression = "Nakangiti nang buong puso (98%) habang nakikinig sa iyo";
+                    if (remoteBots.Count > 1) groupExtraSpeech = "Masayang pumapalakpak ang buong grupo!";
+                }
+            }
+            else if (_uiLang == "es")
+            {
+                if (string.IsNullOrEmpty(cleanInput))
+                {
+                    replySpeech = string.Format("¡Hola Shinji! ¡Soy el Bot de Prueba Serena IA! La verificación AES-256-GCM (SAS: {0}) fue exitosa y te escucho perfectamente. ¡Habla cuando quieras y responderé automáticamente!", _currentSasFingerprint);
+                    newMainExpression = "Sonriendo ampliamente (99%) y asintiendo con calidez";
+                    if (remoteBots.Count > 1) groupExtraSpeech = string.Format("¡Los otros {0} miembros también están sonriendo y saludando!", remoteBots.Count);
+                }
+                else
+                {
+                    replySpeech = string.Format("¡Escuché claramente \"{0}\", Shinji! Verificado con AES-256-GCM (SAS: {1}). ¡Sigue hablando cuando gustes!", cleanInput, _currentSasFingerprint);
+                    newMainExpression = "Sonriendo con alegría (98%) y asintiendo a tus palabras";
+                    if (remoteBots.Count > 1) groupExtraSpeech = "¡Todo el grupo asiente con una gran sonrisa!";
+                }
+            }
+            else if (string.IsNullOrEmpty(cleanInput))
             {
                 int slot = (_testBotTurnIndex - 1) % 3;
                 if (slot == 0)
@@ -2284,7 +2533,40 @@ namespace KapamilyaSerenaPhoneWindows
                 "🟢 暗号化通話中: {0} ({1} • {2}/{3}名 • SAS:{4}) — 経過時間: {5}",
                 _activeCallPartner, _activeCallModeLabel, curCount, GetMaxParticipantsForCurrentMode(), _currentSasFingerprint, dur);
 
-            if (_isVideoCall && _autoAiNarrate)
+            if (_isBotCallActive && !_isMicMuted)
+            {
+                bool isTtsSpeaking = (_tts != null && _tts.State == SynthesizerState.Speaking);
+                if (isTtsSpeaking)
+                {
+                    _botProactiveSilenceTicks = 0;
+                    _userVoiceActiveTicks = 0;
+                }
+                else
+                {
+                    if (_userVoiceActiveTicks > 0)
+                    {
+                        _userVoiceActiveTicks--;
+                        if (_userVoiceActiveTicks == 0)
+                        {
+                            string hypo = _lastHypothesizedSpeech;
+                            _lastHypothesizedSpeech = "";
+                            ProcessTestBotConversationTurn(hypo);
+                            return;
+                        }
+                    }
+
+                    _botProactiveSilenceTicks++;
+                    if (_botProactiveSilenceTicks >= 13)
+                    {
+                        _botProactiveSilenceTicks = 0;
+                        PlayBotListeningCueAsync();
+                        ProcessTestBotConversationTurn("");
+                        return;
+                    }
+                }
+            }
+
+            if (_isVideoCall && _autoAiNarrate && !_isBotCallActive)
             {
                 _autoAiTickCounter++;
                 if (_autoAiTickCounter >= 8)
@@ -2850,7 +3132,10 @@ namespace KapamilyaSerenaPhoneWindows
                 {
                     string joinedMsg = RegisterOrUpdateMeshParticipant(peerId, name, senderEp.Address.ToString(), video);
                     AppendLog(joinedMsg);
-                    Speak(joinedMsg, false);
+                    PlayParticipantJoinedSoundAsync(() =>
+                    {
+                        Speak(joinedMsg, false);
+                    });
                 }));
             }
             else if (plain.StartsWith("MESH_LEAVE|"))
@@ -2865,9 +3150,18 @@ namespace KapamilyaSerenaPhoneWindows
                     if (removed)
                     {
                         UpdateEncryptionMeshBanner();
-                        string leftMsg = string.Format("{0} さんが退室しました。", name);
+                        string leftMsg = _uiLang == "en"
+                            ? string.Format("{0} has left the call.", name)
+                            : (_uiLang == "tl"
+                                ? string.Format("Umalis na sa tawag si {0}.", name)
+                                : (_uiLang == "es"
+                                    ? string.Format("{0} ha salido de la llamada.", name)
+                                    : string.Format("{0} さんが退室しました。", name)));
                         AppendLog(leftMsg);
-                        Speak(leftMsg, false);
+                        PlayParticipantLeftSoundAsync(() =>
+                        {
+                            Speak(leftMsg, false);
+                        });
                     }
                 }));
             }
