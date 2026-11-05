@@ -162,7 +162,7 @@ object KapamilyaDualEndpointUpdater {
                 val repoUrl = appEntry?.optString("gitlab_repo_url", "") ?: ""
                 val pagesUrl = appEntry?.optString("gitlab_pages_url", "") ?: ""
                 val chosenUrl = (if (winner.routeName == "GitLab Pages" && pagesUrl.isNotEmpty()) pagesUrl else repoUrl)
-                    .ifEmpty { "https://gitlab.com/api/v4/projects/kapamilya%2Fserena/packages/generic/kapamilya-serena/5.13.0/$DEFAULT_APK_NAME" }
+                    .ifEmpty { "https://gitlab.com/api/v4/projects/kapamilya%2Fserena/packages/generic/kapamilya-serena/5.14.0/$DEFAULT_APK_NAME" }
 
                 val hasUpdate = isNewerVersion(latestVer, currentVer)
                 mainHandler.post {

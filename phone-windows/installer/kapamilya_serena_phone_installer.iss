@@ -9,7 +9,7 @@
 
 #define MyAppName "Kapamilya Serena Phone"
 #define MyAppShortName "Kapamilya Serena Phone"
-#define MyAppVersion "5.13.0"
+#define MyAppVersion "5.14.0"
 #define MyAppPublisher "SHINJI SAKIYAMA (Bayanihan • Magna Carta • Kapamilya)"
 #define MyAppURL "https://kapamilya.gitlab.io"
 #define MyAppExeName "KapamilyaSerenaPhone.exe"
@@ -37,7 +37,7 @@ ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 ShowLanguageDialog=yes
 UsePreviousLanguage=no
-VersionInfoVersion=5.13.0.0
+VersionInfoVersion=5.14.0.0
 VersionInfoCompany={#MyAppPublisher}
 VersionInfoDescription={#MyAppName} Official Inno Setup 7.x+ 4-Language Accessible Installer (JA/EN/TL/ES — Tribute to Tomato-san of Fukushima)
 VersionInfoCopyright=Copyright (c) 2026 SHINJI SAKIYAMA. All Rights Reserved.

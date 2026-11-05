@@ -14,7 +14,7 @@ import android.util.Log
 /**
  * SoundAndHapticHelper
  * Google Pixel Buds Pro 2 / Android 17 / Bluetooth LE Audio 最適化
- * 新世代モダンUIサウンド ＆ 3D空間ステレオバイノーラル音響エンジン
+ * フィリピン伝統の波刃刀剣「クリス（カリス / Kris / Kalis）」サウンド＆3D空間ステレオバイノーラル音響エンジン
  */
 class SoundAndHapticHelper(private val context: Context) {
 
@@ -33,6 +33,8 @@ class SoundAndHapticHelper(private val context: Context) {
     private var soundMenuId: Int = 0
     private var soundBackId: Int = 0
     private var soundHourlyChimeId: Int = 0
+    private var soundKrisDrawId: Int = 0
+    private var soundKrisSheatheId: Int = 0
 
     init {
         initSoundPool()
@@ -60,6 +62,8 @@ class SoundAndHapticHelper(private val context: Context) {
                 soundMenuId = pool.load(context, R.raw.serena_menu, 1)
                 soundBackId = pool.load(context, R.raw.serena_back, 1)
                 soundHourlyChimeId = pool.load(context, R.raw.serena_hourly_chime, 1)
+                soundKrisDrawId = pool.load(context, R.raw.serena_kris_draw, 1)
+                soundKrisSheatheId = pool.load(context, R.raw.serena_kris_sheathe, 1)
             }
         } catch (e: Exception) {
             Log.e(TAG, "SoundPool init failed: ${e.message}")
@@ -101,84 +105,50 @@ class SoundAndHapticHelper(private val context: Context) {
     }
 
     /**
-     * 1. Kapamilya Serena 起動音（温かく華やかな上昇3和音クリスタルチャイム）
+     * 1. Kapamilya Serena 起動音（フィリピンの波刃の伝統短剣「クリス / カリス」抜刀音）
      */
     fun playSerenaStartupChime() {
-        val mainHandler = android.os.Handler(android.os.Looper.getMainLooper())
-        if (soundMenuId != 0 && soundHourlyChimeId != 0 && soundPool != null) {
-            soundPool?.play(soundClickId, 0.90f, 0.90f, 2, 0, 0.95f)
-            mainHandler.postDelayed({
-                soundPool?.play(soundMenuId, 0.95f, 0.95f, 2, 0, 1.12f)
-            }, 120)
-            mainHandler.postDelayed({
-                soundPool?.play(soundHourlyChimeId, 1.0f, 1.0f, 3, 0, 1.25f)
-            }, 250)
-        } else {
-            toneGenerator?.startTone(ToneGenerator.TONE_DTMF_1, 60)
-            mainHandler.postDelayed({
-                toneGenerator?.startTone(ToneGenerator.TONE_DTMF_5, 60)
-            }, 90)
-            mainHandler.postDelayed({
-                toneGenerator?.startTone(ToneGenerator.TONE_PROP_ACK, 110)
-            }, 180)
+        KapamilyaKrisSoundEngine.playKrisDrawStartup()
+        if (soundKrisDrawId != 0 && soundPool != null) {
+            soundPool?.play(soundKrisDrawId, 1.0f, 1.0f, 3, 0, 1.0f)
         }
         vibratePattern(longArrayOf(0, 25, 45, 30, 45, 55))
     }
 
     /**
-     * 2. Kapamilya Serena 終了音（サービス停止・クラッシュ時の優しい下降3和音フェアウェルチャイム）
+     * 2. Kapamilya Serena 終了音（フィリピンの波刃の伝統短剣「クリス / カリス」納刀音 — 鞘に収める音）
      */
     fun playSerenaShutdownChime() {
-        val mainHandler = android.os.Handler(android.os.Looper.getMainLooper())
-        if (soundMenuId != 0 && soundBackId != 0 && soundPool != null) {
-            soundPool?.play(soundHourlyChimeId, 0.95f, 0.95f, 3, 0, 1.15f)
-            mainHandler.postDelayed({
-                soundPool?.play(soundMenuId, 0.90f, 0.90f, 2, 0, 0.95f)
-            }, 130)
-            mainHandler.postDelayed({
-                soundPool?.play(soundBackId, 0.90f, 0.90f, 2, 0, 0.82f)
-            }, 260)
-        } else {
-            toneGenerator?.startTone(ToneGenerator.TONE_DTMF_9, 65)
-            mainHandler.postDelayed({
-                toneGenerator?.startTone(ToneGenerator.TONE_DTMF_5, 65)
-            }, 100)
-            mainHandler.postDelayed({
-                toneGenerator?.startTone(ToneGenerator.TONE_DTMF_1, 110)
-            }, 200)
+        KapamilyaKrisSoundEngine.playKrisSheatheShutdown()
+        if (soundKrisSheatheId != 0 && soundPool != null) {
+            soundPool?.play(soundKrisSheatheId, 1.0f, 1.0f, 3, 0, 1.0f)
         }
         vibratePattern(longArrayOf(0, 45, 40, 30, 40, 20))
     }
 
     /**
-     * 3. 画面オフ・スリープ・ロック時の専用ロック音（起動音・終了音とは明確に異なる穏やかな2音ロックチャイム）
+     * 3. 画面オフ・スリープ・ロック時の専用ロック音（鞘に収めるクリス納刀音）
      */
     fun playScreenLockChime() {
-        val mainHandler = android.os.Handler(android.os.Looper.getMainLooper())
-        if (soundClickId != 0 && soundBackId != 0 && soundPool != null) {
-            soundPool?.play(soundClickId, 0.85f, 0.85f, 2, 0, 1.05f)
-            mainHandler.postDelayed({
-                soundPool?.play(soundBackId, 0.85f, 0.85f, 2, 0, 0.88f)
-            }, 95)
-        } else {
-            toneGenerator?.startTone(ToneGenerator.TONE_PROP_BEEP, 45)
-            mainHandler.postDelayed({
-                toneGenerator?.startTone(ToneGenerator.TONE_DTMF_0, 65)
-            }, 80)
+        val played = if (soundKrisSheatheId != 0 && soundPool != null) {
+            soundPool?.play(soundKrisSheatheId, 0.90f, 0.90f, 2, 0, 1.05f) ?: 0
+        } else 0
+        if (played == 0) {
+            KapamilyaKrisSoundEngine.playKrisSheatheShutdown()
         }
         vibratePattern(longArrayOf(0, 20, 35, 35))
     }
 
     /**
-     * ページめくり・スクロール音（風のようなスムーズな「シュッ」）
+     * ページめくり・スクロール音（クリスの風切り素振り音「シュッ」）
      */
     fun playScroll(isForward: Boolean = true) {
         val rate = if (isForward) 1.05f else 0.95f
-        if (soundScrollId != 0 && soundPool != null) {
-            soundPool?.play(soundScrollId, 0.85f, 0.85f, 1, 0, rate)
-        } else {
-            val toneType = if (isForward) ToneGenerator.TONE_PROP_BEEP2 else ToneGenerator.TONE_PROP_BEEP
-            toneGenerator?.startTone(toneType, 30)
+        val played = if (soundScrollId != 0 && soundPool != null) {
+            soundPool?.play(soundScrollId, 0.85f, 0.85f, 1, 0, rate) ?: 0
+        } else 0
+        if (played == 0) {
+            KapamilyaKrisSoundEngine.playKrisSwingFlick(0.85f, 0.85f)
         }
         vibrate(12)
     }
@@ -217,19 +187,20 @@ class SoundAndHapticHelper(private val context: Context) {
     }
 
     /**
-     * 通常のフォーカス移動音
+     * 通常のフォーカス移動音（右フリック・左フリックでのクリス素振り風切り音「シュッ！」）
      */
     fun playFocusMove() {
-        if (soundFocusId != 0 && soundPool != null) {
-            soundPool?.play(soundFocusId, 0.85f, 0.85f, 1, 0, 1.0f)
-        } else {
-            toneGenerator?.startTone(ToneGenerator.TONE_PROP_BEEP2, 25)
+        val played = if (soundFocusId != 0 && soundPool != null) {
+            soundPool?.play(soundFocusId, 0.90f, 0.90f, 1, 0, 1.0f) ?: 0
+        } else 0
+        if (played == 0) {
+            KapamilyaKrisSoundEngine.playKrisSwingFlick(0.90f, 0.90f)
         }
         vibrate(15)
     }
 
     /**
-     * 左右ステレオパンニング対応フォーカス移動音
+     * 左右ステレオパンニング対応フォーカス移動音（クリスを振る素振り風切り音 3D空間オーディオ）
      * Pixel Buds Pro 2 で画面上の位置が耳で正確にわかる3D空間オーディオ
      * @param normalizedX 0.0f (左端) 〜 0.5f (中央) 〜 1.0f (右端)
      * @param normalizedY 0.0f (上部/高音) 〜 1.0f (下部/低音)
@@ -245,15 +216,11 @@ class SoundAndHapticHelper(private val context: Context) {
         // 上下位置に応じたピッチ制御（上部は高音、下部は低音）
         val pitch = (1.15f - clampedY * 0.30f).coerceIn(0.85f, 1.25f)
 
-        if (soundFocusId != 0 && soundPool != null) {
-            soundPool?.play(soundFocusId, leftVol, rightVol, 1, 0, pitch)
-        } else {
-            val toneType = when {
-                clampedX < 0.35f -> ToneGenerator.TONE_DTMF_1
-                clampedX > 0.65f -> ToneGenerator.TONE_DTMF_3
-                else -> ToneGenerator.TONE_PROP_BEEP2
-            }
-            toneGenerator?.startTone(toneType, 25)
+        val played = if (soundFocusId != 0 && soundPool != null) {
+            soundPool?.play(soundFocusId, leftVol, rightVol, 1, 0, pitch) ?: 0
+        } else 0
+        if (played == 0) {
+            KapamilyaKrisSoundEngine.playKrisSwingFlick(leftVol, rightVol)
         }
         vibrate(15)
     }
@@ -266,16 +233,12 @@ class SoundAndHapticHelper(private val context: Context) {
         val pitch = (1.20f - clampedY * 0.40f).coerceIn(0.80f, 1.30f)
 
         val soundId = if (isButton) soundClickId else soundFocusId
-        if (soundId != 0 && soundPool != null) {
-            soundPool?.play(soundId, leftVol, rightVol, 1, 0, pitch)
-        } else {
-            val toneType = when {
-                normX < 0.25f -> ToneGenerator.TONE_DTMF_1
-                normX < 0.50f -> ToneGenerator.TONE_DTMF_2
-                normX < 0.75f -> ToneGenerator.TONE_DTMF_3
-                else -> ToneGenerator.TONE_DTMF_4
-            }
-            toneGenerator?.startTone(toneType, if (isButton) 40 else 20)
+        val played = if (soundId != 0 && soundPool != null) {
+            soundPool?.play(soundId, leftVol, rightVol, 1, 0, pitch) ?: 0
+        } else 0
+        if (played == 0) {
+            if (isButton) KapamilyaKrisSoundEngine.playKrisDrawClick(leftVol, rightVol)
+            else KapamilyaKrisSoundEngine.playKrisSwingFlick(leftVol, rightVol)
         }
 
         val vibeTime = when {
@@ -288,99 +251,103 @@ class SoundAndHapticHelper(private val context: Context) {
     }
 
     /**
-     * 決定・実行音（上品で爽快な「ポロン♪」）
+     * ダブルタップ・決定・実行音（フィリピンの短剣「クリス / カリス」抜刀音）
      */
     fun playClick() {
-        if (soundClickId != 0 && soundPool != null) {
-            soundPool?.play(soundClickId, 1.0f, 1.0f, 2, 0, 1.0f)
-        } else {
-            toneGenerator?.startTone(ToneGenerator.TONE_PROP_ACK, 45)
+        val played = if (soundClickId != 0 && soundPool != null) {
+            soundPool?.play(soundClickId, 1.0f, 1.0f, 2, 0, 1.0f) ?: 0
+        } else 0
+        if (played == 0) {
+            KapamilyaKrisSoundEngine.playKrisDrawClick()
         }
         vibrate(30)
     }
 
     /**
-     * メニュー展開音（華やかな「ピロリン」）
+     * メニュー展開音（クリス抜刀音）
      */
     fun playMenuOpen() {
-        if (soundMenuId != 0 && soundPool != null) {
-            soundPool?.play(soundMenuId, 0.95f, 0.95f, 2, 0, 1.0f)
-        } else {
-            toneGenerator?.startTone(ToneGenerator.TONE_PROP_PROMPT, 60)
+        val played = if (soundClickId != 0 && soundPool != null) {
+            soundPool?.play(soundClickId, 0.95f, 0.95f, 2, 0, 1.05f) ?: 0
+        } else 0
+        if (played == 0) {
+            KapamilyaKrisSoundEngine.playKrisDrawClick()
         }
         vibrate(20)
     }
 
     /**
-     * 戻る・キャンセル音（優しい「クッ」）
+     * 戻る・キャンセル音（クリス納刀音）
      */
     fun playBackSound() {
-        if (soundBackId != 0 && soundPool != null) {
-            soundPool?.play(soundBackId, 0.90f, 0.90f, 1, 0, 1.0f)
-        } else {
-            toneGenerator?.startTone(ToneGenerator.TONE_PROP_BEEP, 35)
+        val played = if (soundBackId != 0 && soundPool != null) {
+            soundPool?.play(soundBackId, 0.90f, 0.90f, 1, 0, 1.0f) ?: 0
+        } else 0
+        if (played == 0) {
+            KapamilyaKrisSoundEngine.playKrisSheatheShutdown()
         }
         vibrate(15)
     }
 
     fun playFullChargeJingle() {
-        // 満充電完了の華やかなクリスタルジングル♪
         if (soundHourlyChimeId != 0 && soundPool != null) {
             soundPool?.play(soundHourlyChimeId, 1.0f, 1.0f, 3, 0, 1.25f)
             vibratePattern(longArrayOf(0, 30, 40, 60))
         } else {
-            android.os.Handler(android.os.Looper.getMainLooper()).post {
-                toneGenerator?.startTone(ToneGenerator.TONE_DTMF_1, 50)
-                vibrate(15)
-            }
-            android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
-                toneGenerator?.startTone(ToneGenerator.TONE_DTMF_3, 50)
-                vibrate(15)
-            }, 70)
-            android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
-                toneGenerator?.startTone(ToneGenerator.TONE_PROP_ACK, 80)
-                vibrate(30)
-            }, 140)
+            KapamilyaKrisSoundEngine.playKrisDrawStartup()
         }
     }
 
     fun playWarningSound() {
-        toneGenerator?.startTone(ToneGenerator.TONE_PROP_BEEP2, 100)
+        KapamilyaKrisSoundEngine.playKrisSlashEdge()
         vibratePattern(longArrayOf(0, 50, 40, 50))
     }
 
+    /**
+     * 画面端・先頭要素到達音（クリスで切り捨てる一閃斬撃音）
+     */
     fun playFirstItemEdgeSound() {
-        if (soundEdgeId != 0 && soundPool != null) {
-            soundPool?.play(soundEdgeId, 0.85f, 0.85f, 1, 0, 1.25f)
-        } else {
-            toneGenerator?.startTone(ToneGenerator.TONE_DTMF_A, 60)
+        val played = if (soundEdgeId != 0 && soundPool != null) {
+            soundPool?.play(soundEdgeId, 0.95f, 0.95f, 2, 0, 1.12f) ?: 0
+        } else 0
+        if (played == 0) {
+            KapamilyaKrisSoundEngine.playKrisSlashEdge()
         }
         vibratePattern(longArrayOf(0, 20, 20, 20))
     }
 
+    /**
+     * 画面端・末尾要素到達音（クリスで切り捨てる一閃斬撃音）
+     */
     fun playLastItemEdgeSound() {
-        if (soundEdgeId != 0 && soundPool != null) {
-            soundPool?.play(soundEdgeId, 0.85f, 0.85f, 1, 0, 0.85f)
-        } else {
-            toneGenerator?.startTone(ToneGenerator.TONE_DTMF_D, 90)
+        val played = if (soundEdgeId != 0 && soundPool != null) {
+            soundPool?.play(soundEdgeId, 0.95f, 0.95f, 2, 0, 0.92f) ?: 0
+        } else 0
+        if (played == 0) {
+            KapamilyaKrisSoundEngine.playKrisSlashEdge()
         }
         vibratePattern(longArrayOf(0, 35, 30, 35))
     }
 
+    /**
+     * 画面境界・端到達音（クリスで切り捨てる一閃斬撃音）
+     */
     fun playEdgeReached() {
-        if (soundEdgeId != 0 && soundPool != null) {
-            soundPool?.play(soundEdgeId, 0.85f, 0.85f, 1, 0, 1.0f)
-        } else {
-            toneGenerator?.startTone(ToneGenerator.TONE_DTMF_D, 90)
+        val played = if (soundEdgeId != 0 && soundPool != null) {
+            soundPool?.play(soundEdgeId, 0.95f, 0.95f, 2, 0, 1.0f) ?: 0
+        } else 0
+        if (played == 0) {
+            KapamilyaKrisSoundEngine.playKrisSlashEdge()
         }
         vibratePattern(longArrayOf(0, 35, 30, 35))
     }
 
     fun playActionDone() {
-        if (soundClickId != 0 && soundPool != null) {
-            soundPool?.play(soundClickId, 0.95f, 0.95f, 2, 0, 1.1f)
-        } else {
-            toneGenerator?.startTone(ToneGenerator.TONE_PROP_PROMPT, 60)
+        val played = if (soundClickId != 0 && soundPool != null) {
+            soundPool?.play(soundClickId, 0.95f, 0.95f, 2, 0, 1.08f) ?: 0
+        } else 0
+        if (played == 0) {
+            KapamilyaKrisSoundEngine.playKrisDrawClick()
         }
         vibratePattern(longArrayOf(0, 25, 30, 25))
     }
@@ -417,14 +384,7 @@ class SoundAndHapticHelper(private val context: Context) {
         if (soundFocusId != 0 && soundPool != null) {
             soundPool?.play(soundFocusId, 0.70f, 0.70f, 1, 0, pitch)
         } else {
-            val toneType = when {
-                clamped < 20 -> ToneGenerator.TONE_DTMF_1
-                clamped < 40 -> ToneGenerator.TONE_DTMF_3
-                clamped < 60 -> ToneGenerator.TONE_DTMF_5
-                clamped < 80 -> ToneGenerator.TONE_DTMF_7
-                else -> ToneGenerator.TONE_DTMF_9
-            }
-            toneGenerator?.startTone(toneType, 40)
+            KapamilyaKrisSoundEngine.playKrisSwingFlick(0.70f, 0.70f)
         }
         vibrate(15)
     }

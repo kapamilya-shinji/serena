@@ -82,6 +82,7 @@ class MailListActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_mail_list)
         title = getString(R.string.mail_list_title)
+        com.kapamilya.serena.mail.sound.KapamilyaKrisSoundEngine.attachToActivity(this, playStartupSound = !hasSpokenSessionGreeting)
 
         accountPrefs = AccountPreferences(this)
         initKapamilyaTagalogTts()
@@ -258,6 +259,9 @@ class MailListActivity : AppCompatActivity() {
 
     override fun onDestroy() {
         isActivityDestroyed = true
+        if (isFinishing) {
+            com.kapamilya.serena.mail.sound.KapamilyaKrisSoundEngine.playKrisSheatheShutdown()
+        }
         try {
             screenLockUnlockReceiver?.let {
                 try { unregisterReceiver(it) } catch (_: Exception) {}

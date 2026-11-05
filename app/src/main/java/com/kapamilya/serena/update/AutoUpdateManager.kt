@@ -189,7 +189,7 @@ class AutoUpdateManager(private val context: Context) {
                 val pagesDlUrl = appEntry?.optString("gitlab_pages_url", "") ?: ""
                 var downloadUrl = if (winner.routeName == "GitLab Pages" && pagesDlUrl.isNotEmpty()) pagesDlUrl else repoDlUrl
                 if (downloadUrl.isEmpty()) {
-                    downloadUrl = "https://gitlab.com/api/v4/projects/kapamilya%2Fserena/packages/generic/kapamilya-serena/5.13.0/$EXPECTED_APK_NAME"
+                    downloadUrl = "https://gitlab.com/api/v4/projects/kapamilya%2Fserena/packages/generic/kapamilya-serena/5.14.0/$EXPECTED_APK_NAME"
                 }
 
                 val latestClean = latestVer.removePrefix("v").trim()

@@ -18,6 +18,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Drawing;
 using System.IO;
+using System.Media;
 using System.Net;
 using System.Net.Mail;
 using System.Net.Security;
@@ -707,11 +708,11 @@ namespace KapamilyaSerenaMail
         private bool _isOAuth = false;
         private List<MailMessageItem> _currentItems = new List<MailMessageItem>();
 
-        public const string CURRENT_VERSION = "5.1.0";
+        public const string CURRENT_VERSION = "5.2.0";
 
         public MainMailForm()
         {
-            Text = "Kapamilya Serena Mail for Windows v5.1.0 — Gemma 4 AI • OpenPGP (GPG) • 開封確認通知 (MDN) • RFC 6154";
+            Text = "Kapamilya Serena Mail for Windows v5.2.0 — Gemma 4 AI • OpenPGP (GPG) • 開封確認通知 (MDN) • RFC 6154";
             Size = new Size(1020, 740);
             StartPosition = FormStartPosition.CenterScreen;
             BackColor = Color.FromArgb(18, 18, 18);
@@ -728,6 +729,7 @@ namespace KapamilyaSerenaMail
 
             LoadSavedAccount();
             InitControls();
+            KapamilyaKrisSoundEngine.AttachToFormHierarchy(this);
             int langIdx = _currentLang == "en" ? 1 : (_currentLang == "tl" ? 2 : (_currentLang == "es" ? 3 : 0));
             _cbLang.SelectedIndex = langIdx;
             ApplyLanguage(_currentLang, false);
@@ -810,7 +812,7 @@ namespace KapamilyaSerenaMail
 
                     string urlKey = chosenRoute == "GitLab Pages" ? "gitlab_pages_url" : "gitlab_repo_url";
                     var dlMatch = Regex.Match(sec, "\"" + urlKey + "\"\\s*:\\s*\"([^\"]+)\"");
-                    string dlUrl = dlMatch.Success ? dlMatch.Groups[1].Value : "https://gitlab.com/api/v4/projects/kapamilya%2Fserena/packages/generic/kapamilya-serena/5.13.0/Kapamilya-Serena-Mail-Windows-Setup.exe";
+                    string dlUrl = dlMatch.Success ? dlMatch.Groups[1].Value : "https://gitlab.com/api/v4/projects/kapamilya%2Fserena/packages/generic/kapamilya-serena/5.14.0/Kapamilya-Serena-Mail-Windows-Setup.exe";
 
                     Version vLatest, vCurrent;
                     if (Version.TryParse(latestVer, out vLatest) && Version.TryParse(CURRENT_VERSION, out vCurrent) && vLatest > vCurrent)
@@ -1528,6 +1530,273 @@ namespace KapamilyaSerenaMail
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
             Application.Run(new MainMailForm());
+        }
+    }
+
+    // ========================================================================
+    // KapamilyaKrisSoundEngine 窶・Philippine Kris / Kalis (豕｢蛻・・莨晉ｵｱ遏ｭ蜑｣繝ｻ蛻蜑｣) Acoustic Synthesizer
+    // ========================================================================
+    internal static class KapamilyaKrisSoundEngine
+    {
+        public static void PlayKrisDrawStartup()
+        {
+            Task.Run(() => PlayMonoPcm(SynthesizeKrisDraw(340)));
+        }
+
+        public static void PlayKrisDrawClick()
+        {
+            Task.Run(() => PlayMonoPcm(SynthesizeKrisDraw(140)));
+        }
+
+        public static void PlayKrisSheatheShutdown()
+        {
+            PlayMonoPcmSync(SynthesizeKrisSheathe(320));
+        }
+
+        public static void PlayKrisSwingFlick()
+        {
+            Task.Run(() => PlayMonoPcm(SynthesizeKrisSwing(56)));
+        }
+
+        public static void PlayKrisSlashEdge()
+        {
+            Task.Run(() => PlayMonoPcm(SynthesizeKrisSlash(125)));
+        }
+
+        public static void AttachToFormHierarchy(Form form)
+        {
+            form.Shown += (s, e) => PlayKrisDrawStartup();
+            form.FormClosing += (s, e) => PlayKrisSheatheShutdown();
+            HookControlsRecursive(form);
+        }
+
+        private static void HookControlsRecursive(Control parent)
+        {
+            foreach (Control c in parent.Controls)
+            {
+                c.GotFocus += (s, e) => PlayKrisSwingFlick();
+                if (c is Button || c is CheckBox || c is RadioButton)
+                {
+                    c.Click += (s, e) => PlayKrisDrawClick();
+                }
+                else if (c is ListBox)
+                {
+                    var lb = (ListBox)c;
+                    lb.DoubleClick += (s, e) => PlayKrisDrawClick();
+                    lb.KeyDown += (s, e) =>
+                    {
+                        if (e.KeyCode == Keys.Enter || e.KeyCode == Keys.Space)
+                        {
+                            PlayKrisDrawClick();
+                        }
+                        else if ((e.KeyCode == Keys.Up && lb.SelectedIndex <= 0) ||
+                                 (e.KeyCode == Keys.Down && lb.Items.Count > 0 && lb.SelectedIndex >= lb.Items.Count - 1) ||
+                                 e.KeyCode == Keys.Home || e.KeyCode == Keys.End)
+                        {
+                            PlayKrisSlashEdge();
+                        }
+                        else if (e.KeyCode == Keys.Up || e.KeyCode == Keys.Down || e.KeyCode == Keys.Left || e.KeyCode == Keys.Right)
+                        {
+                            PlayKrisSwingFlick();
+                        }
+                    };
+                }
+                else if (c is ComboBox)
+                {
+                    var cb = (ComboBox)c;
+                    cb.KeyDown += (s, e) =>
+                    {
+                        if ((e.KeyCode == Keys.Up && cb.SelectedIndex <= 0) ||
+                            (e.KeyCode == Keys.Down && cb.Items.Count > 0 && cb.SelectedIndex >= cb.Items.Count - 1))
+                        {
+                            PlayKrisSlashEdge();
+                        }
+                        else if (e.KeyCode == Keys.Up || e.KeyCode == Keys.Down)
+                        {
+                            PlayKrisSwingFlick();
+                        }
+                    };
+                }
+                else if (c is TextBox)
+                {
+                    var tb = (TextBox)c;
+                    tb.KeyDown += (s, e) =>
+                    {
+                        if ((e.KeyCode == Keys.Left && tb.SelectionStart <= 0) ||
+                            (e.KeyCode == Keys.Right && tb.SelectionStart >= tb.TextLength) ||
+                            e.KeyCode == Keys.Home || e.KeyCode == Keys.End)
+                        {
+                            PlayKrisSlashEdge();
+                        }
+                    };
+                }
+                if (c.HasChildren)
+                {
+                    HookControlsRecursive(c);
+                }
+            }
+        }
+
+        private static short[] SynthesizeKrisDraw(int durationMs)
+        {
+            int sr = 44100;
+            int n = (sr * durationMs) / 1000;
+            short[] pcm = new short[n];
+            uint seed = 0x5A179E3Du;
+            double p1 = 0, p2 = 0, p3 = 0, p4 = 0;
+            for (int i = 0; i < n; i++)
+            {
+                double t = (double)i / sr;
+                double prog = (double)i / n;
+                seed = seed * 1664525u + 1013904223u;
+                double noise = ((seed & 0xFFFF) / 32768.0) - 1.0;
+                double collar = t < 0.016 ? Math.Sin(2.0 * Math.PI * 1950.0 * t) * Math.Exp(-t * 240.0) * 0.45 : 0.0;
+                double labe = Math.Sin(2.0 * Math.PI * 19.0 * t);
+                double f1 = 1280.0 + 1850.0 * Math.Pow(prog, 1.15) + 270.0 * labe;
+                double f2 = f1 * 1.618;
+                p1 += 2.0 * Math.PI * f1 / sr;
+                p2 += 2.0 * Math.PI * f2 / sr;
+                p3 += 2.0 * Math.PI * 3380.0 / sr;
+                p4 += 2.0 * Math.PI * 5240.0 / sr;
+                double scrapeEnv = Math.Sin(Math.PI * Math.Min(1.0, prog * 1.12)) * Math.Exp(-prog * 1.25);
+                double scrape = (Math.Sin(p1) * 0.48 + Math.Sin(p2) * 0.28 + noise * 0.24) * scrapeEnv * (0.78 + 0.22 * labe);
+                double ringEnv = Math.Exp(-t * (durationMs < 180 ? 22.0 : 10.5));
+                double ring = (Math.Sin(p3) * 0.34 + Math.Sin(p4) * 0.20) * ringEnv;
+                double v = (collar + scrape * 0.72 + ring * 0.62) * 0.85;
+                if (v > 0.98) v = 0.98; else if (v < -0.98) v = -0.98;
+                pcm[i] = (short)(v * 32767.0);
+            }
+            return pcm;
+        }
+
+        private static short[] SynthesizeKrisSheathe(int durationMs)
+        {
+            int sr = 44100;
+            int n = (sr * durationMs) / 1000;
+            short[] pcm = new short[n];
+            uint seed = 0x9E3779B9u;
+            double p1 = 0, p2 = 0;
+            for (int i = 0; i < n; i++)
+            {
+                double t = (double)i / sr;
+                double prog = (double)i / n;
+                seed = seed * 1664525u + 1013904223u;
+                double noise = ((seed & 0xFFFF) / 32768.0) - 1.0;
+                double slidePart = prog < 0.78 ? (prog / 0.78) : 1.0;
+                double labe = Math.Sin(2.0 * Math.PI * 16.0 * t);
+                double f1 = 2850.0 - 1780.0 * slidePart + 190.0 * labe;
+                p1 += 2.0 * Math.PI * f1 / sr;
+                p2 += 2.0 * Math.PI * (f1 * 1.48) / sr;
+                double slideEnv = prog < 0.78 ? Math.Sin(Math.PI * slidePart) * 0.72 : 0.0;
+                double slide = (Math.Sin(p1) * 0.50 + Math.Sin(p2) * 0.25 + noise * 0.25) * slideEnv;
+                double lockClick = 0.0;
+                if (prog >= 0.76)
+                {
+                    double lt = (prog - 0.76) * (durationMs / 1000.0);
+                    lockClick = (Math.Sin(2.0 * Math.PI * 410.0 * lt) * 0.62 +
+                                 Math.Sin(2.0 * Math.PI * 1180.0 * lt) * 0.38 +
+                                 noise * 0.25) * Math.Exp(-lt * 85.0) * 0.92;
+                }
+                double v = (slide + lockClick) * 0.85;
+                if (v > 0.98) v = 0.98; else if (v < -0.98) v = -0.98;
+                pcm[i] = (short)(v * 32767.0);
+            }
+            return pcm;
+        }
+
+        private static short[] SynthesizeKrisSwing(int durationMs)
+        {
+            int sr = 44100;
+            int n = (sr * durationMs) / 1000;
+            short[] pcm = new short[n];
+            uint seed = 0xA53C9E11u;
+            double pAir = 0, pEdge = 0;
+            for (int i = 0; i < n; i++)
+            {
+                double t = (double)i / sr;
+                double prog = (double)i / n;
+                seed = seed * 1664525u + 1013904223u;
+                double noise = ((seed & 0xFFFF) / 32768.0) - 1.0;
+                double env = Math.Sin(Math.PI * prog) * Math.Exp(-prog * 1.35);
+                double fAir = 480.0 + 760.0 * Math.Sin(Math.PI * prog);
+                double fEdge = 2150.0 + 420.0 * Math.Sin(2.0 * Math.PI * 24.0 * t);
+                pAir += 2.0 * Math.PI * fAir / sr;
+                pEdge += 2.0 * Math.PI * fEdge / sr;
+                double v = (Math.Sin(pAir) * 0.45 + Math.Sin(pEdge) * 0.22 + noise * 0.33) * env * 0.58;
+                if (v > 0.98) v = 0.98; else if (v < -0.98) v = -0.98;
+                pcm[i] = (short)(v * 32767.0);
+            }
+            return pcm;
+        }
+
+        private static short[] SynthesizeKrisSlash(int durationMs)
+        {
+            int sr = 44100;
+            int n = (sr * durationMs) / 1000;
+            short[] pcm = new short[n];
+            uint seed = 0x7F4A7C15u;
+            double pSlash = 0, pSteel = 0;
+            for (int i = 0; i < n; i++)
+            {
+                double t = (double)i / sr;
+                double prog = (double)i / n;
+                seed = seed * 1664525u + 1013904223u;
+                double noise = ((seed & 0xFFFF) / 32768.0) - 1.0;
+                double fSlash = 3400.0 * Math.Exp(-prog * 3.1) + 290.0;
+                double fSteel = 2880.0 + 360.0 * Math.Sin(2.0 * Math.PI * 30.0 * t);
+                pSlash += 2.0 * Math.PI * fSlash / sr;
+                pSteel += 2.0 * Math.PI * fSteel / sr;
+                double env = Math.Exp(-t * 32.0);
+                double impact = t < 0.015 ? (noise * 0.65 + Math.Sin(2.0 * Math.PI * 920.0 * t) * 0.35) * Math.Exp(-t * 170.0) : 0.0;
+                double v = (impact * 0.65 + (Math.Sin(pSlash) * 0.50 + Math.Sin(pSteel) * 0.30 + noise * 0.20) * env * 0.78) * 0.88;
+                if (v > 0.98) v = 0.98; else if (v < -0.98) v = -0.98;
+                pcm[i] = (short)(v * 32767.0);
+            }
+            return pcm;
+        }
+
+        private static void PlayMonoPcm(short[] pcm)
+        {
+            PlayMonoPcmInternal(pcm, false);
+        }
+
+        private static void PlayMonoPcmSync(short[] pcm)
+        {
+            PlayMonoPcmInternal(pcm, true);
+        }
+
+        private static void PlayMonoPcmInternal(short[] pcm, bool sync)
+        {
+            try
+            {
+                int sr = 44100;
+                int dataBytes = pcm.Length * 2;
+                using (var ms = new MemoryStream(44 + dataBytes))
+                using (var bw = new BinaryWriter(ms))
+                {
+                    bw.Write(Encoding.ASCII.GetBytes("RIFF"));
+                    bw.Write(36 + dataBytes);
+                    bw.Write(Encoding.ASCII.GetBytes("WAVE"));
+                    bw.Write(Encoding.ASCII.GetBytes("fmt "));
+                    bw.Write(16);
+                    bw.Write((short)1);
+                    bw.Write((short)1);
+                    bw.Write(sr);
+                    bw.Write(sr * 2);
+                    bw.Write((short)2);
+                    bw.Write((short)16);
+                    bw.Write(Encoding.ASCII.GetBytes("data"));
+                    bw.Write(dataBytes);
+                    for (int i = 0; i < pcm.Length; i++) bw.Write(pcm[i]);
+                    ms.Position = 0;
+                    using (var sp = new System.Media.SoundPlayer(ms))
+                    {
+                        if (sync) sp.PlaySync();
+                        else sp.PlaySync();
+                    }
+                }
+            }
+            catch { }
         }
     }
 }

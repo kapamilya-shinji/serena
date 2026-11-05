@@ -80,7 +80,7 @@ class KapamilyaPhoneMainActivity : AppCompatActivity(), TextToSpeech.OnInitListe
 
     companion object {
         private const val TAG = "KapamilyaPhoneMain"
-        const val APP_VERSION = "5.13.0"
+        const val APP_VERSION = "5.14.0"
     }
 
     private var tts: TextToSpeech? = null
@@ -193,6 +193,7 @@ class KapamilyaPhoneMainActivity : AppCompatActivity(), TextToSpeech.OnInitListe
         } catch (_: Exception) {}
 
         buildAccessibleUi()
+        KapamilyaKrisSoundEngine.attachToActivity(this, playStartupSound = true)
         KapamilyaInCallService.addObserver(this)
         requestNecessaryPermissions()
         handleIncomingDialIntent(intent)
@@ -2037,6 +2038,9 @@ class KapamilyaPhoneMainActivity : AppCompatActivity(), TextToSpeech.OnInitListe
     }
 
     override fun onDestroy() {
+        if (isFinishing) {
+            KapamilyaKrisSoundEngine.playKrisSheatheShutdown()
+        }
         super.onDestroy()
         KapamilyaInCallService.removeObserver(this)
         aesGcmMeshEngine.stopMeshSignalingService()

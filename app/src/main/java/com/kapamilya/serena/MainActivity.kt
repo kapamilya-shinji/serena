@@ -66,6 +66,7 @@ class MainActivity : AppCompatActivity() {
         try {
             binding = ActivityMainBinding.inflate(layoutInflater)
             setContentView(binding.root)
+            KapamilyaKrisSoundEngine.attachToActivity(this)
         } catch (e: Exception) {
             android.util.Log.e("MainActivity", "Error inflating layout: ${e.message}", e)
             return
@@ -156,6 +157,9 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onDestroy() {
+        if (isFinishing && !SerenaScreenReaderService.isServiceRunning()) {
+            KapamilyaKrisSoundEngine.playKrisSheatheShutdown()
+        }
         super.onDestroy()
         try {
             localTts?.stop()
