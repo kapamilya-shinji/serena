@@ -13,4 +13,4 @@
     android:notificationTimeout="0"
     android:interactiveUiTimeout="0"
     android:nonInteractiveUiTimeout="0"
-    android:settingsActivity="com.shinji.serena.MainActivity" />
+    android:settingsActivity="com.kapamilya.serena.MainActivity" />

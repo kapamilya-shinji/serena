@@ -9,7 +9,7 @@
 
 #define MyAppName "Kapamilya Serena Recorder for Windows"
 #define MyAppShortName "Kapamilya Serena Recorder"
-#define MyAppVersion "5.6.0"
+#define MyAppVersion "5.7.0"
 #define MyAppPublisher "SHINJI SAKIYAMA (Bayanihan • Magna Carta • Kapamilya)"
 #define MyAppURL "https://kapamilya.gitlab.io"
 #define MyAppExeName "KapamilyaSerenaRecorder.exe"

@@ -12,15 +12,15 @@ val localProps = Properties().apply {
 }
 
 android {
-    namespace = "com.shinji.serena.phone"
+    namespace = "com.kapamilya.serena.phone"
     compileSdk = 36
 
     defaultConfig {
         applicationId = "com.kapamilya.serena.phone"
         minSdk = 26
         targetSdk = 36
-        versionCode = 4
-        versionName = "5.11.0"
+        versionCode = 5
+        versionName = "5.12.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 

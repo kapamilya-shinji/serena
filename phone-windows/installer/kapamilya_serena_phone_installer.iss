@@ -9,7 +9,7 @@
 
 #define MyAppName "Kapamilya Serena Phone"
 #define MyAppShortName "Kapamilya Serena Phone"
-#define MyAppVersion "5.11.0"
+#define MyAppVersion "5.12.0"
 #define MyAppPublisher "SHINJI SAKIYAMA (Bayanihan • Magna Carta • Kapamilya)"
 #define MyAppURL "https://kapamilya.gitlab.io"
 #define MyAppExeName "KapamilyaSerenaPhone.exe"

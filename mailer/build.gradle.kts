@@ -12,15 +12,15 @@ val localProps = Properties().apply {
 }
 
 android {
-    namespace = "com.shinji.serena.mail"
+    namespace = "com.kapamilya.serena.mail"
     compileSdk = 36
 
     defaultConfig {
         applicationId = "com.kapamilya.serena.mail"
         minSdk = 26
         targetSdk = 36
-        versionCode = 14
-        versionName = "5.6.0"
+        versionCode = 15
+        versionName = "5.7.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 

@@ -30,7 +30,12 @@ namespace KapamilyaSerenaRecorderWindows
 
     public sealed class RecorderMainForm : Form
     {
-        public const string CURRENT_VERSION = "5.6.0";
+        public const string CURRENT_VERSION = "5.7.0";
+        private string _uiLang = "ja";
+        private ComboBox _cmbLang;
+        private Label _lblTitleField;
+        private Label _lblArtistField;
+        private Label _lblCodecField;
 
         [DllImport("winmm.dll", EntryPoint = "mciSendStringW", CharSet = CharSet.Unicode)]
         private static extern int mciSendString(string command, StringBuilder returnValue, int returnLength, IntPtr winHandle);
@@ -138,13 +143,58 @@ namespace KapamilyaSerenaRecorderWindows
 
             var lblHeader = new Label
             {
-                Text = "Kapamilya Serena Recorder for Windows v" + CURRENT_VERSION + " — Gemma 4 + EmbeddingGemma 2 Dual-Core (Bayanihan • Magna Carta • Kapamilya)",
+                Text = "Kapamilya Serena Recorder for Windows v" + CURRENT_VERSION + " — 4-Language Global Edition • Gemma 4 + EmbeddingGemma 2 Dual-Core",
                 Font = new Font("Yu Gothic UI", 14.0f, FontStyle.Bold),
                 ForeColor = Color.FromArgb(255, 222, 115),
                 AutoSize = true,
                 Margin = new Padding(0, 0, 0, 8)
             };
             panel.Controls.Add(lblHeader);
+
+            var langRow = new FlowLayoutPanel
+            {
+                FlowDirection = FlowDirection.LeftToRight,
+                AutoSize = true,
+                Margin = new Padding(0, 0, 0, 8)
+            };
+            var lblLang = new Label
+            {
+                Text = "🌍 Language / 表示・音声言語 (&L):",
+                AutoSize = true,
+                ForeColor = Color.FromArgb(125, 211, 252),
+                Margin = new Padding(0, 6, 8, 0)
+            };
+            langRow.Controls.Add(lblLang);
+
+            _cmbLang = new ComboBox
+            {
+                AccessibleName = "表示・音声言語の選択",
+                DropDownStyle = ComboBoxStyle.DropDownList,
+                Width = 260,
+                BackColor = Color.FromArgb(20, 28, 48),
+                ForeColor = Color.White
+            };
+            _cmbLang.Items.AddRange(new object[]
+            {
+                "🇯🇵 日本語 (Japanese)",
+                "🇺🇸 English (英語)",
+                "🇵🇭 Tagalog / Filipino (タガログ語)",
+                "🇪🇸 Español (スペイン語)"
+            });
+            string osIso = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName.ToLowerInvariant();
+            if (osIso == "en") { _uiLang = "en"; _cmbLang.SelectedIndex = 1; }
+            else if (osIso == "tl" || osIso == "fil") { _uiLang = "tl"; _cmbLang.SelectedIndex = 2; }
+            else if (osIso == "es") { _uiLang = "es"; _cmbLang.SelectedIndex = 3; }
+            else { _uiLang = "ja"; _cmbLang.SelectedIndex = 0; }
+
+            _cmbLang.SelectedIndexChanged += (s, e) =>
+            {
+                _uiLang = _cmbLang.SelectedIndex == 1 ? "en" : (_cmbLang.SelectedIndex == 2 ? "tl" : (_cmbLang.SelectedIndex == 3 ? "es" : "ja"));
+                ApplyRecorderLocalization();
+                SpeakAsync(_cmbLang.SelectedItem.ToString());
+            };
+            langRow.Controls.Add(_cmbLang);
+            panel.Controls.Add(langRow);
 
             _lblStatusBanner = new Label
             {
@@ -159,13 +209,13 @@ namespace KapamilyaSerenaRecorderWindows
             };
             panel.Controls.Add(_lblStatusBanner);
 
-            var lblTitle = new Label
+            _lblTitleField = new Label
             {
                 Text = "曲タイトル (&T):",
                 AutoSize = true,
                 ForeColor = Color.FromArgb(255, 220, 120)
             };
-            panel.Controls.Add(lblTitle);
+            panel.Controls.Add(_lblTitleField);
 
             _txtSongTitle = new TextBox
             {
@@ -179,13 +229,13 @@ namespace KapamilyaSerenaRecorderWindows
             };
             panel.Controls.Add(_txtSongTitle);
 
-            var lblArtist = new Label
+            _lblArtistField = new Label
             {
                 Text = "アーティスト名 (&A):",
                 AutoSize = true,
                 ForeColor = Color.FromArgb(255, 220, 120)
             };
-            panel.Controls.Add(lblArtist);
+            panel.Controls.Add(_lblArtistField);
 
             _txtArtistName = new TextBox
             {
@@ -199,13 +249,13 @@ namespace KapamilyaSerenaRecorderWindows
             };
             panel.Controls.Add(_txtArtistName);
 
-            var lblCodec = new Label
+            _lblCodecField = new Label
             {
                 Text = "書き出しオーディオコーデック (&C):",
                 AutoSize = true,
                 ForeColor = Color.FromArgb(255, 220, 120)
             };
-            panel.Controls.Add(lblCodec);
+            panel.Controls.Add(_lblCodecField);
 
             _cmbCodec = new ComboBox
             {
@@ -358,6 +408,87 @@ namespace KapamilyaSerenaRecorderWindows
             panel.Controls.Add(_txtAnalysisReport);
 
             Controls.Add(panel);
+            ApplyRecorderLocalization();
+        }
+
+        private void ApplyRecorderLocalization()
+        {
+            if (_uiLang == "en")
+            {
+                _lblTitleField.Text = "Song Title (&T):";
+                _lblArtistField.Text = "Artist Name (&A):";
+                _lblCodecField.Text = "Output Audio Codec (&C):";
+                _chkAutoTrimScreenReader.Text = "Auto-trim screen reader speech & key clicks at start/end of recording";
+                _chkRemoveKeyboardClicks.Text = "Apply keyboard click removal, 80Hz low-cut filter & vocal compressor";
+                _chkItuLoudnessNormalize.Text = "Apply ITU-R BS.1770-4 / EBU R128 Loudness Normalization (-14.0 LUFS & -1.0 dBTP)";
+                _chkHallReverb.Text = "Add Natural Acoustic Hall Reverb";
+                _chkCoverTitleOverlay.Text = "Overlay Song Title & Artist Name onto 3000x3000px Cover Art";
+                _btnRecordToggle.Text = "1. Start Vocal Recording [F5] (Wait for TTS Silence + 48kHz Background Recording)";
+                _btnImportAudio.Text = "2. Import Audio (.flac/.wav) for Denoising, ITU Loudness & Gemma 4 Analysis [F6]";
+                _btnGenerateCover.Text = "3. Generate 3000x3000px EmbeddingGemma 2 JPG Cover Art [F7]";
+                _btnSpeakAnalysis.Text = "4. Speak Vocal Range & Gemma 4 Director Review Report [F10]";
+                _btnCopyLinerNotes.Text = "5. Speak & Copy 3-Language Liner Notes (JA/EN/TL) to Clipboard [F11]";
+                _btnPreviewToggle.Text = "6. Preview Play / Stop Mastered Audio [F8]";
+                _btnOpenOutputFolder.Text = "7. Open Output Folder (Desktop\\Shinji_Recordings) [F9]";
+                _lblStatusBanner.Text = "Ready: F5:Record | F6:Master & Gemma 4 | F7:3000px Cover | F8:Preview | F9:Folder | F10:Speak Report | F11:Copy Liner Notes";
+            }
+            else if (_uiLang == "tl")
+            {
+                _lblTitleField.Text = "Pamagat ng Kanta (&T):";
+                _lblArtistField.Text = "Pangalan ng Artist (&A):";
+                _lblCodecField.Text = "Output Audio Codec (&C):";
+                _chkAutoTrimScreenReader.Text = "Kusang alisin ang boses ng screen reader at key click sa simula/wakas";
+                _chkRemoveKeyboardClicks.Text = "Alisin ang click noise at ilapat ang 80Hz low-cut at vocal compressor";
+                _chkItuLoudnessNormalize.Text = "Ilapat ang ITU-R BS.1770-4 / EBU R128 Loudness Normalization (-14.0 LUFS at -1.0 dBTP)";
+                _chkHallReverb.Text = "Magdagdag ng Natural Acoustic Hall Reverb";
+                _chkCoverTitleOverlay.Text = "Ilagay ang Pamagat at Pangalan ng Artist sa 3000x3000px Cover Art";
+                _btnRecordToggle.Text = "1. Simulan ang Pag-record ng Boses [F5] (48kHz Background Recording)";
+                _btnImportAudio.Text = "2. Pumili ng Audio (.flac/.wav) para sa Mastering at Gemma 4 Analysis [F6]";
+                _btnGenerateCover.Text = "3. Gumawa ng 3000x3000px EmbeddingGemma 2 JPG Cover Art [F7]";
+                _btnSpeakAnalysis.Text = "4. Basahin ang Ulat sa Vocal Range at Gemma 4 Review [F10]";
+                _btnCopyLinerNotes.Text = "5. Basahin at Kopyahin ang 3-Wikang Liner Notes sa Clipboard [F11]";
+                _btnPreviewToggle.Text = "6. Pakinggan / Ihinto ang Mastered Audio [F8]";
+                _btnOpenOutputFolder.Text = "7. Buksan ang Output Folder (Desktop\\Shinji_Recordings) [F9]";
+                _lblStatusBanner.Text = "Handa na: F5:Record | F6:Master at Gemma 4 | F7:3000px Cover | F8:Play | F9:Folder | F10:Ulat | F11:Kopyahin";
+            }
+            else if (_uiLang == "es")
+            {
+                _lblTitleField.Text = "Título de la Canción (&T):";
+                _lblArtistField.Text = "Nombre del Artista (&A):";
+                _lblCodecField.Text = "Códec de Salida de Audio (&C):";
+                _chkAutoTrimScreenReader.Text = "Recortar automáticamente voz del lector de pantalla y clics al iniciar/detener";
+                _chkRemoveKeyboardClicks.Text = "Eliminar clics de teclado y aplicar filtro 80Hz y compresor vocal";
+                _chkItuLoudnessNormalize.Text = "Aplicar Normalización ITU-R BS.1770-4 / EBU R128 (-14.0 LUFS y -1.0 dBTP)";
+                _chkHallReverb.Text = "Añadir Reverberación Acústica Natural de Sala";
+                _chkCoverTitleOverlay.Text = "Incluir Título y Nombre del Artista en la Portada de 3000x3000px";
+                _btnRecordToggle.Text = "1. Iniciar Grabación Vocal [F5] (Grabación en Segundo Plano 48kHz)";
+                _btnImportAudio.Text = "2. Importar Audio (.flac/.wav) para Masterizar y Analizar con Gemma 4 [F6]";
+                _btnGenerateCover.Text = "3. Generar Portada JPG 3000x3000px con EmbeddingGemma 2 [F7]";
+                _btnSpeakAnalysis.Text = "4. Leer Informe de Rango Vocal y Reseña Gemma 4 [F10]";
+                _btnCopyLinerNotes.Text = "5. Leer y Copiar Notas en 3 Idiomas al Portapapeles [F11]";
+                _btnPreviewToggle.Text = "6. Reproducir / Detener Vista Previa [F8]";
+                _btnOpenOutputFolder.Text = "7. Abrir Carpeta de Salida (Desktop\\Shinji_Recordings) [F9]";
+                _lblStatusBanner.Text = "Listo: F5:Grabar | F6:Masterizar | F7:Portada 3000px | F8:Vista Previa | F9:Carpeta | F10:Informe | F11:Copiar Notas";
+            }
+            else
+            {
+                _lblTitleField.Text = "曲タイトル (&T):";
+                _lblArtistField.Text = "アーティスト名 (&A):";
+                _lblCodecField.Text = "書き出しオーディオコーデック (&C):";
+                _chkAutoTrimScreenReader.Text = "録音開始・停止時のNVDA/スクリーンリーダー読み上げ声＆キー打鍵音を自動トリミング消去する";
+                _chkRemoveKeyboardClicks.Text = "歌唱中のキーボード打鍵音・クリック除去＋80Hzローカット＋ボーカルコンプレッサーを適用";
+                _chkItuLoudnessNormalize.Text = "国際標準規格 ITU-R BS.1770-4 / EBU R128 ラウドネスノーマライズ（-14.0 LUFS ＆ -1.0 dBTP トゥルーピーク制限）を適用";
+                _chkHallReverb.Text = "ナチュラル・アコースティックホールリバーブ（自然な響き）を追加する";
+                _chkCoverTitleOverlay.Text = "3000×3000px ジャケット画像に曲名と Shinji Sakiyama の文字を入れる";
+                _btnRecordToggle.Text = "1. アカペラ録音開始 [F5] (NVDA読み上げ終了待ち＋バックグラウンド48kHz録音)";
+                _btnImportAudio.Text = "2. 既存の音声ファイル (.flac / .wav) を選んでノイズ除去・ITUラウドネス調整＆Gemma 4音域解析 [F6]";
+                _btnGenerateCover.Text = "3. 3000×3000ピクセル EmbeddingGemma 2 音響テーマ連動JPGジャケット生成 [F7]";
+                _btnSpeakAnalysis.Text = "4. ボーカル音域＆Gemma 4 ボーカルディレクター講評レポートを読み上げる [F10]";
+                _btnCopyLinerNotes.Text = "5. Gemma 4 配信ストア用 3言語ライナーノーツ (日/英/タガログ) を読み上げてクリップボードにコピー [F11]";
+                _btnPreviewToggle.Text = "6. マスタリング済み音源をプレビュー再生 / 停止 [F8]";
+                _btnOpenOutputFolder.Text = "7. 保存先フォルダ (Desktop\\Shinji_Recordings) をエクスプローラーで開く [F9]";
+                _lblStatusBanner.Text = "準備完了：F5:録音 | F6:マスタリング＆Gemma 4解析 | F7:3000pxジャケット | F8:再生 | F9:フォルダ | F10:レポート読み上げ | F11:3言語ライナーノーツコピー";
+            }
         }
 
         private Button CreateActionButton(string label, Color bg, int tabIndex, EventHandler onClick)

@@ -329,7 +329,7 @@ namespace KapamilyaSerenaPhoneWindows
 
     public sealed class PhoneMainForm : Form
     {
-        public const string CURRENT_VERSION = "5.11.0";
+        public const string CURRENT_VERSION = "5.12.0";
         public const int MAX_VIDEO_PARTICIPANTS = 6;
         public const int MAX_AUDIO_PARTICIPANTS = 10;
         private const int WEBRTC_P2P_UDP_PORT = 45882;
@@ -401,6 +401,20 @@ namespace KapamilyaSerenaPhoneWindows
 
         private Label _lblCallStatusBox;
         private Label _lblEncryptionMeshBanner;
+        private int _activePhoneTab = 0; // 0 = Standard Phone, 1 = Video Call, 2 = Contacts, 3 = Settings
+        private Button _btnTabStandardPhone;
+        private Button _btnTabVideoCall;
+        private Button _btnTabContacts;
+        private Button _btnTabSettings;
+        private FlowLayoutPanel _pnlStandardPhoneTab;
+        private FlowLayoutPanel _pnlVideoCallTab;
+        private FlowLayoutPanel _pnlContactsTab;
+        private FlowLayoutPanel _pnlSettingsTab;
+        private ComboBox _cmbAudioQuality;
+        private CheckBox _chkEchoCanceler;
+        private CheckBox _chkNoiseSuppressor;
+        private CheckBox _chkAutoGain;
+        private Button _btnOpenGoogleContacts;
         private Label _lblDialNumber;
         private TextBox _txtDialNumber;
         private Label _lblWebRtcRoom;
@@ -1085,6 +1099,88 @@ namespace KapamilyaSerenaPhoneWindows
             rootPanel.Controls.Add(_lblEncryptionMeshBanner);
             UpdateEncryptionMeshBanner();
 
+            // 4-Tab Mode Switcher Row (1: Standard Phone & History, 2: Video Call & AI, 3: Contacts & Google Contacts, 4: Settings & Audio Quality)
+            var tabRow = new FlowLayoutPanel
+            {
+                FlowDirection = FlowDirection.LeftToRight,
+                WrapContents = true,
+                Size = new Size(980, 48),
+                Margin = new Padding(0, 0, 0, 8)
+            };
+
+            _btnTabStandardPhone = CreateAccessibleButton(
+                "📞 1. 標準電話・履歴 (&1)",
+                "標準電話・キーパッド・発着信履歴タブ切替ボタン",
+                "Alt+1で12キーテンキーと秒単位の発着信履歴のタブに切り替えます。",
+                Color.FromArgb(16, 185, 129),
+                235,
+                (s, e) => SwitchPhoneTab(0, true));
+            tabRow.Controls.Add(_btnTabStandardPhone);
+
+            _btnTabVideoCall = CreateAccessibleButton(
+                "🎥 2. ビデオ・AI通話 (&2)",
+                "ビデオ通話・暗号化グループ＆AIボットタブ切替ボタン",
+                "Alt+2でAES-256-GCMビデオ通話（最大6人）・音声通話（最大10人）・セレナAIテストボット・Gemma 4表情実況のタブに切り替えます。",
+                Color.FromArgb(30, 41, 59),
+                235,
+                (s, e) => SwitchPhoneTab(1, true));
+            tabRow.Controls.Add(_btnTabVideoCall);
+
+            _btnTabContacts = CreateAccessibleButton(
+                "👥 3. 連絡先・Google (&3)",
+                "端末連絡先＆Googleコンタクトタブ切替ボタン",
+                "Alt+3で端末スピードダイヤル連絡先と Google コンタクト連携のタブに切り替えます。",
+                Color.FromArgb(30, 41, 59),
+                235,
+                (s, e) => SwitchPhoneTab(2, true));
+            tabRow.Controls.Add(_btnTabContacts);
+
+            _btnTabSettings = CreateAccessibleButton(
+                "⚙️ 4. 設定・音質 (&4)",
+                "通話音質・ノイズ抑制・各種設定タブ切替ボタン",
+                "Alt+4で48kHzフルバンド音質設定、エコーキャンセラー、AIノイズ抑制、自動ゲイン等の設定タブに切り替えます。",
+                Color.FromArgb(30, 41, 59),
+                235,
+                (s, e) => SwitchPhoneTab(3, true));
+            tabRow.Controls.Add(_btnTabSettings);
+
+            rootPanel.Controls.Add(tabRow);
+
+            _pnlStandardPhoneTab = new FlowLayoutPanel
+            {
+                FlowDirection = FlowDirection.TopDown,
+                WrapContents = false,
+                AutoSize = true,
+                Margin = new Padding(0)
+            };
+
+            _pnlVideoCallTab = new FlowLayoutPanel
+            {
+                FlowDirection = FlowDirection.TopDown,
+                WrapContents = false,
+                AutoSize = true,
+                Margin = new Padding(0),
+                Visible = false
+            };
+
+            _pnlContactsTab = new FlowLayoutPanel
+            {
+                FlowDirection = FlowDirection.TopDown,
+                WrapContents = false,
+                AutoSize = true,
+                Margin = new Padding(0),
+                Visible = false
+            };
+
+            _pnlSettingsTab = new FlowLayoutPanel
+            {
+                FlowDirection = FlowDirection.TopDown,
+                WrapContents = false,
+                AutoSize = true,
+                Margin = new Padding(0),
+                Visible = false
+            };
+
             // Dial, WebRTC Room & AES-256-GCM Passphrase Inputs
             var dialRow = new FlowLayoutPanel
             {
@@ -1312,7 +1408,7 @@ namespace KapamilyaSerenaPhoneWindows
             AttachFocusSpeech(_chkAutoAiNarrate, "ビデオ通話中の自動表情実況チェックボックス", "オンにするとビデオ通話中に参加メンバーの笑顔やしぐさの変化を自動で実況します。");
             actionRow2.Controls.Add(_chkAutoAiNarrate);
 
-            rootPanel.Controls.Add(actionRow2);
+            _pnlVideoCallTab.Controls.Add(actionRow2);
 
             // AI Test Bot Interactive Row (F4: 1-on-1 Bot / Reply, F3: Mic Talk, Ctrl+F6: 6-Video Bots, Ctrl+F10: 10-Audio Bots)
             var actionRowBot = new FlowLayoutPanel
@@ -1368,7 +1464,7 @@ namespace KapamilyaSerenaPhoneWindows
                 (s, e) => SimulateParticipantLeaveWithSound());
             actionRowBot.Controls.Add(_btnTestBotLeaveSound);
 
-            rootPanel.Controls.Add(actionRowBot);
+            _pnlVideoCallTab.Controls.Add(actionRowBot);
 
             // Middle Split: 12-Key DTMF Keypad + Speed Dial Contacts & Call History
             var middleRow = new FlowLayoutPanel
@@ -1491,14 +1587,93 @@ namespace KapamilyaSerenaPhoneWindows
             contactBtns.Controls.Add(_btnAddContact);
             contactBtns.Controls.Add(_btnDeleteContact);
             contactsCol.Controls.Add(contactBtns);
-            middleRow.Controls.Add(contactsCol);
+
+            _btnOpenGoogleContacts = CreateAccessibleButton(
+                "☁️ Google コンタクトを開く / 同期",
+                "Google コンタクトを開くボタン",
+                "ブラウザまたは連携アプリで Google コンタクト (contacts.google.com) を開いて連絡先を確認・同期します。",
+                Color.FromArgb(21, 101, 192),
+                310,
+                (s, e) =>
+                {
+                    try { Process.Start("https://contacts.google.com"); } catch { }
+                    Speak("Google コンタクトを開きました。");
+                });
+            contactsCol.Controls.Add(_btnOpenGoogleContacts);
+            _pnlContactsTab.Controls.Add(contactsCol);
+
+            // Settings Tab Controls (Audio Quality, Echo Canceler, Noise Suppression, Auto Gain)
+            var lblAudioQuality = new Label
+            {
+                Text = "🎵 通話音質モード (Opus / HD Voice サンプリングレート):",
+                AutoSize = true,
+                ForeColor = Color.FromArgb(253, 224, 71),
+                Margin = new Padding(0, 4, 0, 4)
+            };
+            _pnlSettingsTab.Controls.Add(lblAudioQuality);
+
+            _cmbAudioQuality = new ComboBox
+            {
+                DropDownStyle = ComboBoxStyle.DropDownList,
+                Width = 520,
+                BackColor = Color.FromArgb(15, 23, 42),
+                ForeColor = Color.White,
+                AccessibleName = "通話音質モードの選択"
+            };
+            _cmbAudioQuality.Items.AddRange(new object[]
+            {
+                "48kHz フルバンド超高音質 (Opus 48kHz Stereo / Studio Clarity)",
+                "24kHz HD Voice 明瞭音声モード (Super-Wideband)",
+                "16kHz 省データ・低遅延安定モード (Wideband)"
+            });
+            _cmbAudioQuality.SelectedIndex = 0;
+            _cmbAudioQuality.SelectedIndexChanged += (s, e) =>
+            {
+                if (_cmbAudioQuality.SelectedItem != null)
+                    Speak("通話音質モード：" + _cmbAudioQuality.SelectedItem.ToString());
+            };
+            AttachFocusSpeech(_cmbAudioQuality, "通話音質モード選択コンボボックス", "上下矢印キーで48kHzフルバンド超高音質、24kHz HD Voice、16kHz安定モードを切り替えます。");
+            _pnlSettingsTab.Controls.Add(_cmbAudioQuality);
+
+            _chkEchoCanceler = new CheckBox
+            {
+                Text = "エコーキャンセラー (Acoustic Echo Canceler — ハウリング防止) を有効にする",
+                Checked = true,
+                AutoSize = true,
+                ForeColor = Color.White,
+                Margin = new Padding(0, 8, 0, 4)
+            };
+            AttachFocusSpeech(_chkEchoCanceler, "エコーキャンセラー切替チェックボックス", "スピーカー通話時のハウリングやエコーを防止します。");
+            _pnlSettingsTab.Controls.Add(_chkEchoCanceler);
+
+            _chkNoiseSuppressor = new CheckBox
+            {
+                Text = "AI 周囲ノイズ抑制 (Noise Suppression — 環境音・打鍵音カット) を有効にする",
+                Checked = true,
+                AutoSize = true,
+                ForeColor = Color.White,
+                Margin = new Padding(0, 4, 0, 4)
+            };
+            AttachFocusSpeech(_chkNoiseSuppressor, "AI周囲ノイズ抑制チェックボックス", "通話中の周囲の雑音やキーボード打鍵音を抑制します。");
+            _pnlSettingsTab.Controls.Add(_chkNoiseSuppressor);
+
+            _chkAutoGain = new CheckBox
+            {
+                Text = "マイク自動ゲイン調整 (Auto Gain Control — 声の大きさを自動均一化) を有効にする",
+                Checked = true,
+                AutoSize = true,
+                ForeColor = Color.White,
+                Margin = new Padding(0, 4, 0, 8)
+            };
+            AttachFocusSpeech(_chkAutoGain, "マイク自動ゲイン調整チェックボックス", "マイクから離れても声を聞き取りやすい音量に自動調整します。");
+            _pnlSettingsTab.Controls.Add(_chkAutoGain);
 
             // Call History Column
             var historyCol = new FlowLayoutPanel
             {
                 FlowDirection = FlowDirection.TopDown,
                 WrapContents = false,
-                Size = new Size(320, 245)
+                Size = new Size(640, 245)
             };
 
             _lblCallHistory = new Label
@@ -1538,7 +1713,7 @@ namespace KapamilyaSerenaPhoneWindows
             historyCol.Controls.Add(_btnSpeakSelectedHistory);
             middleRow.Controls.Add(historyCol);
 
-            rootPanel.Controls.Add(middleRow);
+            _pnlStandardPhoneTab.Controls.Add(middleRow);
 
             // AI Narrator & AES-256-GCM Diagnostic Log
             _lblAiLog = new Label
@@ -1548,7 +1723,7 @@ namespace KapamilyaSerenaPhoneWindows
                 ForeColor = Color.FromArgb(253, 224, 71),
                 Margin = new Padding(0, 4, 0, 4)
             };
-            rootPanel.Controls.Add(_lblAiLog);
+            _pnlVideoCallTab.Controls.Add(_lblAiLog);
 
             _txtAiLog = new TextBox
             {
@@ -1561,7 +1736,13 @@ namespace KapamilyaSerenaPhoneWindows
                 AccessibleName = "AI実況およびAES-256-GCM暗号化グループ通話ログ表示欄"
             };
             AttachFocusSpeech(_txtAiLog, "AI実況およびAES-256-GCM暗号化通話ログ表示欄", "上下矢印キーで参加メンバーの表情AI実況、自分のWebカメラ診断結果、AES-256-GCM暗号化認証状況、および秒単位の通話時間ログを確認できます。");
-            rootPanel.Controls.Add(_txtAiLog);
+            _pnlVideoCallTab.Controls.Add(_txtAiLog);
+
+            rootPanel.Controls.Add(_pnlStandardPhoneTab);
+            rootPanel.Controls.Add(_pnlVideoCallTab);
+            rootPanel.Controls.Add(_pnlContactsTab);
+            rootPanel.Controls.Add(_pnlSettingsTab);
+            SwitchPhoneTab(0, false);
 
             Controls.Add(rootPanel);
 
@@ -1638,10 +1819,49 @@ namespace KapamilyaSerenaPhoneWindows
             };
         }
 
+        private void SwitchPhoneTab(int tabIndex, bool announce)
+        {
+            _activePhoneTab = tabIndex;
+            if (_pnlStandardPhoneTab != null) _pnlStandardPhoneTab.Visible = (tabIndex == 0);
+            if (_pnlVideoCallTab != null) _pnlVideoCallTab.Visible = (tabIndex == 1);
+            if (_pnlContactsTab != null) _pnlContactsTab.Visible = (tabIndex == 2);
+            if (_pnlSettingsTab != null) _pnlSettingsTab.Visible = (tabIndex == 3);
+            if (_btnTabStandardPhone != null)
+                _btnTabStandardPhone.BackColor = (tabIndex == 0) ? Color.FromArgb(16, 185, 129) : Color.FromArgb(30, 41, 59);
+            if (_btnTabVideoCall != null)
+                _btnTabVideoCall.BackColor = (tabIndex == 1) ? Color.FromArgb(2, 132, 199) : Color.FromArgb(30, 41, 59);
+            if (_btnTabContacts != null)
+                _btnTabContacts.BackColor = (tabIndex == 2) ? Color.FromArgb(217, 119, 6) : Color.FromArgb(30, 41, 59);
+            if (_btnTabSettings != null)
+                _btnTabSettings.BackColor = (tabIndex == 3) ? Color.FromArgb(124, 58, 237) : Color.FromArgb(30, 41, 59);
+
+            if (announce)
+            {
+                if (tabIndex == 0)
+                {
+                    Speak(_uiLang == "en" ? "Switched to Standard Phone, Keypad & Call History Tab." : "標準電話・キーパッド＆発着信履歴タブに切り替えました。");
+                }
+                else if (tabIndex == 1)
+                {
+                    Speak(_uiLang == "en" ? "Switched to Video Call, Encrypted Group & AI Bot Tab." : "ビデオ通話・暗号化グループ＆AIボットタブに切り替えました。");
+                }
+                else if (tabIndex == 2)
+                {
+                    Speak(_uiLang == "en" ? "Switched to Contacts & Google Contacts Tab." : "連絡先・Googleコンタクトタブに切り替えました。");
+                }
+                else
+                {
+                    Speak(_uiLang == "en" ? "Switched to Settings & Audio Quality Tab." : "設定・通話音質タブに切り替えました。48kHzフルバンド音質やノイズ抑制が設定できます。");
+                }
+            }
+        }
+
         private void ApplyLocalization()
         {
             if (_uiLang == "en")
             {
+                if (_btnTabStandardPhone != null) _btnTabStandardPhone.Text = "📞 Standard Phone & Dialer Tab (&1)";
+                if (_btnTabVideoCall != null) _btnTabVideoCall.Text = "🎥 Video Call, Encrypted Group & AI Tab (&2)";
                 _lblLang.Text = "Language (&L):";
                 _chkFocusVerbosity.Text = "Read All Details on Tab Focus (Ctrl+Shift+F)";
                 _lblDialNumber.Text = "Number (&N):";
@@ -1674,6 +1894,8 @@ namespace KapamilyaSerenaPhoneWindows
             }
             else if (_uiLang == "tl")
             {
+                if (_btnTabStandardPhone != null) _btnTabStandardPhone.Text = "📞 Tab ng Karaniwang Telepono (&1)";
+                if (_btnTabVideoCall != null) _btnTabVideoCall.Text = "🎥 Tab ng Video Call at AI Bot (&2)";
                 _lblLang.Text = "Wika (&L):";
                 _chkFocusVerbosity.Text = "Basahin Lahat sa Tab Focus (Ctrl+Shift+F)";
                 _lblDialNumber.Text = "Numero (&N):";
@@ -1706,6 +1928,8 @@ namespace KapamilyaSerenaPhoneWindows
             }
             else if (_uiLang == "es")
             {
+                if (_btnTabStandardPhone != null) _btnTabStandardPhone.Text = "📞 Pestaña Teléfono Estándar (&1)";
+                if (_btnTabVideoCall != null) _btnTabVideoCall.Text = "🎥 Pestaña Videollamada y Bot IA (&2)";
                 _lblLang.Text = "Idioma (&L):";
                 _chkFocusVerbosity.Text = "Leer Todo al Cambiar Foco con Tab (Ctrl+Shift+F)";
                 _lblDialNumber.Text = "Número (&N):";
@@ -1738,6 +1962,8 @@ namespace KapamilyaSerenaPhoneWindows
             }
             else
             {
+                if (_btnTabStandardPhone != null) _btnTabStandardPhone.Text = "📞 標準電話・ダイヤラータブ (&1)";
+                if (_btnTabVideoCall != null) _btnTabVideoCall.Text = "🎥 ビデオ通話・暗号化グループ＆AIボットタブ (&2)";
                 _lblLang.Text = "表示・音声言語 (&L):";
                 _chkFocusVerbosity.Text = "タブ移動時に詳細ガイドまですべて読む (Ctrl+Shift+F)";
                 _lblDialNumber.Text = "番号 (&N):";
@@ -1773,6 +1999,30 @@ namespace KapamilyaSerenaPhoneWindows
 
         private void OnFormKeyDown(object sender, KeyEventArgs e)
         {
+            if (e.Alt && e.KeyCode == Keys.D1)
+            {
+                SwitchPhoneTab(0, true);
+                e.Handled = true;
+                return;
+            }
+            if (e.Alt && e.KeyCode == Keys.D2)
+            {
+                SwitchPhoneTab(1, true);
+                e.Handled = true;
+                return;
+            }
+            if (e.Alt && e.KeyCode == Keys.D3)
+            {
+                SwitchPhoneTab(2, true);
+                e.Handled = true;
+                return;
+            }
+            if (e.Alt && e.KeyCode == Keys.D4)
+            {
+                SwitchPhoneTab(3, true);
+                e.Handled = true;
+                return;
+            }
             if (e.Control && e.Shift && e.KeyCode == Keys.F)
             {
                 _chkFocusVerbosity.Checked = !_chkFocusVerbosity.Checked;

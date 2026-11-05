@@ -1,7 +1,7 @@
-package com.shinji.serena
+package com.kapamilya.serena
 
-import com.shinji.serena.navigation.ContextualActionHintHelper
-import com.shinji.serena.navigation.ContextualActionHintHelper.ActionHintType
+import com.kapamilya.serena.navigation.ContextualActionHintHelper
+import com.kapamilya.serena.navigation.ContextualActionHintHelper.ActionHintType
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -190,9 +190,9 @@ class ContextualActionHintHelperTest {
             hasClickAction = true,
             hasExpandAction = false,
             hasCollapseAction = false,
-            pkg = "com.shinji.serena",
+            pkg = "com.kapamilya.serena",
             className = "android.widget.Button",
-            viewId = "com.shinji.serena:id/btnClose",
+            viewId = "com.kapamilya.serena:id/btnClose",
             text = "閉じる",
             contentDesc = "閉じる",
             actionLabels = emptyList(),

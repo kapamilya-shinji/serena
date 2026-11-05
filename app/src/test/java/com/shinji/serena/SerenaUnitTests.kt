@@ -1,6 +1,6 @@
-package com.shinji.serena
+package com.kapamilya.serena
 
-import com.shinji.serena.ime.SerenaPhoneticEngine
+import com.kapamilya.serena.ime.SerenaPhoneticEngine
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -199,9 +199,9 @@ class SerenaUnitTests {
         )
         for (pkg in permissionPkgs) {
             assertTrue("Package $pkg should be detected as permission package",
-                com.shinji.serena.navigation.SystemDialogHelper.isPermissionPackage(pkg))
+                com.kapamilya.serena.navigation.SystemDialogHelper.isPermissionPackage(pkg))
             assertTrue("Package $pkg should be detected in SerenaFocusNavigator",
-                com.shinji.serena.navigation.SerenaFocusNavigator.isPermissionOrSecurityPackage(pkg))
+                com.kapamilya.serena.navigation.SerenaFocusNavigator.isPermissionOrSecurityPackage(pkg))
         }
 
         val specialPkgs = listOf(
@@ -211,20 +211,20 @@ class SerenaUnitTests {
         )
         for (pkg in specialPkgs) {
             assertTrue("Package $pkg should be detected as special system dialog package",
-                com.shinji.serena.navigation.SystemDialogHelper.isSpecialSystemDialogPackage(pkg))
+                com.kapamilya.serena.navigation.SystemDialogHelper.isSpecialSystemDialogPackage(pkg))
         }
 
         val normalPkgs = listOf(
-            "com.shinji.serena",
+            "com.kapamilya.serena",
             "com.android.calculator2",
             "org.telegram.messenger",
             "com.android.vending"
         )
         for (pkg in normalPkgs) {
             assertTrue("Package $pkg should NOT be detected as permission package",
-                !com.shinji.serena.navigation.SystemDialogHelper.isPermissionPackage(pkg))
+                !com.kapamilya.serena.navigation.SystemDialogHelper.isPermissionPackage(pkg))
             assertTrue("Package $pkg should NOT be detected as special system dialog package",
-                !com.shinji.serena.navigation.SystemDialogHelper.isSpecialSystemDialogPackage(pkg))
+                !com.kapamilya.serena.navigation.SystemDialogHelper.isSpecialSystemDialogPackage(pkg))
         }
     }
 
@@ -427,17 +427,17 @@ class SerenaUnitTests {
 
     @Test
     fun testTalkBack17SystemWindowBridgeAttribution() {
-        val notice = com.shinji.serena.navigation.TalkBack17SystemWindowBridge.ATTRIBUTION_NOTICE
+        val notice = com.kapamilya.serena.navigation.TalkBack17SystemWindowBridge.ATTRIBUTION_NOTICE
         assertTrue("Must contain Google TalkBack 17 attribution", notice.contains("Google TalkBack 17"))
         assertTrue("Must contain Apache License 2.0", notice.contains("Apache License 2.0"))
         assertTrue("Must contain Google LLC trademark notice", notice.contains("trademarks of Google LLC"))
-        val roles = com.shinji.serena.navigation.TalkBack17SystemWindowBridge.SystemWindowRole.values()
+        val roles = com.kapamilya.serena.navigation.TalkBack17SystemWindowBridge.SystemWindowRole.values()
         assertTrue("Must define POWER_MENU_GLOBAL_ACTIONS and QUICK_SETTINGS_PANEL", roles.size >= 8)
     }
 
     @Test
     fun testOmniScreenDeductionSignature() {
-        val sig = com.shinji.serena.ai.KapamilyaOmniScreenDeductionEngine.ENGINE_SIGNATURE
+        val sig = com.kapamilya.serena.ai.KapamilyaOmniScreenDeductionEngine.ENGINE_SIGNATURE
         assertTrue("Signature must contain KapamilyaOmniScreenDeductionEngine", sig.contains("KapamilyaOmniScreenDeductionEngine"))
         assertTrue("Signature must contain EmbeddingGemma 2", sig.contains("EmbeddingGemma 2"))
         assertTrue("Signature must contain Gemma 4 Multimodal", sig.contains("Gemma 4 Multimodal"))
@@ -446,11 +446,11 @@ class SerenaUnitTests {
 
     @Test
     fun testEmbeddingGemma2MatryoshkaSimilarity() {
-        val embSig = com.shinji.serena.ai.EmbeddingGemma2Engine.ENGINE_SIGNATURE
+        val embSig = com.kapamilya.serena.ai.EmbeddingGemma2Engine.ENGINE_SIGNATURE
         assertTrue("Must contain EmbeddingGemma 2", embSig.contains("EmbeddingGemma 2"))
         val v1 = FloatArray(128) { if (it == 0) 1f else 0f }
         val v2 = FloatArray(128) { if (it == 0) 1f else 0f }
-        val sim = com.shinji.serena.ai.EmbeddingGemma2Engine.cosineSimilarity(v1, v2)
+        val sim = com.kapamilya.serena.ai.EmbeddingGemma2Engine.cosineSimilarity(v1, v2)
         assertEquals(1.0f, sim, 0.001f)
     }
 
@@ -459,21 +459,21 @@ class SerenaUnitTests {
         val orig = java.util.Locale.getDefault()
         try {
             java.util.Locale.setDefault(java.util.Locale.JAPANESE)
-            assertEquals("戻る", com.shinji.serena.translation.SerenaLocalizationBridge.adaptToDeviceLanguage("戻る"))
+            assertEquals("戻る", com.kapamilya.serena.translation.SerenaLocalizationBridge.adaptToDeviceLanguage("戻る"))
 
             java.util.Locale.setDefault(java.util.Locale.ENGLISH)
-            assertEquals("Back", com.shinji.serena.translation.SerenaLocalizationBridge.adaptToDeviceLanguage("戻る"))
-            assertEquals("Gemma 4 deduced button", com.shinji.serena.translation.SerenaLocalizationBridge.adaptToDeviceLanguage("Gemma 4 推論ボタン"))
+            assertEquals("Back", com.kapamilya.serena.translation.SerenaLocalizationBridge.adaptToDeviceLanguage("戻る"))
+            assertEquals("Gemma 4 deduced button", com.kapamilya.serena.translation.SerenaLocalizationBridge.adaptToDeviceLanguage("Gemma 4 推論ボタン"))
 
             java.util.Locale.setDefault(java.util.Locale.forLanguageTag("tl-PH"))
-            assertEquals("Bumalik", com.shinji.serena.translation.SerenaLocalizationBridge.adaptToDeviceLanguage("戻る"))
-            assertEquals("Kahon sa pag-input ng teksto", com.shinji.serena.translation.SerenaLocalizationBridge.adaptToDeviceLanguage("テキスト入力欄"))
+            assertEquals("Bumalik", com.kapamilya.serena.translation.SerenaLocalizationBridge.adaptToDeviceLanguage("戻る"))
+            assertEquals("Kahon sa pag-input ng teksto", com.kapamilya.serena.translation.SerenaLocalizationBridge.adaptToDeviceLanguage("テキスト入力欄"))
 
             java.util.Locale.setDefault(java.util.Locale.forLanguageTag("es-ES"))
-            assertEquals("Atrás", com.shinji.serena.translation.SerenaLocalizationBridge.adaptToDeviceLanguage("戻る"))
+            assertEquals("Atrás", com.kapamilya.serena.translation.SerenaLocalizationBridge.adaptToDeviceLanguage("戻る"))
 
             java.util.Locale.setDefault(java.util.Locale.forLanguageTag("nl-NL"))
-            assertEquals("Terug", com.shinji.serena.translation.SerenaLocalizationBridge.adaptToDeviceLanguage("戻る"))
+            assertEquals("Terug", com.kapamilya.serena.translation.SerenaLocalizationBridge.adaptToDeviceLanguage("戻る"))
         } finally {
             java.util.Locale.setDefault(orig)
         }
@@ -481,7 +481,7 @@ class SerenaUnitTests {
 
     @Test
     fun testKapamilyaNextGenAiSuiteAndSafetyLock() {
-        val sig = com.shinji.serena.ai.KapamilyaNextGenAiSuite.SUITE_SIGNATURE
+        val sig = com.kapamilya.serena.ai.KapamilyaNextGenAiSuite.SUITE_SIGNATURE
         assertTrue(sig.contains("AutonomousGoalAgent"))
         assertTrue(sig.contains("AntiDarkPatternShield"))
         assertTrue(sig.contains("TemporalScreenDiffTimeMachine"))
@@ -491,16 +491,16 @@ class SerenaUnitTests {
         assertTrue(sig.contains("EmergencyDeadReckoningBacktrack"))
 
         // Safety Lock verification: payment/deletion must be flagged as high risk
-        assertTrue(com.shinji.serena.ai.KapamilyaNextGenAiSuite.isHighRiskFinancialOrDestructiveLabel("送金を実行"))
-        assertTrue(com.shinji.serena.ai.KapamilyaNextGenAiSuite.isHighRiskFinancialOrDestructiveLabel("Pay Now"))
-        assertTrue(com.shinji.serena.ai.KapamilyaNextGenAiSuite.isHighRiskFinancialOrDestructiveLabel("Delete Account"))
-        assertFalse(com.shinji.serena.ai.KapamilyaNextGenAiSuite.isHighRiskFinancialOrDestructiveLabel("設定を開く"))
-        assertFalse(com.shinji.serena.ai.KapamilyaNextGenAiSuite.isHighRiskFinancialOrDestructiveLabel("Open Settings"))
+        assertTrue(com.kapamilya.serena.ai.KapamilyaNextGenAiSuite.isHighRiskFinancialOrDestructiveLabel("送金を実行"))
+        assertTrue(com.kapamilya.serena.ai.KapamilyaNextGenAiSuite.isHighRiskFinancialOrDestructiveLabel("Pay Now"))
+        assertTrue(com.kapamilya.serena.ai.KapamilyaNextGenAiSuite.isHighRiskFinancialOrDestructiveLabel("Delete Account"))
+        assertFalse(com.kapamilya.serena.ai.KapamilyaNextGenAiSuite.isHighRiskFinancialOrDestructiveLabel("設定を開く"))
+        assertFalse(com.kapamilya.serena.ai.KapamilyaNextGenAiSuite.isHighRiskFinancialOrDestructiveLabel("Open Settings"))
     }
 
     @Test
     fun testHorizon4DCameraCorridorAndEmergencyBacktrack() {
-        val centerClear = com.shinji.serena.ai.AiVisionFeatureHelper.predict4DHorizonCorridorFromZones(
+        val centerClear = com.kapamilya.serena.ai.AiVisionFeatureHelper.predict4DHorizonCorridorFromZones(
             leftObstacleScore = 0.3f,
             centerObstacleScore = 0.1f,
             rightObstacleScore = 0.3f,
@@ -509,7 +509,7 @@ class SerenaUnitTests {
         assertEquals("CENTER", centerClear.recommendedCorridor)
         assertTrue(centerClear.safetyScorePercent >= 75)
 
-        val leftAvoid = com.shinji.serena.ai.AiVisionFeatureHelper.predict4DHorizonCorridorFromZones(
+        val leftAvoid = com.kapamilya.serena.ai.AiVisionFeatureHelper.predict4DHorizonCorridorFromZones(
             leftObstacleScore = 0.15f,
             centerObstacleScore = 0.85f,
             rightObstacleScore = 0.80f,
@@ -517,8 +517,8 @@ class SerenaUnitTests {
         )
         assertEquals("LEFT", leftAvoid.recommendedCorridor)
 
-        com.shinji.serena.location.OsmValhallaNavigationHelper.recordBreadcrumbStep(0f, 15f, "駅前交差点")
-        val backtrackMsg = com.shinji.serena.location.OsmValhallaNavigationHelper.computeEmergencyBacktrackGuidance(0f)
+        com.kapamilya.serena.location.OsmValhallaNavigationHelper.recordBreadcrumbStep(0f, 15f, "駅前交差点")
+        val backtrackMsg = com.kapamilya.serena.location.OsmValhallaNavigationHelper.computeEmergencyBacktrackGuidance(0f)
         assertTrue(backtrackMsg.contains("駅前交差点"))
     }
 }
