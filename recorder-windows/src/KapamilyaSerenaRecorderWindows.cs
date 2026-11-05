@@ -117,35 +117,43 @@ namespace KapamilyaSerenaRecorderWindows
                     string pagesJson = null, repoJson = null;
                     long pagesMs = long.MaxValue, repoMs = long.MaxValue;
 
-                    try
+                    var tPages = Task.Run(() =>
                     {
-                        var sw = Stopwatch.StartNew();
-                        var req = (System.Net.HttpWebRequest)System.Net.WebRequest.Create(pagesUrl + "?t=" + DateTime.UtcNow.Ticks);
-                        req.Timeout = 6000;
-                        req.UserAgent = "Kapamilya-Serena-Recorder-Windows/" + CURRENT_VERSION;
-                        using (var resp = (System.Net.HttpWebResponse)req.GetResponse())
-                        using (var sr = new StreamReader(resp.GetResponseStream(), Encoding.UTF8))
+                        try
                         {
-                            pagesJson = sr.ReadToEnd();
-                            pagesMs = Math.Max(1L, sw.ElapsedMilliseconds);
+                            var sw = Stopwatch.StartNew();
+                            var req = (System.Net.HttpWebRequest)System.Net.WebRequest.Create(pagesUrl + "?t=" + DateTime.UtcNow.Ticks);
+                            req.Timeout = 6000;
+                            req.UserAgent = "Kapamilya-Serena-Recorder-Windows/" + CURRENT_VERSION;
+                            using (var resp = (System.Net.HttpWebResponse)req.GetResponse())
+                            using (var sr = new StreamReader(resp.GetResponseStream(), Encoding.UTF8))
+                            {
+                                pagesJson = sr.ReadToEnd();
+                                pagesMs = Math.Max(1L, sw.ElapsedMilliseconds);
+                            }
                         }
-                    }
-                    catch { }
+                        catch { }
+                    });
 
-                    try
+                    var tRepo = Task.Run(() =>
                     {
-                        var sw = Stopwatch.StartNew();
-                        var req = (System.Net.HttpWebRequest)System.Net.WebRequest.Create(repoUrl + "?t=" + DateTime.UtcNow.Ticks);
-                        req.Timeout = 6000;
-                        req.UserAgent = "Kapamilya-Serena-Recorder-Windows/" + CURRENT_VERSION;
-                        using (var resp = (System.Net.HttpWebResponse)req.GetResponse())
-                        using (var sr = new StreamReader(resp.GetResponseStream(), Encoding.UTF8))
+                        try
                         {
-                            repoJson = sr.ReadToEnd();
-                            repoMs = Math.Max(1L, sw.ElapsedMilliseconds);
+                            var sw = Stopwatch.StartNew();
+                            var req = (System.Net.HttpWebRequest)System.Net.WebRequest.Create(repoUrl + "?t=" + DateTime.UtcNow.Ticks);
+                            req.Timeout = 6000;
+                            req.UserAgent = "Kapamilya-Serena-Recorder-Windows/" + CURRENT_VERSION;
+                            using (var resp = (System.Net.HttpWebResponse)req.GetResponse())
+                            using (var sr = new StreamReader(resp.GetResponseStream(), Encoding.UTF8))
+                            {
+                                repoJson = sr.ReadToEnd();
+                                repoMs = Math.Max(1L, sw.ElapsedMilliseconds);
+                            }
                         }
-                    }
-                    catch { }
+                        catch { }
+                    });
+
+                    Task.WaitAll(new Task[] { tPages, tRepo }, 7000);
 
                     string chosenJson = (pagesMs <= repoMs && !string.IsNullOrEmpty(pagesJson)) ? pagesJson : repoJson;
                     string chosenRoute = (pagesMs <= repoMs && !string.IsNullOrEmpty(pagesJson)) ? "GitLab Pages" : "GitLab Repository";
@@ -154,9 +162,7 @@ namespace KapamilyaSerenaRecorderWindows
 
                     int idx = chosenJson.IndexOf("\"kapamilya-serena-recorder-windows\"", StringComparison.OrdinalIgnoreCase);
                     if (idx < 0) return;
-                    int braceEnd = chosenJson.IndexOf('}', idx);
-                    if (braceEnd < 0) return;
-                    string sec = chosenJson.Substring(idx, braceEnd - idx);
+                    string sec = chosenJson.Substring(idx);
 
                     string latestVer = ExtractSimpleJsonField(sec, "version").TrimStart('v', 'V').Trim();
                     string urlKey = chosenRoute == "GitLab Pages" ? "gitlab_pages_url" : "gitlab_repo_url";
@@ -167,12 +173,21 @@ namespace KapamilyaSerenaRecorderWindows
                     Version vLatest, vCurrent;
                     if (Version.TryParse(latestVer, out vLatest) && Version.TryParse(CURRENT_VERSION, out vCurrent) && vLatest > vCurrent)
                     {
+                        if (IsDisposed || !IsHandleCreated) return;
                         BeginInvoke(new Action(() =>
                         {
-                            string prompt = string.Format("新しいバージョン v{0} が見つかりました（高速回線自動選択: {1} {2}ms）。今すぐ自動更新インストーラーをダウンロードして実行しますか？", latestVer, chosenRoute, chosenMs);
+                            if (IsDisposed) return;
+                            string prompt = _uiLang == "en"
+                                ? string.Format("New version v{0} is available (Fastest route: {1} {2}ms). Download and run the auto-update installer now?", latestVer, chosenRoute, chosenMs)
+                                : (_uiLang == "tl"
+                                    ? string.Format("May bagong bersyon v{0} (Pinakamabilis na ruta: {1} {2}ms). I-download at patakbuhin ang auto-update installer ngayon?", latestVer, chosenRoute, chosenMs)
+                                    : (_uiLang == "es"
+                                        ? string.Format("Nueva versión v{0} disponible (Ruta más rápida: {1} {2}ms). ¿Descargar y ejecutar el instalador ahora?", latestVer, chosenRoute, chosenMs)
+                                        : string.Format("新しいバージョン v{0} が見つかりました（高速回線自動選択: {1} {2}ms）。今すぐ自動更新インストーラーをダウンロードして実行しますか？", latestVer, chosenRoute, chosenMs)));
                             SpeakAsync(prompt);
-                            if (MessageBox.Show(this, prompt, "🚀 Kapamilya Serena Recorder 自動更新", MessageBoxButtons.YesNo, MessageBoxIcon.Information) == DialogResult.Yes)
+                            if (MessageBox.Show(this, prompt, "🚀 Kapamilya Serena Recorder Auto-Update", MessageBoxButtons.YesNo, MessageBoxIcon.Information) == DialogResult.Yes)
                             {
+                                SpeakAsync(chosenRoute + " から最新インストーラーをダウンロードしています。");
                                 Task.Run(() =>
                                 {
                                     try
@@ -187,7 +202,7 @@ namespace KapamilyaSerenaRecorderWindows
                                     }
                                     catch
                                     {
-                                        try { Process.Start(dlUrl); } catch { }
+                                        try { Process.Start(new ProcessStartInfo { FileName = dlUrl, UseShellExecute = true }); } catch { }
                                     }
                                 });
                             }
@@ -598,6 +613,18 @@ namespace KapamilyaSerenaRecorderWindows
                 _btnOpenOutputFolder.Text = "7. 保存先フォルダ (Desktop\\Shinji_Recordings) をエクスプローラーで開く [F9]";
                 _lblStatusBanner.Text = "準備完了：F5:録音 | F6:マスタリング＆Gemma 4解析 | F7:3000pxジャケット | F8:再生 | F9:フォルダ | F10:レポート読み上げ | F11:3言語ライナーノーツコピー";
             }
+            _chkAutoTrimScreenReader.AccessibleName = _chkAutoTrimScreenReader.Text;
+            _chkRemoveKeyboardClicks.AccessibleName = _chkRemoveKeyboardClicks.Text;
+            _chkItuLoudnessNormalize.AccessibleName = _chkItuLoudnessNormalize.Text;
+            _chkHallReverb.AccessibleName = _chkHallReverb.Text;
+            _chkCoverTitleOverlay.AccessibleName = _chkCoverTitleOverlay.Text;
+            _btnRecordToggle.AccessibleName = _btnRecordToggle.Text;
+            _btnImportAudio.AccessibleName = _btnImportAudio.Text;
+            _btnGenerateCover.AccessibleName = _btnGenerateCover.Text;
+            _btnSpeakAnalysis.AccessibleName = _btnSpeakAnalysis.Text;
+            _btnCopyLinerNotes.AccessibleName = _btnCopyLinerNotes.Text;
+            _btnPreviewToggle.AccessibleName = _btnPreviewToggle.Text;
+            _btnOpenOutputFolder.AccessibleName = _btnOpenOutputFolder.Text;
         }
 
         private Button CreateActionButton(string label, Color bg, int tabIndex, EventHandler onClick)

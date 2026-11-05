@@ -513,50 +513,62 @@ namespace KapamilyaSerenaPhoneWindows
                     string pagesJson = null, repoJson = null;
                     long pagesMs = long.MaxValue, repoMs = long.MaxValue;
 
-                    try
+                    var tPages = Task.Run(() =>
                     {
-                        var sw = Stopwatch.StartNew();
-                        var req = (HttpWebRequest)WebRequest.Create(pagesUrl + "?t=" + DateTime.UtcNow.Ticks);
-                        req.Timeout = 6000;
-                        req.UserAgent = "Kapamilya-Serena-Phone-Windows/" + CURRENT_VERSION;
-                        using (var resp = (HttpWebResponse)req.GetResponse())
-                        using (var sr = new StreamReader(resp.GetResponseStream(), Encoding.UTF8))
+                        try
                         {
-                            pagesJson = sr.ReadToEnd();
-                            pagesMs = Math.Max(1L, sw.ElapsedMilliseconds);
+                            var sw = Stopwatch.StartNew();
+                            var req = (HttpWebRequest)WebRequest.Create(pagesUrl + "?t=" + DateTime.UtcNow.Ticks);
+                            req.Timeout = 6000;
+                            req.UserAgent = "Kapamilya-Serena-Phone-Windows/" + CURRENT_VERSION;
+                            using (var resp = (HttpWebResponse)req.GetResponse())
+                            using (var sr = new StreamReader(resp.GetResponseStream(), Encoding.UTF8))
+                            {
+                                pagesJson = sr.ReadToEnd();
+                                pagesMs = Math.Max(1L, sw.ElapsedMilliseconds);
+                            }
                         }
-                    }
-                    catch { }
+                        catch { }
+                    });
 
-                    try
+                    var tRepo = Task.Run(() =>
                     {
-                        var sw = Stopwatch.StartNew();
-                        var req = (HttpWebRequest)WebRequest.Create(repoUrl + "?t=" + DateTime.UtcNow.Ticks);
-                        req.Timeout = 6000;
-                        req.UserAgent = "Kapamilya-Serena-Phone-Windows/" + CURRENT_VERSION;
-                        using (var resp = (HttpWebResponse)req.GetResponse())
-                        using (var sr = new StreamReader(resp.GetResponseStream(), Encoding.UTF8))
+                        try
                         {
-                            repoJson = sr.ReadToEnd();
-                            repoMs = Math.Max(1L, sw.ElapsedMilliseconds);
+                            var sw = Stopwatch.StartNew();
+                            var req = (HttpWebRequest)WebRequest.Create(repoUrl + "?t=" + DateTime.UtcNow.Ticks);
+                            req.Timeout = 6000;
+                            req.UserAgent = "Kapamilya-Serena-Phone-Windows/" + CURRENT_VERSION;
+                            using (var resp = (HttpWebResponse)req.GetResponse())
+                            using (var sr = new StreamReader(resp.GetResponseStream(), Encoding.UTF8))
+                            {
+                                repoJson = sr.ReadToEnd();
+                                repoMs = Math.Max(1L, sw.ElapsedMilliseconds);
+                            }
                         }
-                    }
-                    catch { }
+                        catch { }
+                    });
+
+                    Task.WaitAll(new Task[] { tPages, tRepo }, 7000);
 
                     string chosenJson = (pagesMs <= repoMs && !string.IsNullOrEmpty(pagesJson)) ? pagesJson : repoJson;
                     string chosenRoute = (pagesMs <= repoMs && !string.IsNullOrEmpty(pagesJson)) ? "GitLab Pages" : "GitLab Repository";
                     long chosenMs = (pagesMs <= repoMs && !string.IsNullOrEmpty(pagesJson)) ? pagesMs : repoMs;
                     if (string.IsNullOrEmpty(chosenJson)) return;
 
-                    BeginInvoke(new Action(() =>
+                    if (!IsDisposed && IsHandleCreated)
                     {
-                        AppendLog(string.Format("・起動時アップデーター高速回線自動選択: {0} ({1}ms)", chosenRoute, chosenMs));
-                    }));
+                        BeginInvoke(new Action(() =>
+                        {
+                            if (!IsDisposed)
+                                AppendLog(string.Format("・起動時アップデーター高速回線自動選択: {0} ({1}ms)", chosenRoute, chosenMs));
+                        }));
+                    }
 
                     int idx = chosenJson.IndexOf("\"kapamilya-serena-phone-windows\"", StringComparison.OrdinalIgnoreCase);
                     if (idx < 0) return;
-                    int braceEnd = chosenJson.IndexOf('}', idx);
-                    if (braceEnd < 0) return;
+                    int nextAppIdx = chosenJson.IndexOf("\"kapamilya-serena-recorder-windows\"", idx, StringComparison.OrdinalIgnoreCase);
+                    int braceEnd = nextAppIdx > idx ? nextAppIdx : chosenJson.Length;
                     string sec = chosenJson.Substring(idx, braceEnd - idx);
 
                     string latestVer = ExtractSimpleJsonField(sec, "version").TrimStart('v', 'V').Trim();
@@ -568,12 +580,21 @@ namespace KapamilyaSerenaPhoneWindows
                     Version vLatest, vCurrent;
                     if (Version.TryParse(latestVer, out vLatest) && Version.TryParse(CURRENT_VERSION, out vCurrent) && vLatest > vCurrent)
                     {
+                        if (IsDisposed || !IsHandleCreated) return;
                         BeginInvoke(new Action(() =>
                         {
-                            string prompt = string.Format("新しいバージョン v{0} が見つかりました（高速回線自動選択: {1} {2}ms）。今すぐ自動更新インストーラーをダウンロードして実行しますか？", latestVer, chosenRoute, chosenMs);
+                            if (IsDisposed) return;
+                            string prompt = _uiLang == "en"
+                                ? string.Format("New version v{0} is available (Fastest route: {1} {2}ms). Download and run the auto-update installer now?", latestVer, chosenRoute, chosenMs)
+                                : (_uiLang == "tl"
+                                    ? string.Format("May bagong bersyon v{0} (Pinakamabilis na ruta: {1} {2}ms). I-download at patakbuhin ang auto-update installer ngayon?", latestVer, chosenRoute, chosenMs)
+                                    : (_uiLang == "es"
+                                        ? string.Format("Nueva versión v{0} disponible (Ruta más rápida: {1} {2}ms). ¿Descargar y ejecutar el instalador ahora?", latestVer, chosenRoute, chosenMs)
+                                        : string.Format("新しいバージョン v{0} が見つかりました（高速回線自動選択: {1} {2}ms）。今すぐ自動更新インストーラーをダウンロードして実行しますか？", latestVer, chosenRoute, chosenMs)));
                             Speak(prompt, false);
-                            if (MessageBox.Show(this, prompt, "🚀 Kapamilya Serena Phone 自動更新", MessageBoxButtons.YesNo, MessageBoxIcon.Information) == DialogResult.Yes)
+                            if (MessageBox.Show(this, prompt, "🚀 Kapamilya Serena Phone Auto-Update", MessageBoxButtons.YesNo, MessageBoxIcon.Information) == DialogResult.Yes)
                             {
+                                Speak(chosenRoute + " から最新インストーラーをダウンロードしています。", false);
                                 Task.Run(() =>
                                 {
                                     try
@@ -588,7 +609,7 @@ namespace KapamilyaSerenaPhoneWindows
                                     }
                                     catch
                                     {
-                                        try { Process.Start(dlUrl); } catch { }
+                                        try { Process.Start(new ProcessStartInfo { FileName = dlUrl, UseShellExecute = true }); } catch { }
                                     }
                                 });
                             }
@@ -1974,8 +1995,10 @@ namespace KapamilyaSerenaPhoneWindows
         {
             if (_uiLang == "en")
             {
-                if (_btnTabStandardPhone != null) _btnTabStandardPhone.Text = "📞 Standard Phone & Dialer Tab (&1)";
-                if (_btnTabVideoCall != null) _btnTabVideoCall.Text = "🎥 Video Call, Encrypted Group & AI Tab (&2)";
+                if (_btnTabStandardPhone != null) _btnTabStandardPhone.Text = _btnTabStandardPhone.AccessibleName = "📞 1. Standard Phone & History (&1)";
+                if (_btnTabVideoCall != null) _btnTabVideoCall.Text = _btnTabVideoCall.AccessibleName = "🎥 2. Video & AI Call (&2)";
+                if (_btnTabContacts != null) _btnTabContacts.Text = _btnTabContacts.AccessibleName = "👥 3. Contacts & Google (&3)";
+                if (_btnTabSettings != null) _btnTabSettings.Text = _btnTabSettings.AccessibleName = "⚙️ 4. Settings (Audio Quality) (&4)";
                 _lblLang.Text = "Language (&L):";
                 _chkFocusVerbosity.Text = "Read All Details on Tab Focus (Ctrl+Shift+F)";
                 _lblDialNumber.Text = "Number (&N):";

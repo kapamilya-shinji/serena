@@ -3,6 +3,8 @@ package com.kapamilya.serena.recorder
 import android.app.Activity
 import android.app.AlertDialog
 import android.app.PendingIntent
+import android.content.BroadcastReceiver
+import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageInstaller
 import android.net.Uri
@@ -19,18 +21,53 @@ import java.io.File
 import java.io.FileOutputStream
 import java.net.HttpURLConnection
 import java.net.URL
+import java.util.concurrent.CompletableFuture
 import kotlin.concurrent.thread
+
+/**
+ * PackageInstaller Session API のコールバックを受信し、
+ * 「このアプリを更新しますか？」確認ダイアログを自動起動するレシーバー（Recorder用）
+ */
+class RecorderUpdateInstallReceiver : BroadcastReceiver() {
+    companion object {
+        private const val TAG = "RecorderUpdateReceiver"
+        const val ACTION_INSTALL_STATUS = "com.kapamilya.serena.recorder.action.INSTALL_STATUS"
+    }
+
+    override fun onReceive(context: Context, intent: Intent) {
+        val status = intent.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE)
+        if (status == PackageInstaller.STATUS_PENDING_USER_ACTION) {
+            val confirmIntent = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                intent.getParcelableExtra(Intent.EXTRA_INTENT, Intent::class.java)
+            } else {
+                @Suppress("DEPRECATION")
+                intent.getParcelableExtra(Intent.EXTRA_INTENT)
+            }
+            if (confirmIntent != null) {
+                try {
+                    confirmIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    context.startActivity(confirmIntent)
+                } catch (e: Exception) {
+                    Log.e(TAG, "Failed to start confirmation activity: ${e.message}")
+                }
+            }
+        }
+    }
+}
 
 /**
  * KapamilyaDualEndpointUpdater (Kapamilya Serena Recorder)
  * GitLab リポジトリ (https://gitlab.com/kapamilya/serena) と GitLab Pages (https://kapamilya.gitlab.io) の
- * 両方の回線速度を起動時に自動計測し、高速な回線を自動選択してアップデートを行うエンジン。
+ * 両方の回線速度を並列計測し、高速な回線を自動選択してアップデートを行うエンジン。
  */
 object KapamilyaDualEndpointUpdater {
     private const val TAG = "RecorderDualUpdater"
     private const val GITLAB_REPO_MANIFEST_URL = "https://gitlab.com/kapamilya/serena/-/raw/main/latest.json"
     private const val GITLAB_PAGES_MANIFEST_URL = "https://kapamilya.gitlab.io/latest.json"
     private const val DEFAULT_APK_NAME = "app-kapamilya-serena-recorder-release.apk"
+
+    @Volatile
+    private var pendingApkFile: File? = null
 
     private data class ProbeResult(
         val routeName: String,
@@ -79,12 +116,25 @@ object KapamilyaDualEndpointUpdater {
         }
     }
 
+    fun checkAndResumePendingInstall(activity: Activity, onSpeak: (String) -> Unit = {}): Boolean {
+        val pending = pendingApkFile ?: return false
+        if (!pending.exists() || pending.length() < 100_000L) return false
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && activity.packageManager.canRequestPackageInstalls()) {
+            pendingApkFile = null
+            installApkSession(activity, pending, onSpeak)
+            return true
+        }
+        return false
+    }
+
     fun checkOnStartup(activity: Activity, manualTrigger: Boolean = false, onSpeak: (String) -> Unit = {}) {
         val mainHandler = Handler(Looper.getMainLooper())
         thread(name = "RecorderDualRouteUpdateCheck") {
             try {
-                val pagesProbe = probeEndpoint("GitLab Pages", GITLAB_PAGES_MANIFEST_URL)
-                val repoProbe = probeEndpoint("GitLab Repository", GITLAB_REPO_MANIFEST_URL)
+                val fPages = CompletableFuture.supplyAsync { probeEndpoint("GitLab Pages", GITLAB_PAGES_MANIFEST_URL) }
+                val fRepo = CompletableFuture.supplyAsync { probeEndpoint("GitLab Repository", GITLAB_REPO_MANIFEST_URL) }
+                val pagesProbe = try { fPages.get() } catch (_: Exception) { null }
+                val repoProbe = try { fRepo.get() } catch (_: Exception) { null }
 
                 val winner = when {
                     pagesProbe != null && repoProbe != null ->
@@ -126,6 +176,11 @@ object KapamilyaDualEndpointUpdater {
                             .setPositiveButton("今すぐ高速更新") { _, _ ->
                                 downloadAndInstallApk(activity, chosenUrl, winner.routeName, onSpeak)
                             }
+                            .setNeutralButton("公式サイトを開く") { _, _ ->
+                                try {
+                                    activity.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://kapamilya.gitlab.io")))
+                                } catch (_: Exception) {}
+                            }
                             .setNegativeButton("後で", null)
                             .show()
                     } else if (manualTrigger) {
@@ -150,23 +205,47 @@ object KapamilyaDualEndpointUpdater {
             try {
                 val outDir = File(activity.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS) ?: activity.filesDir, "updates")
                 if (!outDir.exists()) outDir.mkdirs()
+                val tmpFile = File(outDir, "$DEFAULT_APK_NAME.tmp")
                 val apkFile = File(outDir, DEFAULT_APK_NAME)
+                if (tmpFile.exists()) tmpFile.delete()
 
-                conn = (URL(downloadUrl).openConnection() as HttpURLConnection).apply {
-                    requestMethod = "GET"
-                    instanceFollowRedirects = true
-                    connectTimeout = 15000
-                    readTimeout = 30000
-                    setRequestProperty("User-Agent", "Kapamilya-Serena-Recorder/${BuildConfig.VERSION_NAME}")
+                var currentUrl = downloadUrl
+                var redirects = 0
+                while (redirects < 6) {
+                    conn = (URL(currentUrl).openConnection() as HttpURLConnection).apply {
+                        requestMethod = "GET"
+                        instanceFollowRedirects = false
+                        connectTimeout = 15000
+                        readTimeout = 30000
+                        setRequestProperty("User-Agent", "Kapamilya-Serena-Recorder/${BuildConfig.VERSION_NAME}")
+                    }
+                    val code = conn.responseCode
+                    if (code in listOf(301, 302, 303, 307, 308)) {
+                        val loc = conn.getHeaderField("Location") ?: break
+                        currentUrl = URL(URL(currentUrl), loc).toString()
+                        conn.disconnect()
+                        redirects++
+                    } else {
+                        break
+                    }
                 }
-                if (conn.responseCode !in 200..299) {
-                    throw IllegalStateException("HTTP ${conn.responseCode}")
+
+                val finalConn = conn ?: throw IllegalStateException("Connection is null")
+                if (finalConn.responseCode !in 200..299) {
+                    throw IllegalStateException("HTTP ${finalConn.responseCode}")
                 }
-                conn.inputStream.use { input ->
-                    FileOutputStream(apkFile).use { output ->
+                finalConn.inputStream.use { input ->
+                    FileOutputStream(tmpFile).use { output ->
                         input.copyTo(output, bufferSize = 32 * 1024)
                     }
                 }
+                if (tmpFile.length() < 100_000L) {
+                    tmpFile.delete()
+                    throw IllegalStateException("Downloaded APK is too small")
+                }
+                if (apkFile.exists()) apkFile.delete()
+                tmpFile.renameTo(apkFile)
+
                 mainHandler.post {
                     if (!activity.isFinishing && !activity.isDestroyed) {
                         installApkSession(activity, apkFile, onSpeak)
@@ -186,35 +265,43 @@ object KapamilyaDualEndpointUpdater {
     }
 
     private fun installApkSession(activity: Activity, apkFile: File, onSpeak: (String) -> Unit) {
+        var session: PackageInstaller.Session? = null
         try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !activity.packageManager.canRequestPackageInstalls()) {
+                pendingApkFile = apkFile
                 onSpeak("アプリの自動更新を完了するため、不明なアプリのインストール権限を許可してください。")
                 val permIntent = Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:${activity.packageName}"))
                 activity.startActivity(permIntent)
                 return
             }
-            val installer = activity.packageManager.packageInstaller
+            val appContext = activity.applicationContext
+            val installer = appContext.packageManager.packageInstaller
             val params = PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL)
             val sessionId = installer.createSession(params)
-            val session = installer.openSession(sessionId)
+            session = installer.openSession(sessionId)
             apkFile.inputStream().use { input ->
                 session.openWrite("package", 0, apkFile.length()).use { output ->
-                    input.copyTo(output)
+                    input.copyTo(output, 64 * 1024)
                     session.fsync(output)
                 }
             }
-            val callbackIntent = Intent(activity, activity::class.java)
+            val callbackIntent = Intent(appContext, RecorderUpdateInstallReceiver::class.java).apply {
+                action = RecorderUpdateInstallReceiver.ACTION_INSTALL_STATUS
+                setPackage(appContext.packageName)
+            }
             val flags = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE
             } else {
                 PendingIntent.FLAG_UPDATE_CURRENT
             }
-            val pendingIntent = PendingIntent.getActivity(activity, sessionId, callbackIntent, flags)
+            val pendingIntent = PendingIntent.getBroadcast(appContext, sessionId, callbackIntent, flags)
             session.commit(pendingIntent.intentSender)
-            session.close()
             onSpeak("ダウンロードが完了しました。更新ボタンを押してインストールを完了してください。")
         } catch (e: Exception) {
+            try { session?.abandon() } catch (_: Exception) {}
             Log.e(TAG, "Session install error: ${e.message}")
+        } finally {
+            try { session?.close() } catch (_: Exception) {}
         }
     }
 }

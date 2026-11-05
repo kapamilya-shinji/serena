@@ -144,6 +144,13 @@ class RecorderMainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         }
     }
 
+    override fun onResume() {
+        super.onResume()
+        KapamilyaDualEndpointUpdater.checkAndResumePendingInstall(this) { msg ->
+            speakPolite(msg)
+        }
+    }
+
     private fun applyTtsLanguage() {
         try {
             tts?.language = when (uiLang) {

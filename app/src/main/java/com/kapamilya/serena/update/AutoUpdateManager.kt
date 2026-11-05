@@ -676,7 +676,7 @@ class AutoUpdateManager(private val context: Context) {
                 }
                 .setNeutralButton(R.string.update_btn_open_github) { _, _ ->
                     try {
-                        val browserIntent = Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/shinji5683/cocoa/releases"))
+                        val browserIntent = Intent(Intent.ACTION_VIEW, Uri.parse("https://kapamilya.gitlab.io"))
                         activityContext.startActivity(browserIntent)
                     } catch (_: Exception) {}
                 }
@@ -696,7 +696,7 @@ class AutoUpdateManager(private val context: Context) {
                     }
                     .setNeutralButton(R.string.update_btn_open_github) { _, _ ->
                         try {
-                            val browserIntent = Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/shinji5683/cocoa/releases")).apply {
+                            val browserIntent = Intent(Intent.ACTION_VIEW, Uri.parse("https://kapamilya.gitlab.io")).apply {
                                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                             }
                             service.startActivity(browserIntent)

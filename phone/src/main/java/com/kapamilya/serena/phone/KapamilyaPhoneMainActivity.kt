@@ -202,6 +202,13 @@ class KapamilyaPhoneMainActivity : AppCompatActivity(), TextToSpeech.OnInitListe
         }
     }
 
+    override fun onResume() {
+        super.onResume()
+        KapamilyaDualEndpointUpdater.checkAndResumePendingInstall(this) { msg ->
+            speak(msg)
+        }
+    }
+
     private fun switchLanguage(newLang: String) {
         uiLang = newLang
         getSharedPreferences(KapamilyaInCallService.PREFS_NAME, Context.MODE_PRIVATE)

@@ -75,6 +75,11 @@
             </intent-filter>
         </activity>
 
+        <!-- PackageInstaller Session Callback Receiver -->
+        <receiver
+            android:name=".PhoneUpdateInstallReceiver"
+            android:exported="false" />
+
         <!-- Android Standard InCallService for Default Phone App Role -->
         <service
             android:name=".KapamilyaInCallService"

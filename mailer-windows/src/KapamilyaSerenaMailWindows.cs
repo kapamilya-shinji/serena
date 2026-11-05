@@ -758,42 +758,50 @@ namespace KapamilyaSerenaMail
                     string pagesJson = null, repoJson = null;
                     long pagesMs = long.MaxValue, repoMs = long.MaxValue;
 
-                    try
+                    var tPages = Task.Run(() =>
                     {
-                        var sw = Stopwatch.StartNew();
-                        var req = (HttpWebRequest)WebRequest.Create(pagesUrl + "?t=" + DateTime.UtcNow.Ticks);
-                        req.Timeout = 6000;
-                        req.UserAgent = "Kapamilya-Serena-Mail-Windows/" + CURRENT_VERSION;
-                        using (var resp = (HttpWebResponse)req.GetResponse())
-                        using (var sr = new StreamReader(resp.GetResponseStream(), Encoding.UTF8))
+                        try
                         {
-                            pagesJson = sr.ReadToEnd();
-                            pagesMs = Math.Max(1L, sw.ElapsedMilliseconds);
+                            var sw = Stopwatch.StartNew();
+                            var req = (HttpWebRequest)WebRequest.Create(pagesUrl + "?t=" + DateTime.UtcNow.Ticks);
+                            req.Timeout = 6000;
+                            req.UserAgent = "Kapamilya-Serena-Mail-Windows/" + CURRENT_VERSION;
+                            using (var resp = (HttpWebResponse)req.GetResponse())
+                            using (var sr = new StreamReader(resp.GetResponseStream(), Encoding.UTF8))
+                            {
+                                pagesJson = sr.ReadToEnd();
+                                pagesMs = Math.Max(1L, sw.ElapsedMilliseconds);
+                            }
                         }
-                    }
-                    catch { }
+                        catch { }
+                    });
 
-                    try
+                    var tRepo = Task.Run(() =>
                     {
-                        var sw = Stopwatch.StartNew();
-                        var req = (HttpWebRequest)WebRequest.Create(repoUrl + "?t=" + DateTime.UtcNow.Ticks);
-                        req.Timeout = 6000;
-                        req.UserAgent = "Kapamilya-Serena-Mail-Windows/" + CURRENT_VERSION;
-                        using (var resp = (HttpWebResponse)req.GetResponse())
-                        using (var sr = new StreamReader(resp.GetResponseStream(), Encoding.UTF8))
+                        try
                         {
-                            repoJson = sr.ReadToEnd();
-                            repoMs = Math.Max(1L, sw.ElapsedMilliseconds);
+                            var sw = Stopwatch.StartNew();
+                            var req = (HttpWebRequest)WebRequest.Create(repoUrl + "?t=" + DateTime.UtcNow.Ticks);
+                            req.Timeout = 6000;
+                            req.UserAgent = "Kapamilya-Serena-Mail-Windows/" + CURRENT_VERSION;
+                            using (var resp = (HttpWebResponse)req.GetResponse())
+                            using (var sr = new StreamReader(resp.GetResponseStream(), Encoding.UTF8))
+                            {
+                                repoJson = sr.ReadToEnd();
+                                repoMs = Math.Max(1L, sw.ElapsedMilliseconds);
+                            }
                         }
-                    }
-                    catch { }
+                        catch { }
+                    });
+
+                    Task.WaitAll(new Task[] { tPages, tRepo }, 7000);
 
                     string chosenJson = (pagesMs <= repoMs && !string.IsNullOrEmpty(pagesJson)) ? pagesJson : repoJson;
                     string chosenRoute = (pagesMs <= repoMs && !string.IsNullOrEmpty(pagesJson)) ? "GitLab Pages" : "GitLab Repository";
                     long chosenMs = (pagesMs <= repoMs && !string.IsNullOrEmpty(pagesJson)) ? pagesMs : repoMs;
                     if (string.IsNullOrEmpty(chosenJson)) return;
 
-                    var secMatch = Regex.Match(chosenJson, "\"kapamilya-serena-mail-windows\"\\s*:\\s*\\{([^\\}]+)\\}");
+                    var secMatch = Regex.Match(chosenJson, "\"kapamilya-serena-mail-windows\"\\s*:\\s*\\{([\\s\\S]*?)\\}");
                     if (!secMatch.Success) return;
                     string sec = secMatch.Groups[1].Value;
                     var verMatch = Regex.Match(sec, "\"version\"\\s*:\\s*\"([^\"]+)\"");
@@ -807,11 +815,19 @@ namespace KapamilyaSerenaMail
                     Version vLatest, vCurrent;
                     if (Version.TryParse(latestVer, out vLatest) && Version.TryParse(CURRENT_VERSION, out vCurrent) && vLatest > vCurrent)
                     {
+                        if (IsDisposed || !IsHandleCreated) return;
                         BeginInvoke(new Action(() =>
                         {
-                            string prompt = string.Format("新しいバージョン v{0} が見つかりました（高速回線自動選択: {1} {2}ms）。今すぐ自動更新インストーラーをダウンロードして実行しますか？", latestVer, chosenRoute, chosenMs);
+                            if (IsDisposed) return;
+                            string prompt = _currentLang == "en"
+                                ? string.Format("New version v{0} is available (Fastest route: {1} {2}ms). Download and run the auto-update installer now?", latestVer, chosenRoute, chosenMs)
+                                : (_currentLang == "tl"
+                                    ? string.Format("May bagong bersyon v{0} (Pinakamabilis na ruta: {1} {2}ms). I-download at patakbuhin ang auto-update installer ngayon?", latestVer, chosenRoute, chosenMs)
+                                    : (_currentLang == "es"
+                                        ? string.Format("Nueva versión v{0} disponible (Ruta más rápida: {1} {2}ms). ¿Descargar y ejecutar el instalador ahora?", latestVer, chosenRoute, chosenMs)
+                                        : string.Format("新しいバージョン v{0} が見つかりました（高速回線自動選択: {1} {2}ms）。今すぐ自動更新インストーラーをダウンロードして実行しますか？", latestVer, chosenRoute, chosenMs)));
                             Speak(prompt);
-                            if (MessageBox.Show(this, prompt, "🚀 Kapamilya Serena Mail 自動更新", MessageBoxButtons.YesNo, MessageBoxIcon.Information) == DialogResult.Yes)
+                            if (MessageBox.Show(this, prompt, "🚀 Kapamilya Serena Mail Auto-Update", MessageBoxButtons.YesNo, MessageBoxIcon.Information) == DialogResult.Yes)
                             {
                                 DownloadAndRunWindowsUpdater(dlUrl, chosenRoute);
                             }
@@ -839,7 +855,7 @@ namespace KapamilyaSerenaMail
                 }
                 catch
                 {
-                    try { Process.Start(url); } catch { }
+                    try { Process.Start(new ProcessStartInfo { FileName = url, UseShellExecute = true }); } catch { }
                 }
             });
         }
@@ -919,7 +935,7 @@ namespace KapamilyaSerenaMail
             {
                 if (_currentLang == "en")
                 {
-                    Text = "Kapamilya Serena Mail for Windows v5.0.0 — Gemma 4 AI • OpenPGP (GPG) • Read Receipts (MDN) • RFC 6154";
+                    Text = "Kapamilya Serena Mail for Windows v" + CURRENT_VERSION + " — Gemma 4 AI • OpenPGP (GPG) • Read Receipts (MDN) • RFC 6154";
                     _cbFolder.Items.Clear();
                     _cbFolder.Items.AddRange(new object[] {
                         "📥 1. Inbox", "⭐ 2. Starred", "📤 3. Sent", "📝 4. Drafts", "📚 5. All Mail", "⚠️ 6. Spam", "🗑️ 7. Trash"
@@ -936,7 +952,7 @@ namespace KapamilyaSerenaMail
                 }
                 else if (_currentLang == "tl")
                 {
-                    Text = "Kapamilya Serena Mail para sa Windows v5.0.0 — Gemma 4 AI • OpenPGP (GPG) • Read Receipts (MDN) • RFC 6154";
+                    Text = "Kapamilya Serena Mail para sa Windows v" + CURRENT_VERSION + " — Gemma 4 AI • OpenPGP (GPG) • Read Receipts (MDN) • RFC 6154";
                     _cbFolder.Items.Clear();
                     _cbFolder.Items.AddRange(new object[] {
                         "📥 1. Inbox", "⭐ 2. May Star (Starred)", "📤 3. Naipadala (Sent)", "📝 4. Drafts", "📚 5. Lahat ng Mail", "⚠️ 6. Spam", "🗑️ 7. Basurahan (Trash)"
@@ -953,7 +969,7 @@ namespace KapamilyaSerenaMail
                 }
                 else if (_currentLang == "es")
                 {
-                    Text = "Kapamilya Serena Mail para Windows v5.0.0 — Gemma 4 IA • OpenPGP (GPG) • Acuse de Recibo (MDN) • RFC 6154";
+                    Text = "Kapamilya Serena Mail para Windows v" + CURRENT_VERSION + " — Gemma 4 IA • OpenPGP (GPG) • Acuse de Recibo (MDN) • RFC 6154";
                     _cbFolder.Items.Clear();
                     _cbFolder.Items.AddRange(new object[] {
                         "📥 1. Recibidos (INBOX)", "⭐ 2. Destacados", "📤 3. Enviados", "📝 4. Borradores", "📚 5. Todos", "⚠️ 6. Spam", "🗑️ 7. Papelera"
@@ -970,7 +986,7 @@ namespace KapamilyaSerenaMail
                 }
                 else
                 {
-                    Text = "Kapamilya Serena Mail for Windows v5.0.0 — Gemma 4 AI • OpenPGP (GPG) • 開封確認通知 (MDN) • RFC 6154";
+                    Text = "Kapamilya Serena Mail for Windows v" + CURRENT_VERSION + " — Gemma 4 AI • OpenPGP (GPG) • 開封確認通知 (MDN) • RFC 6154";
                     _cbFolder.Items.Clear();
                     _cbFolder.Items.AddRange(new object[] {
                         "📥 1. 受信トレイ (INBOX)", "⭐ 2. スター付き (Starred)", "📤 3. 送信済み (Sent)", "📝 4. 下書き (Drafts)", "📚 5. すべてのメール (All Mail)", "⚠️ 6. 迷惑メール (Spam)", "🗑️ 7. ゴミ箱 (Trash)"
