@@ -80,7 +80,7 @@ class KapamilyaPhoneMainActivity : AppCompatActivity(), TextToSpeech.OnInitListe
 
     companion object {
         private const val TAG = "KapamilyaPhoneMain"
-        const val APP_VERSION = "5.12.0"
+        const val APP_VERSION = "5.13.0"
     }
 
     private var tts: TextToSpeech? = null
@@ -197,6 +197,9 @@ class KapamilyaPhoneMainActivity : AppCompatActivity(), TextToSpeech.OnInitListe
         requestNecessaryPermissions()
         handleIncomingDialIntent(intent)
         mainHandler.postDelayed(autoAiCommentaryRunnable, 8000L)
+        KapamilyaDualEndpointUpdater.checkOnStartup(this, manualTrigger = false) { msg ->
+            speak(msg)
+        }
     }
 
     private fun switchLanguage(newLang: String) {

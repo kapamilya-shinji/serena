@@ -139,6 +139,9 @@ class RecorderMainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         } else {
             refreshPermissionStatusUI(announce = false)
         }
+        KapamilyaDualEndpointUpdater.checkOnStartup(this, manualTrigger = false) { msg ->
+            speakPolite(msg)
+        }
     }
 
     private fun applyTtsLanguage() {
@@ -177,10 +180,10 @@ class RecorderMainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
             ttsReady = true
             speakPolite(
                 tr(
-                    "Kapamilya Serena Recorder バージョン 5.7.0 へようこそ！世界4言語ローカライズ、Google DeepMind の Gemma 4 と EmbeddingGemma 2 二刀流コア、国際標準 ITU-R BS.1770-4 ラウドネスノーマライズ、音域スペクトラム解析、FLAC書き出しと3000ピクセルJPGジャケット生成が全部ワンタップで使えるよ！",
-                    "Welcome to Kapamilya Serena Recorder version 5.7.0! Global 4-language localization, Google DeepMind Gemma 4 & EmbeddingGemma 2 dual-core AI, ITU-R BS.1770-4 loudness normalization, vocal spectrum analysis, lossless FLAC export, and 3000px cover art generation are ready!",
-                    "Maligayang pagdating sa Kapamilya Serena Recorder bersyon 5.7.0! May 4 na wika, Google DeepMind Gemma 4 at EmbeddingGemma 2 AI, ITU-R BS.1770-4 loudness normalization, vocal register analysis, FLAC export, at 3000px cover art generator!",
-                    "¡Bienvenido a Kapamilya Serena Recorder versión 5.7.0! Localización en 4 idiomas, IA de doble núcleo Gemma 4 y EmbeddingGemma 2, normalización ITU-R BS.1770-4, análisis vocal, exportación FLAC y portadas de 3000px listos."
+                    "Kapamilya Serena Recorder バージョン 5.8.0 へようこそ！世界4言語ローカライズ、Google DeepMind の Gemma 4 と EmbeddingGemma 2 二刀流コア、国際標準 ITU-R BS.1770-4 ラウドネスノーマライズ、音域スペクトラム解析、FLAC書き出しと3000ピクセルJPGジャケット生成が全部ワンタップで使えるよ！",
+                    "Welcome to Kapamilya Serena Recorder version 5.8.0! Global 4-language localization, Google DeepMind Gemma 4 & EmbeddingGemma 2 dual-core AI, ITU-R BS.1770-4 loudness normalization, vocal spectrum analysis, lossless FLAC export, and 3000px cover art generation are ready!",
+                    "Maligayang pagdating sa Kapamilya Serena Recorder bersyon 5.8.0! May 4 na wika, Google DeepMind Gemma 4 at EmbeddingGemma 2 AI, ITU-R BS.1770-4 loudness normalization, vocal register analysis, FLAC export, at 3000px cover art generator!",
+                    "¡Bienvenido a Kapamilya Serena Recorder versión 5.8.0! Localización en 4 idiomas, IA de doble núcleo Gemma 4 y EmbeddingGemma 2, normalización ITU-R BS.1770-4, análisis vocal, exportación FLAC y portadas de 3000px listos."
                 )
             )
         }
@@ -211,10 +214,10 @@ class RecorderMainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
 
         val tvHeader = TextView(this).apply {
             text = tr(
-                "Kapamilya Serena Recorder v5.7.0\n世界4言語対応 • Gemma 4 ＋ EmbeddingGemma 2 • ITU-R BS.1770-4 ラウドネス • 音域解析 • FLAC＆3000pxジャケット生成",
-                "Kapamilya Serena Recorder v5.7.0\n4 Languages • Gemma 4 + EmbeddingGemma 2 • ITU-R BS.1770-4 Loudness • Vocal Analyzer • FLAC & 3000px Cover Art",
-                "Kapamilya Serena Recorder v5.7.0\n4 Wika • Gemma 4 + EmbeddingGemma 2 • ITU-R BS.1770-4 Loudness • Vocal Analyzer • FLAC at 3000px Cover Art",
-                "Kapamilya Serena Recorder v5.7.0\n4 Idiomas • Gemma 4 + EmbeddingGemma 2 • Loudness ITU-R BS.1770-4 • Analizador Vocal • FLAC y Portada 3000px"
+                "Kapamilya Serena Recorder v5.8.0\n世界4言語対応 • Gemma 4 ＋ EmbeddingGemma 2 • ITU-R BS.1770-4 ラウドネス • 音域解析 • FLAC＆3000pxジャケット生成",
+                "Kapamilya Serena Recorder v5.8.0\n4 Languages • Gemma 4 + EmbeddingGemma 2 • ITU-R BS.1770-4 Loudness • Vocal Analyzer • FLAC & 3000px Cover Art",
+                "Kapamilya Serena Recorder v5.8.0\n4 Wika • Gemma 4 + EmbeddingGemma 2 • ITU-R BS.1770-4 Loudness • Vocal Analyzer • FLAC at 3000px Cover Art",
+                "Kapamilya Serena Recorder v5.8.0\n4 Idiomas • Gemma 4 + EmbeddingGemma 2 • Loudness ITU-R BS.1770-4 • Analizador Vocal • FLAC y Portada 3000px"
             )
             setTextColor(Color.rgb(255, 222, 115))
             textSize = 20f

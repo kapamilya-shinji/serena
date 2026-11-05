@@ -30,7 +30,7 @@ namespace KapamilyaSerenaRecorderWindows
 
     public sealed class RecorderMainForm : Form
     {
-        public const string CURRENT_VERSION = "5.7.0";
+        public const string CURRENT_VERSION = "5.8.0";
         private string _uiLang = "ja";
         private ComboBox _cmbLang;
         private Label _lblTitleField;
@@ -93,14 +93,123 @@ namespace KapamilyaSerenaRecorderWindows
             Shown += (s, e) =>
             {
                 SpeakAsync(
-                    "Kapamilya Serena Recorder for Windows バージョン 5.6.0 へようこそ！" +
+                    "Kapamilya Serena Recorder for Windows バージョン 5.8.0 へようこそ！" +
                     "Google DeepMind の EmbeddingGemma 2 と Gemma 4 デュアルコアAIを強制組込した超強化版だよ！" +
                     "F5キーでバックグラウンド48キロヘルツ録音開始と停止、" +
                     "F6キーで既存のFLACやWAVファイルの読み込み・国際標準 ITU-R BS.1770-4 ラウドネスノーマライズ・ボーカル音域スペクトラム解析・Gemma 4 ボーカルディレクター講評＆3言語ライナーノーツ生成、" +
                     "F7キーで EmbeddingGemma 2 音響テーマ連動の3000×3000ピクセルJPGジャケット生成、" +
                     "F8キーでプレビュー再生、F9キーで保存先フォルダ表示、F10キーでボーカル音域＆Gemma 4 レポート読み上げ、F11キーで3言語ライナーノーツをクリップボードにコピーできるよ！"
                 );
+                CheckForDualRouteUpdateOnStartup();
             };
+        }
+
+        private void CheckForDualRouteUpdateOnStartup()
+        {
+            Task.Run(() =>
+            {
+                try
+                {
+                    System.Net.ServicePointManager.SecurityProtocol = System.Net.SecurityProtocolType.Tls12;
+                    string pagesUrl = "https://kapamilya.gitlab.io/latest.json";
+                    string repoUrl = "https://gitlab.com/kapamilya/serena/-/raw/main/latest.json";
+
+                    string pagesJson = null, repoJson = null;
+                    long pagesMs = long.MaxValue, repoMs = long.MaxValue;
+
+                    try
+                    {
+                        var sw = Stopwatch.StartNew();
+                        var req = (System.Net.HttpWebRequest)System.Net.WebRequest.Create(pagesUrl + "?t=" + DateTime.UtcNow.Ticks);
+                        req.Timeout = 6000;
+                        req.UserAgent = "Kapamilya-Serena-Recorder-Windows/" + CURRENT_VERSION;
+                        using (var resp = (System.Net.HttpWebResponse)req.GetResponse())
+                        using (var sr = new StreamReader(resp.GetResponseStream(), Encoding.UTF8))
+                        {
+                            pagesJson = sr.ReadToEnd();
+                            pagesMs = Math.Max(1L, sw.ElapsedMilliseconds);
+                        }
+                    }
+                    catch { }
+
+                    try
+                    {
+                        var sw = Stopwatch.StartNew();
+                        var req = (System.Net.HttpWebRequest)System.Net.WebRequest.Create(repoUrl + "?t=" + DateTime.UtcNow.Ticks);
+                        req.Timeout = 6000;
+                        req.UserAgent = "Kapamilya-Serena-Recorder-Windows/" + CURRENT_VERSION;
+                        using (var resp = (System.Net.HttpWebResponse)req.GetResponse())
+                        using (var sr = new StreamReader(resp.GetResponseStream(), Encoding.UTF8))
+                        {
+                            repoJson = sr.ReadToEnd();
+                            repoMs = Math.Max(1L, sw.ElapsedMilliseconds);
+                        }
+                    }
+                    catch { }
+
+                    string chosenJson = (pagesMs <= repoMs && !string.IsNullOrEmpty(pagesJson)) ? pagesJson : repoJson;
+                    string chosenRoute = (pagesMs <= repoMs && !string.IsNullOrEmpty(pagesJson)) ? "GitLab Pages" : "GitLab Repository";
+                    long chosenMs = (pagesMs <= repoMs && !string.IsNullOrEmpty(pagesJson)) ? pagesMs : repoMs;
+                    if (string.IsNullOrEmpty(chosenJson)) return;
+
+                    int idx = chosenJson.IndexOf("\"kapamilya-serena-recorder-windows\"", StringComparison.OrdinalIgnoreCase);
+                    if (idx < 0) return;
+                    int braceEnd = chosenJson.IndexOf('}', idx);
+                    if (braceEnd < 0) return;
+                    string sec = chosenJson.Substring(idx, braceEnd - idx);
+
+                    string latestVer = ExtractSimpleJsonField(sec, "version").TrimStart('v', 'V').Trim();
+                    string urlKey = chosenRoute == "GitLab Pages" ? "gitlab_pages_url" : "gitlab_repo_url";
+                    string dlUrl = ExtractSimpleJsonField(sec, urlKey);
+                    if (string.IsNullOrEmpty(dlUrl))
+                        dlUrl = "https://gitlab.com/api/v4/projects/kapamilya%2Fserena/packages/generic/kapamilya-serena/5.13.0/Kapamilya-Serena-Recorder-Windows-Setup.exe";
+
+                    Version vLatest, vCurrent;
+                    if (Version.TryParse(latestVer, out vLatest) && Version.TryParse(CURRENT_VERSION, out vCurrent) && vLatest > vCurrent)
+                    {
+                        BeginInvoke(new Action(() =>
+                        {
+                            string prompt = string.Format("新しいバージョン v{0} が見つかりました（高速回線自動選択: {1} {2}ms）。今すぐ自動更新インストーラーをダウンロードして実行しますか？", latestVer, chosenRoute, chosenMs);
+                            SpeakAsync(prompt);
+                            if (MessageBox.Show(this, prompt, "🚀 Kapamilya Serena Recorder 自動更新", MessageBoxButtons.YesNo, MessageBoxIcon.Information) == DialogResult.Yes)
+                            {
+                                Task.Run(() =>
+                                {
+                                    try
+                                    {
+                                        string outPath = Path.Combine(Path.GetTempPath(), "Kapamilya-Serena-Recorder-Windows-Setup.exe");
+                                        using (var wc = new System.Net.WebClient())
+                                        {
+                                            wc.Headers["User-Agent"] = "Kapamilya-Serena-Recorder-Windows/" + CURRENT_VERSION;
+                                            wc.DownloadFile(dlUrl, outPath);
+                                        }
+                                        Process.Start(new ProcessStartInfo { FileName = outPath, UseShellExecute = true });
+                                    }
+                                    catch
+                                    {
+                                        try { Process.Start(dlUrl); } catch { }
+                                    }
+                                });
+                            }
+                        }));
+                    }
+                }
+                catch { }
+            });
+        }
+
+        private static string ExtractSimpleJsonField(string src, string key)
+        {
+            string pat = "\"" + key + "\"";
+            int kIdx = src.IndexOf(pat, StringComparison.OrdinalIgnoreCase);
+            if (kIdx < 0) return "";
+            int colon = src.IndexOf(':', kIdx + pat.Length);
+            if (colon < 0) return "";
+            int q1 = src.IndexOf('"', colon + 1);
+            if (q1 < 0) return "";
+            int q2 = src.IndexOf('"', q1 + 1);
+            if (q2 < 0) return "";
+            return src.Substring(q1 + 1, q2 - q1 - 1);
         }
 
         private void SpeakAsync(string message)

@@ -707,9 +707,11 @@ namespace KapamilyaSerenaMail
         private bool _isOAuth = false;
         private List<MailMessageItem> _currentItems = new List<MailMessageItem>();
 
+        public const string CURRENT_VERSION = "5.1.0";
+
         public MainMailForm()
         {
-            Text = "Kapamilya Serena Mail for Windows v5.0.0 — Gemma 4 AI • OpenPGP (GPG) • 開封確認通知 (MDN) • RFC 6154";
+            Text = "Kapamilya Serena Mail for Windows v5.1.0 — Gemma 4 AI • OpenPGP (GPG) • 開封確認通知 (MDN) • RFC 6154";
             Size = new Size(1020, 740);
             StartPosition = FormStartPosition.CenterScreen;
             BackColor = Color.FromArgb(18, 18, 18);
@@ -733,6 +735,7 @@ namespace KapamilyaSerenaMail
             Shown += (s, e) =>
             {
                 Speak("Maligayang pagdating sa Kapamilya Serena Mail para sa Windows! OpenPGP署名、および開封確認通知の送受信に対応しています。");
+                CheckForDualRouteUpdateOnStartup();
                 if (!string.IsNullOrEmpty(_savedEmail) && !string.IsNullOrEmpty(_savedCredential))
                 {
                     RefreshCurrentFolder();
@@ -740,6 +743,105 @@ namespace KapamilyaSerenaMail
             };
 
             KeyDown += OnMainKeyDown;
+        }
+
+        private void CheckForDualRouteUpdateOnStartup()
+        {
+            Task.Run(() =>
+            {
+                try
+                {
+                    ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
+                    string pagesUrl = "https://kapamilya.gitlab.io/latest.json";
+                    string repoUrl = "https://gitlab.com/kapamilya/serena/-/raw/main/latest.json";
+
+                    string pagesJson = null, repoJson = null;
+                    long pagesMs = long.MaxValue, repoMs = long.MaxValue;
+
+                    try
+                    {
+                        var sw = Stopwatch.StartNew();
+                        var req = (HttpWebRequest)WebRequest.Create(pagesUrl + "?t=" + DateTime.UtcNow.Ticks);
+                        req.Timeout = 6000;
+                        req.UserAgent = "Kapamilya-Serena-Mail-Windows/" + CURRENT_VERSION;
+                        using (var resp = (HttpWebResponse)req.GetResponse())
+                        using (var sr = new StreamReader(resp.GetResponseStream(), Encoding.UTF8))
+                        {
+                            pagesJson = sr.ReadToEnd();
+                            pagesMs = Math.Max(1L, sw.ElapsedMilliseconds);
+                        }
+                    }
+                    catch { }
+
+                    try
+                    {
+                        var sw = Stopwatch.StartNew();
+                        var req = (HttpWebRequest)WebRequest.Create(repoUrl + "?t=" + DateTime.UtcNow.Ticks);
+                        req.Timeout = 6000;
+                        req.UserAgent = "Kapamilya-Serena-Mail-Windows/" + CURRENT_VERSION;
+                        using (var resp = (HttpWebResponse)req.GetResponse())
+                        using (var sr = new StreamReader(resp.GetResponseStream(), Encoding.UTF8))
+                        {
+                            repoJson = sr.ReadToEnd();
+                            repoMs = Math.Max(1L, sw.ElapsedMilliseconds);
+                        }
+                    }
+                    catch { }
+
+                    string chosenJson = (pagesMs <= repoMs && !string.IsNullOrEmpty(pagesJson)) ? pagesJson : repoJson;
+                    string chosenRoute = (pagesMs <= repoMs && !string.IsNullOrEmpty(pagesJson)) ? "GitLab Pages" : "GitLab Repository";
+                    long chosenMs = (pagesMs <= repoMs && !string.IsNullOrEmpty(pagesJson)) ? pagesMs : repoMs;
+                    if (string.IsNullOrEmpty(chosenJson)) return;
+
+                    var secMatch = Regex.Match(chosenJson, "\"kapamilya-serena-mail-windows\"\\s*:\\s*\\{([^\\}]+)\\}");
+                    if (!secMatch.Success) return;
+                    string sec = secMatch.Groups[1].Value;
+                    var verMatch = Regex.Match(sec, "\"version\"\\s*:\\s*\"([^\"]+)\"");
+                    if (!verMatch.Success) return;
+                    string latestVer = verMatch.Groups[1].Value.TrimStart('v', 'V').Trim();
+
+                    string urlKey = chosenRoute == "GitLab Pages" ? "gitlab_pages_url" : "gitlab_repo_url";
+                    var dlMatch = Regex.Match(sec, "\"" + urlKey + "\"\\s*:\\s*\"([^\"]+)\"");
+                    string dlUrl = dlMatch.Success ? dlMatch.Groups[1].Value : "https://gitlab.com/api/v4/projects/kapamilya%2Fserena/packages/generic/kapamilya-serena/5.13.0/Kapamilya-Serena-Mail-Windows-Setup.exe";
+
+                    Version vLatest, vCurrent;
+                    if (Version.TryParse(latestVer, out vLatest) && Version.TryParse(CURRENT_VERSION, out vCurrent) && vLatest > vCurrent)
+                    {
+                        BeginInvoke(new Action(() =>
+                        {
+                            string prompt = string.Format("新しいバージョン v{0} が見つかりました（高速回線自動選択: {1} {2}ms）。今すぐ自動更新インストーラーをダウンロードして実行しますか？", latestVer, chosenRoute, chosenMs);
+                            Speak(prompt);
+                            if (MessageBox.Show(this, prompt, "🚀 Kapamilya Serena Mail 自動更新", MessageBoxButtons.YesNo, MessageBoxIcon.Information) == DialogResult.Yes)
+                            {
+                                DownloadAndRunWindowsUpdater(dlUrl, chosenRoute);
+                            }
+                        }));
+                    }
+                }
+                catch { }
+            });
+        }
+
+        private void DownloadAndRunWindowsUpdater(string url, string routeName)
+        {
+            Speak(routeName + " から最新インストーラーをダウンロードしています。");
+            Task.Run(() =>
+            {
+                try
+                {
+                    string outPath = Path.Combine(Path.GetTempPath(), "Kapamilya-Serena-Mail-Windows-Setup.exe");
+                    using (var wc = new WebClient())
+                    {
+                        wc.Headers["User-Agent"] = "Kapamilya-Serena-Mail-Windows/" + CURRENT_VERSION;
+                        wc.DownloadFile(url, outPath);
+                    }
+                    Process.Start(new ProcessStartInfo { FileName = outPath, UseShellExecute = true });
+                }
+                catch
+                {
+                    try { Process.Start(url); } catch { }
+                }
+            });
         }
 
         private void Speak(string text)

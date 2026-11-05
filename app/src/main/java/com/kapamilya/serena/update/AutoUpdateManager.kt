@@ -40,7 +40,8 @@ class AutoUpdateManager(private val context: Context) {
 
     companion object {
         private const val TAG = "AutoUpdateManager"
-        private const val GITHUB_LATEST_RELEASE_API = "https://api.github.com/repos/shinji5683/cocoa/releases/latest"
+        private const val GITLAB_REPO_MANIFEST_URL = "https://gitlab.com/kapamilya/serena/-/raw/main/latest.json"
+        private const val GITLAB_PAGES_MANIFEST_URL = "https://kapamilya.gitlab.io/latest.json"
         private const val EXPECTED_APK_NAME = "app-kapamilya-serena-release.apk"
         private const val LEGACY_APK_NAME = "app-serena-release.apk"
         const val PREFS_NAME = "serena_update_prefs"
@@ -116,72 +117,82 @@ class AutoUpdateManager(private val context: Context) {
     /**
      * GitHub Releases API を非同期で照会し、最新リリースの有無を判定します。
      */
+    private data class EndpointProbeResult(
+        val routeName: String,
+        val latencyMs: Long,
+        val jsonBody: String
+    )
+
+    private fun probeManifestEndpoint(routeName: String, urlStr: String): EndpointProbeResult? {
+        val startMs = android.os.SystemClock.elapsedRealtime()
+        var conn: HttpURLConnection? = null
+        return try {
+            val url = URL("$urlStr?t=${System.currentTimeMillis()}")
+            conn = (url.openConnection() as HttpURLConnection).apply {
+                requestMethod = "GET"
+                connectTimeout = 6000
+                readTimeout = 6000
+                setRequestProperty("Accept", "application/json")
+                setRequestProperty("User-Agent", "Kapamilya-Serena-ScreenReader/${BuildConfig.VERSION_NAME}")
+            }
+            if (conn.responseCode == HttpURLConnection.HTTP_OK) {
+                val body = conn.inputStream.bufferedReader().use { it.readText() }
+                val elapsed = (android.os.SystemClock.elapsedRealtime() - startMs).coerceAtLeast(1L)
+                EndpointProbeResult(routeName, elapsed, body)
+            } else {
+                null
+            }
+        } catch (e: Exception) {
+            Log.w(TAG, "Probe failed for $routeName ($urlStr): ${e.message}")
+            null
+        } finally {
+            try { conn?.disconnect() } catch (_: Exception) {}
+        }
+    }
+
+    /**
+     * GitLab リポジトリと GitLab Pages の両方の回線速度をリアルタイム計測し、
+     * 高速な方のサーバーを自動選択して最新リリースの有無を判定します。
+     */
     fun checkForUpdate(onResult: (UpdateInfo?) -> Unit) {
         thread(name = "SerenaUpdateChecker") {
             try {
-                val url = URL(GITHUB_LATEST_RELEASE_API)
-                val connection = (url.openConnection() as HttpURLConnection).apply {
-                    requestMethod = "GET"
-                    connectTimeout = 12000
-                    readTimeout = 12000
-                    setRequestProperty("Accept", "application/vnd.github.v3+json")
-                    setRequestProperty("User-Agent", "Serena-ScreenReader/${BuildConfig.VERSION_NAME}")
+                val pagesProbe = probeManifestEndpoint("GitLab Pages", GITLAB_PAGES_MANIFEST_URL)
+                val repoProbe = probeManifestEndpoint("GitLab Repository", GITLAB_REPO_MANIFEST_URL)
+
+                val winner = when {
+                    pagesProbe != null && repoProbe != null ->
+                        if (pagesProbe.latencyMs <= repoProbe.latencyMs) pagesProbe else repoProbe
+                    pagesProbe != null -> pagesProbe
+                    repoProbe != null -> repoProbe
+                    else -> null
                 }
 
-                if (connection.responseCode != HttpURLConnection.HTTP_OK) {
-                    Log.w(TAG, "GitHub API returned HTTP ${connection.responseCode}")
-                    connection.disconnect()
+                if (winner == null) {
                     Handler(Looper.getMainLooper()).post { onResult(null) }
                     return@thread
                 }
 
-                val response = try {
-                    connection.inputStream.bufferedReader().use { it.readText() }
-                } finally {
-                    connection.disconnect()
-                }
-                val json = JSONObject(response)
+                val json = JSONObject(winner.jsonBody)
+                val appsObj = json.optJSONObject("apps")
+                val appEntry = appsObj?.optJSONObject(BuildConfig.APPLICATION_ID)
 
-                val tagName = json.optString("tag_name", "")
-                val releaseNotes = json.optString("body", "")
-                val releaseDate = json.optString("published_at", "")
+                val latestVer = appEntry?.optString("version", "")?.removePrefix("v")?.trim()
+                    ?.takeIf { it.isNotEmpty() }
+                    ?: json.optString("tag_name", "").removePrefix("v").trim()
+                val tagName = if (latestVer.startsWith("v")) latestVer else "v$latestVer"
+                val rawNotes = appEntry?.optString("notes", "")?.takeIf { it.isNotEmpty() }
+                    ?: json.optString("body", "")
+                val releaseDate = json.optString("updated_at", json.optString("published_at", ""))
 
-                var downloadUrl = ""
-                val assets = json.optJSONArray("assets")
-                if (assets != null) {
-                    // 第1優先: 完全一致 "app-kapamilya-serena-release.apk" または "app-serena-release.apk"
-                    for (i in 0 until assets.length()) {
-                        val asset = assets.getJSONObject(i)
-                        val name = asset.optString("name", "")
-                        if (name.equals(EXPECTED_APK_NAME, ignoreCase = true) ||
-                            name.equals(LEGACY_APK_NAME, ignoreCase = true)
-                        ) {
-                            downloadUrl = asset.optString("browser_download_url", "")
-                            break
-                        }
-                    }
-                    // 第2優先: mail や debug を含まない serena の .apk
-                    if (downloadUrl.isEmpty()) {
-                        for (i in 0 until assets.length()) {
-                            val asset = assets.getJSONObject(i)
-                            val name = asset.optString("name", "").lowercase(Locale.ROOT)
-                            if (name.contains("serena") &&
-                                !name.contains("mail") &&
-                                !name.contains("debug") &&
-                                name.endsWith(".apk")
-                            ) {
-                                downloadUrl = asset.optString("browser_download_url", "")
-                                break
-                            }
-                        }
-                    }
-                }
-
+                val repoDlUrl = appEntry?.optString("gitlab_repo_url", "") ?: ""
+                val pagesDlUrl = appEntry?.optString("gitlab_pages_url", "") ?: ""
+                var downloadUrl = if (winner.routeName == "GitLab Pages" && pagesDlUrl.isNotEmpty()) pagesDlUrl else repoDlUrl
                 if (downloadUrl.isEmpty()) {
-                    downloadUrl = "https://gitlab.com/kapamilya/serena/-/jobs/artifacts/main/raw/$EXPECTED_APK_NAME?job=build_apk"
+                    downloadUrl = "https://gitlab.com/api/v4/projects/kapamilya%2Fserena/packages/generic/kapamilya-serena/5.13.0/$EXPECTED_APK_NAME"
                 }
 
-                val latestClean = tagName.removePrefix("v").trim()
+                val latestClean = latestVer.removePrefix("v").trim()
                 val currentClean = BuildConfig.VERSION_NAME.removePrefix("v").trim()
                 val hasUpdate = isNewerVersion(latestClean, currentClean)
 
@@ -189,7 +200,7 @@ class AutoUpdateManager(private val context: Context) {
                     isUpdateAvailable = hasUpdate,
                     latestVersion = tagName,
                     currentVersion = "v${BuildConfig.VERSION_NAME}",
-                    releaseNotes = releaseNotes,
+                    releaseNotes = "【高速回線自動選択: ${winner.routeName} (${winner.latencyMs}ms)】\n$rawNotes",
                     downloadUrl = downloadUrl,
                     releaseDate = releaseDate
                 )
@@ -201,10 +212,6 @@ class AutoUpdateManager(private val context: Context) {
             }
         }
     }
-
-    /**
-     * セマンティックバージョニング比較 (例: 2.6.0 > 2.5.9)
-     */
     private fun isNewerVersion(latest: String, current: String): Boolean {
         try {
             val latestBase = latest.substringBefore("-")
