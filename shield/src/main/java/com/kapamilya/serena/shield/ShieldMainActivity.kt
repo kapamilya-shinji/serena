@@ -52,7 +52,7 @@ import kotlin.concurrent.thread
 class ShieldMainActivity : AppCompatActivity() {
 
     companion object {
-        const val APP_VERSION = "1.2.0"
+        const val APP_VERSION = "1.3.0"
 
         private const val COLOR_BG_DEEP = "#050811"
         private const val COLOR_BG_CARD = "#0D1528"
