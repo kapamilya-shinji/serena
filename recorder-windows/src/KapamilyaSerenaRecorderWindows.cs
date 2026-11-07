@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Drawing;
@@ -13,7 +13,8 @@ using System.Speech.Synthesis;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
-using System.Windows.Forms;
+using System.Windows.Forms;
+using KapamilyaStudioNeuralCore;
 
 namespace KapamilyaSerenaRecorderWindows
 {
@@ -30,7 +31,7 @@ namespace KapamilyaSerenaRecorderWindows
 
     public sealed class RecorderMainForm : Form
     {
-        public const string CURRENT_VERSION = "5.9.0";
+        public const string CURRENT_VERSION = "5.10.0";
         private string _uiLang = "ja";
         private ComboBox _cmbLang;
         private Label _lblTitleField;
@@ -94,7 +95,7 @@ namespace KapamilyaSerenaRecorderWindows
             Shown += (s, e) =>
             {
                 SpeakAsync(
-                    "Kapamilya Serena Recorder for Windows バージョン 5.8.0 へようこそ！" +
+                    "Kapamilya Serena Recorder for Windows バージョン 5.10.0 へようこそ！" +
                     "Google DeepMind の EmbeddingGemma 2 と Gemma 4 デュアルコアAIを強制組込した超強化版だよ！" +
                     "F5キーでバックグラウンド48キロヘルツ録音開始と停止、" +
                     "F6キーで既存のFLACやWAVファイルの読み込み・国際標準 ITU-R BS.1770-4 ラウドネスノーマライズ・ボーカル音域スペクトラム解析・Gemma 4 ボーカルディレクター講評＆3言語ライナーノーツ生成、" +
@@ -239,12 +240,7 @@ namespace KapamilyaSerenaRecorderWindows
             _lblStatusBanner.AccessibleName = message;
             if (!_isRecording)
             {
-                try
-                {
-                    _tts.SpeakAsyncCancelAll();
-                    _tts.SpeakAsync(message);
-                }
-                catch { }
+                KapamilyaStudioNeuralEngine.SpeakViaStudioNeuralOrSapi(_tts, message, _uiLang, true);
             }
         }
 
@@ -304,17 +300,22 @@ namespace KapamilyaSerenaRecorderWindows
                 "🇯🇵 日本語 (Japanese)",
                 "🇺🇸 English (英語)",
                 "🇵🇭 Tagalog / Filipino (タガログ語)",
-                "🇪🇸 Español (スペイン語)"
+                "🇪🇸 Español (スペイン語)",
+                "🇵🇭 Cebuano / Bisaya (セブアノ語)"
             });
-            string osIso = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName.ToLowerInvariant();
-            if (osIso == "en") { _uiLang = "en"; _cmbLang.SelectedIndex = 1; }
-            else if (osIso == "tl" || osIso == "fil") { _uiLang = "tl"; _cmbLang.SelectedIndex = 2; }
-            else if (osIso == "es") { _uiLang = "es"; _cmbLang.SelectedIndex = 3; }
+            _uiLang = KapamilyaStudioNeuralEngine.DetectDefaultUserLanguage("ja");
+            bool adbSafe;
+            KapamilyaStudioNeuralEngine.VerifyNetworkAndAdbSecurity(out adbSafe);
+            KapamilyaStudioNeuralEngine.EnableCloudflareAndGoogleSecurityShield();
+            if (_uiLang == "en") { _cmbLang.SelectedIndex = 1; }
+            else if (_uiLang == "tl" || _uiLang == "fil") { _cmbLang.SelectedIndex = 2; }
+            else if (_uiLang == "es") { _cmbLang.SelectedIndex = 3; }
+            else if (_uiLang == "ceb") { _cmbLang.SelectedIndex = 4; }
             else { _uiLang = "ja"; _cmbLang.SelectedIndex = 0; }
 
             _cmbLang.SelectedIndexChanged += (s, e) =>
             {
-                _uiLang = _cmbLang.SelectedIndex == 1 ? "en" : (_cmbLang.SelectedIndex == 2 ? "tl" : (_cmbLang.SelectedIndex == 3 ? "es" : "ja"));
+                _uiLang = _cmbLang.SelectedIndex == 1 ? "en" : (_cmbLang.SelectedIndex == 2 ? "tl" : (_cmbLang.SelectedIndex == 3 ? "es" : (_cmbLang.SelectedIndex == 4 ? "ceb" : "ja")));
                 ApplyRecorderLocalization();
                 SpeakAsync(_cmbLang.SelectedItem.ToString());
             };
@@ -594,6 +595,25 @@ namespace KapamilyaSerenaRecorderWindows
                 _btnPreviewToggle.Text = "6. Reproducir / Detener Vista Previa [F8]";
                 _btnOpenOutputFolder.Text = "7. Abrir Carpeta de Salida (Desktop\\Shinji_Recordings) [F9]";
                 _lblStatusBanner.Text = "Listo: F5:Grabar | F6:Masterizar | F7:Portada 3000px | F8:Vista Previa | F9:Carpeta | F10:Informe | F11:Copiar Notas";
+            }
+            else if (_uiLang == "ceb")
+            {
+                _lblTitleField.Text = "Ulohan sa Kanta (&T):";
+                _lblArtistField.Text = "Ngalan sa Artist (&A):";
+                _lblCodecField.Text = "Output Audio Codec (&C):";
+                _chkAutoTrimScreenReader.Text = "Awtomatikong kuhaa ang tingog sa screen reader ug key click sa sinugdanan/katapusan";
+                _chkRemoveKeyboardClicks.Text = "Kuhaa ang click noise ug ipatuman ang 80Hz low-cut ug vocal compressor";
+                _chkItuLoudnessNormalize.Text = "Ipatuman ang ITU-R BS.1770-4 / EBU R128 Loudness Normalization (-14.0 LUFS ug -1.0 dBTP)";
+                _chkHallReverb.Text = "Idugang ang Natural Acoustic Hall Reverb";
+                _chkCoverTitleOverlay.Text = "Ibutang ang Ulohan ug Ngalan sa Artist sa 3000x3000px Cover Art";
+                _btnRecordToggle.Text = "1. Sugdi ang Pag-record sa Tingog [F5] (48kHz Background Recording)";
+                _btnImportAudio.Text = "2. Pagpili og Audio (.flac/.wav) alang sa Mastering ug Gemma 4 Analysis [F6]";
+                _btnGenerateCover.Text = "3. Paghimo og 3000x3000px EmbeddingGemma 2 JPG Cover Art [F7]";
+                _btnSpeakAnalysis.Text = "4. Basaha ang Report sa Vocal Range ug Gemma 4 Review [F10]";
+                _btnCopyLinerNotes.Text = "5. Basaha ug Kopyaha ang Liner Notes sa Clipboard [F11]";
+                _btnPreviewToggle.Text = "6. Paminawa / Undangon ang Mastered Audio [F8]";
+                _btnOpenOutputFolder.Text = "7. Ablihi ang Output Folder (Desktop\\Shinji_Recordings) [F9]";
+                _lblStatusBanner.Text = "Andam na: F5:Record | F6:Master ug Gemma 4 | F7:3000px Cover | F8:Play | F9:Folder | F10:Report | F11:Kopyaha";
             }
             else
             {

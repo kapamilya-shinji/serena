@@ -80,7 +80,7 @@ class KapamilyaPhoneMainActivity : AppCompatActivity(), TextToSpeech.OnInitListe
 
     companion object {
         private const val TAG = "KapamilyaPhoneMain"
-        const val APP_VERSION = "5.14.0"
+        const val APP_VERSION = "5.15.0"
     }
 
     private var tts: TextToSpeech? = null
@@ -234,11 +234,13 @@ class KapamilyaPhoneMainActivity : AppCompatActivity(), TextToSpeech.OnInitListe
         try {
             val loc = when (uiLang) {
                 "en" -> Locale.US
-                "tl" -> Locale("fil", "PH")
-                "es" -> Locale("es", "ES")
+                "ceb", "bis" -> Locale.forLanguageTag("ceb-PH")
+                "tl" -> Locale.forLanguageTag("fil-PH")
+                "es" -> Locale.forLanguageTag("es-ES")
                 else -> Locale.JAPANESE
             }
-            tts?.language = loc
+            val seg = KapamilyaStudioNeuralEngine.prepareStudioSegment("", loc)
+            KapamilyaStudioNeuralEngine.applyStudioVoiceToSystemTts(tts, seg)
         } catch (_: Exception) {}
     }
 
@@ -306,8 +308,9 @@ class KapamilyaPhoneMainActivity : AppCompatActivity(), TextToSpeech.OnInitListe
         if (text.isBlank()) return
         try {
             if (isTtsReady) {
-                applyTtsLanguage()
-                tts?.speak(text, TextToSpeech.QUEUE_FLUSH, null, "${utteranceIdPrefix}${System.currentTimeMillis()}")
+                val seg = KapamilyaStudioNeuralEngine.prepareStudioSegment(text)
+                val params = KapamilyaStudioNeuralEngine.applyStudioVoiceToSystemTts(tts, seg)
+                tts?.speak(seg.processedPhoneticText, TextToSpeech.QUEUE_FLUSH, params, "${utteranceIdPrefix}${System.currentTimeMillis()}")
             }
         } catch (_: Exception) {}
     }

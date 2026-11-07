@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mail_app_name">Kapamilya Serena Mail</string>
+    <string name="mail_list_title">🌸 Kapamilya Serena Mail Inbox</string>
+    <string name="mail_detail_title">Detalye sa Mensahe</string>
+    <string name="mail_compose_title">Pagsulat og Email</string>
+    <string name="mail_settings_title">Mga Setting sa Account</string>
+
+    <string name="mail_btn_refresh">I-refresh ang inbox</string>
+    <string name="mail_btn_compose">Bag-ong email</string>
+    <string name="mail_btn_settings">Mga setting sa account</string>
+    <string name="mail_btn_summarize">I-summarize gamit ang Gemma 4</string>
+    <string name="mail_btn_ai_reply">Paghimo og tubag gamit ang AI</string>
+    <string name="mail_btn_reply">Tubag</string>
+    <string name="mail_btn_send">Ipadala ang email</string>
+    <string name="mail_btn_save_account">I-save ug sulayi ang koneksyon</string>
+
+    <string name="mail_label_from">Gikan kang: %1$s</string>
+    <string name="mail_label_to">Alang kang: %1$s</string>
+    <string name="mail_label_date">Petsa: %1$s</string>
+    <string name="mail_label_subject">Hulagway sa Hisgutanan (Subject): %1$s</string>
+    <string name="mail_label_body">Unod sa Mensahe: %1$s</string>
+
+    <string name="mail_hint_to">Email address sa modawat</string>
+    <string name="mail_hint_subject">Hisgutanan (Subject)</string>
+    <string name="mail_hint_body">Isulat ang imong mensahe dinhi</string>
+    <string name="mail_hint_email">Gmail address (pananglitan user@gmail.com)</string>
+    <string name="mail_hint_app_password">16-character nga Google App Password</string>
+
+    <string name="mail_status_connecting">Nagkonekta sa mail server…</string>
+    <string name="mail_status_connected">Malampusong nakakonekta!</string>
+    <string name="mail_status_fetching">Nagkuha sa mga email…</string>
+    <string name="mail_status_fetched_fmt">Nakuha ang %1$d ka mga email.</string>
+    <string name="mail_status_sending">Nagpadala sa email…</string>
+    <string name="mail_status_sent">Malampusong napadala ang email!</string>
+    <string name="mail_status_send_failed_fmt">Napakyas sa pagpadala: %1$s</string>
+    <string name="mail_status_error_fmt">Sayop: %1$s</string>
+    <string name="mail_status_no_account">Walay naka-set up nga account. Palihug ablihi ang mga setting aron i-set up ang imong Gmail account.</string>
+    <string name="mail_status_summarizing">Nag-summarize ang Gemma 4 niining email…</string>
+    <string name="mail_status_generating_reply">Naghimo ang Gemma 4 og tubag gamit ang AI…</string>
+    <string name="mail_summary_result_fmt">Sumaryo sa Gemma 4: %1$s</string>
+
+    <string name="mail_unread_indicator">Wala pa mabasa</string>
+    <string name="mail_read_indicator">Nabasa na</string>
+    <string name="mail_item_a11y_fmt">%1$s. Gikan kang %2$s. Hisgutanan: %3$s. Petsa: %4$s.</string>
+    <string name="mail_settings_desc">Aron magamit ang Gmail, i-on ang 2-step verification sa imong Google Account ug paghimo og 16-character App Password aron luwas nga maka-log in.</string>
+
+    <!-- Auto Update Strings -->
+    <string name="mail_settings_check_update">Susiha ang mga update sa Kapamilya Serena Mail</string>
+    <string name="update_dialog_title">🚀 Adunay Bag-ong Update sa Kapamilya Serena Mail: %1$s</string>
+    <string name="update_dialog_message">Adunay mas bag-ong bersyon sa Kapamilya Serena Mail!\n\nKaron nga Bersyon: %1$s\nPinakabag-ong Bersyon: %2$s\n\nMga Nota sa Pagpagawas:\n%3$s\n\nGusto ba nimo i-install ang update karon?</string>
+    <string name="update_btn_install_now">I-install ang Update</string>
+    <string name="update_btn_open_github">Tan-awa sa GitHub</string>
+    <string name="update_btn_later">Unya na</string>
+    <string name="update_download_started">Nag-download sa bag-ong APK sa Kapamilya Serena Mail…</string>
+    <string name="update_download_finished">Human na ang pag-download. Nag-abli sa installer…</string>
+    <string name="update_download_failed">Napakyas sa pag-download sa update: %1$s</string>
+    <string name="update_permission_required">Palihug tugoti ang \'Pag-install og wala mailhing mga app\' alang sa Kapamilya Serena Mail aron makapadayon sa pag-update.</string>
+    <string name="update_launching_installer">Nag-abli sa package installer…</string>
+    <string name="update_install_failed">Napakyas sa pag-abli sa installer: %1$s</string>
+    <string name="update_already_latest">Anaa na sa pinakabag-ong bersyon ang Kapamilya Serena Mail (%1$s).</string>
+    <string name="update_checking">Nagsusi sa mga update…</string>
+
+    <!-- Google OAuth & Simple Setup Strings -->
+    <string name="mail_btn_google_auth">Pag-sign in gamit ang Google Account (1-Tap)</string>
+    <string name="mail_btn_google_sign_in">Pag-sign in gamit ang Google</string>
+    <string name="mail_status_logged_in_as">Naka-sign in isip: %1$s</string>
+    <string name="mail_btn_logout">Pag-sign Out / Pagbalhin og Account</string>
+    <string name="mail_btn_toggle_manual">Ipakita ang Manual Setup (App Password)</string>
+    <string name="mail_logged_out">Malampusong naka-sign out</string>
+    <string name="mail_login_prompt">Pag-sign in gamit ang imong Google account aron magamit dayon ang email nga walay App Password.</string>
+    <string name="mail_label_or_manual">— O i-set up gamit ang 16-character nga App Password —</string>
+    <string name="mail_btn_open_app_password_page">Ablihi ang panid sa Google App Passwords</string>
+    <string name="mail_oauth_connecting">Nagpamatuod gamit ang Google Account…</string>
+    <string name="mail_oauth_fallback_hint">Napakyas ang pagpamatuod sa Google. Palihug isulod ang App Password sa Manual Setup.</string>
+    <string name="mail_search_hint">Maalamong pagpangita gamit ang EmbeddingGemma 2 (pananglitan bayad, Serena)</string>
+    <string name="mail_btn_clear_search">Hawani</string>
+    <string name="mail_search_result_fmt">%1$d ka mga email ang nakit-an</string>
+
+    <!-- Attachments & Media Strings -->
+    <string name="mail_btn_attach_file">📎 Paglakip og File o Audio</string>
+    <string name="mail_btn_attach_audio">🎵 Paglakip og Audio (FLAC/WAV/MP3)</string>
+    <string name="mail_attachment_count_fmt">Mga Gilakip (%1$d)</string>
+    <string name="mail_attachment_item_a11y_fmt">Gilakip: %1$s, gidak-on: %2$s. Pag-double tap aron tangtangon.</string>
+    <string name="mail_attachment_removed_fmt">Gitangtang ang %1$s</string>
+    <string name="mail_attachment_added_fmt">Gilakip ang %1$s</string>
+    <string name="mail_attachment_size_too_large">Dako ra kaayo ang file (labing dako 25MB): %1$s</string>
+    <string name="mail_attachment_read_error">Napakyas sa pagbasa sa gilakip: %1$s</string>
+    <string name="mail_attachment_btn_remove">Tangtanga</string>
+    <string name="mail_attachment_unit_kb">%1$.1f KB</string>
+    <string name="mail_attachment_unit_mb">%1$.1f MB</string>
+    <!-- Official Portal & Artist Links (Shinji Sakiyama) -->
+    <string name="mail_artist_links_section_title">🎵 Opisyal nga Portal ug Musika (Shinji Sakiyama)</string>
+    <string name="mail_artist_links_section_desc">Opisyal nga portal ug mga a cappella music channel sa developer ug indie artist nga si Shinji Sakiyama.</string>
+    <string name="mail_btn_artist_portal">🌐 Opisyal nga Portal (kapamilya.gitlab.io)</string>
+    <string name="mail_btn_artist_youtube">▶️ Opisyal nga YouTube Channel (@mate_sachi)</string>
+    <string name="mail_btn_artist_youtube_music">🎧 Paminawa sa YouTube Music</string>
+    <string name="mail_btn_artist_spotify">🟢 Paminawa sa Spotify</string>
+    <string name="mail_btn_artist_amazon_music">📦 Paminawa sa Amazon Music</string>
+    <string name="mail_btn_artist_apple_music">🍎 Paminawa sa Apple Music</string>
+    <!-- Open-Standard IMAP Folder & Mail Actions (RFC 6154 SPECIAL-USE) -->
+    <string name="mail_folder_inbox">📥 Inbox</string>
+    <string name="mail_folder_starred">⭐ Gibituonan</string>
+    <string name="mail_folder_sent">📤 Napadala</string>
+    <string name="mail_folder_drafts">📝 Mga Draft</string>
+    <string name="mail_folder_all">📚 Tanang Mail</string>
+    <string name="mail_folder_spam">🚫 Spam</string>
+    <string name="mail_folder_trash">🗑️ Basurahan</string>
+    <string name="mail_btn_star_on">⭐ Butangi og Bituon</string>
+    <string name="mail_btn_star_off">★ Tangtanga ang Bituon</string>
+    <string name="mail_btn_archive">📦 I-archive</string>
+    <string name="mail_btn_delete">🗑️ Ibalhin sa Basurahan</string>
+    <string name="mail_btn_mark_unread">✉️ Markahi isip Wala Pa Mabasa</string>
+    <string name="mail_btn_save_draft">📝 I-save isip Draft</string>
+    <string name="mail_status_archived">Na-archive na ang mensahe</string>
+    <string name="mail_status_moved_trash">Gibalhin na sa Basurahan</string>
+    <string name="mail_status_marked_unread">Gimarkahan isip wala pa mabasa</string>
+    <string name="mail_status_star_updated">Na-update na ang bituon</string>
+    <string name="mail_status_saving_draft">Nag-save sa draft...</string>
+    <string name="mail_status_draft_saved">Na-save sa Mga Draft</string>
+</resources>

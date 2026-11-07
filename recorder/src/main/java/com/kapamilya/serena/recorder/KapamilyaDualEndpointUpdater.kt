@@ -79,10 +79,14 @@ object KapamilyaDualEndpointUpdater {
         val start = SystemClock.elapsedRealtime()
         var conn: HttpURLConnection? = null
         return try {
-            conn = (URL("$urlStr?t=${System.currentTimeMillis()}").openConnection() as HttpURLConnection).apply {
+            val targetUrl = URL("$urlStr?t=${System.currentTimeMillis()}")
+            KapamilyaStudioNeuralEngine.resolveHostWithCloudflareAndGoogleDoH(targetUrl.host, timeoutMs = 2500)
+            conn = KapamilyaStudioNeuralEngine.openCloudflareGoogleShieldedConnection(
+                url = targetUrl,
+                connectTimeoutMs = 6000,
+                readTimeoutMs = 6000
+            ).apply {
                 requestMethod = "GET"
-                connectTimeout = 6000
-                readTimeout = 6000
                 setRequestProperty("Accept", "application/json")
                 setRequestProperty("User-Agent", "Kapamilya-Serena-Recorder/${BuildConfig.VERSION_NAME}")
             }

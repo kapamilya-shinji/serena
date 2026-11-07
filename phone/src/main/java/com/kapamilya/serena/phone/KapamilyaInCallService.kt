@@ -71,6 +71,7 @@ class KapamilyaInCallService : InCallService(), TextToSpeech.OnInitListener {
             val sys = Locale.getDefault().language.lowercase()
             return when {
                 sys.startsWith("ja") -> "ja"
+                sys.startsWith("ceb") || sys.startsWith("bis") -> "ceb"
                 sys.startsWith("tl") || sys.startsWith("fil") -> "tl"
                 sys.startsWith("es") -> "es"
                 else -> "en"

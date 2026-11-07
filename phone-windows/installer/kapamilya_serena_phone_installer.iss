@@ -9,7 +9,7 @@
 
 #define MyAppName "Kapamilya Serena Phone"
 #define MyAppShortName "Kapamilya Serena Phone"
-#define MyAppVersion "5.14.0"
+#define MyAppVersion "5.15.0"
 #define MyAppPublisher "SHINJI SAKIYAMA (Bayanihan • Magna Carta • Kapamilya)"
 #define MyAppURL "https://kapamilya.gitlab.io"
 #define MyAppExeName "KapamilyaSerenaPhone.exe"
@@ -37,7 +37,7 @@ ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 ShowLanguageDialog=yes
 UsePreviousLanguage=no
-VersionInfoVersion=5.14.0.0
+VersionInfoVersion=5.15.0.0
 VersionInfoCompany={#MyAppPublisher}
 VersionInfoDescription={#MyAppName} Official Inno Setup 7.x+ 4-Language Accessible Installer (JA/EN/TL/ES — Tribute to Tomato-san of Fukushima)
 VersionInfoCopyright=Copyright (c) 2026 SHINJI SAKIYAMA. All Rights Reserved.
@@ -49,27 +49,32 @@ CloseApplications=force
 Name: "ja"; MessagesFile: "compiler:Languages\Japanese.isl"
 Name: "en"; MessagesFile: "compiler:Default.isl"
 Name: "tl"; MessagesFile: "Tagalog.isl"
+Name: "ceb"; MessagesFile: "Cebuano.isl"
 Name: "es"; MessagesFile: "compiler:Languages\Spanish.isl"
 
 [CustomMessages]
 ja.ReadmeShortcut=README (ユーザーガイド・ショートカット一覧)
 en.ReadmeShortcut=README (User Guide & Shortcuts)
 tl.ReadmeShortcut=README (Gabay sa Gumagamit)
+ceb.ReadmeShortcut=README (Giya sa Tiggamit)
 es.ReadmeShortcut=README (Guía del Usuario)
 
 ja.OpenReadmePostInstall=README（ユーザーガイド・ショートカット一覧）を開く
 en.OpenReadmePostInstall=Open README (User Guide & Shortcut Reference)
 tl.OpenReadmePostInstall=Buksan ang README (Gabay sa Gumagamit at Listahan ng Shortcut)
+ceb.OpenReadmePostInstall=Ablihi ang README (Giya sa Tiggamit ug Listahan sa Shortcut)
 es.OpenReadmePostInstall=Abrir README (Guía del Usuario y Atajos)
 
 ja.MuteBgmButton=BGMを止める (&M)
 en.MuteBgmButton=Stop BGM (&M)
 tl.MuteBgmButton=Itigil ang BGM (&M)
+ceb.MuteBgmButton=Undangon ang BGM (&M)
 es.MuteBgmButton=Detener BGM (&M)
 
 ja.BgmStopped=BGMを停止しました
 en.BgmStopped=BGM Stopped
 tl.BgmStopped=Huminto na ang BGM
+ceb.BgmStopped=Nahunong na ang BGM
 es.BgmStopped=BGM Detenido
 
 [Dirs]

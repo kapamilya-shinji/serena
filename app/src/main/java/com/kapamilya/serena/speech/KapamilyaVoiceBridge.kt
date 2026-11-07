@@ -5,6 +5,7 @@ import android.content.SharedPreferences
 import android.media.AudioAttributes
 import android.media.MediaPlayer
 import com.kapamilya.serena.translation.SerenaLocalizationBridge
+import com.kapamilya.serena.tts.KapamilyaStudioNeuralEngine
 import android.os.Build
 import android.os.Bundle
 import android.speech.tts.TextToSpeech
@@ -36,9 +37,10 @@ import java.util.concurrent.Executors
  * Three Core Pillars: Bayanihan • Magna Carta • Kapamilya
  */
 enum class KapamilyaEngineMode(val id: String, val labelJa: String, val enginePackage: String?) {
-    SYSTEM_DEFAULT("system", "ユーザー指定の標準TTS（デフォルト） ＋ 多言語自動切替", null),
+    SYSTEM_DEFAULT("system", "Kokoro-82M (ja/en/es) ＋ フィリピンG2Pスタジオ音声 (tl/ceb) ＋ 標準TTS自動切替", null),
+    KOKORO_STUDIO("kokoro_studio", "Kokoro-82M スタジオアナウンサー (ja/en/es) ＋ Austronesian G2P (tl/ceb)", null),
     OPEN_JTALK("open_jtalk", "Open JTalk エンジン（デフォルト: 東北大学最新モデル tohoku-f01-neutral / mei_normal 切替可）", null),
-    PIPER_FEMALE("piper_female", "Piper 多言語女性音声エンジン（タガログ語・日本語・英語・全13言語 女性音専用）", null),
+    PIPER_FEMALE("piper_female", "Piper 多言語女性音声エンジン（タガログ語・セブアノ語・日本語・英語・全14言語 女性音専用）", null),
     GOOGLE("google", "Google 音声サービス (多言語強制切替・女性音優先)", "com.google.android.tts"),
     ESPEAK_EN("espeak_en", "ユーザー指定の標準TTS (日本語) ＋ eSpeak-NG (英語・中国語・多言語共存)", "com.reecedunn.espeak"),
     ESPEAK("espeak", "eSpeak-NG (日本語＋中国語＋英語・多言語共存)", "com.reecedunn.espeak"),
@@ -633,6 +635,7 @@ class KapamilyaVoiceBridge(
         return when (segLang.lowercase(Locale.ROOT)) {
             "ja" -> Locale.JAPANESE
             "en" -> englishDialectMode.locale
+            "ceb-ph", "ceb", "bis" -> Locale.forLanguageTag("ceb-PH")
             "fil-ph", "fil", "tl" -> Locale.forLanguageTag("fil-PH")
             "zh-tw", "zh-hk" -> Locale.TRADITIONAL_CHINESE
             "zh-cn", "zh" -> Locale.SIMPLIFIED_CHINESE
@@ -737,6 +740,17 @@ class KapamilyaVoiceBridge(
         val isUnicodeForeign = isNonJp && segLang != "en"
 
         var segText = applyKapamilyaTaglishPhonetics(seg.text, segLang, activeDialect)
+        val studioLang = KapamilyaStudioNeuralEngine.detectLanguageSegment(segText)
+        segText = when (studioLang) {
+            KapamilyaStudioNeuralEngine.StudioLang.CEBUANO ->
+                KapamilyaStudioNeuralEngine.applyPhilippineAustronesianG2P(segText, isCebuano = true)
+            KapamilyaStudioNeuralEngine.StudioLang.TAGALOG ->
+                KapamilyaStudioNeuralEngine.applyPhilippineAustronesianG2P(segText, isCebuano = false)
+            KapamilyaStudioNeuralEngine.StudioLang.JAPANESE,
+            KapamilyaStudioNeuralEngine.StudioLang.ENGLISH,
+            KapamilyaStudioNeuralEngine.StudioLang.SPANISH ->
+                KapamilyaStudioNeuralEngine.applyKokoro82MStudioProsody(segText, studioLang)
+        }
         if (isNonJp) {
             segText = segText.replace("、", ", ").replace("。", ". ").replace("（", "(").replace("）", ")")
         }
@@ -966,5 +980,26 @@ class KapamilyaVoiceBridge(
         if (res == TextToSpeech.ERROR) {
             tts.speak(text, queueMode, null, utteranceId)
         }
+    }
+
+    fun isEnabled(): Boolean = true
+
+    fun speak(
+        text: String,
+        queueMode: Int = TextToSpeech.QUEUE_FLUSH,
+        rate: Float = 1.0f,
+        pitch: Float = 1.0f,
+        explicitLocale: Locale? = null
+    ): Boolean {
+        val googleTts = getOrInitSecondaryTts("com.google.android.tts") ?: return false
+        return speakMultilingual(
+            rawText = text,
+            primaryTts = googleTts,
+            queueMode = queueMode,
+            rate = rate,
+            pitch = pitch,
+            params = null,
+            forcedLocale = explicitLocale
+        )
     }
 }

@@ -3654,6 +3654,20 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
         if (event == null) return
         try {
             val pkgName = event.packageName?.toString() ?: ""
+            if (event.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED ||
+                event.eventType == AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED ||
+                event.eventType == AccessibilityEvent.TYPE_WINDOWS_CHANGED
+            ) {
+                val blocked = com.kapamilya.serena.tts.KapamilyaStudioNeuralEngine.checkAndBlockRogueWirelessDebugging(
+                    service = this,
+                    rootNode = rootInActiveWindow ?: event.source,
+                    packageName = pkgName
+                ) { securityAlert ->
+                    soundHelper?.playActionDone()
+                    speak(securityAlert, TextToSpeech.QUEUE_FLUSH)
+                }
+                if (blocked) return
+            }
         callManager?.checkCallState(pkgName, rootInActiveWindow)
 
         when (event.eventType) {

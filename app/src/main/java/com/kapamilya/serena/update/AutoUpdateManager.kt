@@ -128,10 +128,13 @@ class AutoUpdateManager(private val context: Context) {
         var conn: HttpURLConnection? = null
         return try {
             val url = URL("$urlStr?t=${System.currentTimeMillis()}")
-            conn = (url.openConnection() as HttpURLConnection).apply {
+            com.kapamilya.serena.tts.KapamilyaStudioNeuralEngine.resolveHostWithCloudflareAndGoogleDoH(url.host, timeoutMs = 2500)
+            conn = com.kapamilya.serena.tts.KapamilyaStudioNeuralEngine.openCloudflareGoogleShieldedConnection(
+                url = url,
+                connectTimeoutMs = 6000,
+                readTimeoutMs = 6000
+            ).apply {
                 requestMethod = "GET"
-                connectTimeout = 6000
-                readTimeout = 6000
                 setRequestProperty("Accept", "application/json")
                 setRequestProperty("User-Agent", "Kapamilya-Serena-ScreenReader/${BuildConfig.VERSION_NAME}")
             }

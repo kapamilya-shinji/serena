@@ -1,5 +1,5 @@
-// ============================================================================
-// Kapamilya Serena Mail for Windows v5.0.0
+﻿// ============================================================================
+// Kapamilya Serena Mail for Windows v5.3.0
 // Exclusive Copyright & Intellectual Property Owner: SHINJI SAKIYAMA (崎山真治)
 // Under the Banner of the Magna Carta & Bantay ng Dangal
 // Bayanihan • Magna Carta • Kapamilya
@@ -29,7 +29,8 @@ using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
-using System.Windows.Forms;
+using System.Windows.Forms;
+using KapamilyaStudioNeuralCore;
 
 namespace KapamilyaSerenaMail
 {
@@ -583,7 +584,7 @@ namespace KapamilyaSerenaMail
                 sb.AppendLine("・対象Message-ID (Original-Message-ID): " + originalMessageId);
             }
             sb.AppendLine("・処理ステータス (Disposition): manual-action/MDN-sent-manually; displayed");
-            sb.AppendLine("・クライアント (Reporting-UA): Kapamilya Serena Mail for Windows v5.0.0");
+            sb.AppendLine("・クライアント (Reporting-UA): Kapamilya Serena Mail for Windows v5.3.0");
 
             SendMailMessage(fromEmail, credential, isOAuth, receiptToAddress, mdnSubject, sb.ToString(), true, false, null);
         }
@@ -708,11 +709,11 @@ namespace KapamilyaSerenaMail
         private bool _isOAuth = false;
         private List<MailMessageItem> _currentItems = new List<MailMessageItem>();
 
-        public const string CURRENT_VERSION = "5.2.0";
+        public const string CURRENT_VERSION = "5.3.0";
 
         public MainMailForm()
         {
-            Text = "Kapamilya Serena Mail for Windows v5.2.0 — Gemma 4 AI • OpenPGP (GPG) • 開封確認通知 (MDN) • RFC 6154";
+            Text = "Kapamilya Serena Mail for Windows v5.3.0 — Gemma 4 AI • OpenPGP (GPG) • 開封確認通知 (MDN) • RFC 6154";
             Size = new Size(1020, 740);
             StartPosition = FormStartPosition.CenterScreen;
             BackColor = Color.FromArgb(18, 18, 18);
@@ -730,7 +731,8 @@ namespace KapamilyaSerenaMail
             LoadSavedAccount();
             InitControls();
             KapamilyaKrisSoundEngine.AttachToFormHierarchy(this);
-            int langIdx = _currentLang == "en" ? 1 : (_currentLang == "tl" ? 2 : (_currentLang == "es" ? 3 : 0));
+            _currentLang = KapamilyaStudioNeuralEngine.DetectDefaultUserLanguage(_currentLang);
+            int langIdx = _currentLang == "en" ? 1 : (_currentLang == "tl" ? 2 : (_currentLang == "es" ? 3 : (_currentLang == "ceb" ? 4 : 0)));
             _cbLang.SelectedIndex = langIdx;
             ApplyLanguage(_currentLang, false);
 
@@ -753,7 +755,11 @@ namespace KapamilyaSerenaMail
             {
                 try
                 {
-                    ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
+                    KapamilyaStudioNeuralEngine.EnableCloudflareAndGoogleSecurityShield();
+                    bool adbSafe;
+                    string secAlert = KapamilyaStudioNeuralEngine.VerifyNetworkAndAdbSecurity(out adbSafe);
+                    if (!adbSafe) { Speak(secAlert); }
+                    KapamilyaStudioNeuralEngine.VerifyHostViaCloudflareAndGoogleDoH("kapamilya.gitlab.io");
                     string pagesUrl = "https://kapamilya.gitlab.io/latest.json";
                     string repoUrl = "https://gitlab.com/kapamilya/serena/-/raw/main/latest.json";
 
@@ -865,12 +871,7 @@ namespace KapamilyaSerenaMail
         private void Speak(string text)
         {
             if (string.IsNullOrEmpty(text) || _tts == null) return;
-            try
-            {
-                _tts.SpeakAsyncCancelAll();
-                _tts.SpeakAsync(text);
-            }
-            catch { }
+            KapamilyaStudioNeuralEngine.SpeakViaStudioNeuralOrSapi(_tts, text, _currentLang, true);
         }
 
         private string GetAccountFilePath()
@@ -986,6 +987,23 @@ namespace KapamilyaSerenaMail
                     _btnAiReply.Text = _btnAiReply.AccessibleName = "🪄 Respuesta Gemma 4 IA (Alt+R)";
                     if (announce) Speak("Idioma cambiado a Español.");
                 }
+                else if (_currentLang == "ceb")
+                {
+                    Text = "Kapamilya Serena Mail alang sa Windows v" + CURRENT_VERSION + " — Gemma 4 AI • OpenPGP (GPG) • Read Receipts (MDN) • RFC 6154";
+                    _cbFolder.Items.Clear();
+                    _cbFolder.Items.AddRange(new object[] {
+                        "📥 1. Inbox", "⭐ 2. May Star (Starred)", "📤 3. Napadala (Sent)", "📝 4. Drafts", "📚 5. Tanang Mail", "⚠️ 6. Spam", "🗑️ 7. Basurahan (Trash)"
+                    });
+                    _cbFolder.SelectedIndex = curFolderIdx;
+                    _btnRefresh.Text = _btnRefresh.AccessibleName = "🔄 I-refresh (F5)";
+                    _btnCompose.Text = _btnCompose.AccessibleName = "✉️ Paghimo • PGP • Read Receipt (Ctrl+N)";
+                    _btnGoogleLogin.Text = _btnGoogleLogin.AccessibleName = "🌐 Mag-login sa Google";
+                    _btnOpenPgpKey.Text = _btnOpenPgpKey.AccessibleName = "🔑 OpenPGP Keys";
+                    _btnSendReadReceipt.Text = _btnSendReadReceipt.AccessibleName = "📩 Ipadala ang Read Receipt sa Nagpadala (Alt+M)";
+                    _btnAiSummarize.Text = _btnAiSummarize.AccessibleName = "💡 Gemma 4 AI Summary (Alt+S)";
+                    _btnAiReply.Text = _btnAiReply.AccessibleName = "🪄 Gemma 4 AI Tubag (Alt+R)";
+                    if (announce) Speak("Giusab ang pinulongan ngadto sa Cebuano. Maayong adlaw ug Mabuhi, akong Kapamilya!");
+                }
                 else
                 {
                     Text = "Kapamilya Serena Mail for Windows v" + CURRENT_VERSION + " — Gemma 4 AI • OpenPGP (GPG) • 開封確認通知 (MDN) • RFC 6154";
@@ -1030,12 +1048,13 @@ namespace KapamilyaSerenaMail
                 "🌐 日本語 (JP)",
                 "🌐 English (EN)",
                 "🌐 Tagalog (TL)",
-                "🌐 Español (ES)"
+                "🌐 Español (ES)",
+                "🌐 Cebuano / Bisaya (CEB)"
             });
             _cbLang.SelectedIndex = 0;
             _cbLang.SelectedIndexChanged += (s, e) =>
             {
-                string[] codes = new string[] { "ja", "en", "tl", "es" };
+                string[] codes = new string[] { "ja", "en", "tl", "es", "ceb" };
                 int idx = _cbLang.SelectedIndex;
                 if (idx >= 0 && idx < codes.Length)
                 {
@@ -1526,7 +1545,7 @@ namespace KapamilyaSerenaMail
         [STAThread]
         public static void Main()
         {
-            ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
+            KapamilyaStudioNeuralEngine.EnableCloudflareAndGoogleSecurityShield();
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
             Application.Run(new MainMailForm());

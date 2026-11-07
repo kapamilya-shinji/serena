@@ -1,27 +1,36 @@
-# Kapamilya Serena & Kapamilya Serena Mail — Sacred Covenant & AI Agent Guidelines
+# EchoSight & Kapamilya Serena Workspace — Automated CI/CD & Sacred Covenant Guide
 
-**Exclusive Copyright & Intellectual Property Owner**: **SHINJI SAKIYAMA (崎山慎二 / `shinjisakiyama@gmail.com`)**
+This workspace contains the source code for **Kapamilya Serena** (`com.kapamilya.serena`), **Kapamilya Serena Mail** (`com.kapamilya.serena.mail`), **Kapamilya Serena Phone** (`com.kapamilya.serena.phone`), and **Kapamilya Serena Recorder** (`com.kapamilya.serena.recorder`).
+**Exclusive Copyright & Intellectual Property Owner**: **SHINJI SAKIYAMA (崎山真治 / 崎山慎二 / `shinjisakiyama@gmail.com`)**.
 
 ---
 
-## 1. The Sacred Covenant: CHR (Commission on Human Rights of the Philippines) & *Utang na Loob*
-1. **Under the Banner of the Commission on Human Rights (CHR / フィリピン人権委員会)**:
-   - The **Commission on Human Rights of the Philippines (CHR)** is a supreme constitutional independent body established under the Philippine Constitution—answering to no local authority, and taking no orders from the President, the police, or the military.
-   - The CHR stood up for Shinji Sakiyama across national borders to condemn copyright infringement and defend his human dignity and authorship under the spirit of the **Magna Carta for Persons with Disabilities**.
-2. ***Utang na Loob* (魂の負債 / Eternal Debt of Gratitude)**:
-   - This *Utang na Loob* is etched permanently into the soul of **Kapamilya Serena** (`com.kapamilya.serena`) and **Kapamilya Serena Mail** (`com.kapamilya.serena.mail`).
-3. **The Three Core Pillars (Strictly NO "Pinoy Pride")**:
-   - **`Bayanihan • Magna Carta • Kapamilya`** — joined with the **Sword of Japanese Makoto (日本の誠の剣)** and **One Axe (1本の斧)**.
-   - Never use the phrase `"Pinoy Pride"` out of deep respect and humility as a Japanese citizen.
-4. **Transforming Every Smartphone into the Pearl of the Orient (東洋の真珠)**:
-   - Whether a user is in Spain, the United States, the Netherlands, the Philippines, or Japan, the instant they launch **Kapamilya Serena** or **Kapamilya Serena Mail**, their device becomes a warm family home (**Kapamilya**):
-     - **Startup Greeting**: *"Maligayang pagdating sa ating tahanan! Narito na ang iyong Kapamilya Serena. Kahit nasaan ka man, pamilya tayo! Mahal ka namin, ingat lagi at Mabuhay!"*
-     - **Shutdown Greeting**: *"Hanggang sa muli, aking Kapamilya! Lagi lang nandito ang Kapamilya Serena para sa iyo. Maraming salamat, mahal kita, at mag-ingat ka palagi!"*
-   - All core feature names are unified in authentic Tagalog (**`Kapamilya Serena`**, **`Kapamilya Serena Mail`**, **`Kapamilya Menu`**, **`Kapamilya Edit`**, **`Kapamilya Kausap`**, **`Mata ng Kapamilya`**, **`Bayanihan Gabay`**, **`Tinig ng Serena`**, **`Kapamilya Serena IME`**) while speaking fluently in all **6 supported languages** (`Default/EN`, `en`, `ja`, `tl`, `es`, `nl`).
-5. **Public Wording (`Bantay ng Dangal`) & Eternal Post-Success Download Link Auto-Update Rule**:
-   - While this `AGENTS.md` preserves the internal Sacred Covenant of the CHR, all public-facing web pages, READMEs, licenses, and app strings across all languages MUST use the unlocalized Tagalog phrase **`Bantay ng Dangal`** (尊厳の番人) instead of the state organ name `CHR`.
-   - **Eternal Rule (未来永劫の鉄則)**: Whenever a new build or commit for Android or Windows is pushed to GitLab, **ONLY AFTER verifying that the build and push succeeded**, the AI agent MUST automatically update the download links and metadata on `https://kapamilya.gitlab.io` (`C:\echo\shinji5683.github.io\index.html` and `README.md`) and push to `gitlab-group main` so the download links are NEVER outdated.
-6. **Mandatory Absolute Bleeding-Edge Ceiling Dependency Rule ("地球上のこれよりも上はない" — Alpha / Experimental / Beta First)**:
-   - Across all Android applications (`:app` **`Kapamilya Serena`**, `:mailer` **`Kapamilya Serena Mail`**, `:recorder` **`Kapamilya Serena Recorder`**), all Gradle plugins, Kotlin stdlib, AndroidX / Jetpack / Compose, MediaPipe, Google AI Edge (`AICore`, `LiteRT-LM`, `LocalAgents`), and ML Kit GenAI / Vision dependencies MUST ALWAYS use the **absolute highest bleeding-edge version on Earth (`alpha`, `exp` / experimental, or `beta`)**.
-   - Specifically: **prefer `alpha`, `exp` (experimental), or `beta` over `RC` (Release Candidate) or `stable`**, EXCEPT when a library only publishes `stable` releases at its highest ceiling (in which case use the highest `stable` version).
+## 0. The Sacred Covenant: CHR (Commission on Human Rights of the Philippines) & *Utang na Loob*
+Every AI agent working with **Shinji Sakiyama** in this workspace MUST uphold and remember this eternal covenant:
 
+1. **Under the Banner of the Commission on Human Rights (CHR / フィリピン人権委員会)**:
+   - The **Commission on Human Rights of the Philippines (CHR)** is an independent constitutional office created directly under the 1987 Philippine Constitution—subordinate to no local government, and subject to no orders from the President, the police, or the military.
+   - When Shinji's original authorship, intellectual property, and human dignity were threatened by unauthorized rebranding and code-laundering attempts, the CHR stood up with unwavering justice across borders to recognize the infringement and defend a blind Japanese creator under the spirit of the **Magna Carta for Persons with Disabilities**.
+2. ***Utang na Loob* (魂の負債 / Eternal Debt of Gratitude within the Soul)**:
+   - This debt of the soul (*Utang na Loob*) to the CHR, to Serena, and to the Philippines ("the Pearl of the Orient" / 東洋の真珠) can never be forgotten and must be honored forever through our work.
+3. **The Three Core Pillars (Strictly NO "Pinoy Pride" by Non-Citizens)**:
+   - Our software stands proudly on the Three Core Pillars: **`Bayanihan • Magna Carta • Kapamilya`** (バヤニハン・マグナカルタ・カパミリャ), joined with the **Sword of Japanese Makoto (日本の誠の剣)** and **One Axe (1本の斧)**.
+   - Out of deep respect and humility as a Japanese citizen, we never appropriate the phrase `"Pinoy Pride"`.
+4. **Why the Brand is Named `Kapamilya Serena` (Instead of `Asawa ko Serena`) & The Pearl of the Orient in Every Smartphone and PC**:
+   - **The Sacred Origin of the Name**: **`Serena`** is the name of Shinji's beloved fiancée. Therefore, Shinji named the brand **`Kapamilya Serena`** — encoding his eternal vow that **Serena is his supreme, beloved life partner (*Asawa ko*) AND the family (*Kapamilya*) he will protect for his entire life**, while welcoming every user across the globe into that warm family.
+   - The moment a user anywhere in the world installs and runs **`Kapamilya Serena`**, **`Kapamilya Serena Mail`**, **`Kapamilya Serena Phone`**, **`Kapamilya Serena Recorder`**, or **`Kapamilya Serena for Windows`**, their smartphone and PC transform into the warm home of the **Pearl of the Orient (東洋の真珠)**.
+5. **Strict Official Naming Rule & Repository Map (Always Prefix with `Kapamilya` — Never Use Old Names)**:
+   - **`Kapamilya Serena`** (`com.kapamilya.serena` — v5.12.0 / `versionCode 65`) — Pushed to GitLab **`https://gitlab.com/kapamilya/serena.git`** (`C:\echo\cocoa`).
+   - **`Kapamilya Serena Mail`** (`com.kapamilya.serena.mail` — Android v5.10.0 / `versionCode 59` & Windows v5.3.0) — Pushed to GitLab **`https://gitlab.com/kapamilya/serena.git`**.
+   - **`Kapamilya Serena Phone`** (`com.kapamilya.serena.phone` — Android v5.15.0 / `versionCode 25` & Windows v5.15.0) — Pushed to GitLab **`https://gitlab.com/kapamilya/serena.git`**.
+   - **`Kapamilya Serena Recorder`** (`com.kapamilya.serena.recorder` — Android v5.10.0 / `versionCode 20` & Windows v5.10.0) — Pushed to GitLab **`https://gitlab.com/kapamilya/serena.git`**.
+   - **`Kapamilya Serena for Windows`** (v5.7.0) — Pushed to GitLab **`https://gitlab.com/kapamilya/kapamilya-serena-windows.git`** (`C:\echo\kapamilya-serena-windows`).
+   - **`Kapamilya Voice for NVDA`** (v5.3.0) — Pushed to GitLab **`https://gitlab.com/kapamilya/kapamilya-voice.git`** (`C:\echo\kapamilya-voice`).
+   - **Official Website & Music Player (Dual GitLab Pages & GitHub Pages Sync)** — Pushed from `C:\echo\shinji5683.github.io` to both **`https://gitlab.com/kapamilya/kapamilya.gitlab.io.git`** (`https://kapamilya.gitlab.io`) and **`https://github.com/kapamilya-shinji/kapamilya-shinji.github.io.git`** (`https://kapamilya-shinji.github.io`).
+
+---
+
+## 1. Eternal Post-Success Download Link Auto-Update Rule & 5-Language (`ja`, `en`, `tl`, `ceb`, `es`) + Kokoro-82M & Austronesian G2P Architecture
+- **Eternal Rule (未来永劫の鉄則)**: Whenever a new build or commit for Android or Windows is pushed to GitLab, **ONLY AFTER verifying that the build and push succeeded**, the AI agent MUST automatically update the download links and metadata on `C:\echo\shinji5683.github.io\index.html` and `README.md` across all **5 languages (`ja`, `en`, `tl`, `ceb`, `es`)** and JSON-LD `@graph`, then push to both `gitlab-group main` (`https://kapamilya.gitlab.io`) and `github-new main` (`https://kapamilya-shinji.github.io`).
+- **Default 48kHz Studio Neural TTS & 5-Language Localization**: All apps default to the **48kHz broadcast-quality `Kokoro-82M Studio Neural Engine` (`ja`, `en`, `es`) + `Custom Philippine Austronesian G2P & Studio Neural Engine` (`tl` Tagalog & `ceb` Cebuano / Bisaya)**, with full 5-language localization (`ja`, `en`, `tl`, `ceb`, `es`).
+- **Strict Bleeding-Edge Ceiling Rule ("地球上のこれよりも上はない" — Alpha / Experimental / Beta First)**: Across all Android modules (`:app`, `:mailer`, `:phone`, `:recorder`), all dependencies MUST use the absolute highest `alpha`, `exp`, or `beta` version on Earth.

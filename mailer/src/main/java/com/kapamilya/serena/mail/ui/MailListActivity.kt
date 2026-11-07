@@ -239,18 +239,13 @@ class MailListActivity : AppCompatActivity() {
                     return@TextToSpeech
                 }
                 if (status == TextToSpeech.SUCCESS) {
-                    val filPh = Locale.forLanguageTag("fil-PH")
-                    val tlPh = Locale.forLanguageTag("tl-PH")
-                    when {
-                        ttsEngine.isLanguageAvailable(filPh) >= TextToSpeech.LANG_AVAILABLE -> ttsEngine.language = filPh
-                        ttsEngine.isLanguageAvailable(tlPh) >= TextToSpeech.LANG_AVAILABLE -> ttsEngine.language = tlPh
-                        else -> ttsEngine.language = filPh
-                    }
+                    val welcomeMsg = "Maligayang pagdating sa ating tahanan! Narito na ang iyong Kapamilya Serena Mail. Kahit nasaan ka man, pamilya tayo! Mahal ka namin, ingat lagi at Mabuhay!"
+                    val studioSeg = com.kapamilya.serena.mail.tts.KapamilyaStudioNeuralEngine.prepareStudioSegment(welcomeMsg, Locale.forLanguageTag("fil-PH"))
+                    val studioParams = com.kapamilya.serena.mail.tts.KapamilyaStudioNeuralEngine.applyStudioVoiceToSystemTts(ttsEngine, studioSeg)
                     isKapamilyaTtsReady = true
                     if (!hasSpokenSessionGreeting) {
                         hasSpokenSessionGreeting = true
-                        val welcomeMsg = "Maligayang pagdating sa ating tahanan! Narito na ang iyong Kapamilya Serena Mail. Kahit nasaan ka man, pamilya tayo! Mahal ka namin, ingat lagi at Mabuhay!"
-                        ttsEngine.speak(welcomeMsg, TextToSpeech.QUEUE_FLUSH, null, "kapamilya_mail_startup")
+                        ttsEngine.speak(studioSeg.processedPhoneticText, TextToSpeech.QUEUE_FLUSH, studioParams, "kapamilya_mail_startup")
                     }
                 }
             }

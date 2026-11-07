@@ -28,12 +28,13 @@ import java.util.Locale
 object SerenaLocalizationBridge {
 
     enum class SupportedLang {
-        JA, EN, TL, ES, NL
+        JA, EN, TL, CEB, ES, NL
     }
 
     fun currentLang(): SupportedLang {
         return when (Locale.getDefault().language.lowercase(Locale.ROOT)) {
             "ja" -> SupportedLang.JA
+            "ceb", "bis" -> SupportedLang.CEB
             "tl", "fil" -> SupportedLang.TL
             "es" -> SupportedLang.ES
             "nl" -> SupportedLang.NL
@@ -67,6 +68,7 @@ object SerenaLocalizationBridge {
     ): String {
         return when (currentLang()) {
             SupportedLang.JA -> ja
+            SupportedLang.CEB -> com.kapamilya.serena.tts.KapamilyaStudioNeuralEngine.applyPhilippineAustronesianG2P(tl, isCebuano = true)
             SupportedLang.TL -> tl
             SupportedLang.ES -> es
             SupportedLang.NL -> nl
@@ -84,6 +86,7 @@ object SerenaLocalizationBridge {
         fun forLang(lang: SupportedLang): String = when (lang) {
             SupportedLang.JA -> ja
             SupportedLang.EN -> en
+            SupportedLang.CEB -> com.kapamilya.serena.tts.KapamilyaStudioNeuralEngine.applyPhilippineAustronesianG2P(tl, isCebuano = true)
             SupportedLang.TL -> tl
             SupportedLang.ES -> es
             SupportedLang.NL -> nl
