@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Kapamilya Serena Shield</string>
+    <string name="app_subtitle">オンデバイス Gemma 4 ＆ EmbeddingGemma 2 AI総合防衛・詐欺電話着信遮断・詐欺SMS/通知シールド・ゼロトラストVPNファイアウォール・AES-256-GCM隔離金庫</string>
+    <string name="covenant_banner">Bantay ng Dangal — Bayanihan • Magna Carta • Kapamilya</string>
+    <string name="greeting_startup">Maligayang pagdating sa ating tahanan! Narito na ang iyong Kapamilya Serena. Kahit nasaan ka man, pamilya tayo! Mahal ka namin, ingat lagi at Mabuhay!</string>
+    <string name="greeting_shutdown">Hanggang sa muli, aking Kapamilya! Lagi lang nandito ang Kapamilya Serena para sa iyo. Maraming salamat, mahal kita, at mag-ingat ka palagi!</string>
+    <string name="greeting_lock">Naka-lock na ang screen, aking Kapamilya. Magpahinga ka muna, bantay lang ako rito!</string>
+    <string name="greeting_unlock">Na-unlock na ang screen, aking Kapamilya! Maligayang pagbabalik, nandito lang ako para sa iyo!</string>
+</resources>

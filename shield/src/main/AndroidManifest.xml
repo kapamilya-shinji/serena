@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <uses-sdk tools:overrideLibrary="com.google.ai.edge.aicore,com.google.ai.edge.localagents.rag,com.google.ai.edge.localagents.fc,com.google.mlkit.genai.prompt,com.google.mlkit.genai.agent,com.google.mlkit.genai.embedding,com.google.mlkit.genai.summarization,com.google.mlkit.genai.rewriting,com.google.mlkit.genai.proofreading,com.google.mlkit.genai.imagedescription,com.google.mlkit.genai.speechrecognition,com.google.mlkit.genai.common" />
+
+    <uses-feature android:name="android.hardware.telephony" android:required="false" />
+
+    <!-- Core Security, Call Screening, Scam SMS, Package Audit & Local VPN Firewall Permissions -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.READ_PHONE_STATE" />
+    <uses-permission android:name="android.permission.READ_CALL_LOG" />
+    <uses-permission android:name="android.permission.ANSWER_PHONE_CALLS" />
+    <uses-permission android:name="android.permission.READ_CONTACTS" />
+    <uses-permission android:name="android.permission.RECEIVE_SMS" />
+    <uses-permission android:name="android.permission.READ_SMS" />
+    <uses-permission android:name="android.permission.RECEIVE_MMS" />
+    <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES"
+        tools:ignore="QueryAllPackagesPermission" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
+
+    <application
+        android:allowBackup="false"
+        android:label="@string/app_name"
+        android:supportsRtl="true"
+        android:usesCleartextTraffic="false"
+        android:theme="@style/Theme.AppCompat.DayNight.NoActionBar">
+
+        <!-- 1. Main Accessible Security Command Center Activity -->
+        <activity
+            android:name=".ShieldMainActivity"
+            android:exported="true"
+            android:launchMode="singleTop"
+            android:showOnLockScreen="true"
+            android:turnScreenOn="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- 2. AI Call Screening & Scam Call Blocker (ROLE_CALL_SCREENING) -->
+        <service
+            android:name=".KapamilyaCallScreeningService"
+            android:permission="android.permission.BIND_SCREENING_SERVICE"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.telecom.CallScreeningService" />
+            </intent-filter>
+        </service>
+
+        <!-- 3. On-Device AI Scam SMS & Notification Shield -->
+        <service
+            android:name=".KapamilyaScamNotificationService"
+            android:label="@string/app_name"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
+
+        <receiver
+            android:name=".ScamSmsReceiver"
+            android:permission="android.permission.BROADCAST_SMS"
+            android:exported="true">
+            <intent-filter android:priority="999">
+                <action android:name="android.provider.Telephony.SMS_RECEIVED" />
+            </intent-filter>
+        </receiver>
+
+        <!-- 4. Zero-Trust Local VPN Firewall & DDoS / C2 Shield -->
+        <service
+            android:name=".KapamilyaFirewallVpnService"
+            android:permission="android.permission.BIND_VPN_SERVICE"
+            android:exported="true"
+            android:foregroundServiceType="specialUse">
+            <intent-filter>
+                <action android:name="android.net.VpnService" />
+            </intent-filter>
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Zero-Trust Local Loopback VPN Firewall &amp; Cloudflare 1.1.1.2 Malware DoH Shield" />
+        </service>
+
+        <!-- 5. Manual AI Call Screening Action Receiver (Notification & Button Trigger) -->
+        <receiver
+            android:name=".ManualCallScreenActionReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.kapamilya.serena.shield.ACTION_MANUAL_SCREEN_CALL" />
+            </intent-filter>
+        </receiver>
+
+        <!-- 6. PackageInstaller Session Callback Receiver for Dual-Endpoint Auto-Updater -->
+        <receiver
+            android:name=".ShieldUpdateInstallReceiver"
+            android:exported="false" />
+
+    </application>
+
+</manifest>
