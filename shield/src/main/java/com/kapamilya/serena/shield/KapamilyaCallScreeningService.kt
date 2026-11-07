@@ -55,6 +55,7 @@ class KapamilyaCallScreeningService : CallScreeningService() {
         private const val TAG = "KapamilyaCallScreen"
         private const val PREFS_CALL_SCREEN = "kapamilya_call_screen_prefs"
         private const val KEY_AUTO_SCREEN_SCAM = "auto_screen_known_scam_enabled"
+        private const val KEY_BYPASS_SAVED_CONTACTS = "bypass_saved_contacts_enabled"
         private const val CALL_ALERT_CHANNEL_ID = "kapamilya_call_screening_button_channel"
         private const val CALL_ALERT_NOTIFICATION_ID = 7709
 
@@ -88,6 +89,22 @@ class KapamilyaCallScreeningService : CallScreeningService() {
             prefs.edit().putBoolean(KEY_AUTO_SCREEN_SCAM, enabled).apply()
             val modeName = if (enabled) "Auto-Screen Known Scam Numbers" else "Manual Button Screening (Default)"
             KapamilyaQuarantineVault.appendSecurityEventLog(context, "[CALL SCREENING MODE] Switched to $modeName")
+        }
+
+        /**
+         * Controls whether saved contacts in the phonebook bypass AI Call Screening (`true` by default)
+         * or are ALSO subject to AI Call Screening (`false`).
+         */
+        fun isBypassSavedContactsEnabled(context: Context): Boolean {
+            val prefs = context.getSharedPreferences(PREFS_CALL_SCREEN, Context.MODE_PRIVATE)
+            return prefs.getBoolean(KEY_BYPASS_SAVED_CONTACTS, true)
+        }
+
+        fun setBypassSavedContactsEnabled(context: Context, enabled: Boolean) {
+            val prefs = context.getSharedPreferences(PREFS_CALL_SCREEN, Context.MODE_PRIVATE)
+            prefs.edit().putBoolean(KEY_BYPASS_SAVED_CONTACTS, enabled).apply()
+            val modeName = if (enabled) "Saved Contacts Bypass ON (Ring Normally)" else "Saved Contacts Bypass OFF (Screen All Callers Including Contacts)"
+            KapamilyaQuarantineVault.appendSecurityEventLog(context, "[CONTACTS BYPASS MODE] Switched to $modeName")
         }
 
         /**
@@ -149,10 +166,10 @@ class KapamilyaCallScreeningService : CallScreeningService() {
                 return 65 to "Hidden / Anonymous Caller ID (非通知・不明発信元)"
             }
 
-            // 0. Saved Contacts ALWAYS bypass screening with 0% risk!
+            // 0. Saved Contacts bypass screening ONLY when isBypassSavedContactsEnabled is true!
             val (inContacts, contactName) = isNumberInUserContacts(context, number)
-            if (inContacts) {
-                return 0 to "Saved Contact Bypass: ${contactName ?: number} (連絡先登録済み・通常着信)"
+            if (inContacts && isBypassSavedContactsEnabled(context)) {
+                return 0 to "Saved Contact Bypass: ${contactName ?: number} (連絡先バイパスON・通常着信)"
             }
 
             // 1. Check user & threat feed blocklist in Quarantine Vault
@@ -216,7 +233,7 @@ class KapamilyaCallScreeningService : CallScreeningService() {
                 .ifBlank { "+881-0000-0110 (Test Unknown Caller)" }
 
             val (inContacts, contactName) = isNumberInUserContacts(context, number)
-            if (inContacts) {
+            if (inContacts && isBypassSavedContactsEnabled(context)) {
                 val safeMsg = buildSavedContactBypassMessage(contactName ?: number)
                 if (ttsManager != null) {
                     ttsManager.speak(safeMsg, flushQueue = true)
@@ -327,9 +344,9 @@ class KapamilyaCallScreeningService : CallScreeningService() {
         val verificationStatus = callDetails.callerNumberVerificationStatus
         val timeStr = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault()).format(Date())
 
-        // 1. Saved Contacts in user's phonebook ALWAYS bypass screening so friends & family ring normally!
+        // 1. Saved Contacts bypass screening ONLY when isBypassSavedContactsEnabled is true!
         val (inContacts, contactName) = isNumberInUserContacts(applicationContext, rawNumber)
-        if (inContacts) {
+        if (inContacts && isBypassSavedContactsEnabled(applicationContext)) {
             val response = CallResponse.Builder()
                 .setDisallowCall(false)
                 .setRejectCall(false)
@@ -344,7 +361,7 @@ class KapamilyaCallScreeningService : CallScreeningService() {
                     phoneNumber = "${contactName ?: rawNumber} ($rawNumber)",
                     timestamp = timeStr,
                     riskScore = 0,
-                    reason = "Saved Contact Bypass (連絡先登録済み・スルー着信)",
+                    reason = "Saved Contact Bypass ON (連絡先バイパスON・スルー着信)",
                     blocked = false,
                     isSavedContact = true
                 )

@@ -52,7 +52,7 @@ import kotlin.concurrent.thread
 class ShieldMainActivity : AppCompatActivity() {
 
     companion object {
-        const val APP_VERSION = "1.1.0"
+        const val APP_VERSION = "1.2.0"
 
         private const val COLOR_BG_DEEP = "#050811"
         private const val COLOR_BG_CARD = "#0D1528"
@@ -83,6 +83,7 @@ class ShieldMainActivity : AppCompatActivity() {
 
     private lateinit var btnDedicatedCallScreenNow: Button
     private lateinit var btnToggleCallScreenMode: Button
+    private lateinit var btnToggleContactsBypass: Button
     private lateinit var btnEnableCallScreeningRole: Button
     private lateinit var btnFullSystemAudit: Button
     private lateinit var btnScamMessageShield: Button
@@ -415,6 +416,40 @@ class ShieldMainActivity : AppCompatActivity() {
         }
         root.addView(btnToggleCallScreenMode)
 
+        // 5b. Toggle Button: Saved Contacts Bypass ON vs OFF (Screen All Callers Including Saved Contacts)
+        btnToggleContactsBypass = makeAccessibleButton(
+            bgHex = COLOR_BG_BUTTON,
+            textColorHex = COLOR_GOLD,
+            minHeightDp = 58
+        ).apply {
+            setOnClickListener {
+                KapamilyaKrisSoundEngine.playKrisDrawClick()
+                val curBypass = KapamilyaCallScreeningService.isBypassSavedContactsEnabled(this@ShieldMainActivity)
+                val nextBypass = !curBypass
+                KapamilyaCallScreeningService.setBypassSavedContactsEnabled(this@ShieldMainActivity, nextBypass)
+                applyLocalizedLabels()
+                refreshDashboardStatus(announce = false)
+                if (nextBypass) {
+                    speakUi(
+                        ja = "連絡先バイパスを「ON（連絡先登録済みはバイパスして通常着信）」に切り替えました。",
+                        en = "Switched Saved Contacts Bypass to ON. Saved contacts will bypass screening and ring normally.",
+                        tl = "Naka-ON na ang Saved Contacts Bypass. Normal na tutunog ang mga nasa Contacts.",
+                        ceb = "Naka-ON na ang Saved Contacts Bypass. Normal nga motingog ang mga naa sa Contacts.",
+                        es = "Bypass de Contactos Guardados ACTIVADO. Tus contactos sonarán normalmente."
+                    )
+                } else {
+                    speakUi(
+                        ja = "連絡先バイパスを「OFF（連絡先に登録されている相手もすべてAI通話スクリーニング対象にする）」に切り替えました！",
+                        en = "Switched Saved Contacts Bypass to OFF! All callers including saved contacts can now be screened by AI!",
+                        tl = "Naka-OFF na ang Saved Contacts Bypass! Pati ang mga nasa Contacts ay maaari nang i-screen ng AI!",
+                        ceb = "Naka-OFF na ang Saved Contacts Bypass! Bisan ang mga naa sa Contacts mahimo nang i-screen sa AI!",
+                        es = "¡Bypass de Contactos Guardados DESACTIVADO! Ahora la IA también puede filtrar llamadas de tus contactos guardados."
+                    )
+                }
+            }
+        }
+        root.addView(btnToggleContactsBypass)
+
         // 6. Activate Android System ROLE_CALL_SCREENING Button
         btnEnableCallScreeningRole = makeAccessibleButton().apply {
             setOnClickListener {
@@ -554,6 +589,7 @@ class ShieldMainActivity : AppCompatActivity() {
 
     private fun applyLocalizedLabels() {
         val autoMode = KapamilyaCallScreeningService.isAutoScreenKnownScamEnabled(this)
+        val bypassContacts = KapamilyaCallScreeningService.isBypassSavedContactsEnabled(this)
         val vpnOn = KapamilyaFirewallVpnService.isFirewallActive.get()
 
         when (uiLang) {
@@ -666,7 +702,15 @@ class ShieldMainActivity : AppCompatActivity() {
 
         // Sync contentDescription for screen readers
         btnDedicatedCallScreenNow.contentDescription = btnDedicatedCallScreenNow.text
+        btnToggleContactsBypass.text = when (uiLang) {
+            "ceb" -> if (bypassContacts) "👥 Contacts Bypass: ON (Walay Apil ang Contacts — Pislita aron Apilon sa AI Screen)" else "👥 Contacts Bypass: OFF (Tanan Apil ang Contacts I-Screen sa AI!)"
+            "tl" -> if (bypassContacts) "👥 Contacts Bypass: ON (Ligtas ang Contacts — Pindutin upang Isama sa AI Screen)" else "👥 Contacts Bypass: OFF (Lahat Kasama ang Contacts ay I-Screen ng AI!)"
+            "es" -> if (bypassContacts) "👥 Bypass de Contactos: ON (Contactos Pasan Directo — Pulsa para Filtrar Todo)" else "👥 Bypass de Contactos: OFF (¡Filtrar Todas las Llamadas Incluyendo Contactos!)"
+            "en" -> if (bypassContacts) "👥 Saved Contacts Bypass: ON (Contacts Ring Normally — Tap to Screen All)" else "👥 Saved Contacts Bypass: OFF (Screen All Callers Including Saved Contacts!)"
+            else -> if (bypassContacts) "👥 連絡先バイパス：ON（連絡先はスルー着信 — タップで連絡先もAIスクリーニング対象に切替）" else "👥 連絡先バイパス：OFF（連絡先登録済みの相手もすべてAI通話スクリーニング対象！）"
+        }
         btnToggleCallScreenMode.contentDescription = btnToggleCallScreenMode.text
+        btnToggleContactsBypass.contentDescription = btnToggleContactsBypass.text
         btnEnableCallScreeningRole.contentDescription = btnEnableCallScreeningRole.text
         btnFullSystemAudit.contentDescription = btnFullSystemAudit.text
         btnScamMessageShield.contentDescription = btnScamMessageShield.text
@@ -895,6 +939,7 @@ class ShieldMainActivity : AppCompatActivity() {
     private fun refreshDashboardStatus(announce: Boolean) {
         val roleHeld = isCallScreeningRoleHeld()
         val autoMode = KapamilyaCallScreeningService.isAutoScreenKnownScamEnabled(this)
+        val bypassContacts = KapamilyaCallScreeningService.isBypassSavedContactsEnabled(this)
         val vpnOn = KapamilyaFirewallVpnService.isFirewallActive.get()
         val vaultCount = KapamilyaQuarantineVault.listQuarantinedItems(this).size
         val (hashes, iocs, c2s) = KapamilyaQuarantineVault.getThreatFeedCounts()
