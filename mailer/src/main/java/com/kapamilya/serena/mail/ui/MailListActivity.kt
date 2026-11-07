@@ -301,12 +301,24 @@ class MailListActivity : AppCompatActivity() {
         super.onDestroy()
     }
 
+    private var hasPromptedAccountSetupThisSession = false
+
     override fun onResume() {
         super.onResume()
         com.kapamilya.serena.mail.update.AutoUpdateManager.getInstance(this).checkAndResumePendingInstall()
         if (!accountPrefs.hasAccount()) {
-            showStatus(getString(R.string.mail_status_no_account))
-            startActivity(Intent(this, AccountSettingsActivity::class.java))
+            val savedEmail = accountPrefs.getEmail()
+            if (savedEmail.isNotEmpty()) {
+                val msg = "$savedEmail を選択済みです。新規メール作成はすぐに行えます。受信トレイを読み込むには「アカウント設定」から16桁のGoogleアプリパスワードを保存してください。"
+                showStatus(msg)
+                window.decorView.announceForAccessibility(msg)
+            } else {
+                showStatus(getString(R.string.mail_status_no_account))
+                if (!hasPromptedAccountSetupThisSession) {
+                    hasPromptedAccountSetupThisSession = true
+                    startActivity(Intent(this, AccountSettingsActivity::class.java))
+                }
+            }
         } else {
             refreshCurrentFolder()
         }

@@ -304,8 +304,20 @@ class ComposeMailActivity : AppCompatActivity() {
         val isOAuth = accountPrefs.isOAuth()
 
         if (myEmail.isEmpty() || myCredential.isEmpty()) {
-            Toast.makeText(this, getString(R.string.mail_status_no_account), Toast.LENGTH_LONG).show()
-            return
+            try {
+                val gmailIntent = Intent(Intent.ACTION_SEND).apply {
+                    type = "text/plain"
+                    setClassName("com.google.android.gm", "com.google.android.gm.ComposeActivityGmailExternal")
+                    putExtra(Intent.EXTRA_EMAIL, arrayOf(to))
+                    putExtra(Intent.EXTRA_SUBJECT, subject)
+                    putExtra(Intent.EXTRA_TEXT, body)
+                }
+                startActivity(gmailIntent)
+                return
+            } catch (_: Exception) {
+                Toast.makeText(this, getString(R.string.mail_status_no_account), Toast.LENGTH_LONG).show()
+                return
+            }
         }
 
         btnSaveDraft.isEnabled = false
@@ -356,8 +368,20 @@ class ComposeMailActivity : AppCompatActivity() {
         val isOAuth = accountPrefs.isOAuth()
 
         if (myEmail.isEmpty() || myCredential.isEmpty()) {
-            Toast.makeText(this, getString(R.string.mail_status_no_account), Toast.LENGTH_LONG).show()
-            return
+            try {
+                val gmailIntent = Intent(Intent.ACTION_SEND).apply {
+                    type = "text/plain"
+                    setClassName("com.google.android.gm", "com.google.android.gm.ComposeActivityGmailExternal")
+                    putExtra(Intent.EXTRA_EMAIL, arrayOf(to))
+                    putExtra(Intent.EXTRA_SUBJECT, subject)
+                    putExtra(Intent.EXTRA_TEXT, body)
+                }
+                startActivity(gmailIntent)
+                return
+            } catch (_: Exception) {
+                Toast.makeText(this, getString(R.string.mail_status_no_account), Toast.LENGTH_LONG).show()
+                return
+            }
         }
 
         btnSend.isEnabled = false

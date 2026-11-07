@@ -83,7 +83,7 @@ class AccountSettingsActivity : AppCompatActivity() {
     private val googleSignInLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
     ) { result ->
-        if (result.resultCode == Activity.RESULT_OK && result.data != null) {
+        if (result.data != null) {
             val task = GoogleSignIn.getSignedInAccountFromIntent(result.data)
             try {
                 val googleAccount = task.getResult(ApiException::class.java)
@@ -93,9 +93,13 @@ class AccountSettingsActivity : AppCompatActivity() {
                     fallbackToAccountManager()
                 }
             } catch (e: Exception) {
-                // Play Console OAuth クライアント未登録などの例外時は AccountManager にフォールバック
+                // Play Console OAuth クライアント未登録 (DEVELOPER_ERROR 10) 等の例外時は即座に AccountManager にフォールバック
                 fallbackToAccountManager()
             }
+        } else if (result.resultCode == Activity.RESULT_OK) {
+            fallbackToAccountManager()
+        } else {
+            fallbackToAccountManager()
         }
     }
 
@@ -106,6 +110,7 @@ class AccountSettingsActivity : AppCompatActivity() {
         if (result.resultCode == Activity.RESULT_OK && result.data != null) {
             val accountName = result.data?.getStringExtra(AccountManager.KEY_ACCOUNT_NAME)
             if (!accountName.isNullOrEmpty()) {
+                accountPrefs.saveSelectedEmailOnly(accountName)
                 fetchOAuthTokenForEmail(accountName)
             }
         }
@@ -216,6 +221,7 @@ class AccountSettingsActivity : AppCompatActivity() {
                     accountPrefs.savePasswordAccount(email, password)
                     Toast.makeText(this@AccountSettingsActivity, getString(R.string.mail_status_connected), Toast.LENGTH_LONG).show()
                     updateUiState()
+                    finish()
                 }.onFailure { e ->
                     Toast.makeText(this@AccountSettingsActivity, getString(R.string.mail_status_error_fmt, e.localizedMessage ?: "Auth failed"), Toast.LENGTH_LONG).show()
                 }
@@ -369,17 +375,26 @@ class AccountSettingsActivity : AppCompatActivity() {
                     accountPrefs.saveOAuthAccount(email, token)
                     Toast.makeText(this@AccountSettingsActivity, getString(R.string.mail_status_connected), Toast.LENGTH_LONG).show()
                     updateUiState()
+                    finish()
                 }.onFailure {
                     // トークンでのIMAP接続失敗時
-                    Toast.makeText(this@AccountSettingsActivity, getString(R.string.mail_oauth_fallback_hint), Toast.LENGTH_LONG).show()
+                    accountPrefs.saveSelectedEmailOnly(email)
+                    val guideMsg = "Googleアカウント $email を確認しました。Gmailのセキュリティ保護により、受信トレイの読み込みには16桁のGoogleアプリパスワードが必要です。下のボタンでアプリパスワードを発行し、入力して保存してください。"
+                    Toast.makeText(this@AccountSettingsActivity, guideMsg, Toast.LENGTH_LONG).show()
                     etEmail.setText(email)
                     layoutManualSettings.visibility = View.VISIBLE
+                    etAppPassword.requestFocus()
+                    window.decorView.announceForAccessibility(guideMsg)
                 }
             } else {
-                // OAuth トークン取得不可時
-                Toast.makeText(this@AccountSettingsActivity, getString(R.string.mail_oauth_fallback_hint), Toast.LENGTH_LONG).show()
+                // OAuth トークン取得不可時（SHA-1未登録または制限付きスコープ保護時）
+                accountPrefs.saveSelectedEmailOnly(email)
+                val guideMsg = "Googleアカウント $email を選択しました。Gmailのセキュリティ保護により、受信トレイの読み込みには16桁のGoogleアプリパスワードが必要です。下のボタンでアプリパスワードを発行し、入力して保存すると受信トレイが開きます。"
+                Toast.makeText(this@AccountSettingsActivity, guideMsg, Toast.LENGTH_LONG).show()
                 etEmail.setText(email)
                 layoutManualSettings.visibility = View.VISIBLE
+                etAppPassword.requestFocus()
+                window.decorView.announceForAccessibility(guideMsg)
             }
         }
     }

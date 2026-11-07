@@ -9,6 +9,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.accessibility.AccessibilityEvent
 import java.util.concurrent.Executors
+import kotlin.math.cos
 import kotlin.math.exp
 import kotlin.math.max
 import kotlin.math.min
@@ -17,7 +18,8 @@ import kotlin.math.sin
 
 /**
  * KapamilyaKrisSoundEngine
- * フィリピンの伝統的な波刃の刀剣・短剣「クリス（カリス / Kris / Kalis）」物理モデリング音響合成エンジン
+ * フィリピンの伝統的な波刃の刀剣「クリス（カリス / Kris / Kalis）」
+ * 本物の鍛造鋼・木鞘・真鍮ハバキ・風切り渦流（Vortex Shedding）物理モデリング音響合成エンジン (48kHz)
  */
 object KapamilyaKrisSoundEngine {
 
@@ -41,199 +43,332 @@ object KapamilyaKrisSoundEngine {
         return ((n and 0xFFFFL).toDouble() / 32768.0) - 1.0
     }
 
+    /**
+     * 1. 起動音（抜刀音 / Authentic Forged Steel Kris Unsheathing）
+     * 鯉口を切る重低音 → 波刃（7つのうねり）が木鞘と真鍮の呑口を擦るリアルな金属摩擦音 → 切っ先が抜ける重厚な鋼の余韻
+     */
     private fun synthesizeKrisDrawStartup(): ShortArray {
-        val totalSamples = (SAMPLE_RATE * 0.38).toInt()
+        val totalSamples = (SAMPLE_RATE * 0.46).toInt()
         val buf = ShortArray(totalSamples)
-        var phase1 = 0.0
-        var phase2 = 0.0
-        var phase3 = 0.0
-        var lpNoise = 0.0
+
+        // State-variable resonant bandpass filters for realistic steel-on-wood/brass friction
+        var bpLow1 = 0.0
+        var bpBand1 = 0.0
+        var bpLow2 = 0.0
+        var bpBand2 = 0.0
+
+        var modalPhase1 = 0.0
+        var modalPhase2 = 0.0
+        var modalPhase3 = 0.0
 
         for (i in 0 until totalSamples) {
             val t = i.toDouble() / SAMPLE_RATE
             var sample = 0.0
+            val rawN = pseudoNoise(i + 1024)
 
-            if (t < 0.032) {
-                val env = exp(-t * 140.0)
-                sample += env * (0.55 * sin(2.0 * Math.PI * 1920.0 * t) +
-                        0.35 * sin(2.0 * Math.PI * 3840.0 * t) +
-                        0.25 * pseudoNoise(i))
+            // (A) 0.000s - 0.048s: 鯉口を切る音 (Thumb breaking the seal of hardwood scabbard & brass collar)
+            if (t < 0.048) {
+                val woodEnv = exp(-t * 92.0)
+                val brassEnv = exp(-t * 165.0)
+                val woodThud = woodEnv * (
+                    0.58 * sin(2.0 * Math.PI * 138.0 * t) +
+                    0.36 * sin(2.0 * Math.PI * 276.0 * t) +
+                    0.22 * sin(2.0 * Math.PI * 485.0 * t)
+                )
+                val collarRelease = brassEnv * (
+                    0.35 * sin(2.0 * Math.PI * 790.0 * t) +
+                    0.24 * sin(2.0 * Math.PI * 1260.0 * t) +
+                    0.30 * rawN
+                )
+                sample += woodThud + collarRelease
             }
 
-            if (t >= 0.020 && t < 0.260) {
-                val progress = (t - 0.020) / 0.240
-                val waveMod = sin(2.0 * Math.PI * 7.0 * progress)
-                val amEnv = sin(Math.PI * progress) * (0.72 + 0.28 * waveMod)
-                val scrapeFreq = 980.0 + 1650.0 * progress.pow(1.15) + 195.0 * waveMod
-                phase1 += 2.0 * Math.PI * scrapeFreq / SAMPLE_RATE
+            // (B) 0.024s - 0.345s: 波刃の刀身が鞘を滑るリアルな金属擦過音 (Wavy Kris blade sliding scrape)
+            if (t >= 0.024 && t < 0.345) {
+                val progress = (t - 0.024) / 0.321
+                // 7 waves of the traditional Moro Kris blade modulating friction pressure
+                val krisWave = sin(2.0 * Math.PI * 6.5 * progress)
+                val scrapeEnv = sin(Math.PI * progress).pow(0.85) * (0.76 + 0.24 * krisWave)
 
-                val rawN = pseudoNoise(i + 1000)
-                lpNoise = 0.82 * lpNoise + 0.18 * rawN
-                val hpMetalNoise = rawN - lpNoise
+                // Low-mid steel body scrape frequency (340 Hz -> 1120 Hz)
+                val cutoff1 = (340.0 + 780.0 * progress.pow(1.2) + 95.0 * krisWave).coerceIn(180.0, 2400.0)
+                val f1 = 2.0 * sin(Math.PI * cutoff1 / SAMPLE_RATE)
+                val q1 = 0.18
+                bpLow1 += f1 * bpBand1
+                val bpHigh1 = rawN - bpLow1 - q1 * bpBand1
+                bpBand1 += f1 * bpHigh1
 
-                sample += amEnv * (0.48 * sin(phase1) + 0.28 * sin(phase1 * 2.41) + 0.32 * hpMetalNoise)
+                // Upper steel edge hiss/scrape (920 Hz -> 2480 Hz)
+                val cutoff2 = (920.0 + 1560.0 * progress.pow(1.3) + 180.0 * krisWave).coerceIn(400.0, 4800.0)
+                val f2 = 2.0 * sin(Math.PI * cutoff2 / SAMPLE_RATE)
+                val q2 = 0.14
+                bpLow2 += f2 * bpBand2
+                val bpHigh2 = pseudoNoise(i + 65536) - bpLow2 - q2 * bpBand2
+                bpBand2 += f2 * bpHigh2
+
+                // Subtle inharmonic forged-steel waveguide resonance excited by friction
+                val bodyFreq = 510.0 + 340.0 * progress + 35.0 * krisWave
+                modalPhase1 += 2.0 * Math.PI * bodyFreq / SAMPLE_RATE
+
+                sample += scrapeEnv * (
+                    0.56 * bpBand1 +
+                    0.38 * bpBand2 +
+                    0.18 * sin(modalPhase1) +
+                    0.10 * sin(modalPhase1 * 2.14)
+                )
             }
 
-            if (t >= 0.170) {
-                val ringT = t - 0.170
-                val ringEnv = exp(-ringT * 14.5) * min(1.0, ringT / 0.012)
-                phase2 += 2.0 * Math.PI * 2637.02 / SAMPLE_RATE
-                phase3 += 2.0 * Math.PI * 3951.07 / SAMPLE_RATE
-                val e8 = sin(2.0 * Math.PI * 5274.04 * ringT)
-                sample += ringEnv * (0.52 * sin(phase2) + 0.30 * sin(phase3) + 0.18 * e8)
+            // (C) 0.310s - 0.460s: 切っ先が鞘から抜け切る瞬間の重厚な鋼の響き (Blade tip clearing scabbard)
+            if (t >= 0.310) {
+                val ringT = t - 0.310
+                val attack = min(1.0, ringT / 0.006)
+                val bodyDecay = exp(-ringT * 19.0) * attack
+                val edgeDecay = exp(-ringT * 28.0) * attack
+
+                // Inharmonic forged steel bar modes (deep & authoritative, not high-pitched)
+                modalPhase2 += 2.0 * Math.PI * 685.0 / SAMPLE_RATE
+                modalPhase3 += 2.0 * Math.PI * 1418.0 / SAMPLE_RATE
+                val lowWarmth = sin(2.0 * Math.PI * 292.0 * ringT)
+                val highEdge = sin(2.0 * Math.PI * 2240.0 * ringT)
+
+                sample += bodyDecay * (0.42 * lowWarmth + 0.38 * sin(modalPhase2)) +
+                    edgeDecay * (0.24 * sin(modalPhase3) + 0.12 * highEdge)
             }
 
             val clamped = max(-0.98, min(0.98, sample))
-            buf[i] = (clamped * 28000.0).toInt().toShort()
+            buf[i] = (clamped * 29000.0).toInt().toShort()
         }
         return buf
     }
 
-    private fun synthesizeKrisDrawClick(): ShortArray {
-        val totalSamples = (SAMPLE_RATE * 0.155).toInt()
-        val buf = ShortArray(totalSamples)
-        var phase1 = 0.0
-        var phase2 = 0.0
-        var lpNoise = 0.0
-
-        for (i in 0 until totalSamples) {
-            val t = i.toDouble() / SAMPLE_RATE
-            var sample = 0.0
-
-            if (t < 0.018) {
-                val env = exp(-t * 190.0)
-                sample += env * (0.60 * sin(2.0 * Math.PI * 2150.0 * t) +
-                        0.35 * sin(2.0 * Math.PI * 4300.0 * t))
-            }
-
-            if (t >= 0.010 && t < 0.105) {
-                val progress = (t - 0.010) / 0.095
-                val waveMod = sin(2.0 * Math.PI * 5.0 * progress)
-                val amEnv = sin(Math.PI * progress) * (0.75 + 0.25 * waveMod)
-                val freq = 1220.0 + 1850.0 * progress + 170.0 * waveMod
-                phase1 += 2.0 * Math.PI * freq / SAMPLE_RATE
-
-                val rawN = pseudoNoise(i + 5000)
-                lpNoise = 0.80 * lpNoise + 0.20 * rawN
-                val hpNoise = rawN - lpNoise
-
-                sample += amEnv * (0.50 * sin(phase1) + 0.25 * sin(phase1 * 2.3) + 0.28 * hpNoise)
-            }
-
-            if (t >= 0.068) {
-                val ringT = t - 0.068
-                val ringEnv = exp(-ringT * 28.0) * min(1.0, ringT / 0.006)
-                phase2 += 2.0 * Math.PI * 2960.0 / SAMPLE_RATE
-                sample += ringEnv * (0.55 * sin(phase2) + 0.30 * sin(phase2 * 1.5))
-            }
-
-            val clamped = max(-0.98, min(0.98, sample))
-            buf[i] = (clamped * 28000.0).toInt().toShort()
-        }
-        return buf
-    }
-
+    /**
+     * 2. 終了音（納刀音 / Authentic Forged Steel Kris Sheathing & Heavy Scabbard Lock）
+     * 刀身が木鞘へ滑り込む摩擦音 → 鍔とハバキが鯉口に「カチン・コトン」と重厚に収まる本物の納刀音
+     */
     private fun synthesizeKrisSheatheShutdown(): ShortArray {
-        val totalSamples = (SAMPLE_RATE * 0.35).toInt()
+        val totalSamples = (SAMPLE_RATE * 0.44).toInt()
         val buf = ShortArray(totalSamples)
-        var phase1 = 0.0
-        var lpNoise = 0.0
+
+        var bpLow1 = 0.0
+        var bpBand1 = 0.0
+        var bpLow2 = 0.0
+        var bpBand2 = 0.0
+        var slidePhase = 0.0
 
         for (i in 0 until totalSamples) {
             val t = i.toDouble() / SAMPLE_RATE
             var sample = 0.0
+            val rawN = pseudoNoise(i + 12000)
 
-            if (t < 0.240) {
-                val progress = t / 0.240
-                val waveMod = sin(2.0 * Math.PI * 6.0 * progress)
-                val amEnv = sin(Math.PI * progress) * (0.74 + 0.26 * waveMod)
-                val freq = 2350.0 - 1580.0 * progress.pow(0.9) + 150.0 * waveMod
-                phase1 += 2.0 * Math.PI * freq / SAMPLE_RATE
+            // (A) 0.000s - 0.270s: 刀身を鞘へ滑り込ませる低中域の金属・木鞘摩擦音
+            if (t < 0.270) {
+                val progress = t / 0.270
+                val krisWave = sin(2.0 * Math.PI * 5.5 * progress)
+                val slideEnv = sin(Math.PI * progress).pow(0.8) * (0.78 + 0.22 * krisWave)
 
-                val rawN = pseudoNoise(i + 9000)
-                lpNoise = 0.78 * lpNoise + 0.22 * rawN
+                val cutoff1 = (1060.0 - 720.0 * progress.pow(0.95) + 75.0 * krisWave).coerceIn(180.0, 2200.0)
+                val f1 = 2.0 * sin(Math.PI * cutoff1 / SAMPLE_RATE)
+                bpLow1 += f1 * bpBand1
+                val bpHigh1 = rawN - bpLow1 - 0.22 * bpBand1
+                bpBand1 += f1 * bpHigh1
 
-                sample += amEnv * (0.42 * sin(phase1) + 0.22 * sin(phase1 * 1.85) + 0.32 * lpNoise)
+                val cutoff2 = (1950.0 - 1250.0 * progress + 110.0 * krisWave).coerceIn(350.0, 3600.0)
+                val f2 = 2.0 * sin(Math.PI * cutoff2 / SAMPLE_RATE)
+                bpLow2 += f2 * bpBand2
+                val bpHigh2 = pseudoNoise(i + 80000) - bpLow2 - 0.18 * bpBand2
+                bpBand2 += f2 * bpHigh2
+
+                val woodCavityFreq = 420.0 - 190.0 * progress
+                slidePhase += 2.0 * Math.PI * woodCavityFreq / SAMPLE_RATE
+
+                sample += slideEnv * (0.58 * bpBand1 + 0.30 * bpBand2 + 0.20 * sin(slidePhase))
             }
 
-            if (t >= 0.235) {
-                val lockT = t - 0.235
-                val woodEnv = exp(-lockT * 58.0)
-                val brassEnv = exp(-lockT * 95.0)
-                val woodRes = woodEnv * (0.62 * sin(2.0 * Math.PI * 390.0 * lockT) +
-                        0.35 * sin(2.0 * Math.PI * 780.0 * lockT))
-                val brassSnap = brassEnv * (0.50 * sin(2.0 * Math.PI * 1680.0 * lockT) +
-                        0.30 * pseudoNoise(i + 15000))
-                sample += woodRes + brassSnap
+            // (B) 0.262s - 0.440s: 鍔とハバキが木鞘の呑口にガチッと収まる重厚なロック音
+            if (t >= 0.262) {
+                val lockT = t - 0.262
+                val impactClick = exp(-lockT * 240.0) * pseudoNoise(i + 25000)
+                val woodEnv = exp(-lockT * 48.0)
+                val metalCollarEnv = exp(-lockT * 96.0)
+
+                // Deep hardwood scabbard body thud (118 Hz, 238 Hz, 395 Hz)
+                val woodBody = woodEnv * (
+                    0.64 * sin(2.0 * Math.PI * 118.0 * lockT) +
+                    0.42 * sin(2.0 * Math.PI * 238.0 * lockT) +
+                    0.26 * sin(2.0 * Math.PI * 395.0 * lockT)
+                )
+                // Crisp brass/iron collar lock clack (740 Hz, 1190 Hz, 1760 Hz)
+                val collarClack = metalCollarEnv * (
+                    0.44 * sin(2.0 * Math.PI * 740.0 * lockT) +
+                    0.28 * sin(2.0 * Math.PI * 1190.0 * lockT) +
+                    0.18 * sin(2.0 * Math.PI * 1760.0 * lockT)
+                )
+                sample += 0.45 * impactClick + woodBody + collarClack
             }
 
             val clamped = max(-0.98, min(0.98, sample))
-            buf[i] = (clamped * 28000.0).toInt().toShort()
+            buf[i] = (clamped * 29000.0).toInt().toShort()
         }
         return buf
     }
 
-    private fun synthesizeKrisSlashEdge(): ShortArray {
-        val totalSamples = (SAMPLE_RATE * 0.130).toInt()
-        val buf = ShortArray(totalSamples)
-        var phase1 = 0.0
-        var lpNoise = 0.0
-
-        for (i in 0 until totalSamples) {
-            val t = i.toDouble() / SAMPLE_RATE
-            var sample = 0.0
-
-            if (t < 0.075) {
-                val progress = t / 0.075
-                val env = sin(Math.PI * progress)
-                val swoopFreq = 1850.0 * exp(-progress * 1.75) + 220.0
-                phase1 += 2.0 * Math.PI * swoopFreq / SAMPLE_RATE
-
-                val rawN = pseudoNoise(i + 20000)
-                lpNoise = 0.72 * lpNoise + 0.28 * rawN
-                val cleaveNoise = rawN - lpNoise * 0.5
-
-                sample += env * (0.48 * sin(phase1) + 0.45 * cleaveNoise)
-            }
-
-            if (t >= 0.052) {
-                val cutT = t - 0.052
-                val cutEnv = exp(-cutT * 52.0)
-                val steelSnap = 0.55 * sin(2.0 * Math.PI * 1420.0 * cutT) +
-                        0.35 * sin(2.0 * Math.PI * 2840.0 * cutT) +
-                        0.40 * sin(2.0 * Math.PI * 260.0 * cutT)
-                sample += cutEnv * steelSnap
-            }
-
-            val clamped = max(-0.98, min(0.98, sample))
-            buf[i] = (clamped * 28000.0).toInt().toShort()
-        }
-        return buf
-    }
-
+    /**
+     * 3. フリック音（剣を振る重厚な風切り音 / Authentic Heavy Blade Air-Swing Whoosh）
+     * ピーという高い正弦波を完全排除し、重みのある刀身が空気を切り裂く乱流（Vortex Shedding）を合成
+     */
     private fun synthesizeKrisSwingFlick(): ShortArray {
-        val totalSamples = (SAMPLE_RATE * 0.056).toInt()
+        val totalSamples = (SAMPLE_RATE * 0.086).toInt()
         val buf = ShortArray(totalSamples)
-        var phase1 = 0.0
-        var lp1 = 0.0
-        var lp2 = 0.0
+
+        var low1 = 0.0
+        var band1 = 0.0
+        var low2 = 0.0
+        var band2 = 0.0
+        var subPhase = 0.0
 
         for (i in 0 until totalSamples) {
             val progress = i.toDouble() / totalSamples
-            val env = sin(Math.PI * progress).pow(1.45)
-            val waveMod = 0.82 + 0.18 * sin(2.0 * Math.PI * 3.0 * progress)
+            // Fast acceleration, heavy mid-swing peak, natural follow-through
+            val swingCurve = sin(Math.PI * progress.pow(0.78)).pow(1.35)
+            val krisFlutter = 0.86 + 0.14 * cos(2.0 * Math.PI * 3.0 * progress)
 
-            val whistleFreq = 580.0 + 640.0 * sin(Math.PI * progress)
-            phase1 += 2.0 * Math.PI * whistleFreq / SAMPLE_RATE
+            val n1 = pseudoNoise(i + 30000)
+            val n2 = pseudoNoise(i + 95000)
 
-            val rawN = pseudoNoise(i + 30000)
-            lp1 = 0.76 * lp1 + 0.24 * rawN
-            lp2 = 0.88 * lp2 + 0.12 * lp1
-            val bandWhoosh = lp1 - lp2
+            // Heavy low-mid air displacement ("ブォンッ / シュッ": 140 Hz -> 460 Hz -> 150 Hz)
+            val airCutoff1 = 140.0 + 320.0 * swingCurve
+            val f1 = 2.0 * sin(Math.PI * airCutoff1 / SAMPLE_RATE)
+            low1 += f1 * band1
+            val high1 = n1 - low1 - 0.32 * band1
+            band1 += f1 * high1
 
-            val sample = env * waveMod * (0.42 * sin(phase1) + 0.18 * sin(phase1 * 2.0) + 0.58 * bandWhoosh)
-            val clamped = max(-0.95, min(0.95, sample))
-            buf[i] = (clamped * 25000.0).toInt().toShort()
+            // Sharp blade-edge air shear ("シュッ": 580 Hz -> 1380 Hz -> 480 Hz)
+            val edgeCutoff2 = 520.0 + 860.0 * swingCurve
+            val f2 = 2.0 * sin(Math.PI * edgeCutoff2 / SAMPLE_RATE)
+            low2 += f2 * band2
+            val high2 = n2 - low2 - 0.25 * band2
+            band2 += f2 * high2
+
+            // Sub-bass kinetic blade weight (90 Hz -> 165 Hz)
+            val subFreq = 90.0 + 75.0 * swingCurve
+            subPhase += 2.0 * Math.PI * subFreq / SAMPLE_RATE
+
+            val sample = swingCurve * krisFlutter * (
+                0.68 * band1 +
+                0.36 * band2 +
+                0.28 * sin(subPhase)
+            )
+            val clamped = max(-0.96, min(0.96, sample))
+            buf[i] = (clamped * 27000.0).toInt().toShort()
+        }
+        return buf
+    }
+
+    /**
+     * 4. タップ・選択実行音（鋭い斬撃音 / Authentic Blade Cut & Forged Steel Impact）
+     * 高い電子音を廃し、鋭い風切りから重みのある刃の斬撃・手応えを表現
+     */
+    private fun synthesizeKrisDrawClick(): ShortArray {
+        val totalSamples = (SAMPLE_RATE * 0.118).toInt()
+        val buf = ShortArray(totalSamples)
+
+        var bpLow = 0.0
+        var bpBand = 0.0
+        var steelPhase1 = 0.0
+        var steelPhase2 = 0.0
+
+        for (i in 0 until totalSamples) {
+            val t = i.toDouble() / SAMPLE_RATE
+            var sample = 0.0
+            val rawN = pseudoNoise(i + 45000)
+
+            // (A) 0.000s - 0.046s: 鋭い踏み込みの風切り (Fast blade acceleration)
+            if (t < 0.046) {
+                val p = t / 0.046
+                val whooshEnv = sin(Math.PI * p)
+                val cutoff = 210.0 + 740.0 * p
+                val f = 2.0 * sin(Math.PI * cutoff / SAMPLE_RATE)
+                bpLow += f * bpBand
+                val bpHigh = rawN - bpLow - 0.24 * bpBand
+                bpBand += f * bpHigh
+                sample += whooshEnv * (0.62 * bpBand + 0.25 * sin(2.0 * Math.PI * (120.0 + 90.0 * p) * t))
+            }
+
+            // (B) 0.024s - 0.118s: 刃が対象を断ち切る重厚な斬撃音 (Solid blade cleave & forged steel snap)
+            if (t >= 0.024) {
+                val cutT = t - 0.024
+                val impactBurst = exp(-cutT * 185.0) * rawN
+                val bodyEnv = exp(-cutT * 46.0)
+                val steelEnv = exp(-cutT * 64.0)
+
+                // Deep cut thud (155 Hz & 310 Hz)
+                val bodyPunch = bodyEnv * (
+                    0.58 * sin(2.0 * Math.PI * 155.0 * cutT) +
+                    0.34 * sin(2.0 * Math.PI * 310.0 * cutT)
+                )
+
+                // Forged steel blade tension snap (640 Hz & 1340 Hz, inharmonic)
+                steelPhase1 += 2.0 * Math.PI * 640.0 / SAMPLE_RATE
+                steelPhase2 += 2.0 * Math.PI * 1340.0 / SAMPLE_RATE
+                val steelRes = steelEnv * (0.36 * sin(steelPhase1) + 0.22 * sin(steelPhase2))
+
+                sample += 0.48 * impactBurst + bodyPunch + steelRes
+            }
+
+            val clamped = max(-0.98, min(0.98, sample))
+            buf[i] = (clamped * 28500.0).toInt().toShort()
+        }
+        return buf
+    }
+
+    /**
+     * 5. スクロール端・強斬撃音（重厚な大斬撃音 / Heavy Two-Handed Kris Cleave）
+     */
+    private fun synthesizeKrisSlashEdge(): ShortArray {
+        val totalSamples = (SAMPLE_RATE * 0.165).toInt()
+        val buf = ShortArray(totalSamples)
+
+        var bpLow = 0.0
+        var bpBand = 0.0
+
+        for (i in 0 until totalSamples) {
+            val t = i.toDouble() / SAMPLE_RATE
+            var sample = 0.0
+            val rawN = pseudoNoise(i + 60000)
+
+            // (A) 0.000s - 0.085s: 豪快な大振りの風切り音
+            if (t < 0.085) {
+                val progress = t / 0.085
+                val env = sin(Math.PI * progress)
+                val cutoff = 150.0 + 580.0 * sin(Math.PI * progress)
+                val f = 2.0 * sin(Math.PI * cutoff / SAMPLE_RATE)
+                bpLow += f * bpBand
+                val bpHigh = rawN - bpLow - 0.22 * bpBand
+                bpBand += f * bpHigh
+
+                sample += env * (0.65 * bpBand + 0.32 * sin(2.0 * Math.PI * 110.0 * t))
+            }
+
+            // (B) 0.055s - 0.165s: 重厚な一刀両断の斬撃インパクト
+            if (t >= 0.055) {
+                val cutT = t - 0.055
+                val subEnv = exp(-cutT * 38.0)
+                val steelEnv = exp(-cutT * 55.0)
+                val shearBurst = exp(-cutT * 140.0) * rawN
+
+                val heavyBody = subEnv * (
+                    0.62 * sin(2.0 * Math.PI * 125.0 * cutT) +
+                    0.40 * sin(2.0 * Math.PI * 260.0 * cutT)
+                )
+                val steelCleave = steelEnv * (
+                    0.38 * sin(2.0 * Math.PI * 590.0 * cutT) +
+                    0.24 * sin(2.0 * Math.PI * 1240.0 * cutT)
+                )
+                sample += 0.45 * shearBurst + heavyBody + steelCleave
+            }
+
+            val clamped = max(-0.98, min(0.98, sample))
+            buf[i] = (clamped * 29000.0).toInt().toShort()
         }
         return buf
     }

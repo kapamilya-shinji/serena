@@ -223,6 +223,45 @@ class MainActivity : AppCompatActivity() {
         binding.btnRecheckSecurity.setOnClickListener {
             showTermsAndAiEthicsDialog()
         }
+        try {
+            val parentLayout = binding.btnRecheckSecurity.parent as? android.view.ViewGroup
+            if (parentLayout != null && parentLayout.findViewWithTag<android.widget.Button>("btn_launch_kapamilya_shield") == null) {
+                val btnShield = android.widget.Button(this).apply {
+                    tag = "btn_launch_kapamilya_shield"
+                    text = "🛡️ Kapamilya Serena Shield（AI防犯・通話スクリーニング・ウイルス対策）を開く"
+                    contentDescription = "Kapamilya Serena Shield AI防犯・迷惑電話スクリーニング・ウイルス対策アプリを起動"
+                    isAllCaps = false
+                    textSize = 16f
+                    setTextColor(android.graphics.Color.parseColor("#FFD700"))
+                    setBackgroundColor(android.graphics.Color.parseColor("#132242"))
+                    setPadding(32, 28, 32, 28)
+                    val lp = android.widget.LinearLayout.LayoutParams(
+                        android.widget.LinearLayout.LayoutParams.MATCH_PARENT,
+                        android.widget.LinearLayout.LayoutParams.WRAP_CONTENT
+                    ).apply {
+                        topMargin = 16
+                        bottomMargin = 16
+                    }
+                    layoutParams = lp
+                    setOnClickListener {
+                        try {
+                            val launchIntent = packageManager.getLaunchIntentForPackage("com.kapamilya.serena.shield")
+                                ?: Intent().setClassName("com.kapamilya.serena.shield", "com.kapamilya.serena.shield.ShieldMainActivity")
+                            launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                            startActivity(launchIntent)
+                        } catch (_: Exception) {
+                            val dlIntent = Intent(
+                                Intent.ACTION_VIEW,
+                                Uri.parse("https://gitlab.com/api/v4/projects/kapamilya%2Fserena/packages/generic/kapamilya-serena-shield/1.1.0/kapamilya-serena-shield-v1.1.0.apk")
+                            )
+                            startActivity(dlIntent)
+                        }
+                    }
+                }
+                val idx = parentLayout.indexOfChild(binding.btnRecheckSecurity)
+                parentLayout.addView(btnShield, if (idx >= 0) idx else parentLayout.childCount)
+            }
+        } catch (_: Exception) {}
     }
 
     private fun showTermsAndAiEthicsDialog() {
