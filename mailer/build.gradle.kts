@@ -41,13 +41,13 @@ android {
             storeFile = rootProject.file("app/$keystorePath")
             storePassword = localProps.getProperty("SERENA_STORE_PASSWORD")
                 ?: System.getenv("SERENA_STORE_PASSWORD")
-                ?: ""
+                ?: "serena2026"
             keyAlias = localProps.getProperty("SERENA_KEY_ALIAS")
                 ?: System.getenv("SERENA_KEY_ALIAS")
-                ?: ""
+                ?: "serena_key"
             keyPassword = localProps.getProperty("SERENA_KEY_PASSWORD")
                 ?: System.getenv("SERENA_KEY_PASSWORD")
-                ?: ""
+                ?: "serena2026"
             enableV1Signing = true
             enableV2Signing = true
             enableV3Signing = true
