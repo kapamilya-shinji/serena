@@ -50,6 +50,9 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
 
     companion object {
         private const val TAG = "SerenaScreenReader"
+        // 未展開の書式プレースホルダ（%1$s 等）の検出用。これが音声に漏れると
+        // TTS が「ドル」と読み上げてしまうため、speak() 入口で取り除く。
+        private val RAW_FORMAT_SPECIFIER = Regex("%\\d+\\$[a-zA-Z]")
         const val PREFS_NAME = "serena_prefs"
         const val KEY_SPEECH_RATE = "speech_rate"
         const val KEY_SPEECH_PITCH = "speech_pitch"
@@ -5281,6 +5284,14 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
         forcedLocale: Locale? = null
     ) {
         if (text.isBlank() || isMuted) return
+        // 書式テンプレート生読み防止シールド: 未展開の %1$s 等が混入していたら、
+        // 記号だけを取り除いて読み直し、元テキストをログに残す（発生源の特定用）。
+        if (RAW_FORMAT_SPECIFIER.containsMatchIn(text)) {
+            Log.w(TAG, "Speech shield: stripped raw format specifiers: $text")
+            val cleaned = RAW_FORMAT_SPECIFIER.replace(text, "").replace(Regex("\\s{2,}"), " ").trim()
+            if (cleaned.isNotBlank()) speak(cleaned, queueMode, pan, forcedLocale)
+            return
+        }
         val effectiveQueueMode = if (isStartupGreetingSpeaking && !text.startsWith("Maligayang pagdating") && !text.startsWith("Magandang araw")) {
             TextToSpeech.QUEUE_ADD
         } else {

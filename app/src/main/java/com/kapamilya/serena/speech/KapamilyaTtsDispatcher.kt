@@ -39,6 +39,8 @@ class KapamilyaPcmResult(val pcm: ByteArray, val sampleRate: Int)
 object KapamilyaTtsDispatcher {
 
     private const val TAG = "KapamilyaTtsDispatch"
+    // 未展開の書式プレースホルダ（%1$s 等）の検出用（音声への生漏れ防止）。
+    private val RAW_FORMAT_SPECIFIER = Regex("%\\d+\\$[a-zA-Z]")
     private const val PREFS_NAME = "kapamilya_voice_prefs"
 
     fun synthesize(
@@ -49,6 +51,13 @@ object KapamilyaTtsDispatcher {
         pitch: Float = 1.0f
     ): KapamilyaPcmResult? {
         if (text.isBlank()) return KapamilyaPcmResult(ByteArray(0), 24000)
+        // 書式テンプレート生読み防止シールド: 未展開の %1$s 等は記号だけ除去して合成し直す。
+        if (RAW_FORMAT_SPECIFIER.containsMatchIn(text)) {
+            android.util.Log.w(TAG, "Speech shield: stripped raw format specifiers: $text")
+            val cleaned = RAW_FORMAT_SPECIFIER.replace(text, "").replace(Regex("\\s{2,}"), " ").trim()
+            if (cleaned.isBlank()) return KapamilyaPcmResult(ByteArray(0), 24000)
+            return synthesize(context, cleaned, hintLang, speed, pitch)
+        }
         val safeCtx = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
             context.applicationContext.createDeviceProtectedStorageContext()
         } else {
