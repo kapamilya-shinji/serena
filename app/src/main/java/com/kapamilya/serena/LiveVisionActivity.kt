@@ -483,7 +483,13 @@ class LiveVisionActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
                                 Barcode.FORMAT_EAN_13, Barcode.FORMAT_EAN_8, Barcode.FORMAT_UPC_A, Barcode.FORMAT_UPC_E -> getString(R.string.sel_product_barcode)
                                 else -> getString(R.string.sel_barcode)
                             }
-                            val rawMsg = getString(R.string.sel_formatname_detected_rawvalue)
+                            val rawMsg = com.kapamilya.serena.translation.SerenaLocalizationBridge.select(
+                                ja = "📌 $formatName を検出: $rawValue",
+                                en = "📌 $formatName detected: $rawValue",
+                                tl = "📌 Na-detect ang $formatName: $rawValue",
+                                es = "📌 $formatName detectado: $rawValue",
+                                nl = "📌 $formatName gedetecteerd: $rawValue"
+                            )
                             val msg = enrichVisionWithEmbeddingGemma2AndGemma4("BARCODE_DOC", "bc_$rawValue", rawMsg)
                             if (msg != lastSpokenText || currentTime - lastSpokenTime > 4000) {
                                 lastSpokenText = msg
@@ -766,7 +772,13 @@ class LiveVisionActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
                                     val labelText = obj.labels.firstOrNull()?.text ?: ""
                                     val name = translateObjectLabel(labelText)
                                     if (name.isNotEmpty()) {
-                                        getString(R.string.sel_name_at_pos_dist)
+                                        com.kapamilya.serena.translation.SerenaLocalizationBridge.select(
+                                            ja = "${pos} ${dist}に${name}",
+                                            en = "$name at $pos ($dist)",
+                                            tl = "$name sa $pos ($dist)",
+                                            es = "$name en $pos ($dist)",
+                                            nl = "$name op $pos ($dist)"
+                                        )
                                     } else null
                                 }
 

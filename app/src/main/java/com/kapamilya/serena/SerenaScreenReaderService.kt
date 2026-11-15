@@ -496,8 +496,8 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
                     } else if (idx == 0) {
                         navigateLinearFocus(forward = true)
                     }
-                } catch (e: Exception) {
-                    Log.w(TAG, "Keyguard breakthrough attempt $idx error: ${e.message}")
+                } catch (t: Throwable) {
+                    Log.w(TAG, "Keyguard breakthrough attempt $idx error: ${t.message}")
                 }
             }, delayMs)
         }
@@ -510,7 +510,11 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
             copy
         }
         for (item in itemsToSpeak) {
-            speak(item.first, item.second)
+            try {
+                speak(item.first, item.second)
+            } catch (t: Throwable) {
+                Log.e(TAG, "Critical Shield: pending speech item safely dropped: ${t.message}", t)
+            }
         }
     }
 

@@ -372,9 +372,29 @@ class KapamilyaFivePillarAiEngine(private val service: SerenaScreenReaderService
                 else ->
                     service.getString(R.string.sel_shared_screen_slide)
             }
-            service.getString(R.string.sel_screen_share_whisper_contenttype_visual_vi)
+            SerenaLocalizationBridge.select(
+                ja = "【画面共有耳打ち実況：$contentType】映像状態：$visualDesc。" +
+                        (if (mainStr.isNotEmpty()) "表示内容：$mainStr。" else "") +
+                        (if (telopStr.isNotEmpty()) "下部テキスト：$telopStr" else ""),
+                en = "[Screen Share Whisper: $contentType] Visual: $visualDesc. " +
+                        (if (mainStr.isNotEmpty()) "Content: $mainStr. " else "") +
+                        (if (telopStr.isNotEmpty()) "Bottom text: $telopStr" else ""),
+                tl = "[Screen Share: $contentType] Biswal: $visualDesc. $mainStr $telopStr",
+                es = "[Pantalla compartida: $contentType] Visual: $visualDesc. $mainStr $telopStr",
+                nl = "[Schermdeling: $contentType] Visueel: $visualDesc. $mainStr $telopStr"
+            )
         } else {
-            service.getString(R.string.sel_ai_audio_description_scene_visualdesc)
+            SerenaLocalizationBridge.select(
+                ja = "【AI副音声】映像：$visualDesc。" +
+                        (if (telopStr.isNotEmpty()) "字幕テロップ：『$telopStr』。" else "") +
+                        (if (mainStr.isNotEmpty()) "画面内文字：$mainStr" else ""),
+                en = "[AI Audio Description] Scene: $visualDesc. " +
+                        (if (telopStr.isNotEmpty()) "Subtitle: '$telopStr'. " else "") +
+                        (if (mainStr.isNotEmpty()) "On-screen text: $mainStr" else ""),
+                tl = "[AI Audio Description] Eksena: $visualDesc. Subtitle: $telopStr. $mainStr",
+                es = "[Audiodescripción IA] Escena: $visualDesc. Subtítulo: '$telopStr'. $mainStr",
+                nl = "[AI-audiodescriptie] Scène: $visualDesc. Ondertitel: '$telopStr'. $mainStr"
+            )
         }
     }
 
@@ -514,7 +534,17 @@ class KapamilyaFivePillarAiEngine(private val service: SerenaScreenReaderService
         val condPartJa = if (conditions.isNotEmpty()) "【商品の状態・傷・付属品】${conditions.joinToString(" / ")}。" else "【外観・色味】$visualTone。"
         val pricePartJa = if (prices.isNotEmpty()) "【価格表示】${prices.joinToString(" / ")}。" else ""
 
-        return service.getString(R.string.sel_ai_product_inspection_item_headline)
+        return SerenaLocalizationBridge.select(
+            ja = "【AI商品画像鑑定結果】対象：『$headline』。$pricePartJa $sizePartJa $ingPartJa $condPartJa",
+            en = "[AI Product Inspection] Item: '$headline'. " +
+                    (if (prices.isNotEmpty()) "Price: ${prices.joinToString(", ")}. " else "") +
+                    (if (sizes.isNotEmpty()) "Size/Dimensions: ${sizes.joinToString("; ")}. " else "") +
+                    (if (ingredients.isNotEmpty()) "Ingredients/Expiry: ${ingredients.joinToString("; ")}. " else "") +
+                    (if (conditions.isNotEmpty()) "Condition: ${conditions.joinToString("; ")}. " else "Visual tone: $visualTone."),
+            tl = "[Pagsusuri ng Paninda] Produkto: '$headline'. Sukat: ${sizes.joinToString(", ")}. Sangkap: ${ingredients.joinToString(", ")}. Kondisyon: ${conditions.joinToString(", ")}.",
+            es = "[Inspección de Producto IA] Artículo: '$headline'. Tallas: ${sizes.joinToString(", ")}. Ingredientes: ${ingredients.joinToString(", ")}. Estado: ${conditions.joinToString(", ")}.",
+            nl = "[AI Productinspectie] Artikel: '$headline'. Afmetingen: ${sizes.joinToString(", ")}. Staat: ${conditions.joinToString(", ")}."
+        )
     }
 
     // =========================================================================
@@ -626,10 +656,22 @@ class KapamilyaFivePillarAiEngine(private val service: SerenaScreenReaderService
                 if (isBlankCandidate) {
                     val targetX = (lastBox.right + 120).toFloat()
                     val targetY = lastBox.centerY().toFloat()
-                    val label = service.getString(R.string.sel_blank_field_row_rowidx_1_rowtext_double_ta)
+                    val label = SerenaLocalizationBridge.select(
+                        ja = "【記入欄・空欄ガイド ${rowIdx + 1}行目】$rowText （ダブルタップで記入枠の座標をタップ）",
+                        en = "[Blank Field Row ${rowIdx + 1}] $rowText (Double-tap to click input box)",
+                        tl = "[Patlang na Susulatan Row ${rowIdx + 1}] $rowText",
+                        es = "[Campo para rellenar Fila ${rowIdx + 1}] $rowText",
+                        nl = "[Invulveld Rij ${rowIdx + 1}] $rowText"
+                    )
                     items.add(StructuredDocItem("✍️", label, targetX, targetY, true))
                 } else {
-                    val label = service.getString(R.string.sel_row_rowidx_1_rowtext)
+                    val label = SerenaLocalizationBridge.select(
+                        ja = "${rowIdx + 1}行目：$rowText",
+                        en = "Row ${rowIdx + 1}: $rowText",
+                        tl = "Hanay ${rowIdx + 1}: $rowText",
+                        es = "Fila ${rowIdx + 1}: $rowText",
+                        nl = "Rij ${rowIdx + 1}: $rowText"
+                    )
                     items.add(StructuredDocItem("📑", label, firstBox.centerX().toFloat(), firstBox.centerY().toFloat(), false))
                 }
             }
@@ -666,7 +708,13 @@ class KapamilyaFivePillarAiEngine(private val service: SerenaScreenReaderService
                 ?: "未記入の入力欄").trim()
             val isBlank = n.isEditable || BLANK_FIELD_KEYWORDS.any { txt.contains(it, ignoreCase = true) }
             val label = if (isBlank) {
-                service.getString(R.string.sel_input_field_idx_1_txt_double_tap_to_focus)
+                SerenaLocalizationBridge.select(
+                    ja = "【記入欄 ${idx + 1}】$txt （ダブルタップで入力欄へ移動）",
+                    en = "[Input Field ${idx + 1}] $txt (Double-tap to focus)",
+                    tl = "[Patlang ${idx + 1}] $txt",
+                    es = "[Campo ${idx + 1}] $txt",
+                    nl = "[Veld ${idx + 1}] $txt"
+                )
             } else {
                 "${idx + 1}行目：$txt"
             }
@@ -691,7 +739,13 @@ class KapamilyaFivePillarAiEngine(private val service: SerenaScreenReaderService
         }
 
         val blankCount = items.count { it.isBlankField }
-        val summarySpeech = service.getString(R.string.sel_document_table_structured_items_size_rows)
+        val summarySpeech = SerenaLocalizationBridge.select(
+            ja = "書類・表のAI構造化が完了しました。全${items.size}行、うち記入欄候補は${blankCount}箇所です。1番目：${items[0].spokenLabel}",
+            en = "Document & Table structured: ${items.size} rows, including $blankCount blank/input fields. First: ${items[0].spokenLabel}",
+            tl = "Naayos na ang dokumento: ${items.size} hanay, $blankCount patlang na susulatan. Una: ${items[0].spokenLabel}",
+            es = "Documento estructurado: ${items.size} filas, $blankCount campos para rellenar. Primero: ${items[0].spokenLabel}",
+            nl = "Document gestructureerd: ${items.size} rijen, $blankCount invulvelden."
+        )
         service.speak(summarySpeech, TextToSpeech.QUEUE_ADD)
         sendOverBayanihanLinkIfActive("DOKUMENTO", items.joinToString("\n") { it.spokenLabel })
 

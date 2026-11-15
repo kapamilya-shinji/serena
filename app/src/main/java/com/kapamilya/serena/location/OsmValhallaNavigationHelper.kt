@@ -104,7 +104,13 @@ class OsmValhallaNavigationHelper(
                 SerenaApp.appContext.getString(R.string.sel_previous_safe_point)
             }
 
-            return SerenaApp.appContext.getString(R.string.sel_emergency_dead_reckoning_backtrack_to_retu)
+            return com.kapamilya.serena.translation.SerenaLocalizationBridge.select(
+                ja = "緊急逆ルート帰還ナビ（GPS圏外対応）：『$landmark』へ戻るには、$turnInstructionJa へ向き、約 ${totalBackMeters}メートル（約 ${estSteps}歩）進んでください。",
+                en = "Emergency Dead-Reckoning Backtrack: To return to '$landmark', face $turnInstructionEn and walk about $totalBackMeters meters (approx. $estSteps steps).",
+                tl = "Emergency Backtrack: Para bumalik sa '$landmark', humarap sa $turnInstructionEn at maglakad nang mga $totalBackMeters metro (mga $estSteps hakbang).",
+                es = "Retorno de emergencia sin GPS: Para volver a '$landmark', gire $turnInstructionEn y camine unos $totalBackMeters metros (aprox. $estSteps pasos).",
+                nl = "Nood-terugkeernavigatie: Om terug te keren naar '$landmark', richt u $turnInstructionEn en loopt u ongeveer $totalBackMeters meter ($estSteps stappen)."
+            )
         }
 
         fun analyzeUpcomingCrosswalkAndRoadSafety(instruction: String, streetName: String, distanceMeters: Int): String {
@@ -115,8 +121,20 @@ class OsmValhallaNavigationHelper(
                     combined.contains("stairs") || combined.contains("steps") || combined.contains("elevator")
 
             return when {
-                isCrosswalk && distanceMeters <= 50 -> SerenaApp.appContext.getString(R.string.sel_crosswalk_ahead_approaching_an_intersectio)
-                isStairs && distanceMeters <= 50 -> SerenaApp.appContext.getString(R.string.sel_stairs_steps_alert_stairs_or_elevation_cha)
+                isCrosswalk && distanceMeters <= 50 -> com.kapamilya.serena.translation.SerenaLocalizationBridge.select(
+                    ja = "【横断歩道・交差点予告】あと${distanceMeters}メートルで交差点または横断歩道です。足元の点字ブロックと音響信号・車両音に注意してください。",
+                    en = "[Crosswalk Ahead] Approaching an intersection or crosswalk in $distanceMeters meters. Listen for traffic and check tactile paving underfoot.",
+                    tl = "[Tawiran sa Harap] Malapit na sa tawiran sa loob ng $distanceMeters metro. Makinig sa mga sasakyan.",
+                    es = "[Cruce adelante] Aproximándose a un cruce peatonal en $distanceMeters metros. Preste atención al tráfico.",
+                    nl = "[Zebrapad vooruit] Oversteekplaats over $distanceMeters meter. Let op verkeersgeluiden en geleidelijnen."
+                )
+                isStairs && distanceMeters <= 50 -> com.kapamilya.serena.translation.SerenaLocalizationBridge.select(
+                    ja = "【階段・段差注意】あと${distanceMeters}メートル付近に階段または段差があります。白杖で足元を確認してください。",
+                    en = "[Stairs / Steps Alert] Stairs or elevation change in about $distanceMeters meters. Check underfoot carefully.",
+                    tl = "[Babala sa Hagdan] May hagdan o baitang sa loob ng $distanceMeters metro. Mag-ingat sa hakbang.",
+                    es = "[Alerta de escaleras] Escaleras o desnivel a unos $distanceMeters metros. Verifique el suelo con cuidado.",
+                    nl = "[Trap / Opstap waarschuwing] Trap of hoogteverschil over ongeveer $distanceMeters meter."
+                )
                 else -> ""
             }
         }
