@@ -7,7 +7,7 @@
 <resources>
     <string name="app_name">Kapamilya Serena</string>
     <string name="accessibility_service_name">Kapamilya Serena</string>
-    <string name="ime_name">Kapamilya Serena IME (Multilingual Phonetic Keyboard)</string>
+    <string name="ime_name">Kapamilya Serena IME (Multilingguwal nga Ponetikong Keyboard)</string>
     <string name="accessibility_service_description">Taas nga kalidad nga screen reader nga nagbibigay sa boses nga nababasa ang screen, pagtukoy sa tumatawag, tagal sa tawag, AI camera, ug suporta sa Gemini Nunsa on-device AI alang sa mga taong dili nakakakita.</string>
     
     <string name="status_label">Kalagayan sa Serbisyo</string>
@@ -98,7 +98,7 @@
     <string name="role_url_entry">Lagayan sa URL</string>
     <string name="role_slider">Slider</string>
     <string name="role_progress_bar">Progress bar</string>
-    <string name="role_dropdown_list">Dropdown list</string>
+    <string name="role_dropdown_list">Listahan sa dropdown</string>
     <string name="role_tab">Tab</string>
     <string name="role_widget">Widget</string>
     <string name="role_expand_button">Buton sa pagpapalawak</string>
@@ -145,7 +145,7 @@
     <string name="whisper_mode_auto">Awtomatiko (Gabi)</string>
     <string name="whisper_mode_always">Pakanunayng naka-on</string>
     <string name="whisper_mode_off">Naka-off</string>
-    <string name="whisper_mode_changed_fmt">Whisper mode: %1$s</string>
+    <string name="whisper_mode_changed_fmt">Mode nga hungihong: %1$s</string>
     <string name="mode_serena">Kapamilya Serena</string>
     <string name="mode_talkback">TalkBack</string>
 
@@ -166,7 +166,7 @@
     <string name="menu_app_info">Impormasyon sa app alang sa \"%1$s\"</string>
     <string name="menu_uninstall_from_settings">I-uninstall ang app gikan sa mga setting</string>
     <string name="menu_item_smart_summary">Smart Buod sa Screen (Istruktura ug Detalye)</string>
-    <string name="menu_item_ai_assistant">Kapamilya Kausap (AI Voice Assistant)</string>
+    <string name="menu_item_ai_assistant">Kapamilya Kausap (AI nga Katabang sa Tingog)</string>
     <string name="menu_item_mode_switch">Mode sa Screen Reader (Kasalukuyan: %1$s)</string>
     <string name="menu_item_phone_status">Katayuan sa Telepono ug Lokasyon (Baterya/Signal/Oras)</string>
     <string name="menu_item_location_precision">Katumpakan sa Lokasyon (Kasalukuyan: %1$s)</string>
@@ -273,7 +273,7 @@
     <string name="welcome_features_title">✨ Mga Tampok sa Kapamilya Serena</string>
     <string name="welcome_feature_1_title">🌸 1. Kapamilya Serena Navigation ug TalkBack Mode</string>
     <string name="welcome_feature_1_desc">Mag-swipe sa 1 daliri pakaliwa o pakanan para ilipat ang focus, i-double tap para ablihi. Malayang lumipat sa pagitan sa touch exploration ug TalkBack mode.</string>
-    <string name="welcome_feature_2_title">📱 2. Smart Call Assistant</string>
+    <string name="welcome_feature_2_title">📱 2. Smart nga Katabang sa Tawag</string>
     <string name="welcome_feature_2_desc">Sinasabi ang pangalan sa tumatawag sa Telepono ug WhatsApp. Awtomatikong binabanggit ang tagal sa tawag human sa.</string>
     <string name="welcome_feature_3_title">⏰ 3. Hourly Chime ug Shake Status</string>
     <string name="welcome_feature_3_desc">Magandang tunog matag oras. I-shake lang ang phone para marinig ang oras, baterya, ug signal.</string>
@@ -334,7 +334,7 @@
     <string name="battery_overheat_warning">Pasidaan. Taas ang temperatura sa baterya sa %1$d nga grado. Paki-unplug ang charger o pahingahin ang device.</string>
     <string name="battery_source_ac">AC power</string>
     <string name="battery_source_usb">USB</string>
-    <string name="battery_source_wireless">wireless charger</string>
+    <string name="battery_source_wireless">charger nga wireless</string>
     <string name="battery_source_dock">dock</string>
     <string name="battery_source_generic">charger</string>
     <string name="battery_speed_fast">paspas nga pag-charge</string>
@@ -709,7 +709,7 @@
     <string name="radar_poi_touch_fmt">%3$s, %1$s %2$d metro</string>
     <string name="poi_cat_crossing">Tawiran</string>
     <string name="poi_cat_traffic_signals">Trapiko ilaw</string>
-    <string name="poi_cat_convenience">Convenience store</string>
+    <string name="poi_cat_convenience">Tindahan (Convenience Store)</string>
     <string name="poi_cat_station">Estasyon</string>
     <string name="poi_cat_bus_stop">Hintuan sa bus</string>
     <string name="poi_cat_pharmacy">Botika</string>
@@ -940,15 +940,15 @@
     <string name="ime_commit">Ipasok</string>
     <string name="ime_mode_switched">Mode sa pag-input: %1$s</string>
     <string name="ime_mode_kana">Japanese Kana (50 tunog)</string>
-    <string name="ime_mode_qwerty">Japanese Romaji (QWERTY)</string>
+    <string name="ime_mode_qwerty">Hapones nga Romaji (QWERTY)</string>
     <string name="ime_mode_en_us">Ingles US</string>
     <string name="ime_mode_en_uk">Ingles UK</string>
     <string name="ime_mode_en_au">Ingles AU (Australia)</string>
     <string name="ime_mode_tagalog">Tagalog (Pilipinas)</string>
-    <string name="ime_mode_braille">6-Dot Braille Input</string>
+    <string name="ime_mode_braille">6-Dot Braille nga Pag-input</string>
     <string name="ime_mode_global">Pandaigdigang Emoji ug Simbolo</string>
-    <string name="ime_short_mode_kana">Japanese Kana</string>
-    <string name="ime_short_mode_qwerty">Japanese Romaji</string>
+    <string name="ime_short_mode_kana">Hapones nga Kana</string>
+    <string name="ime_short_mode_qwerty">Hapones nga Romaji</string>
     <string name="ime_short_mode_en_us">Ingles US</string>
     <string name="ime_short_mode_en_uk">Ingles UK</string>
     <string name="ime_short_mode_en_au">Ingles AU</string>
@@ -1215,7 +1215,7 @@ Ang pagbabahagi sa log nga kini sa developer nga si Shinji kay makakatulong aron
     <string name="service_direction_prev">Miagi</string>
     <string name="service_action_unlock">I-unlock ang screen</string>
     <string name="service_notification_no_unread">Walang mga dili pa nababasang mahalagang pabatid.</string>
-    <string name="service_place_convenience">Convenience store</string>
+    <string name="service_place_convenience">Tindahan (Convenience Store)</string>
     <string name="service_place_station">Estasyon</string>
     <string name="service_place_cafe">Kapihan</string>
     <string name="service_place_fastfood">Fast food</string>
@@ -1385,18 +1385,18 @@ Ang pagbabahagi sa log nga kini sa developer nga si Shinji kay makakatulong aron
     <string name="btn_artist_spotify">🟢 Paminawa sa Spotify</string>
     <string name="btn_artist_amazon_music">📦 Paminawa sa Amazon Music</string>
     <string name="btn_artist_apple_music">🍎 Paminawa sa Apple Music</string>
-    <string name="title_call_settings">Phone &amp; Call Assistant</string>
-    <string name="desc_call_settings">Provides voice announcements for caller ID and total duration upon call completion.</string>
-    <string name="label_call_periodic_switch">Announce in-call elapsed time every minute</string>
-    <string name="desc_call_periodic_switch">Periodically announces call duration every minute during active calls (Default: OFF).</string>
+    <string name="title_call_settings">Katabang sa Telepono ug Tawag</string>
+    <string name="desc_call_settings">Naghatag og pahibalo sa tingog para sa caller ID ug kinatibuk-ang gidugayon kung mahuman ang tawag.</string>
+    <string name="label_call_periodic_switch">Ipahibalo ang milabay nga oras sa tawag matag minuto</string>
+    <string name="desc_call_periodic_switch">※ Kung i-on, basahon ang milabay nga oras matag minuto samtang naay tawag (girekomendar ang default nga OFF). Kanunayng molihok ang pahibalo sa pagsugod ug pagtapos sa tawag.</string>
     <string name="developer_phone">08094959134</string>
     <string name="developer_phone_int">+818094959134</string>
     <string name="developer_name_label">Developer: Shinji</string>
     <string name="provider_name_label">Provider: Shinji</string>
-    <string name="developer_phone_label">Support: Phone, Email, LINE, WhatsApp</string>
-    <string name="btn_call_developer">📞 Call Developer Directly (Shinji)</string>
-    <string name="btn_email_developer">📧 Email Developer (shinjisakiyama@gmail.com)</string>
-    <string name="btn_message_developer">💬 Message via WhatsApp / SMS / LINE</string>
-    <string name="signature_label">Official Digital Signature: Verified (Shinji Official / serena-release-key)</string>
+    <string name="developer_phone_label">Suporta: Telepono, Email, LINE, WhatsApp</string>
+    <string name="btn_call_developer">📞 Tawagi Direkta ang Developer (Shinji)</string>
+    <string name="btn_email_developer">📧 I-email ang Developer (shinjisakiyama@gmail.com)</string>
+    <string name="btn_message_developer">💬 Mensahe sa WhatsApp / SMS / LINE</string>
+    <string name="signature_label">Opisyal nga Digital nga Lagda: Beripikado (Shinji Official / serena-release-key)</string>
     <string name="copyright_label">Copyright © 2026 Shinji. All Rights Reserved. • Bayanihan • Magna Carta • Kapamilya</string>
 </resources>

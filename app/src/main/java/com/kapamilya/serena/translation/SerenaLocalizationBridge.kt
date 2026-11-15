@@ -216,7 +216,70 @@ object SerenaLocalizationBridge {
         LocalizedPhrase("切り替えスイッチ", "Toggle switch", "Switch", "Interruptor", "Schakelaar"),
         LocalizedPhrase("操作ボタン", "Action button", "Pindutan", "Botón de acción", "Actieknop"),
         LocalizedPhrase("ボタン", "Button", "Pindutan", "Botón", "Knop"),
-        LocalizedPhrase("アイコン", "Icon", "Icon", "Icono", "Pictogram")
+        LocalizedPhrase("アイコン", "Icon", "Icon", "Icono", "Pictogram"),
+        // Menu / feature names & core UI (SerenaScreenReaderService, SerenaMenuDialog, MainActivity)
+        LocalizedPhrase("3大公式ニュース全文リーダー (NHKニュース / ABS-CBN / BBC)", "Full-text reader for the 3 official news sources (NHK News / ABS-CBN / BBC)", "Tagabasa ng buong teksto ng 3 opisyal na balita (NHK News / ABS-CBN / BBC)", "Lector de texto completo de las 3 fuentes oficiales de noticias (NHK / ABS-CBN / BBC)", "Volledige-tekstlezer van de 3 officiële nieuwsbronnen (NHK Nieuws / ABS-CBN / BBC)"),
+        LocalizedPhrase("Kapamilya Serena Phone を起動 (標準電話 ＆ WebRTC AIビデオ通話)", "Launch Kapamilya Serena Phone (standard phone & WebRTC AI video calls)", "Buksan ang Kapamilya Serena Phone (karaniwang telepono at WebRTC AI video call)", "Abrir Kapamilya Serena Phone (teléfono estándar y videollamadas con IA por WebRTC)", "Kapamilya Serena Phone starten (standaardtelefoon en WebRTC AI-videogesprekken)"),
+        LocalizedPhrase("Kapamilya Serena Shield AI防犯・迷惑電話スクリーニング・ウイルス対策アプリを起動", "Launch the Kapamilya Serena Shield AI security, spam-call screening and antivirus app", "Buksan ang Kapamilya Serena Shield AI security, spam-call screening at antivirus app", "Abrir la app Kapamilya Serena Shield de seguridad con IA, filtrado de llamadas no deseadas y antivirus", "De Kapamilya Serena Shield-app starten (AI-beveiliging, screening van spambellen en antivirus)"),
+        LocalizedPhrase("次世代5大AIスイート (自律操作・詐欺検閲・タイムマシン・音波グラフ・手順記憶)", "Next-generation 5-part AI suite (autonomous control, fraud screening, time machine, sound-wave graph, procedure memory)", "Bagong henerasyong 5-bahaging AI suite (awtonomong kontrol, pagsala ng pandaraya, time machine, sound-wave graph, memorya ng proseso)", "Suite de IA de nueva generación de 5 partes (control autónomo, detección de fraude, máquina del tiempo, gráfico de ondas sonoras, memoria de procedimientos)", "AI-suite van de nieuwe generatie in 5 delen (autonome bediening, fraudefilter, tijdmachine, geluidsgolfgrafiek, proceduregeheugen)"),
+        LocalizedPhrase("生活・天気・3大ニュース全文・地震・為替・世界時計ハブ", "Life, weather, 3 major news full texts, earthquakes, exchange rates and world clock hub", "Hub ng pamumuhay, panahon, buong teksto ng 3 pangunahing balita, lindol, palitan ng pera at orasan ng mundo", "Centro de vida, clima, textos completos de las 3 noticias principales, terremotos, tipos de cambio y reloj mundial", "Hub voor leven, weer, volledige teksten van de 3 grote nieuwszenders, aardbevingen, wisselkoersen en wereldklok"),
+        LocalizedPhrase("🛡️ Kapamilya Serena Shield（AI防犯・通話スクリーニング・ウイルス対策）を開く", "🛡️ Open Kapamilya Serena Shield (AI security, call screening, antivirus)", "🛡️ Buksan ang Kapamilya Serena Shield (AI security, call screening, antivirus)", "🛡️ Abrir Kapamilya Serena Shield (seguridad con IA, filtrado de llamadas, antivirus)", "🛡️ Kapamilya Serena Shield openen (AI-beveiliging, oproepscreening, antivirus)"),
+        LocalizedPhrase("🛡️ Googleセキュリティ規約 ＆ 責任あるAI倫理ガイドライン", "🛡️ Google Security Policy & Responsible AI Ethics Guidelines", "🛡️ Patakaran sa Seguridad ng Google at Mga Alituntunin sa Etika ng Responsableng AI", "🛡️ Política de seguridad de Google y directrices éticas de IA responsable", "🛡️ Google-beveiligingsbeleid en ethische richtlijnen voor verantwoorde AI"),
+        LocalizedPhrase("📖 カスタム辞書（読み・詳細説明）の登録", "📖 Register a custom dictionary entry (reading / detailed description)", "📖 Magrehistro ng custom na entry sa diksyunaryo (pagbasa / detalyadong paliwanag)", "📖 Registrar una entrada de diccionario personalizada (lectura / descripción detallada)", "📖 Een aangepaste woordenboekvermelding registreren (lezing / gedetailleerde beschrijving)"),
+        LocalizedPhrase("画面読み上げや1文字読み・詳細読みで使用する単語の読み方を登録できます。", "You can register word readings used in screen reading, character-by-character reading and detailed reading.", "Maaari kang magrehistro ng pagbasa ng mga salita para sa pagbasa ng screen, pagbasa bawat letra at detalyadong pagbasa.", "Puedes registrar lecturas de palabras para la lectura de pantalla, letra por letra y detallada.", "U kunt woordlezingen registreren voor schermlezen, letter-voor-letter lezen en gedetailleerd lezen."),
+        LocalizedPhrase("単語と読み方の両方を入力してください", "Please enter both the word and its reading", "Pakilagay ang salita at ang pagbasa nito", "Introduce la palabra y su lectura", "Voer zowel het woord als de lezing in"),
+        LocalizedPhrase("登録する単語または文字（例: 崎山、Serena）", "Word or character to register (e.g. Sakiyama, Serena)", "Salita o karakter na irerehistro (hal. Sakiyama, Serena)", "Palabra o carácter a registrar (ej. Sakiyama, Serena)", "Te registreren woord of teken (bijv. Sakiyama, Serena)"),
+        LocalizedPhrase("登録する単語または文字の入力欄", "Field for the word or character to register", "Kahon para sa salita o karakter na irerehistro", "Campo para la palabra o el carácter a registrar", "Veld voor het te registreren woord of teken"),
+        LocalizedPhrase("読み方または詳細説明（例: さきやま、セレーナ）", "Reading or detailed description (e.g. sakiyama, Serena)", "Pagbasa o detalyadong paliwanag (hal. sakiyama, Serena)", "Lectura o descripción detallada (ej. sakiyama, Serena)", "Lezing of gedetailleerde beschrijving (bijv. sakiyama, Serena)"),
+        LocalizedPhrase("読み方または詳細説明の入力欄", "Field for the reading or detailed description", "Kahon para sa pagbasa o detalyadong paliwanag", "Campo para la lectura o descripción detallada", "Veld voor de lezing of gedetailleerde beschrijving"),
+        LocalizedPhrase("最近の項目はありません", "No recent items", "Walang kamakailang item", "No hay elementos recientes", "Geen recente items"),
+        LocalizedPhrase("PINを入力", "Enter PIN", "Ilagay ang PIN", "Introduce el PIN", "Voer pincode in"),
+        LocalizedPhrase("登録・保存", "Register / Save", "Irehistro / I-save", "Registrar / Guardar", "Registreren / Opslaan"),
+        LocalizedPhrase("確認・同意する", "Confirm / Agree", "Kumpirmahin / Sumang-ayon", "Confirmar / Aceptar", "Bevestigen / Akkoord"),
+        LocalizedPhrase("通話を終了", "End call", "Tapusin ang tawag", "Finalizar llamada", "Gesprek beëindigen"),
+        LocalizedPhrase("日本語 (ja)", "Japanese (ja)", "Hapones (ja)", "Japonés (ja)", "Japans (ja)"),
+        LocalizedPhrase("クリップボード", "Clipboard", "Clipboard", "Portapapeles", "Klembord"),
+        LocalizedPhrase("コントロール", "Controls", "Mga Kontrol", "Controles", "Bediening"),
+        LocalizedPhrase("カカオトーク", "KakaoTalk", "KakaoTalk", "KakaoTalk", "KakaoTalk"),
+        LocalizedPhrase("オプション", "Options", "Mga Opsyon", "Opciones", "Opties"),
+        LocalizedPhrase("アクション", "Action", "Aksyon", "Acción", "Actie"),
+        LocalizedPhrase("ステッカー", "Sticker", "Sticker", "Pegatina", "Sticker"),
+        LocalizedPhrase("デフォルト", "Default", "Default", "Predeterminado", "Standaard"),
+        LocalizedPhrase("再起動後", "After restart", "Pagkatapos mag-restart", "Tras reiniciar", "Na herstart"),
+        LocalizedPhrase("通話時間", "Call duration", "Tagal ng tawag", "Duración de la llamada", "Gespreksduur"),
+        LocalizedPhrase("通話中", "In call", "Tumatawag", "En llamada", "In gesprek"),
+        LocalizedPhrase("スペース", "Space", "Espasyo", "Espacio", "Spatie"),
+        LocalizedPhrase("ミュート", "Mute", "I-mute", "Silenciar", "Dempen"),
+        LocalizedPhrase("ページ", "Page", "Pahina", "Página", "Pagina"),
+        LocalizedPhrase("マイク", "Microphone", "Mikropono", "Micrófono", "Microfoon"),
+        LocalizedPhrase("リンク", "Link", "Link", "Enlace", "Link"),
+        LocalizedPhrase("上端", "Top edge", "Itaas na gilid", "Borde superior", "Bovenrand"),
+        LocalizedPhrase("下端", "Bottom edge", "Ibabang gilid", "Borde inferior", "Onderrand"),
+        LocalizedPhrase("上部", "Top", "Itaas", "Parte superior", "Bovenkant"),
+        LocalizedPhrase("下部", "Bottom", "Ibaba", "Parte inferior", "Onderkant"),
+        LocalizedPhrase("中央", "Center", "Gitna", "Centro", "Midden"),
+        LocalizedPhrase("保留", "On hold", "Naka-hold", "En espera", "In de wacht"),
+        LocalizedPhrase("候補", "Candidates", "Mga Kandidato", "Candidatos", "Kandidaten"),
+        LocalizedPhrase("切り替え", "Switch", "Palitan", "Cambiar", "Schakelen"),
+        LocalizedPhrase("切断", "Disconnect", "Idiskonekta", "Desconectar", "Verbinding verbreken"),
+        LocalizedPhrase("単語", "Word", "Salita", "Palabra", "Woord"),
+        LocalizedPhrase("完了", "Done", "Tapos na", "Listo", "Klaar"),
+        LocalizedPhrase("改行", "New line", "Bagong linya", "Nueva línea", "Nieuwe regel"),
+        LocalizedPhrase("文字", "Character", "Karakter", "Carácter", "Teken"),
+        LocalizedPhrase("標準", "Standard", "Karaniwan", "Estándar", "Standaard"),
+        LocalizedPhrase("機能", "Feature", "Tampok", "Función", "Functie"),
+        LocalizedPhrase("段落", "Paragraph", "Talata", "Párrafo", "Alinea"),
+        LocalizedPhrase("決定", "Confirm", "Kumpirmahin", "Confirmar", "Bevestigen"),
+        LocalizedPhrase("画面", "Screen", "Screen", "Pantalla", "Scherm"),
+        LocalizedPhrase("確定", "Apply", "Ilapat", "Aplicar", "Toepassen"),
+        LocalizedPhrase("終了", "Exit", "Lumabas", "Salir", "Afsluiten"),
+        LocalizedPhrase("絵文字", "Emoji", "Emoji", "Emoji", "Emoji"),
+        LocalizedPhrase("緊急", "Emergency", "Emergency", "Emergencia", "Noodgeval"),
+        LocalizedPhrase("自動", "Automatic", "Awtomatiko", "Automático", "Automatisch"),
+        LocalizedPhrase("英語", "English", "Ingles", "Inglés", "Engels"),
+        LocalizedPhrase("見出し", "Heading", "Pamagat", "Encabezado", "Kop"),
+        LocalizedPhrase("非表示", "Hide", "Itago", "Ocultar", "Verbergen"),
+        LocalizedPhrase("音声", "Audio", "Audio", "Audio", "Audio")
     )
 
     /**
@@ -227,10 +290,12 @@ object SerenaLocalizationBridge {
         if (text.isEmpty()) return text
         val lang = currentLang()
         if (lang == SupportedLang.JA) return text
-        if (!containsJapaneseKana(text)) return text
+        if (!containsJapaneseText(text)) return text
 
         var result = text
-        for (entry in PHRASE_DICTIONARY) {
+        // Longest Japanese phrase first, so a short entry (e.g. 「戻る」) can
+        // never pre-empt a longer phrase that contains it.
+        for (entry in PHRASE_DICTIONARY.sortedByDescending { it.ja.length }) {
             if (result.contains(entry.ja)) {
                 result = result.replace(entry.ja, entry.forLang(lang))
             }
@@ -238,11 +303,14 @@ object SerenaLocalizationBridge {
         return result
     }
 
-    private fun containsJapaneseKana(s: String): Boolean {
+    private fun containsJapaneseText(s: String): Boolean {
         for (ch in s) {
             val code = ch.code
-            // Hiragana (3040..309F) or Katakana (30A0..30FF)
-            if (code in 0x3040..0x30FF) return true
+            // Hiragana (3040..309F), Katakana (30A0..30FF) or CJK Kanji
+            // (4E00..9FFF). Kanji must be included: kanji-only UI words such
+            // as 「設定」「検索」「削除」previously slipped through the
+            // kana-only gate and were never localised.
+            if (code in 0x3040..0x30FF || code in 0x4E00..0x9FFF) return true
         }
         return false
     }
