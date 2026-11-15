@@ -4247,45 +4247,45 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
         val normY = (rect.centerY().toFloat() / screenHeight.toFloat()).coerceIn(0.0f, 1.0f)
         val isJa = Locale.getDefault().language.lowercase() == "ja"
 
-        return if (isJa) {
-            val vLabel = when {
-                normY < 0.18f -> "上端"
-                normY < 0.38f -> "上部"
-                normY <= 0.62f -> "中央"
-                normY <= 0.82f -> "下部"
-                else -> "下端"
-            }
-            val hLabel = when {
-                normX < 0.33f -> "左"
-                normX <= 0.67f -> "中央"
-                else -> "右"
-            }
-            if (vLabel == "中央" && hLabel == "中央") {
-                "画面中央"
-            } else if (hLabel == "中央") {
-                "画面${vLabel}"
-            } else if (vLabel == "中央") {
-                "画面${hLabel}"
-            } else {
-                "画面${vLabel}${hLabel}"
+        // Band indices only; the words themselves come from resources so
+        // every device language (ja/en/tl/ceb/es/nl) is served. The ja and
+        // non-ja threshold sets are preserved exactly as authored.
+        val vIdx = if (isJa) {
+            when {
+                normY < 0.18f -> 0
+                normY < 0.38f -> 1
+                normY <= 0.62f -> 2
+                normY <= 0.82f -> 3
+                else -> 4
             }
         } else {
-            val vLabel = when {
-                normY < 0.20f -> "top"
-                normY < 0.40f -> "upper"
-                normY <= 0.60f -> "center"
-                normY <= 0.80f -> "lower"
-                else -> "bottom"
+            when {
+                normY < 0.20f -> 0
+                normY < 0.40f -> 1
+                normY <= 0.60f -> 2
+                normY <= 0.80f -> 3
+                else -> 4
             }
-            val hLabel = when {
-                normX < 0.33f -> "left"
-                normX <= 0.67f -> "center"
-                else -> "right"
-            }
-            if (vLabel == "center" && hLabel == "center") "Screen center"
-            else if (hLabel == "center") "Screen $vLabel"
-            else if (vLabel == "center") "Screen $hLabel"
-            else "Screen $vLabel $hLabel"
+        }
+        val hIdx = when {
+            normX < 0.33f -> 0
+            normX <= 0.67f -> 1
+            else -> 2
+        }
+        val vLabel = getString(
+            listOf(
+                R.string.pos_v_top_edge, R.string.pos_v_upper, R.string.pos_v_center,
+                R.string.pos_v_lower, R.string.pos_v_bottom_edge
+            )[vIdx]
+        )
+        val hLabel = getString(
+            listOf(R.string.pos_h_left, R.string.pos_h_center, R.string.pos_h_right)[hIdx]
+        )
+        return when {
+            vIdx == 2 && hIdx == 1 -> getString(R.string.pos_screen_center)
+            hIdx == 1 -> getString(R.string.pos_screen_v, vLabel)
+            vIdx == 2 -> getString(R.string.pos_screen_h, hLabel)
+            else -> getString(R.string.pos_screen_vh, vLabel, hLabel)
         }
     }
 
@@ -4341,46 +4341,22 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
         val avgG = (gSum / count).toInt()
         val avgB = (bSum / count).toInt()
         val avgLuma = (avgR * 299 + avgG * 587 + avgB * 114) / 1000
-        val isJa = Locale.getDefault().language.lowercase() == "ja"
-
-        val colorName = if (isJa) {
-            when {
-                avgLuma > 225 -> "白基調の明るい"
-                avgLuma < 35 -> "黒基調の落ち着いた"
-                avgR > avgG + 45 && avgR > avgB + 45 -> "暖かみのある赤・オレンジ系の"
-                avgG > avgR + 35 && avgG > avgB + 35 -> "鮮やかな緑系の"
-                avgB > avgR + 35 && avgB > avgG + 25 -> "爽やかな青・水色系の"
-                avgR > 170 && avgG > 150 && avgB < 100 -> "明るい黄色・ゴールド系の"
-                avgR > 140 && avgB > 140 && avgG < 110 -> "紫・ピンク系の"
-                else -> "バランスの取れた色合いの"
-            }
-        } else {
-            when {
-                avgLuma > 225 -> "bright white-toned"
-                avgLuma < 35 -> "dark-toned"
-                avgR > avgG + 45 && avgR > avgB + 45 -> "warm red/orange"
-                avgG > avgR + 35 && avgG > avgB + 35 -> "vibrant green"
-                avgB > avgR + 35 && avgB > avgG + 25 -> "cool blue"
-                avgR > 170 && avgG > 150 && avgB < 100 -> "bright yellow/gold"
-                avgR > 140 && avgB > 140 && avgG < 110 -> "purple/pink"
-                else -> "balanced-color"
-            }
+        val colorName = when {
+            avgLuma > 225 -> getString(R.string.color_bright_white)
+            avgLuma < 35 -> getString(R.string.color_dark)
+            avgR > avgG + 45 && avgR > avgB + 45 -> getString(R.string.color_warm_red_orange)
+            avgG > avgR + 35 && avgG > avgB + 35 -> getString(R.string.color_vibrant_green)
+            avgB > avgR + 35 && avgB > avgG + 25 -> getString(R.string.color_cool_blue)
+            avgR > 170 && avgG > 150 && avgB < 100 -> getString(R.string.color_yellow_gold)
+            avgR > 140 && avgB > 140 && avgG < 110 -> getString(R.string.color_purple_pink)
+            else -> getString(R.string.color_balanced)
         }
 
-        val shapeRatio = if (isJa) {
-            when {
-                w > h * 1.5 -> "横長のバナー画像"
-                h > w * 1.4 -> "縦長の写真・画像"
-                w < 160 && h < 160 -> "アイコン画像"
-                else -> "スクエア画像"
-            }
-        } else {
-            when {
-                w > h * 1.5 -> "wide banner image"
-                h > w * 1.4 -> "portrait image"
-                w < 160 && h < 160 -> "icon graphic"
-                else -> "square image"
-            }
+        val shapeRatio = when {
+            w > h * 1.5 -> getString(R.string.shape_banner)
+            h > w * 1.4 -> getString(R.string.shape_portrait)
+            w < 160 && h < 160 -> getString(R.string.shape_icon)
+            else -> getString(R.string.shape_square)
         }
         return "$colorName$shapeRatio"
     }
@@ -4451,10 +4427,9 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
                                     ocrText.replace(Regex("[\r\n]+"), " ").trim()
                                 }
                                 serviceScope.launch {
-                                    val isJa = Locale.getDefault().language.lowercase() == "ja"
                                     val descParts = mutableListOf<String>()
                                     if (forceAnnounce && posLabel.isNotEmpty()) {
-                                        descParts.add(if (isJa) "${posLabel}の画像" else "Image at $posLabel")
+                                        descParts.add(getString(R.string.img_at_position, posLabel))
                                     }
                                     if (shapeHint.isNotEmpty()) {
                                         descParts.add(shapeHint)
@@ -4462,10 +4437,10 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
                                         descParts.add(visualSummary)
                                     }
                                     if (cleanOcr.isNotEmpty()) {
-                                        descParts.add(if (isJa) "画像内の文字「${cleanOcr}」" else "Text in image: $cleanOcr")
+                                        descParts.add(getString(R.string.img_text_in_image, cleanOcr))
                                     }
                                     val finalDesc = if (descParts.isNotEmpty()) {
-                                        if (isJa) "画像解説: ${descParts.joinToString("、")}" else "Image description: ${descParts.joinToString(", ")}"
+                                        getString(R.string.img_description, descParts.joinToString(getString(R.string.img_desc_separator)))
                                     } else {
                                         ""
                                     }
