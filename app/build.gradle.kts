@@ -135,6 +135,10 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-livedata-ktx:2.12.0-alpha05")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0")
 
+    // sherpa-onnx runtime (Apache-2.0) for the Meta MMS offline TTS engine.
+    // No Maven artifact is published; the official prebuilt AAR is vendored.
+    implementation(files("libs/sherpa-onnx-2.0.1.aar"))
+
     // Jetpack Compose & Material 3 (M3) Latest Preview & Beta Phase
     implementation("androidx.compose.material3:material3:1.5.0-beta02")
     implementation("androidx.compose.ui:ui:1.13.0-beta02")

@@ -1,0 +1,204 @@
+package com.kapamilya.serena.speech
+
+import android.content.Context
+import android.util.Log
+import java.io.File
+import java.io.FileOutputStream
+import java.net.HttpURLConnection
+import java.net.URL
+import java.security.MessageDigest
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.Executors
+
+/**
+ * KapamilyaMmsModelManager
+ *
+ * On-demand model store for the Meta MMS (Massively Multilingual Speech) TTS
+ * engine used by [KapamilyaMmsSynthesizer].
+ *
+ * Design rules:
+ * - MMS model weights are licensed **CC-BY-NC 4.0** (Meta). They are therefore
+ *   NEVER bundled into the APK or this repository; each language model is
+ *   downloaded at runtime, per language, only when the MMS engine needs it.
+ * - A model is exactly two files (`model.onnx` + `tokens.txt`, VITS format for
+ *   sherpa-onnx), roughly 114 MB per language, 16 kHz sample rate.
+ * - Integrity: the SHA-256 of `model.onnx` is recorded on first download
+ *   (trust-on-first-use) and re-verified before every engine start, so a
+ *   corrupted or swapped file is never loaded.
+ *
+ * Author: Shinji Sakiyama <shinjisakiyama@gmail.com>
+ * Three Core Pillars: Bayanihan • Magna Carta • Kapamilya
+ */
+object KapamilyaMmsModelManager {
+
+    private const val TAG = "KapamilyaMmsModels"
+
+    /** Pre-converted MMS ONNX distribution (loose model.onnx + tokens.txt per ISO 639-3 folder). */
+    private const val HF_BASE =
+        "https://huggingface.co/willwade/mms-tts-multilingual-models-onnx/resolve/main"
+
+    /** MMS VITS models synthesise at 16 kHz. */
+    const val SAMPLE_RATE = 16000
+
+    /**
+     * ISO 639-3 codes whose pre-converted ONNX model was verified to exist in
+     * the distribution repository (checked 2026-11-15).
+     */
+    val VERIFIED_CODES: Set<String> = setOf("ceb", "tgl", "eng", "spa")
+
+    /**
+     * Japanese (`jpn`): facebook/mms-tts-jpn exists upstream, but no verified
+     * ONNX conversion is published yet, so Japanese is intentionally NOT in
+     * [VERIFIED_CODES]; MMS mode falls back to the Kokoro route for Japanese
+     * until a converted model source is pinned here.
+     */
+    const val CODE_JAPANESE = "jpn"
+
+    private val downloadExecutor = Executors.newSingleThreadExecutor()
+    private val downloading = ConcurrentHashMap.newKeySet<String>()
+
+    fun modelDir(context: Context, code3: String): File =
+        File(File(context.filesDir, "mms"), code3)
+
+    fun modelFile(context: Context, code3: String): File =
+        File(modelDir(context, code3), "model.onnx")
+
+    fun tokensFile(context: Context, code3: String): File =
+        File(modelDir(context, code3), "tokens.txt")
+
+    private fun shaFile(context: Context, code3: String): File =
+        File(modelDir(context, code3), "model.sha256")
+
+    /** True when both model files are present and plausibly complete. */
+    fun isInstalled(context: Context, code3: String): Boolean {
+        val m = modelFile(context, code3)
+        val t = tokensFile(context, code3)
+        return m.isFile && m.length() > 1_000_000L && t.isFile && t.length() > 0L
+    }
+
+    fun isVerified(code3: String): Boolean = code3 in VERIFIED_CODES
+
+    /**
+     * Map a bridge segment language (`ceb`, `ceb-ph`, `fil-ph`, `tl`, `en`,
+     * `es`, `ja`, ...) to the MMS ISO 639-3 model code, or null when MMS has
+     * no mapping for it.
+     */
+    fun code3ForLanguage(segLang: String?): String? {
+        val l = segLang?.lowercase()?.trim().orEmpty()
+        return when {
+            l.startsWith("ceb") || l == "bis" -> "ceb"
+            l.startsWith("fil") || l.startsWith("tl") || l == "tgl" -> "tgl"
+            l.startsWith("en") -> "eng"
+            l.startsWith("es") -> "spa"
+            l.startsWith("ja") || l == "jpn" -> CODE_JAPANESE
+            else -> null
+        }
+    }
+
+    /**
+     * Verify the recorded SHA-256 of `model.onnx`. Returns true when no hash
+     * has been recorded yet (first use after download records it in
+     * [download]) or when the digest matches; false on mismatch.
+     */
+    fun verifyIntegrity(context: Context, code3: String): Boolean {
+        val recorded = try {
+            shaFile(context, code3).takeIf { it.isFile }?.readText()?.trim()
+        } catch (_: Exception) {
+            null
+        }
+        if (recorded.isNullOrBlank()) return true
+        return try {
+            sha256Hex(modelFile(context, code3)) == recorded
+        } catch (e: Exception) {
+            Log.w(TAG, "MMS integrity check failed for $code3: ${e.message}")
+            false
+        }
+    }
+
+    /**
+     * Download the model for [code3] in the background if it is missing.
+     * Idempotent: concurrent calls for the same language collapse into one
+     * download. [onReady] reports whether the model is usable afterwards.
+     */
+    fun ensureModelAsync(
+        context: Context,
+        code3: String,
+        onReady: ((Boolean) -> Unit)? = null
+    ) {
+        val appCtx = context.applicationContext
+        if (isInstalled(appCtx, code3)) {
+            onReady?.invoke(true)
+            return
+        }
+        if (!isVerified(code3)) {
+            onReady?.invoke(false)
+            return
+        }
+        if (!downloading.add(code3)) return // already in progress
+        downloadExecutor.execute {
+            var ok = false
+            try {
+                ok = download(appCtx, code3)
+            } catch (e: Exception) {
+                Log.w(TAG, "MMS model download failed for $code3: ${e.message}")
+            } finally {
+                downloading.remove(code3)
+            }
+            onReady?.invoke(ok)
+        }
+    }
+
+    private fun download(context: Context, code3: String): Boolean {
+        val dir = modelDir(context, code3)
+        if (!dir.exists()) dir.mkdirs()
+        val modelTmp = File(dir, "model.onnx.part")
+        val tokensTmp = File(dir, "tokens.txt.part")
+        downloadFile("$HF_BASE/$code3/model.onnx", modelTmp)
+        downloadFile("$HF_BASE/$code3/tokens.txt", tokensTmp)
+        // Publish atomically only after both files arrived completely.
+        if (!modelTmp.renameTo(modelFile(context, code3))) return false
+        if (!tokensTmp.renameTo(tokensFile(context, code3))) return false
+        // Trust-on-first-use: pin the digest of what we just fetched over HTTPS.
+        try {
+            shaFile(context, code3).writeText(sha256Hex(modelFile(context, code3)))
+        } catch (e: Exception) {
+            Log.w(TAG, "Could not record MMS model hash for $code3: ${e.message}")
+        }
+        Log.i(TAG, "MMS model ready for $code3")
+        return isInstalled(context, code3)
+    }
+
+    private fun downloadFile(url: String, dest: File) {
+        val conn = (URL(url).openConnection() as HttpURLConnection).apply {
+            connectTimeout = 30_000
+            readTimeout = 120_000
+            instanceFollowRedirects = true
+            setRequestProperty("User-Agent", "KapamilyaSerena/MMS")
+        }
+        conn.inputStream.use { input ->
+            FileOutputStream(dest).use { output ->
+                val buf = ByteArray(64 * 1024)
+                while (true) {
+                    val n = input.read(buf)
+                    if (n < 0) break
+                    output.write(buf, 0, n)
+                }
+                output.flush()
+            }
+        }
+        if (dest.length() == 0L) throw IllegalStateException("Empty download: $url")
+    }
+
+    private fun sha256Hex(file: File): String {
+        val digest = MessageDigest.getInstance("SHA-256")
+        file.inputStream().use { input ->
+            val buf = ByteArray(64 * 1024)
+            while (true) {
+                val n = input.read(buf)
+                if (n < 0) break
+                digest.update(buf, 0, n)
+            }
+        }
+        return digest.digest().joinToString("") { "%02x".format(it) }
+    }
+}
