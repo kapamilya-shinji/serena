@@ -76,6 +76,11 @@ object KapamilyaMmsSynthesizer {
     private fun getOrCreateEngine(context: Context, code3: String): OfflineTts? {
         engines[code3]?.let { return it }
         val mgr = KapamilyaMmsModelManager
+        if (!mgr.isInstalled(context, code3)) {
+            // Test builds bundle every model in assets: extract on first
+            // use so speech works immediately after install.
+            mgr.extractBundledIfPresent(context, code3)
+        }
         if (!mgr.isInstalled(context, code3)) return null
         if (!mgr.verifyIntegrity(context, code3)) {
             Log.w(TAG, "MMS model integrity check failed for $code3; refusing to load")

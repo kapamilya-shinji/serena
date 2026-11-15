@@ -70,13 +70,7 @@ class OsmValhallaNavigationHelper(
         ): String {
             val history = customBreadcrumbs ?: getRecordedBreadcrumbs()
             if (history.isEmpty()) {
-                return com.kapamilya.serena.translation.SerenaLocalizationBridge.select(
-                    ja = "緊急逆ルート帰還ブラックボックス：まだ歩行履歴が記録されていません。まずは真後ろ（Uターン方向）へ向き直り、白杖で足元の点字ブロックを確認してください。",
-                    en = "Emergency Backtrack Blackbox: No walking steps recorded yet. Please turn around (U-turn) and check for tactile paving underfoot.",
-                    tl = "Emergency Backtrack Blackbox: Wala pang naitalang hakbang. Mangyaring humarap sa likod (U-turn) at mag-ingat sa daan.",
-                    es = "Caja negra de retorno de emergencia: Aún no hay pasos registrados. Dé media vuelta con precaución.",
-                    nl = "Nood-terugkeer-blackbox: Nog geen stappen geregistreerd. Draai voorzichtig om (U-bocht)."
-                )
+                return context.getString(R.string.sel_emergency_backtrack_blackbox_no_walking_st)
             }
 
             val latest = history.last()
@@ -104,16 +98,10 @@ class OsmValhallaNavigationHelper(
             val totalBackMeters = history.takeLast(5).sumOf { it.distanceMeters.toDouble() }.toInt().coerceAtLeast(5)
             val estSteps = (totalBackMeters / 0.7).toInt().coerceAtLeast(7)
             val landmark = latest.landmarkNote.ifBlank {
-                com.kapamilya.serena.translation.SerenaLocalizationBridge.select("直前の安全地点", "previous safe point", "nakaraang ligtas na punto", "punto seguro anterior", "vorige veilige punt")
+                context.getString(R.string.sel_previous_safe_point)
             }
 
-            return com.kapamilya.serena.translation.SerenaLocalizationBridge.select(
-                ja = "緊急逆ルート帰還ナビ（GPS圏外対応）：『$landmark』へ戻るには、$turnInstructionJa へ向き、約 ${totalBackMeters}メートル（約 ${estSteps}歩）進んでください。",
-                en = "Emergency Dead-Reckoning Backtrack: To return to '$landmark', face $turnInstructionEn and walk about $totalBackMeters meters (approx. $estSteps steps).",
-                tl = "Emergency Backtrack: Para bumalik sa '$landmark', humarap sa $turnInstructionEn at maglakad nang mga $totalBackMeters metro (mga $estSteps hakbang).",
-                es = "Retorno de emergencia sin GPS: Para volver a '$landmark', gire $turnInstructionEn y camine unos $totalBackMeters metros (aprox. $estSteps pasos).",
-                nl = "Nood-terugkeernavigatie: Om terug te keren naar '$landmark', richt u $turnInstructionEn en loopt u ongeveer $totalBackMeters meter ($estSteps stappen)."
-            )
+            return context.getString(R.string.sel_emergency_dead_reckoning_backtrack_to_retu)
         }
 
         fun analyzeUpcomingCrosswalkAndRoadSafety(instruction: String, streetName: String, distanceMeters: Int): String {
@@ -124,20 +112,8 @@ class OsmValhallaNavigationHelper(
                     combined.contains("stairs") || combined.contains("steps") || combined.contains("elevator")
 
             return when {
-                isCrosswalk && distanceMeters <= 50 -> com.kapamilya.serena.translation.SerenaLocalizationBridge.select(
-                    ja = "【横断歩道・交差点予告】あと${distanceMeters}メートルで交差点または横断歩道です。足元の点字ブロックと音響信号・車両音に注意してください。",
-                    en = "[Crosswalk Ahead] Approaching an intersection or crosswalk in $distanceMeters meters. Listen for traffic and check tactile paving underfoot.",
-                    tl = "[Tawiran sa Harap] Malapit na sa tawiran sa loob ng $distanceMeters metro. Makinig sa mga sasakyan.",
-                    es = "[Cruce adelante] Aproximándose a un cruce peatonal en $distanceMeters metros. Preste atención al tráfico.",
-                    nl = "[Zebrapad vooruit] Oversteekplaats over $distanceMeters meter. Let op verkeersgeluiden en geleidelijnen."
-                )
-                isStairs && distanceMeters <= 50 -> com.kapamilya.serena.translation.SerenaLocalizationBridge.select(
-                    ja = "【階段・段差注意】あと${distanceMeters}メートル付近に階段または段差があります。白杖で足元を確認してください。",
-                    en = "[Stairs / Steps Alert] Stairs or elevation change in about $distanceMeters meters. Check underfoot carefully.",
-                    tl = "[Babala sa Hagdan] May hagdan o baitang sa loob ng $distanceMeters metro. Mag-ingat sa hakbang.",
-                    es = "[Alerta de escaleras] Escaleras o desnivel a unos $distanceMeters metros. Verifique el suelo con cuidado.",
-                    nl = "[Trap / Opstap waarschuwing] Trap of hoogteverschil over ongeveer $distanceMeters meter."
-                )
+                isCrosswalk && distanceMeters <= 50 -> context.getString(R.string.sel_crosswalk_ahead_approaching_an_intersectio)
+                isStairs && distanceMeters <= 50 -> context.getString(R.string.sel_stairs_steps_alert_stairs_or_elevation_cha)
                 else -> ""
             }
         }
@@ -186,15 +162,15 @@ class OsmValhallaNavigationHelper(
                 }
             }
             return when {
-                norm >= -22.5 && norm <= 22.5 -> com.kapamilya.serena.translation.SerenaLocalizationBridge.select("正面", "Straight ahead", "Diretso sa harap", "Recto al frente", "Recht vooruit")
-                norm > 22.5 && norm <= 67.5 -> com.kapamilya.serena.translation.SerenaLocalizationBridge.select("右斜め前", "Front-right", "Harap-kanan", "Frente-derecha", "Rechtsvoor")
-                norm > 67.5 && norm <= 112.5 -> com.kapamilya.serena.translation.SerenaLocalizationBridge.select("右", "Right", "Kanan", "Derecha", "Rechts")
-                norm > 112.5 && norm <= 157.5 -> com.kapamilya.serena.translation.SerenaLocalizationBridge.select("右斜め後ろ", "Back-right", "Likod-kanan", "Atrás-derecha", "Rechtsachter")
-                norm > 157.5 || norm < -157.5 -> com.kapamilya.serena.translation.SerenaLocalizationBridge.select("真後ろ", "Directly behind", "Direktang sa likod", "Directamente detrás", "Recht achter")
-                norm >= -157.5 && norm < -112.5 -> com.kapamilya.serena.translation.SerenaLocalizationBridge.select("左斜め後ろ", "Back-left", "Likod-kaliwa", "Atrás-izquierda", "Linksachter")
-                norm >= -112.5 && norm < -67.5 -> com.kapamilya.serena.translation.SerenaLocalizationBridge.select("左", "Left", "Kaliwa", "Izquierda", "Links")
-                norm >= -67.5 && norm < -22.5 -> com.kapamilya.serena.translation.SerenaLocalizationBridge.select("左斜め前", "Front-left", "Harap-kaliwa", "Frente-izquierda", "Linksvoor")
-                else -> com.kapamilya.serena.translation.SerenaLocalizationBridge.select("正面", "Straight ahead", "Diretso sa harap", "Recto al frente", "Recht vooruit")
+                norm >= -22.5 && norm <= 22.5 -> context.getString(R.string.sel_straight_ahead_2)
+                norm > 22.5 && norm <= 67.5 -> context.getString(R.string.sel_front_right)
+                norm > 67.5 && norm <= 112.5 -> context.getString(R.string.sel_right)
+                norm > 112.5 && norm <= 157.5 -> context.getString(R.string.sel_back_right)
+                norm > 157.5 || norm < -157.5 -> context.getString(R.string.sel_directly_behind)
+                norm >= -157.5 && norm < -112.5 -> context.getString(R.string.sel_back_left)
+                norm >= -112.5 && norm < -67.5 -> context.getString(R.string.sel_left)
+                norm >= -67.5 && norm < -22.5 -> context.getString(R.string.sel_front_left)
+                else -> context.getString(R.string.sel_straight_ahead)
             }
         }
     }
@@ -466,13 +442,7 @@ class OsmValhallaNavigationHelper(
         val legs = trip.optJSONArray("legs") ?: return
         val parsedManeuvers = mutableListOf<NavManeuver>()
 
-        val defaultStreet = com.kapamilya.serena.translation.SerenaLocalizationBridge.select(
-            ja = "道なり",
-            en = "Current road",
-            tl = "Kasalukuyang daan",
-            es = "Camino actual",
-            nl = "Huidige weg"
-        )
+        val defaultStreet = context.getString(R.string.sel_current_road)
         for (l in 0 until legs.length()) {
             val leg = legs.getJSONObject(l)
             val maneuversArr = leg.optJSONArray("maneuvers") ?: continue

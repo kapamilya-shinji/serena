@@ -14,7 +14,12 @@ import android.speech.tts.TextToSpeech
 import android.speech.tts.TextToSpeechService
 import android.speech.tts.Voice
 import android.util.Log
+import com.k2fsa.sherpa.onnx.OfflineTts
+import com.k2fsa.sherpa.onnx.OfflineTtsConfig
+import com.k2fsa.sherpa.onnx.OfflineTtsModelConfig
+import com.k2fsa.sherpa.onnx.OfflineTtsVitsModelConfig
 import java.io.File
+import java.util.concurrent.ConcurrentHashMap
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import java.util.ArrayList
@@ -230,6 +235,119 @@ object KapamilyaPiperSynthesizer {
     @Volatile
     private var activeAudioTrack: AudioTrack? = null
 
+    /**
+     * Voice IDs with a REAL Piper model bundled in assets under
+     * `assets/piper/<voiceId>/` (sherpa-onnx vits-piper releases):
+     * en-US amy-medium, en-GB jenny_dioco-medium, es-ES sharvard-medium,
+     * fr-FR siwis-low, de-DE eva_k-x_low, ru-RU irina-medium.
+     * Other enum voices have no published Piper model; they route to the
+     * bundled MMS / Kokoro / Open JTalk engines instead of silence.
+     */
+    val BUNDLED_VOICE_IDS: Set<String> = setOf(
+        "piper-en-US-amy-female",
+        "piper-en-GB-alba-female",
+        "piper-es-ES-elena-female",
+        "piper-fr-FR-siwis-female",
+        "piper-de-DE-eva-female",
+        "piper-ru-RU-irina-female"
+    )
+
+    private val piperEngines = ConcurrentHashMap<String, OfflineTts>()
+
+    private fun getOrCreatePiperEngine(context: Context, voiceId: String): OfflineTts? {
+        piperEngines[voiceId]?.let { return it }
+        if (voiceId !in BUNDLED_VOICE_IDS) return null
+        return try {
+            val config = OfflineTtsConfig(
+                model = OfflineTtsModelConfig(
+                    vits = OfflineTtsVitsModelConfig(
+                        model = "piper/$voiceId/model.onnx",
+                        lexicon = "",
+                        tokens = "piper/$voiceId/tokens.txt",
+                        dataDir = "kokoro/espeak-ng-data",
+                        dictDir = "",
+                        noiseScale = 0.667f,
+                        noiseScaleW = 0.8f,
+                        lengthScale = 1.0f
+                    ),
+                    numThreads = 2,
+                    debug = false,
+                    provider = "cpu"
+                ),
+                maxNumSentences = 1
+            )
+            val tts = OfflineTts(context.assets, config)
+            piperEngines[voiceId] = tts
+            Log.i(TAG, "Piper engine ready for $voiceId (sampleRate=${tts.sampleRate()})")
+            tts
+        } catch (e: Throwable) {
+            // Throwable: native load failures are Errors, not Exceptions.
+            Log.w(TAG, "Piper engine init failed for $voiceId: ${e.message}")
+            null
+        }
+    }
+
+    /**
+     * Real Piper synthesis to PCM16 mono. Returns null when the voice has
+     * no bundled model or synthesis fails, so callers fall back to the
+     * MMS / Kokoro / Open JTalk routes instead of returning silence.
+     */
+    fun synthesizePcm(
+        context: Context,
+        text: String,
+        model: PiperFemaleVoiceModel,
+        speedMultiplier: Float = 1.0f,
+        pitchMultiplier: Float = 1.0f
+    ): KapamilyaPcmResult? {
+        if (text.isBlank()) return KapamilyaPcmResult(ByteArray(0), 22050)
+        val tts = getOrCreatePiperEngine(context, model.voiceId) ?: return null
+        return try {
+            val audio = tts.generate(text.trim(), 0, speedMultiplier.coerceIn(0.5f, 2.0f))
+            KapamilyaPcmResult(
+                KapamilyaKokoroSynthesizer.floatToPcm16(audio.samples),
+                tts.sampleRate()
+            )
+        } catch (e: Throwable) {
+            Log.w(TAG, "Piper PCM synthesis failed for ${model.voiceId}: ${e.message}")
+            null
+        }
+    }
+
+    /** Play raw PCM16 mono at its native sample rate. Returns success. */
+    fun playPcm16(pcm: ByteArray, sampleRate: Int): Boolean {
+        if (pcm.isEmpty()) return false
+        stopAudioTrack()
+        return try {
+            val minBuf = AudioTrack.getMinBufferSize(
+                sampleRate,
+                AudioFormat.CHANNEL_OUT_MONO,
+                AudioFormat.ENCODING_PCM_16BIT
+            ).coerceAtLeast(4096)
+            val attrs = AudioAttributes.Builder()
+                .setUsage(AudioAttributes.USAGE_ASSISTANCE_ACCESSIBILITY)
+                .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
+                .build()
+            val format = AudioFormat.Builder()
+                .setSampleRate(sampleRate)
+                .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
+                .setChannelMask(AudioFormat.CHANNEL_OUT_MONO)
+                .build()
+            val track = AudioTrack.Builder()
+                .setAudioAttributes(attrs)
+                .setAudioFormat(format)
+                .setBufferSizeInBytes(pcm.size.coerceAtLeast(minBuf))
+                .setTransferMode(AudioTrack.MODE_STATIC)
+                .build()
+            track.write(pcm, 0, pcm.size)
+            activeAudioTrack = track
+            track.play()
+            true
+        } catch (e: Throwable) {
+            Log.e(TAG, "playPcm16 error: ${e.message}")
+            false
+        }
+    }
+
     fun ensurePiperDirectories(context: Context): File {
         val safeCtx = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
             context.applicationContext.createDeviceProtectedStorageContext()
@@ -295,6 +413,40 @@ object KapamilyaPiperSynthesizer {
     ): Boolean {
         if (flush) {
             stopAudioTrack()
+        }
+        // Real bundled Piper model first (en/es/fr/de/ru voices).
+        val piperResult = synthesizePcm(context, text, model, speedMultiplier, pitchMultiplier)
+        if (piperResult != null && piperResult.pcm.isNotEmpty()) {
+            return try {
+                val rate = piperResult.sampleRate
+                val minBuf = AudioTrack.getMinBufferSize(
+                    rate,
+                    AudioFormat.CHANNEL_OUT_MONO,
+                    AudioFormat.ENCODING_PCM_16BIT
+                ).coerceAtLeast(4096)
+                val attrs = AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_ASSISTANCE_ACCESSIBILITY)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
+                    .build()
+                val format = AudioFormat.Builder()
+                    .setSampleRate(rate)
+                    .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
+                    .setChannelMask(AudioFormat.CHANNEL_OUT_MONO)
+                    .build()
+                val track = AudioTrack.Builder()
+                    .setAudioAttributes(attrs)
+                    .setAudioFormat(format)
+                    .setBufferSizeInBytes(piperResult.pcm.size.coerceAtLeast(minBuf))
+                    .setTransferMode(AudioTrack.MODE_STATIC)
+                    .build()
+                track.write(piperResult.pcm, 0, piperResult.pcm.size)
+                activeAudioTrack = track
+                track.play()
+                true
+            } catch (e: Throwable) {
+                Log.e(TAG, "Piper AudioTrack error: ${e.message}")
+                false
+            }
         }
         val pcm = synthesizeFemalePcm48kHz(context, text, model, speedMultiplier, pitchMultiplier)
         if (pcm.isEmpty()) return false

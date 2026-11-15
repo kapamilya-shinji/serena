@@ -301,7 +301,7 @@ class GeminiNanoEngine(private val context: Context) {
                 if (persons.size == 1) {
                     val p = persons[0]
                     val personNoun = p.genderAndAge.ifEmpty {
-                        com.kapamilya.serena.translation.SerenaLocalizationBridge.select("人", "person", "tao", "persona", "persoon")
+                        context.getString(R.string.sel_person)
                     }
                     val distDesc = if (p.distanceMeters.isNotEmpty()) " (${p.distanceMeters})" else ""
                     val clothesDesc = if (p.clothingColor.isNotEmpty()) " wearing ${p.clothingColor}" else ""
@@ -317,13 +317,7 @@ class GeminiNanoEngine(private val context: Context) {
             }
         } else {
             sb.append(
-                com.kapamilya.serena.translation.SerenaLocalizationBridge.select(
-                    ja = "周囲に人物は見当たりません。",
-                    en = "No people detected nearby. ",
-                    tl = "Walang taong nakita sa paligid. ",
-                    es = "No se detectan personas cerca. ",
-                    nl = "Geen personen in de buurt gedetecteerd. "
-                )
+                context.getString(R.string.sel_no_people_detected_nearby)
             )
         }
 
@@ -333,7 +327,7 @@ class GeminiNanoEngine(private val context: Context) {
                 sb.append("物: ${topObjects}。")
             } else {
                 val topObjects = objects.take(3).joinToString(", ")
-                val objLabel = com.kapamilya.serena.translation.SerenaLocalizationBridge.select("物", "Objects", "Mga bagay", "Objetos", "Objecten")
+                val objLabel = context.getString(R.string.sel_objects)
                 sb.append("$objLabel: $topObjects. ")
             }
         }
@@ -344,7 +338,7 @@ class GeminiNanoEngine(private val context: Context) {
                 sb.append("文字: 「${topTexts}」。")
             } else {
                 val topTexts = texts.take(2).joinToString(", ")
-                val txtLabel = com.kapamilya.serena.translation.SerenaLocalizationBridge.select("文字", "Text", "Teksto", "Texto", "Tekst")
+                val txtLabel = context.getString(R.string.sel_text)
                 sb.append("$txtLabel: \"$topTexts\". ")
             }
         }
@@ -444,18 +438,12 @@ class GeminiNanoEngine(private val context: Context) {
     fun summarizeTextOnDevice(text: String): String {
         val lines = text.lines().map { it.trim() }.filter { it.isNotEmpty() }
         if (lines.isEmpty()) {
-            return com.kapamilya.serena.translation.SerenaLocalizationBridge.select(
-                ja = "内容がありません。",
-                en = "No content available.",
-                tl = "Walang laman.",
-                es = "No hay contenido disponible.",
-                nl = "Geen inhoud beschikbaar."
-            )
+            return context.getString(R.string.sel_no_content_available)
         }
         if (lines.size <= 2) return lines.joinToString(if (com.kapamilya.serena.translation.SerenaLocalizationBridge.isJapaneseDevice()) "。" else ". ")
 
         val keySentences = lines.take(3)
-        val prefix = com.kapamilya.serena.translation.SerenaLocalizationBridge.select("要約: ", "Summary: ", "Buod: ", "Resumen: ", "Samenvatting: ")
+        val prefix = context.getString(R.string.sel_summary)
         val sep = if (com.kapamilya.serena.translation.SerenaLocalizationBridge.isJapaneseDevice()) "、" else "; "
         return prefix + keySentences.joinToString(sep)
     }

@@ -176,24 +176,9 @@ class Gemma4EdgeEngine(private val context: Context) {
     fun getEngineStatusSummary(): String {
         val modelFile = findAvailableModelFile()
         return when {
-            modelFile != null -> com.kapamilya.serena.translation.SerenaLocalizationBridge.select(
-                ja = "Gemma 4 (Developed by Google DeepMind) フル量子化モデル ＋ AICore ＋ ML Kit GenAI ＋ MediaPipe 稼働中 (${modelFile.name})",
-                en = "Gemma 4 (Developed by Google DeepMind) Full Quantized Model + AICore + ML Kit GenAI + MediaPipe Active (${modelFile.name})",
-                tl = "Gemma 4 (Binuo ng Google DeepMind) Full Quantized Model + AICore + ML Kit GenAI + MediaPipe Aktibo (${modelFile.name})",
-                es = "Gemma 4 (Desarrollado por Google DeepMind) Modelo Cuantizado + AICore + ML Kit GenAI + MediaPipe Activo (${modelFile.name})"
-            )
-            nanoEngine.isNanoAvailable() -> com.kapamilya.serena.translation.SerenaLocalizationBridge.select(
-                ja = "Gemma 4 マルチモーダルコア ＋ Android AICore ＋ ML Kit GenAI ＋ MediaPipe デュアル稼働中",
-                en = "Gemma 4 Multimodal Core + Android AICore + ML Kit GenAI + MediaPipe Dual Active",
-                tl = "Gemma 4 Multimodal Core + Android AICore + ML Kit GenAI + MediaPipe Aktibo",
-                es = "Gemma 4 Núcleo Multimodal + Android AICore + ML Kit GenAI + MediaPipe Activo"
-            )
-            else -> com.kapamilya.serena.translation.SerenaLocalizationBridge.select(
-                ja = "Gemma 4 マルチモーダルコア ＋ ML Kit ＋ MediaPipe 稼働中（完全オフライン推論有効）",
-                en = "Gemma 4 Multimodal Core + ML Kit + MediaPipe Active (100% Offline Inference Enabled)",
-                tl = "Gemma 4 Multimodal Core + ML Kit + MediaPipe Aktibo (100% Offline Inference)",
-                es = "Gemma 4 Núcleo Multimodal + ML Kit + MediaPipe Activo (Inferencia 100% Offline)"
-            )
+            modelFile != null -> context.getString(R.string.sel_gemma_4_developed_by_google_deepmind_full)
+            nanoEngine.isNanoAvailable() -> context.getString(R.string.sel_gemma_4_multimodal_core_android_aicore_ml)
+            else -> context.getString(R.string.sel_gemma_4_multimodal_core_ml_kit_mediapipe_a)
         }
     }
 

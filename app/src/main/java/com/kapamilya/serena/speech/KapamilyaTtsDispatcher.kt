@@ -68,10 +68,18 @@ object KapamilyaTtsDispatcher {
         fun mms(): KapamilyaPcmResult? {
             val code3 = KapamilyaMmsModelManager.code3ForLanguage(lang) ?: return null
             if (!KapamilyaMmsModelManager.isInstalled(safeCtx, code3)) {
+                KapamilyaMmsModelManager.extractBundledIfPresent(safeCtx, code3)
+            }
+            if (!KapamilyaMmsModelManager.isInstalled(safeCtx, code3)) {
                 KapamilyaMmsModelManager.ensureModelAsync(safeCtx, code3)
                 return null
             }
             return KapamilyaMmsSynthesizer.synthesizePcm(safeCtx, text, code3, speed)
+        }
+
+        fun piper(): KapamilyaPcmResult? {
+            val model = PiperFemaleVoiceModel.forLanguageOrVoiceId(lang)
+            return KapamilyaPiperSynthesizer.synthesizePcm(safeCtx, text, model, speed, pitch)
         }
 
         fun jtalk(): KapamilyaPcmResult? {
@@ -90,7 +98,7 @@ object KapamilyaTtsDispatcher {
             KapamilyaEngineMode.KOKORO_EMBEDDED -> kokoro() ?: mms() ?: jtalk()
             KapamilyaEngineMode.MMS_MULTILINGUAL -> mms() ?: kokoro() ?: jtalk()
             KapamilyaEngineMode.OPEN_JTALK -> jtalk() ?: kokoro() ?: mms()
-            KapamilyaEngineMode.PIPER_FEMALE -> jtalk() ?: kokoro() ?: mms()
+            KapamilyaEngineMode.PIPER_FEMALE -> piper() ?: jtalk() ?: kokoro() ?: mms()
             else -> kokoro() ?: mms() ?: jtalk()
         }
         if (result == null) {

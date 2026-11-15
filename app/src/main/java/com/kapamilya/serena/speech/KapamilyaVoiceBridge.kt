@@ -794,7 +794,7 @@ class KapamilyaVoiceBridge(
         } else if (targetBackend == "piper_female") {
             val piperModel = PiperFemaleVoiceModel.forLanguageOrVoiceId(segLang, activeDialect)
             val action = Runnable {
-                KapamilyaPiperSynthesizer.speakDirectFemaleAudioTrack(
+                val handled = KapamilyaPiperSynthesizer.speakDirectFemaleAudioTrack(
                     context = context,
                     text = segText,
                     model = piperModel,
@@ -802,6 +802,26 @@ class KapamilyaVoiceBridge(
                     pitchMultiplier = pitch,
                     flush = (segQueueMode == TextToSpeech.QUEUE_FLUSH)
                 )
+                if (!handled) {
+                    // No bundled Piper model for this language (fil/ja/zh/ko/vi):
+                    // route through the dispatcher's real engines (MMS / Kokoro /
+                    // Open JTalk) and only then to the system TTS — never silence.
+                    val dispatched = KapamilyaTtsDispatcher.synthesize(
+                        context = context,
+                        text = seg.text,
+                        hintLang = segLang,
+                        speed = rate,
+                        pitch = pitch
+                    )
+                    if (dispatched == null || dispatched.pcm.isEmpty()) {
+                        speakWithAndroidTts(primaryTts, segText, segLocale, segQueueMode, rate, pitch, params)
+                    } else {
+                        KapamilyaPiperSynthesizer.playPcm16(
+                            pcm = dispatched.pcm,
+                            sampleRate = dispatched.sampleRate
+                        )
+                    }
+                }
             }
             if (runDirectAudioSync) action.run() else bgExecutor.execute(action)
         } else if (targetBackend == "mms") {

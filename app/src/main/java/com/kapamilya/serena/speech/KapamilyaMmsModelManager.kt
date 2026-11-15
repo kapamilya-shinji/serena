@@ -44,7 +44,21 @@ object KapamilyaMmsModelManager {
      * ISO 639-3 codes whose pre-converted ONNX model was verified to exist in
      * the distribution repository (checked 2026-11-15).
      */
-    val VERIFIED_CODES: Set<String> = setOf("ceb", "tgl", "eng", "spa")
+    val VERIFIED_CODES: Set<String> = setOf(
+        "ceb", "tgl", "eng", "spa", "vie", "fra", "deu", "rus"
+    )
+
+    /**
+     * ISO 639-3 codes whose models are BUNDLED in the APK assets under
+     * `assets/mms/<code3>/` (test builds ship every model so speech works
+     * the moment the app is installed; release builds may omit them and
+     * fall back to the download path). Korean (`kor`) and Chinese have no
+     * verified ONNX conversion in the distribution repository, so they are
+     * intentionally absent.
+     */
+    val BUNDLED_CODES: Set<String> = setOf(
+        "ceb", "tgl", "eng", "spa", "vie", "fra", "deu", "rus"
+    )
 
     /**
      * Japanese (`jpn`): facebook/mms-tts-jpn exists upstream, but no verified
@@ -79,6 +93,42 @@ object KapamilyaMmsModelManager {
     fun isVerified(code3: String): Boolean = code3 in VERIFIED_CODES
 
     /**
+     * If this build bundles the model for [code3] in assets
+     * (`assets/mms/<code3>/model.onnx` + `tokens.txt`) and it is not yet
+     * extracted, copy it into the files directory so the normal
+     * file-based engine path can load it. Idempotent; returns true when
+     * the model is installed afterwards. Runs synchronously — callers are
+     * background speech threads; a first-use copy of ~110 MB takes a few
+     * seconds and happens once per language.
+     */
+    fun extractBundledIfPresent(context: Context, code3: String): Boolean {
+        if (isInstalled(context, code3)) return true
+        if (code3 !in BUNDLED_CODES) return false
+        return try {
+            val am = context.assets
+            am.open("mms/$code3/tokens.txt").close()
+            val dir = modelDir(context, code3)
+            dir.mkdirs()
+            for (name in listOf("model.onnx", "tokens.txt")) {
+                val dest = File(dir, name)
+                if (dest.isFile && dest.length() > 0L) continue
+                val tmp = File(dir, "$name.tmp")
+                am.open("mms/$code3/$name").use { input ->
+                    tmp.outputStream().use { output -> input.copyTo(output, 1 shl 16) }
+                }
+                if (!tmp.renameTo(dest)) {
+                    tmp.copyTo(dest, overwrite = true)
+                    tmp.delete()
+                }
+            }
+            isInstalled(context, code3)
+        } catch (e: Throwable) {
+            Log.w(TAG, "Bundled MMS extraction failed for $code3: ${e.message}")
+            false
+        }
+    }
+
+    /**
      * Map a bridge segment language (`ceb`, `ceb-ph`, `fil-ph`, `tl`, `en`,
      * `es`, `ja`, ...) to the MMS ISO 639-3 model code, or null when MMS has
      * no mapping for it.
@@ -90,6 +140,10 @@ object KapamilyaMmsModelManager {
             l.startsWith("fil") || l.startsWith("tl") || l == "tgl" -> "tgl"
             l.startsWith("en") -> "eng"
             l.startsWith("es") -> "spa"
+            l.startsWith("vi") || l == "vie" -> "vie"
+            l.startsWith("fr") || l == "fra" -> "fra"
+            l.startsWith("de") || l == "deu" -> "deu"
+            l.startsWith("ru") || l == "rus" -> "rus"
             l.startsWith("ja") || l == "jpn" -> CODE_JAPANESE
             else -> null
         }

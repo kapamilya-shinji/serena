@@ -2291,28 +2291,13 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
             serenaMenuItem("🎙️", getString(R.string.menu_item_ai_assistant)) {
                 launchAiAssistant()
             },
-            serenaMenuItem("🌤️", com.kapamilya.serena.translation.SerenaLocalizationBridge.select(
-                ja = "生活・天気・3大ニュース全文・地震・為替・世界時計ハブ",
-                en = "Daily Life Hub: Weather, Full-Text News (NHK/ABS-CBN/BBC), Quake & Currency",
-                tl = "Sentro ng Panahon, Buong Balita (ABS-CBN/BBC/NHK), Lindol at Pera",
-                es = "Centro diario: Clima, Noticias completas (NHK/ABS-CBN/BBC), Sismos y Divisas"
-            )) {
+            serenaMenuItem("🌤️", getString(R.string.sel_daily_life_hub_weather_full_text_news_nhk)) {
                 dailyLifeHub?.showDailyLifeHubMenu()
             },
-            serenaMenuItem("📰", com.kapamilya.serena.translation.SerenaLocalizationBridge.select(
-                ja = "3大公式ニュース全文リーダー (NHKニュース / ABS-CBN / BBC)",
-                en = "Ad-Free Full-Text News Reader (NHK / ABS-CBN / BBC)",
-                tl = "Buong Balita Reader (ABS-CBN News / BBC / NHK)",
-                es = "Lector de noticias a texto completo (NHK / ABS-CBN / BBC)"
-            )) {
+            serenaMenuItem("📰", getString(R.string.sel_ad_free_full_text_news_reader_nhk_abs_cbn)) {
                 dailyLifeHub?.showGlobalNewsSourceMenu()
             },
-            serenaMenuItem("📞", com.kapamilya.serena.translation.SerenaLocalizationBridge.select(
-                ja = "Kapamilya Serena Phone を起動 (標準電話 ＆ WebRTC AIビデオ通話)",
-                en = "Launch Kapamilya Serena Phone (Default Dialer & WebRTC AI Video Call)",
-                tl = "Buksan ang Kapamilya Serena Phone (Tawag at WebRTC AI Video)",
-                es = "Abrir Kapamilya Serena Phone (Teléfono y videollamada IA WebRTC)"
-            )) {
+            serenaMenuItem("📞", getString(R.string.sel_launch_kapamilya_serena_phone_default_dial)) {
                 try {
                     val launchIntent = packageManager.getLaunchIntentForPackage("com.kapamilya.serena.phone")
                         ?: Intent(Intent.ACTION_DIAL).apply { addFlags(Intent.FLAG_ACTIVITY_NEW_TASK) }
@@ -2415,22 +2400,10 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
             serenaMenuItem("👗", getString(R.string.menu_item_fashion_scanner)) {
                 launchFashionScanner()
             },
-            serenaMenuItem("🛡️", com.kapamilya.serena.translation.SerenaLocalizationBridge.select(
-                ja = "全方位AI画面推測・セキュリティ壁突破スキャン (Omni-Deduction)",
-                en = "Omni-Screen AI Deduction & Security Breakthrough",
-                tl = "Omni-Screen AI Deduction at Paglampas sa Seguridad",
-                es = "Deducción de pantalla completa con IA y salto de seguridad",
-                nl = "Omni-Screen AI-deductie en beveiligingsdoorbraak"
-            )) {
+            serenaMenuItem("🛡️", getString(R.string.sel_omni_screen_ai_deduction_security_breakthr)) {
                 launchOmniScreenDeduction()
             },
-            serenaMenuItem("🚀", com.kapamilya.serena.translation.SerenaLocalizationBridge.select(
-                ja = "次世代5大AIスイート (自律操作・詐欺検閲・タイムマシン・音波グラフ・手順記憶)",
-                en = "Next-Gen 5-in-1 AI Suite (Autonomous Agent / Anti-Scam / Time Machine / Audio Graph / Workflow)",
-                tl = "Next-Gen 5-in-1 AI Suite (Autonomous Agent / Anti-Scam / Time Machine / Audio Graph / Workflow)",
-                es = "Suite IA 5 en 1 (Agente autónomo / Antiestafas / Máquina del tiempo / Audio-gráfico / Flujos)",
-                nl = "Next-Gen 5-in-1 AI-suite (Autonome agent / Anti-scam / Tijdmachine / Audiografiek / Stappen)"
-            )) {
+            serenaMenuItem("🚀", getString(R.string.sel_next_gen_5_in_1_ai_suite_autonomous_agent)) {
                 nextGenAiSuite?.showNextGenAiSuiteMenu()
             },
             serenaMenuItem("🧠", getString(R.string.menu_item_screen_summary)) {

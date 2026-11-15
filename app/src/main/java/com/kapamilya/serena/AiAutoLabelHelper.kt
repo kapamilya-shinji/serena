@@ -95,13 +95,7 @@ class AiAutoLabelHelper(
                 if (pattern.matches(idSimple)) {
                     val localized = SerenaLocalizationBridge.adaptToDeviceLanguage(labelJa)
                     return if (isImageOrIcon && !isClickable) {
-                        SerenaLocalizationBridge.select(
-                            ja = "$localized アイコン",
-                            en = "$localized icon",
-                            tl = "Icon ng $localized",
-                            es = "Icono de $localized",
-                            nl = "$localized-pictogram"
-                        )
+                        context.getString(R.string.sel_localized_icon, localized)
                     } else {
                         localized
                     }
@@ -125,13 +119,7 @@ class AiAutoLabelHelper(
             if (siblingTexts.isNotEmpty()) {
                 val contextLabel = siblingTexts.first()
                 return if (isImageOrIcon && !isClickable) {
-                    SerenaLocalizationBridge.select(
-                        ja = "$contextLabel の画像",
-                        en = "Image of $contextLabel",
-                        tl = "Larawan ng $contextLabel",
-                        es = "Imagen de $contextLabel",
-                        nl = "Afbeelding van $contextLabel"
-                    )
+                    context.getString(R.string.sel_image_of_contextlabel, contextLabel)
                 } else {
                     contextLabel
                 }
@@ -142,16 +130,16 @@ class AiAutoLabelHelper(
         val pkg = node.packageName?.toString()?.lowercase() ?: ""
         if (isImageOrIcon && !isClickable) {
             return when {
-                pkg.contains("camera") -> SerenaLocalizationBridge.select("カメラプレビュー画像", "Camera preview image", "Larawan ng preview ng kamera", "Imagen de vista previa de cámara", "Cameravoorbeeldafbeelding")
-                pkg.contains("gallery") || pkg.contains("photos") -> SerenaLocalizationBridge.select("写真画像", "Photo image", "Larawan ng litrato", "Imagen de foto", "Foto-afbeelding")
-                pkg.contains("youtube") -> SerenaLocalizationBridge.select("動画サムネイル画像", "Video thumbnail image", "Thumbnail ng video", "Miniatura de vídeo", "Videominiatuur")
-                pkg.contains("maps") -> SerenaLocalizationBridge.select("地図画像", "Map image", "Larawan ng mapa", "Imagen de mapa", "Kaartafbeelding")
-                else -> SerenaLocalizationBridge.select("画像", "Image", "Larawan", "Imagen", "Afbeelding")
+                pkg.contains("camera") -> context.getString(R.string.sel_camera_preview_image)
+                pkg.contains("gallery") || pkg.contains("photos") -> context.getString(R.string.sel_photo_image)
+                pkg.contains("youtube") -> context.getString(R.string.sel_video_thumbnail_image)
+                pkg.contains("maps") -> context.getString(R.string.sel_map_image)
+                else -> context.getString(R.string.sel_image)
             }
         }
 
         return if (isClickable) {
-            SerenaLocalizationBridge.select("操作ボタン", "Action button", "Pindutan", "Botón de acción", "Actieknop")
+            context.getString(R.string.sel_action_button)
         } else null
     }
 }
