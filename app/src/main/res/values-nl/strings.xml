@@ -1521,4 +1521,11 @@ Het delen van dit logboek met ontwikkelaar Shinji helpt het probleem snel op te 
     <string name="img_text_in_image">Tekst in afbeelding: %1$s</string>
     <string name="img_description">Afbeeldingsbeschrijving: %1$s</string>
     <string name="img_desc_separator">, </string>
+    <string name="menu_engine_current">Kapamilya-spraakengine: %1$s</string>
+    <string name="menu_engine_mode_announce">Kapamilya-spraakenginemodus: %1$s</string>
+    <string name="menu_router_current">Unicode meertalige router: %1$s</string>
+    <string name="menu_dialect_current">Engels uit 7 regio\'s &amp; Taglish: %1$s</string>
+    <string name="menu_dialect_announce">Uitspraak Engels &amp; Taglish: %1$s</string>
+    <string name="menu_value_standard">Standaard</string>
+    <string name="menu_value_auto">Automatisch</string>
 </resources>

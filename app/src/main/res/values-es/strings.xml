@@ -1552,4 +1552,11 @@ Compartir este registro con el desarrollador Shinji ayuda a diagnosticar y soluc
     <string name="img_text_in_image">Texto en la imagen: %1$s</string>
     <string name="img_description">Descripción de la imagen: %1$s</string>
     <string name="img_desc_separator">, </string>
+    <string name="menu_engine_current">Motor de voz Kapamilya: %1$s</string>
+    <string name="menu_engine_mode_announce">Modo del motor de voz Kapamilya: %1$s</string>
+    <string name="menu_router_current">Enrutador multilingüe Unicode: %1$s</string>
+    <string name="menu_dialect_current">Inglés de 7 regiones y taglish: %1$s</string>
+    <string name="menu_dialect_announce">Pronunciación de inglés y taglish: %1$s</string>
+    <string name="menu_value_standard">Estándar</string>
+    <string name="menu_value_auto">Automático</string>
 </resources>

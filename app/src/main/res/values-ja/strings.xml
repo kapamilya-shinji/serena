@@ -1521,4 +1521,11 @@
     <string name="img_text_in_image">画像内の文字「%1$s」</string>
     <string name="img_description">画像解説: %1$s</string>
     <string name="img_desc_separator">、</string>
+    <string name="menu_engine_current">Kapamilya 音声エンジン: %1$s</string>
+    <string name="menu_engine_mode_announce">Kapamilya 音声エンジンモード: %1$s</string>
+    <string name="menu_router_current">Unicode多言語ルーター: %1$s</string>
+    <string name="menu_dialect_current">7地域英語・タグリッシュ: %1$s</string>
+    <string name="menu_dialect_announce">英語・タグリッシュ発音: %1$s</string>
+    <string name="menu_value_standard">標準</string>
+    <string name="menu_value_auto">自動</string>
 </resources>

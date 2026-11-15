@@ -2308,25 +2308,25 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
             serenaMenuItem("🔄", modeLabel) {
                 toggleTalkBackMode()
             },
-            serenaMenuItem("🔊", "Kapamilya 音声エンジン: ${kapamilyaVoiceBridge?.engineMode?.labelJa ?: "標準"}") {
+            serenaMenuItem("🔊", getString(R.string.menu_engine_current, kapamilyaVoiceBridge?.engineMode?.labelJa ?: getString(R.string.menu_value_standard))) {
                 val next = kapamilyaVoiceBridge?.cycleEngineMode()
                 soundHelper?.playActionDone()
                 if (next != null) {
-                    speak("Kapamilya 音声エンジンモード: ${next.labelJa}", TextToSpeech.QUEUE_FLUSH)
+                    speak(getString(R.string.menu_engine_mode_announce, next.labelJa), TextToSpeech.QUEUE_FLUSH)
                 }
             },
-            serenaMenuItem("🌐", "Unicode多言語ルーター: ${kapamilyaVoiceBridge?.unicodeRouterMode?.labelJa ?: "自動"}") {
+            serenaMenuItem("🌐", getString(R.string.menu_router_current, kapamilyaVoiceBridge?.unicodeRouterMode?.labelJa ?: getString(R.string.menu_value_auto))) {
                 val next = kapamilyaVoiceBridge?.cycleUnicodeRouterMode()
                 soundHelper?.playActionDone()
                 if (next != null) {
-                    speak("Unicode多言語ルーター: ${next.labelJa}", TextToSpeech.QUEUE_FLUSH)
+                    speak(getString(R.string.menu_router_current, next.labelJa), TextToSpeech.QUEUE_FLUSH)
                 }
             },
-            serenaMenuItem("🇦🇺", "7地域英語・タグリッシュ: ${kapamilyaVoiceBridge?.englishDialectMode?.labelJa ?: "en-AU"}") {
+            serenaMenuItem("🇦🇺", getString(R.string.menu_dialect_current, kapamilyaVoiceBridge?.englishDialectMode?.labelJa ?: "en-AU")) {
                 val next = kapamilyaVoiceBridge?.cycleEnglishDialectMode()
                 soundHelper?.playActionDone()
                 if (next != null) {
-                    speak("英語・タグリッシュ発音: ${next.labelJa}", TextToSpeech.QUEUE_FLUSH)
+                    speak(getString(R.string.menu_dialect_announce, next.labelJa), TextToSpeech.QUEUE_FLUSH)
                 }
             },
             serenaMenuItem("📊", getString(R.string.menu_item_phone_status)) {

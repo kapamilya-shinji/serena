@@ -1524,4 +1524,11 @@ Ang pagbabahagi sa log nga kini sa developer nga si Shinji kay makakatulong aron
     <string name="img_text_in_image">Teksto sa hulagway: %1$s</string>
     <string name="img_description">Deskripsyon sa hulagway: %1$s</string>
     <string name="img_desc_separator">, </string>
+    <string name="menu_engine_current">Kapamilya Voice Engine: %1$s</string>
+    <string name="menu_engine_mode_announce">Mode sa Kapamilya voice engine: %1$s</string>
+    <string name="menu_router_current">Unicode Multilingual Router: %1$s</string>
+    <string name="menu_dialect_current">7 Rehiyon nga English ug Taglish: %1$s</string>
+    <string name="menu_dialect_announce">Paglitok sa English ug Taglish: %1$s</string>
+    <string name="menu_value_standard">Standard</string>
+    <string name="menu_value_auto">Auto</string>
 </resources>
