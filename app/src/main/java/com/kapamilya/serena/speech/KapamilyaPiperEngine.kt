@@ -396,7 +396,7 @@ class KapamilyaPiperTtsService : TextToSpeechService() {
     }
 
     override fun onStop() {
-        KapamilyaPiperSynthesizer.stopAudioTrack()
+        KapamilyaTtsDispatcher.stopAll()
     }
 
     override fun onSynthesizeText(request: SynthesisRequest?, callback: SynthesisCallback?) {
@@ -407,10 +407,6 @@ class KapamilyaPiperTtsService : TextToSpeechService() {
             callback.done()
             return
         }
-
-        // Automatically detect segment language and pick the corresponding Female Voice!
-        val detectedLang = KapamilyaVoiceBridge.detectSegmentLanguage(rawText, request.language ?: "ja")
-        val targetModel = PiperFemaleVoiceModel.forLanguageOrVoiceId(detectedLang)
 
         val safeCtx = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
             applicationContext.createDeviceProtectedStorageContext()
@@ -424,15 +420,21 @@ class KapamilyaPiperTtsService : TextToSpeechService() {
         val effectiveRate = if (isDeafblind) (reqRate * 0.78f) else reqRate
         val reqPitch = (request.pitch.takeIf { it > 0 } ?: 100) / 100.0f
 
-        callback.start(KapamilyaPiperSynthesizer.SAMPLE_RATE, AudioFormat.ENCODING_PCM_16BIT, 1)
-
-        val pcm = KapamilyaPiperSynthesizer.synthesizeFemalePcm48kHz(
+        // Route through the engine mode the user selected in Serena
+        // (Kokoro embedded / MMS / Open JTalk). The previous implementation
+        // returned empty audio for every non-Japanese text, so as a system
+        // TTS engine this service silently swallowed most speech.
+        val dispatched = KapamilyaTtsDispatcher.synthesize(
             context = this,
             text = rawText,
-            model = targetModel,
-            speedMultiplier = effectiveRate,
-            pitchMultiplier = reqPitch
+            hintLang = request.language ?: "ja",
+            speed = effectiveRate,
+            pitch = reqPitch
         )
+        val pcm = dispatched?.pcm ?: ByteArray(0)
+        val pcmRate = dispatched?.sampleRate ?: KapamilyaPiperSynthesizer.SAMPLE_RATE
+
+        callback.start(pcmRate, AudioFormat.ENCODING_PCM_16BIT, 1)
 
         val maxChunk = callback.maxBufferSize.coerceAtLeast(1024)
         var offset = 0

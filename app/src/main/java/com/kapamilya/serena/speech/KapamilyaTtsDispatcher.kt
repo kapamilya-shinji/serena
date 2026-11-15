@@ -1,0 +1,109 @@
+/*
+ * Copyright (C) 2026 Shinji Sakiyama (shinjisakiyama@gmail.com)
+ * Bayanihan • Magna Carta • Kapamilya
+ * Licensed under the Apache License, Version 2.0
+ */
+
+package com.kapamilya.serena.speech
+
+import android.content.Context
+import android.os.Build
+import android.util.Log
+
+/** PCM16 mono synthesis result plus the sample rate the PCM was rendered at. */
+class KapamilyaPcmResult(val pcm: ByteArray, val sampleRate: Int)
+
+/**
+ * KapamilyaTtsDispatcher
+ *
+ * Single PCM-producing entry point behind Serena's Android TTS services.
+ *
+ * Why this exists: the engine modes selected in Serena (Kokoro embedded,
+ * MMS multilingual, Open JTalk, ...) were previously reachable only from
+ * the in-app voice bridge. The registered system TTS services never
+ * consulted the selected mode — the "Piper" service silently returned
+ * empty audio for every non-Japanese text, and the Open JTalk service
+ * could only ever speak Japanese — so system-wide speech ignored the
+ * chosen engine entirely. This dispatcher routes a system TTS request
+ * through the SAME engine selection the user picked in Serena:
+ *
+ * - Kokoro embedded (bundled Kokoro-82M) covers ja / en / es.
+ * - MMS covers tl / ceb / en / es (and more) once its model is downloaded;
+ *   a missing model is requested for next time and the request falls
+ *   through to the next engine instead of going silent.
+ * - Open JTalk covers Japanese (and any text containing kana).
+ *
+ * Every route degrades to the next engine on failure; null is returned
+ * only when no offline engine can speak the text at all.
+ */
+object KapamilyaTtsDispatcher {
+
+    private const val TAG = "KapamilyaTtsDispatch"
+    private const val PREFS_NAME = "kapamilya_voice_prefs"
+
+    fun synthesize(
+        context: Context,
+        text: String,
+        hintLang: String = "ja",
+        speed: Float = 1.0f,
+        pitch: Float = 1.0f
+    ): KapamilyaPcmResult? {
+        if (text.isBlank()) return KapamilyaPcmResult(ByteArray(0), 24000)
+        val safeCtx = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            context.applicationContext.createDeviceProtectedStorageContext()
+        } else {
+            context.applicationContext
+        }
+        val lang = KapamilyaVoiceBridge.detectSegmentLanguage(text, hintLang)
+        val prefs = safeCtx.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val mode = KapamilyaEngineMode.fromId(
+            prefs.getString(KapamilyaVoiceBridge.KEY_ENGINE_MODE, null)
+        )
+
+        fun kokoro(): KapamilyaPcmResult? {
+            val key = KapamilyaKokoroSynthesizer.langKeyForSegment(lang) ?: return null
+            return KapamilyaKokoroSynthesizer.synthesizePcm(safeCtx, text, key, speed)
+        }
+
+        fun mms(): KapamilyaPcmResult? {
+            val code3 = KapamilyaMmsModelManager.code3ForLanguage(lang) ?: return null
+            if (!KapamilyaMmsModelManager.isInstalled(safeCtx, code3)) {
+                KapamilyaMmsModelManager.ensureModelAsync(safeCtx, code3)
+                return null
+            }
+            return KapamilyaMmsSynthesizer.synthesizePcm(safeCtx, text, code3, speed)
+        }
+
+        fun jtalk(): KapamilyaPcmResult? {
+            if (!lang.startsWith("ja") && !KapamilyaVoiceBridge.hasJapaneseKana(text)) return null
+            val pcm = KapamilyaOpenJTalkSynthesizer.synthesizePcm48kHz(
+                context = safeCtx,
+                text = text,
+                voiceModel = KapamilyaOpenJTalkSynthesizer.getSelectedVoiceModel(safeCtx),
+                speedMultiplier = speed,
+                pitchMultiplier = pitch
+            )
+            return if (pcm.isNotEmpty()) KapamilyaPcmResult(pcm, 48000) else null
+        }
+
+        val result = when (mode) {
+            KapamilyaEngineMode.KOKORO_EMBEDDED -> kokoro() ?: mms() ?: jtalk()
+            KapamilyaEngineMode.MMS_MULTILINGUAL -> mms() ?: kokoro() ?: jtalk()
+            KapamilyaEngineMode.OPEN_JTALK -> jtalk() ?: kokoro() ?: mms()
+            KapamilyaEngineMode.PIPER_FEMALE -> jtalk() ?: kokoro() ?: mms()
+            else -> kokoro() ?: mms() ?: jtalk()
+        }
+        if (result == null) {
+            Log.w(TAG, "No offline engine could synthesise lang=$lang mode=$mode")
+        }
+        return result
+    }
+
+    /** Stop every direct-audio synthesizer (TTS service onStop). */
+    fun stopAll() {
+        try { KapamilyaKokoroSynthesizer.stopAudioTrack() } catch (_: Throwable) {}
+        try { KapamilyaMmsSynthesizer.stopAudioTrack() } catch (_: Throwable) {}
+        try { KapamilyaOpenJTalkSynthesizer.stopAudioTrack() } catch (_: Throwable) {}
+        try { KapamilyaPiperSynthesizer.stopAudioTrack() } catch (_: Throwable) {}
+    }
+}

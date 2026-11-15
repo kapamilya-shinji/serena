@@ -243,12 +243,14 @@
             </intent-filter>
         </activity>
 
-        <!-- Official Android Registered Piper Multilingual Female TTS Engine (Tagalog, Japanese, English, 13 Languages — Female Only) -->
+        <!-- Official Android Registered Kapamilya Serena Unified Multilingual TTS Engine:
+             system-wide speech is routed through the engine mode selected in Serena
+             (Kokoro embedded / MMS / Open JTalk) via KapamilyaTtsDispatcher. -->
         <service
             android:name=".speech.KapamilyaPiperTtsService"
             android:directBootAware="true"
             android:exported="true"
-            android:label="Kapamilya Piper 多言語女性音声エンジン (Tagalog / 日本語 / 英語 / 多言語 Female)">
+            android:label="Kapamilya Serena 統合音声エンジン (選択中エンジン / 多言語)">
             <intent-filter>
                 <action android:name="android.intent.action.TTS_SERVICE" />
                 <category android:name="android.intent.category.DEFAULT" />

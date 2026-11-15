@@ -157,10 +157,47 @@ object KapamilyaKokoroSynthesizer {
             engines[langKey] = tts
             Log.i(TAG, "Kokoro engine ready for $langKey (sampleRate=${tts.sampleRate()})")
             tts
-        } catch (e: Exception) {
+        } catch (e: Throwable) {
+            // Throwable, not just Exception: a failed native library load
+            // surfaces as UnsatisfiedLinkError (an Error) and must degrade
+            // to the fallback route, never crash the host process.
             Log.w(TAG, "Kokoro engine init failed for $langKey: ${e.message}")
             null
         }
+    }
+
+    /**
+     * Synthesise [text] to PCM16 mono (no playback). Used by the Android
+     * TTS-service path ([KapamilyaTtsDispatcher]), where the framework —
+     * not an AudioTrack — consumes the audio. Returns null when Kokoro
+     * cannot handle the request, so the caller can fall back.
+     */
+    fun synthesizePcm(
+        context: Context,
+        text: String,
+        langKey: String,
+        speedMultiplier: Float = 1.0f
+    ): KapamilyaPcmResult? {
+        val spec = LANGS[langKey] ?: return null
+        if (text.isBlank()) return KapamilyaPcmResult(ByteArray(0), 24000)
+        val tts = getOrCreateEngine(context, langKey) ?: return null
+        return try {
+            val audio = tts.generate(text, spec.sid, speedMultiplier.coerceIn(0.5f, 2.0f))
+            KapamilyaPcmResult(floatToPcm16(audio.samples), tts.sampleRate())
+        } catch (e: Throwable) {
+            Log.w(TAG, "Kokoro PCM synthesis failed for $langKey: ${e.message}")
+            null
+        }
+    }
+
+    internal fun floatToPcm16(samples: FloatArray): ByteArray {
+        val out = ByteArray(samples.size * 2)
+        for (i in samples.indices) {
+            val v = (samples[i].coerceIn(-1.0f, 1.0f) * 32767.0f).toInt()
+            out[i * 2] = (v and 0xFF).toByte()
+            out[i * 2 + 1] = ((v shr 8) and 0xFF).toByte()
+        }
+        return out
     }
 
     /**
@@ -208,7 +245,7 @@ object KapamilyaKokoroSynthesizer {
                 Thread.sleep(30)
             }
             true
-        } catch (e: Exception) {
+        } catch (e: Throwable) {
             Log.w(TAG, "Kokoro synthesis failed for $langKey: ${e.message}")
             false
         } finally {

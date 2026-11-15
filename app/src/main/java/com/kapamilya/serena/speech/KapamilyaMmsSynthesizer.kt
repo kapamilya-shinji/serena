@@ -100,8 +100,36 @@ object KapamilyaMmsSynthesizer {
             engines[code3] = tts
             Log.i(TAG, "MMS engine ready for $code3 (sampleRate=${tts.sampleRate()})")
             tts
-        } catch (e: Exception) {
+        } catch (e: Throwable) {
+            // Throwable, not just Exception: a failed native library load
+            // surfaces as UnsatisfiedLinkError (an Error) and must degrade
+            // to the fallback route, never crash the host process.
             Log.w(TAG, "MMS engine init failed for $code3: ${e.message}")
+            null
+        }
+    }
+
+    /**
+     * Synthesise [text] to PCM16 mono (no playback) for the Android
+     * TTS-service path ([KapamilyaTtsDispatcher]). Returns null when the
+     * model is missing or synthesis fails, so the caller can fall back.
+     */
+    fun synthesizePcm(
+        context: Context,
+        text: String,
+        code3: String,
+        speedMultiplier: Float = 1.0f
+    ): KapamilyaPcmResult? {
+        if (text.isBlank()) return KapamilyaPcmResult(ByteArray(0), 16000)
+        val tts = getOrCreateEngine(context, code3) ?: return null
+        return try {
+            val audio = tts.generate(text, 0, speedMultiplier.coerceIn(0.5f, 2.0f))
+            KapamilyaPcmResult(
+                KapamilyaKokoroSynthesizer.floatToPcm16(audio.samples),
+                tts.sampleRate()
+            )
+        } catch (e: Throwable) {
+            Log.w(TAG, "MMS PCM synthesis failed for $code3: ${e.message}")
             null
         }
     }
@@ -148,7 +176,7 @@ object KapamilyaMmsSynthesizer {
                 Thread.sleep(30)
             }
             true
-        } catch (e: Exception) {
+        } catch (e: Throwable) {
             Log.w(TAG, "MMS synthesis failed for $code3: ${e.message}")
             false
         } finally {
