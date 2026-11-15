@@ -6,6 +6,8 @@
 
 package com.kapamilya.serena.ai
 
+import com.kapamilya.serena.R
+
 import android.accessibilityservice.AccessibilityService
 import android.content.ClipData
 import android.content.ClipboardManager

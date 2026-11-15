@@ -6,6 +6,8 @@
 
 package com.kapamilya.serena.ai
 
+import com.kapamilya.serena.R
+
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Color

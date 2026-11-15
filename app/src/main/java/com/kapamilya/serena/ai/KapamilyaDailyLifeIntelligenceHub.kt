@@ -6,6 +6,8 @@
 
 package com.kapamilya.serena.ai
 
+import com.kapamilya.serena.R
+
 import android.Manifest
 import android.annotation.SuppressLint
 import android.content.Context
