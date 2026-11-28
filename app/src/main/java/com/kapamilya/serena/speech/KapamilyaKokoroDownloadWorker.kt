@@ -25,12 +25,14 @@ import java.util.zip.ZipInputStream
  * download survives the menu closing and the app process being
  * recycled:
  *
- * 1. Download the model package into a staging directory, reporting
- *    progress (WorkManager progress + a preferences mirror the Serena
- *    menu reads).
- * 2. Verify the archive byte-for-byte: exact size, then SHA-256,
+ * 1. Download the model package — two ZIPs, split under GitLab's
+ *    100 MiB blob cap — into a staging directory, reporting progress
+ *    weighted by bytes across both parts (WorkManager progress + a
+ *    preferences mirror the Serena menu reads).
+ * 2. Verify each part byte-for-byte: exact size, then SHA-256,
  *    against the pinned constants in [KapamilyaKokoroModelManager].
- * 3. Extract into staging, check the key files, then publish the tree
+ * 3. Extract both parts into the same staging tree, check the key
+ *    files, then publish the tree
  *    as `filesDir/kokoro/` and write the completion marker last — the
  *    engine only ever treats a marker-stamped, complete tree as
  *    installed, so an interrupted run can never leave a half-model
@@ -56,25 +58,46 @@ class KapamilyaKokoroDownloadWorker(
     override suspend fun doWork(): Result {
         val context = applicationContext
         val staging = KapamilyaKokoroModelManager.stagingDir(context)
-        val partFile = File(staging, "kokoro.zip.part")
+        val part1File = File(staging, "kokoro-part1.zip.part")
+        val part2File = File(staging, "kokoro-part2.zip.part")
         val extractDir = File(staging, "extracted")
         return try {
             staging.deleteRecursively()
             staging.mkdirs()
 
-            downloadBlocking(KapamilyaKokoroModelManager.DOWNLOAD_URL, partFile)
+            // The package ships as two ZIPs (GitLab's 100 MiB blob cap
+            // is smaller than the whole package). Each part is
+            // verified byte-for-byte — exact size, then SHA-256 —
+            // before anything is extracted; any mismatch fails the
+            // whole run and leaves nothing behind.
+            val totalBytes = KapamilyaKokoroModelManager.TOTAL_SIZE_BYTES
 
-            check(partFile.length() == KapamilyaKokoroModelManager.EXPECTED_SIZE_BYTES) {
-                "Size mismatch: got ${partFile.length()}, " +
-                    "expected ${KapamilyaKokoroModelManager.EXPECTED_SIZE_BYTES}"
-            }
-            val digest = sha256Hex(partFile)
-            check(digest == KapamilyaKokoroModelManager.EXPECTED_SHA256) {
-                "SHA-256 mismatch for downloaded Kokoro package"
-            }
-            Log.i(TAG, "Kokoro package verified (${partFile.length()} bytes)")
+            downloadBlocking(
+                KapamilyaKokoroModelManager.PART1_URL, part1File, completedBefore = 0L, totalBytes
+            )
+            verifyPart(
+                part1File,
+                KapamilyaKokoroModelManager.PART1_SIZE_BYTES,
+                KapamilyaKokoroModelManager.PART1_SHA256,
+                "part 1"
+            )
 
-            extractZip(partFile, extractDir)
+            downloadBlocking(
+                KapamilyaKokoroModelManager.PART2_URL,
+                part2File,
+                completedBefore = KapamilyaKokoroModelManager.PART1_SIZE_BYTES,
+                totalBytes
+            )
+            verifyPart(
+                part2File,
+                KapamilyaKokoroModelManager.PART2_SIZE_BYTES,
+                KapamilyaKokoroModelManager.PART2_SHA256,
+                "part 2"
+            )
+            Log.i(TAG, "Kokoro package verified ($totalBytes bytes in two parts)")
+
+            extractZip(part1File, extractDir)
+            extractZip(part2File, extractDir)
             check(File(extractDir, "model.int8.onnx").isFile) { "model.int8.onnx missing" }
             check(File(extractDir, "voices.bin").isFile) { "voices.bin missing" }
             check(File(extractDir, "tokens.txt").isFile) { "tokens.txt missing" }
@@ -109,14 +132,34 @@ class KapamilyaKokoroDownloadWorker(
         }
     }
 
-    private suspend fun downloadBlocking(url: String, dest: File) {
+    /** Verify one downloaded part: exact size first, then SHA-256. */
+    private fun verifyPart(file: File, expectedSize: Long, expectedSha256: String, label: String) {
+        check(file.length() == expectedSize) {
+            "Size mismatch for Kokoro $label: got ${file.length()}, expected $expectedSize"
+        }
+        check(sha256Hex(file) == expectedSha256) {
+            "SHA-256 mismatch for downloaded Kokoro $label"
+        }
+    }
+
+    /**
+     * Download [url] to [dest], reporting progress weighted by bytes
+     * across the whole two-part package: [completedBefore] is the byte
+     * count of the parts already downloaded and [totalBytes] the
+     * combined pinned size of both parts.
+     */
+    private suspend fun downloadBlocking(
+        url: String,
+        dest: File,
+        completedBefore: Long,
+        totalBytes: Long
+    ) {
         val conn = (URL(url).openConnection() as HttpURLConnection).apply {
             connectTimeout = 30_000
             readTimeout = 120_000
             instanceFollowRedirects = true
             setRequestProperty("User-Agent", "KapamilyaSerena/Kokoro")
         }
-        val total = conn.contentLengthLong
         conn.inputStream.use { input ->
             FileOutputStream(dest).use { output ->
                 val buf = ByteArray(64 * 1024)
@@ -127,8 +170,10 @@ class KapamilyaKokoroDownloadWorker(
                     if (n < 0) break
                     output.write(buf, 0, n)
                     copied += n
-                    if (total > 0) {
-                        val percent = ((copied * 100) / total).toInt().coerceIn(0, 100)
+                    if (totalBytes > 0) {
+                        val percent =
+                            (((completedBefore + copied) * 100) / totalBytes).toInt()
+                                .coerceIn(0, 100)
                         if (percent != lastPercent) {
                             lastPercent = percent
                             setProgress(workDataOf(KEY_PROGRESS to percent))

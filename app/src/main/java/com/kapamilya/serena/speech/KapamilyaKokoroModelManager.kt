@@ -42,22 +42,44 @@ object KapamilyaKokoroModelManager {
     private const val TAG = "KapamilyaKokoroModels"
 
     /**
-     * Download source for the Kokoro model package (ZIP of the
-     * kokoro-int8-multi-lang-v1_0 contents, files at the archive root).
-     * Placeholder host: the Serena test-builds repository, the same
-     * place test APKs are published. The ZIP itself is produced from
-     * the upstream sherpa-onnx kokoro-int8-v1_0.tar.bz2 release; the
-     * size and digest constants below describe that exact ZIP.
+     * Download sources for the Kokoro model package (the
+     * kokoro-int8-multi-lang-v1_0 contents, files at the archive
+     * roots). Host: the Serena test-builds repository, the same place
+     * test APKs are published. The package is split into TWO ZIPs
+     * because GitLab caps a single git blob at 100 MiB and the whole
+     * package is larger than that:
+     * - Part 1 carries `model.int8.onnx` alone (the big file).
+     * - Part 2 carries everything else (voices.bin, tokens.txt,
+     *   espeak-ng-data/, dict/, lexicons).
+     * Both parts are downloaded, verified (exact size, then SHA-256,
+     * against the pinned constants below) and extracted into the same
+     * tree before anything is published. The ZIPs themselves are
+     * produced from the upstream sherpa-onnx kokoro-int8-v1_0.tar.bz2
+     * release; the size and digest constants below describe those
+     * exact ZIPs.
      */
-    const val DOWNLOAD_URL =
-        "https://gitlab.com/kapamilya/serena-test-builds/-/raw/main/kokoro-int8-multi-lang-v1_0.zip"
+    const val PART1_URL =
+        "https://gitlab.com/kapamilya/serena-test-builds/-/raw/main/kokoro-part1-model.zip"
 
-    /** Exact byte size of the package at [DOWNLOAD_URL]. */
-    const val EXPECTED_SIZE_BYTES = 157_944_873L
+    /** Exact byte size of the part 1 ZIP at [PART1_URL]. */
+    const val PART1_SIZE_BYTES = 89_174_362L
 
-    /** SHA-256 of the package at [DOWNLOAD_URL]. */
-    const val EXPECTED_SHA256 =
-        "2cb4883a26bcb9bcb94d57ca0d559bf7939b091ac1649257ca86549b0e84e26c"
+    /** SHA-256 of the part 1 ZIP at [PART1_URL]. */
+    const val PART1_SHA256 =
+        "ec872d1bd77cab65c6fe448eccbec57c533e505609c5c45ad96e5b740d131a30"
+
+    const val PART2_URL =
+        "https://gitlab.com/kapamilya/serena-test-builds/-/raw/main/kokoro-part2-rest.zip"
+
+    /** Exact byte size of the part 2 ZIP at [PART2_URL]. */
+    const val PART2_SIZE_BYTES = 43_639_578L
+
+    /** SHA-256 of the part 2 ZIP at [PART2_URL]. */
+    const val PART2_SHA256 =
+        "6c3a3931b1d33464f7c3fd201013f3a5925b1fff88ab3968a867d1c0d561a89c"
+
+    /** Combined byte size of both parts; the denominator for progress. */
+    const val TOTAL_SIZE_BYTES = PART1_SIZE_BYTES + PART2_SIZE_BYTES
 
     /** Unique-work name for the background download. */
     const val UNIQUE_WORK_NAME = "kapamilya_kokoro_model_download"
@@ -182,7 +204,10 @@ object KapamilyaKokoroModelManager {
 
     /** Write the completion marker; called by the worker after verification. */
     internal fun writeMarker(context: Context) {
-        markerFile(context).writeText("sha256=$EXPECTED_SHA256\nsize=$EXPECTED_SIZE_BYTES\n")
+        markerFile(context).writeText(
+            "part1_sha256=$PART1_SHA256\npart1_size=$PART1_SIZE_BYTES\n" +
+                "part2_sha256=$PART2_SHA256\npart2_size=$PART2_SIZE_BYTES\n"
+        )
     }
 
     private fun setMirror(context: Context, state: String, progress: Int) {
