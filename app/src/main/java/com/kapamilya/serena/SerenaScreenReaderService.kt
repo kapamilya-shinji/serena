@@ -2407,6 +2407,9 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
             serenaMenuItem("👗", getString(R.string.menu_item_fashion_scanner)) {
                 launchFashionScanner()
             },
+            serenaMenuItem("📷", getString(R.string.menu_item_serena_camera)) {
+                launchSerenaCamera()
+            },
             serenaMenuItem("🛡️", getString(R.string.sel_omni_screen_ai_deduction_security_breakthr)) {
                 launchOmniScreenDeduction()
             },
@@ -3038,6 +3041,18 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
 
     fun launchFashionScanner() {
         launchSerenaEyes("FASHION")
+    }
+
+    fun launchSerenaCamera() {
+        soundHelper?.playClick()
+        try {
+            val intent = Intent(this, SerenaCameraActivity::class.java).apply {
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
+            }
+            startActivity(intent)
+        } catch (e: Exception) {
+            Log.e(TAG, "Failed to launch Serena Camera: ${e.message}")
+        }
     }
 
     fun launchIndoorNavigation() {

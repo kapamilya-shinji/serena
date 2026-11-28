@@ -1499,4 +1499,24 @@
     <string name="menu_dialect_announce">英語・タグリッシュ発音: %1$s</string>
     <string name="menu_value_standard">標準</string>
     <string name="menu_value_auto">自動</string>
+    <string name="menu_item_serena_camera">カパミリヤ セレナ カメラ（写真を撮って説明）</string>
+    <string name="camera_start_announce">セレナ カメラを起動しました。「写真を撮る」を押すと、撮影して写っているものを説明します。</string>
+    <string name="camera_status_ready">カメラの準備ができました。「写真を撮る」を押すと撮影して説明します。</string>
+    <string name="camera_status_capturing">撮影しています…</string>
+    <string name="camera_btn_capture">写真を撮る</string>
+    <string name="camera_btn_describe">説明する</string>
+    <string name="camera_btn_close">閉じる</string>
+    <string name="camera_capture_failed">撮影に失敗しました。</string>
+    <string name="camera_analyzing">写真を解析しています。</string>
+    <string name="camera_no_photo_yet">まだ写真がありません。今から撮影します。</string>
+    <string name="camera_result_barcode_fmt">バーコード: %1$s</string>
+    <string name="camera_result_text_fmt">文字が見つかりました。%1$s</string>
+    <string name="camera_result_labels_fmt">写っているもの: %1$s</string>
+    <string name="camera_result_faces_fmt">顔が%1$dつ見つかりました。</string>
+    <string name="camera_result_face_fmt">%1$d人目: %2$s</string>
+    <string name="camera_result_face_smiling">笑っているようです</string>
+    <string name="camera_result_face_smiling_maybe">少し笑っているかもしれません</string>
+    <string name="camera_result_face_eyes_open">目は開いているようです</string>
+    <string name="camera_result_face_eyes_closed">目は閉じているようです</string>
+    <string name="camera_result_nothing">この写真からは、文字や物や顔を認識できませんでした。</string>
 </resources>

@@ -145,6 +145,13 @@
             android:screenOrientation="portrait"
             android:theme="@style/Theme.Serena" />
 
+        <!-- Kapamilya Serena Camera: 撮影してオンデバイス解析結果を読み上げる -->
+        <activity
+            android:name=".SerenaCameraActivity"
+            android:exported="true"
+            android:screenOrientation="portrait"
+            android:theme="@style/Theme.Serena" />
+
         <!-- Serena オンデバイスAI対話チャット -->
         <activity
             android:name=".ai.SerenaAiChatActivity"

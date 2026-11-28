@@ -1498,4 +1498,24 @@ Sharing this log with developer Shinji helps diagnose and fix the issue quickly.
     <string name="menu_dialect_announce">English &amp; Taglish pronunciation: %1$s</string>
     <string name="menu_value_standard">Standard</string>
     <string name="menu_value_auto">Auto</string>
+    <string name="menu_item_serena_camera">Kapamilya Serena Camera (Take a Photo &amp; Describe)</string>
+    <string name="camera_start_announce">Serena Camera started. Press Take Photo and I will describe what is in the picture.</string>
+    <string name="camera_status_ready">Camera is ready. Press Take Photo to capture and describe.</string>
+    <string name="camera_status_capturing">Taking a photo…</string>
+    <string name="camera_btn_capture">Take Photo</string>
+    <string name="camera_btn_describe">Describe</string>
+    <string name="camera_btn_close">Close</string>
+    <string name="camera_capture_failed">Photo capture failed.</string>
+    <string name="camera_analyzing">Analyzing the photo.</string>
+    <string name="camera_no_photo_yet">No photo yet. I will take one now.</string>
+    <string name="camera_result_barcode_fmt">Barcode: %1$s</string>
+    <string name="camera_result_text_fmt">Text found: %1$s</string>
+    <string name="camera_result_labels_fmt">In the photo: %1$s</string>
+    <string name="camera_result_faces_fmt">%1$d face(s) found.</string>
+    <string name="camera_result_face_fmt">Person %1$d: %2$s</string>
+    <string name="camera_result_face_smiling">looks smiling</string>
+    <string name="camera_result_face_smiling_maybe">may be smiling a little</string>
+    <string name="camera_result_face_eyes_open">eyes look open</string>
+    <string name="camera_result_face_eyes_closed">eyes look closed</string>
+    <string name="camera_result_nothing">I could not recognise any text, objects, or faces in this photo.</string>
 </resources>
