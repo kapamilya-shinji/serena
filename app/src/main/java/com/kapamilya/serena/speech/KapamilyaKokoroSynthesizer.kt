@@ -17,10 +17,15 @@ import java.util.concurrent.ConcurrentHashMap
  *
  * Real on-device Kokoro-82M synthesis, run by the sherpa-onnx runtime
  * (Apache-2.0). Until now the "Kokoro" engine modes in Kapamilya Serena were
- * a routing / persona layer over the system TTS; this synthesizer embeds the
- * actual Kokoro-82M model (kokoro-int8-multi-lang-v1_0, int8) in the APK
- * assets under `assets/kokoro/`, so the high-quality voice itself speaks —
- * fully offline, no system TTS involved.
+ * a routing / persona layer over the system TTS; this synthesizer runs the
+ * actual Kokoro-82M model (kokoro-int8-multi-lang-v1_0, int8), so the
+ * high-quality voice itself speaks — fully offline, no system TTS involved.
+ *
+ * Model location: the model is an on-demand download (see
+ * [KapamilyaKokoroModelManager]) living in the app-private files
+ * directory; builds that still bundle it under `assets/kokoro/` are
+ * honoured as a fallback. With neither present, every entry point here
+ * returns "not handled" and the caller degrades to the next engine.
  *
  * Speaker profiles follow the personas already defined in
  * KapamilyaStudioNeuralEngine (KOKORO_SPEAKER_*):
@@ -70,6 +75,24 @@ object KapamilyaKokoroSynthesizer {
     )
 
     private val engines = ConcurrentHashMap<String, OfflineTts>()
+
+    /** Where each live engine loaded its model from: "files" or "assets". */
+    private val engineSources = ConcurrentHashMap<String, String>()
+
+    /**
+     * Drop every live engine. Called when the downloaded model appears
+     * or is deleted, so the next request re-resolves the model source.
+     */
+    fun onModelDataChanged() {
+        for ((langKey, tts) in engines) {
+            try {
+                tts.free()
+            } catch (_: Throwable) {
+            }
+            engines.remove(langKey)
+            engineSources.remove(langKey)
+        }
+    }
 
     @Volatile
     private var currentTrack: AudioTrack? = null
@@ -128,34 +151,70 @@ object KapamilyaKokoroSynthesizer {
     }
 
     private fun getOrCreateEngine(context: Context, langKey: String): OfflineTts? {
-        engines[langKey]?.let { return it }
         val spec = LANGS[langKey] ?: return null
-        if (!assetsBundled(context)) {
-            Log.w(TAG, "Kokoro model assets are not bundled in this build")
+        // Model source resolution: a verified on-demand download in the
+        // files directory wins; bundled assets are the fallback for
+        // builds that still ship them; with neither, Kokoro stays
+        // silent and the caller degrades to the next engine.
+        val fromFiles = KapamilyaKokoroModelManager.isInstalled(context)
+        val source = if (fromFiles) "files" else "assets"
+        engines[langKey]?.let { existing ->
+            if (engineSources[langKey] == source) return existing
+            // The model source changed under a live engine (a download
+            // finished, or the model was deleted): rebuild it.
+            try {
+                existing.free()
+            } catch (_: Throwable) {
+            }
+            engines.remove(langKey)
+            engineSources.remove(langKey)
+        }
+        if (!fromFiles && !assetsBundled(context)) {
+            Log.w(TAG, "Kokoro model is neither downloaded nor bundled in this build")
             return null
         }
         return try {
+            val kokoroConfig = if (fromFiles) {
+                val base = KapamilyaKokoroModelManager.modelDir(context).absolutePath
+                OfflineTtsKokoroModelConfig(
+                    model = "$base/model.int8.onnx",
+                    voices = "$base/voices.bin",
+                    tokens = "$base/tokens.txt",
+                    dataDir = "$base/espeak-ng-data",
+                    lexicon = "$base/lexicon-us-en.txt,$base/lexicon-gb-en.txt,$base/lexicon-zh.txt",
+                    lang = spec.lang,
+                    dictDir = "",
+                    lengthScale = 1.0f
+                )
+            } else {
+                OfflineTtsKokoroModelConfig(
+                    model = MODEL_FILE,
+                    voices = VOICES_FILE,
+                    tokens = TOKENS_FILE,
+                    dataDir = DATA_DIR,
+                    lexicon = LEXICONS,
+                    lang = spec.lang,
+                    dictDir = "",
+                    lengthScale = 1.0f
+                )
+            }
             val config = OfflineTtsConfig(
                 model = OfflineTtsModelConfig(
-                    kokoro = OfflineTtsKokoroModelConfig(
-                        model = MODEL_FILE,
-                        voices = VOICES_FILE,
-                        tokens = TOKENS_FILE,
-                        dataDir = DATA_DIR,
-                        lexicon = LEXICONS,
-                        lang = spec.lang,
-                        dictDir = "",
-                        lengthScale = 1.0f
-                    ),
+                    kokoro = kokoroConfig,
                     numThreads = 2,
                     debug = false,
                     provider = "cpu"
                 ),
                 maxNumSentences = 1
             )
-            val tts = OfflineTts(context.assets, config)
+            // A null AssetManager makes sherpa-onnx read the config
+            // paths from the filesystem (the downloaded model); with an
+            // AssetManager the same paths resolve inside the APK assets.
+            val tts = if (fromFiles) OfflineTts(null, config)
+            else OfflineTts(context.assets, config)
             engines[langKey] = tts
-            Log.i(TAG, "Kokoro engine ready for $langKey (sampleRate=${tts.sampleRate()})")
+            engineSources[langKey] = source
+            Log.i(TAG, "Kokoro engine ready for $langKey from $source (sampleRate=${tts.sampleRate()})")
             tts
         } catch (e: Throwable) {
             // Throwable, not just Exception: a failed native library load

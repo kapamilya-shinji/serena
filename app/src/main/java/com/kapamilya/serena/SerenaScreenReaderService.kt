@@ -2268,6 +2268,43 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
         return false
     }
 
+    private fun kokoroModelStateText(): String {
+        val manager = com.kapamilya.serena.speech.KapamilyaKokoroModelManager
+        return when (manager.state(this)) {
+            com.kapamilya.serena.speech.KapamilyaKokoroModelManager.State.NOT_DOWNLOADED ->
+                getString(R.string.kokoro_state_not_downloaded)
+            com.kapamilya.serena.speech.KapamilyaKokoroModelManager.State.DOWNLOADING ->
+                getString(R.string.kokoro_state_downloading, manager.progressPercent(this))
+            com.kapamilya.serena.speech.KapamilyaKokoroModelManager.State.DOWNLOADED ->
+                getString(R.string.kokoro_state_downloaded)
+            com.kapamilya.serena.speech.KapamilyaKokoroModelManager.State.FAILED ->
+                getString(R.string.kokoro_state_failed)
+        }
+    }
+
+    private fun onKokoroModelMenuAction() {
+        val manager = com.kapamilya.serena.speech.KapamilyaKokoroModelManager
+        when (manager.state(this)) {
+            com.kapamilya.serena.speech.KapamilyaKokoroModelManager.State.NOT_DOWNLOADED,
+            com.kapamilya.serena.speech.KapamilyaKokoroModelManager.State.FAILED -> {
+                manager.startDownload(this)
+                soundHelper?.playActionDone()
+                speak(getString(R.string.kokoro_download_started), TextToSpeech.QUEUE_FLUSH)
+            }
+            com.kapamilya.serena.speech.KapamilyaKokoroModelManager.State.DOWNLOADING -> {
+                speak(
+                    getString(R.string.kokoro_state_downloading, manager.progressPercent(this)),
+                    TextToSpeech.QUEUE_FLUSH
+                )
+            }
+            com.kapamilya.serena.speech.KapamilyaKokoroModelManager.State.DOWNLOADED -> {
+                manager.deleteModel(this)
+                soundHelper?.playActionDone()
+                speak(getString(R.string.kokoro_download_deleted), TextToSpeech.QUEUE_FLUSH)
+            }
+        }
+    }
+
     fun triggerSerenaMenu() {
         showNormalSerenaMenu()
     }
@@ -2321,6 +2358,9 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
                 if (next != null) {
                     speak(getString(R.string.menu_engine_mode_announce, next.labelJa), TextToSpeech.QUEUE_FLUSH)
                 }
+            },
+            serenaMenuItem("🗣️", getString(R.string.menu_kokoro_current, kokoroModelStateText())) {
+                onKokoroModelMenuAction()
             },
             serenaMenuItem("🌐", getString(R.string.menu_router_current, kapamilyaVoiceBridge?.unicodeRouterMode?.labelJa ?: getString(R.string.menu_value_auto))) {
                 val next = kapamilyaVoiceBridge?.cycleUnicodeRouterMode()
