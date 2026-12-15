@@ -12,7 +12,7 @@
 #   SIGNING_STORE_PASSWORD   keystore password
 #   SIGNING_KEY_ALIAS        key alias
 #   SIGNING_KEY_PASSWORD     key password
-# scripts/new_signing_key.ps1 creates a new key and sets these for you.
+# scripts/new_signing_key.sh (run it on your own Fedora PC) creates a new key and sets these for you.
 # Without the secrets (for example on pull requests), debug-signed test APKs
 # are built instead.
 
