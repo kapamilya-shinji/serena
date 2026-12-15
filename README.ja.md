@@ -11,18 +11,20 @@
 
 [![Android CI](https://img.shields.io/badge/Android-11%2B%20(API%2030%2B%20~%20API%2037%2B)-brightgreen.svg)](https://developer.android.com)
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
-[![GitLab Pipeline](https://img.shields.io/badge/GitLab%20CI%2FCD-build%20%E2%86%92%20test%20%E2%86%92%20deploy-brightgreen.svg)](https://gitlab.com/kapamilya/serena/-/pipelines)
+[![Android build](https://github.com/kapamilya-shinji/serena/actions/workflows/android.yml/badge.svg)](https://github.com/kapamilya-shinji/serena/actions/workflows/android.yml)
 [![Responsible AI](https://img.shields.io/badge/Google-Responsible%20AI%20Principles-orange.svg)](https://ai.google/responsibility/principles/)
 [![Kotlin](https://img.shields.io/badge/Kotlin-2.0.21-purple.svg)](https://kotlinlang.org)
 [![Page Alignment](https://img.shields.io/badge/16KB%20Page%20Alignment-0x4000%20Verified-success.svg)](https://developer.android.com/guide/practices/page-sizes)
 
 ---
 
-## 📥 ダウンロード＆クイックスタート（GitLab CI/CD 直結ビルド）
+## 📥 ダウンロード＆クイックスタート（GitHub Releases）
 
-* 🚀 **[Kapamilya Serena 最新 APK (`app-kapamilya-serena-release.apk`)](https://gitlab.com/kapamilya/serena/-/jobs/artifacts/main/raw/app-kapamilya-serena-release.apk?job=build_apk)**
-* 📬 **[Kapamilya Serena Mail（全盲特化・Gemma 4統合メーラー）最新 APK (`app-kapamilya-serena-mail-release.apk`)](https://gitlab.com/kapamilya/serena/-/jobs/artifacts/main/raw/app-kapamilya-serena-mail-release.apk?job=build_apk)**
-* 🌐 **[公式ポータルサイト＆マルチプラットフォーム音楽プレーヤー (`https://kapamilya.gitlab.io`)](https://kapamilya.gitlab.io)**
+> Kapamilya Serena の開発は、今後 GitHub を中心に行います。APK は GitHub Actions（[Android build](https://github.com/kapamilya-shinji/serena/actions/workflows/android.yml)）でビルドし、バージョンタグ（`v*`）を付けると [GitHub Releases](https://github.com/kapamilya-shinji/serena/releases) に公開されます。
+
+* 🚀 **[Kapamilya Serena 最新 APK (`app-kapamilya-serena-release.apk`)](https://github.com/kapamilya-shinji/serena/releases/latest/download/app-kapamilya-serena-release.apk)**
+* 📬 **[Kapamilya Serena Mail（全盲特化・Gemma 4統合メーラー）最新 APK (`app-kapamilya-serena-mail-release.apk`)](https://github.com/kapamilya-shinji/serena/releases/latest/download/app-kapamilya-serena-mail-release.apk)**
+* 🌐 **[公式ポータルサイト＆マルチプラットフォーム音楽プレーヤー (`https://kapamilya-shinji.github.io`)](https://kapamilya-shinji.github.io)**
 
 ---
 

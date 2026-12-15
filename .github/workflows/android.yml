@@ -1,0 +1,114 @@
+# Kapamilya Serena - Android build on GitHub Actions
+# (replaces .gitlab-ci.yml, which ran on a local Windows runner and uploaded
+#  to the GitLab package registry)
+#
+# - Every push and pull request: builds the APKs of app, mailer, recorder and
+#   phone and keeps them as a downloadable artifact of the run.
+# - A tag like v5.15.0: also publishes the APKs as a GitHub Release.
+#
+# Release signing reads ONLY from these repository secrets
+# (Settings > Secrets and variables > Actions). Nothing is stored in the repo.
+#   SIGNING_KEYSTORE_BASE64  the .jks keystore, base64-encoded
+#   SIGNING_STORE_PASSWORD   keystore password
+#   SIGNING_KEY_ALIAS        key alias
+#   SIGNING_KEY_PASSWORD     key password
+# scripts/new_signing_key.ps1 creates a new key and sets these for you.
+# Without the secrets (for example on pull requests), debug-signed test APKs
+# are built instead.
+
+name: Android build
+
+on:
+  push:
+    branches: [main, testing]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      HAS_SIGNING_KEY: ${{ secrets.SIGNING_KEYSTORE_BASE64 != '' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - uses: android-actions/setup-android@v3
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Write local.properties
+        run: echo "sdk.dir=$ANDROID_HOME" > local.properties
+
+      - name: Restore release keystore from secrets
+        if: env.HAS_SIGNING_KEY == 'true'
+        env:
+          SIGNING_KEYSTORE_BASE64: ${{ secrets.SIGNING_KEYSTORE_BASE64 }}
+        run: |
+          echo "$SIGNING_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/serena-release.jks"
+          echo "SERENA_STORE_FILE=$RUNNER_TEMP/serena-release.jks" >> "$GITHUB_ENV"
+
+      - name: Build signed release APKs
+        if: env.HAS_SIGNING_KEY == 'true'
+        env:
+          SERENA_STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
+          SERENA_KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
+          SERENA_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
+        run: |
+          bash ./gradlew --console=plain \
+            :app:assembleRelease :mailer:assembleRelease :recorder:assembleRelease :phone:assembleRelease
+          mkdir -p dist
+          cp app/build/outputs/apk/release/app-release.apk           dist/app-kapamilya-serena-release.apk
+          cp mailer/build/outputs/apk/release/mailer-release.apk     dist/app-kapamilya-serena-mail-release.apk
+          cp recorder/build/outputs/apk/release/recorder-release.apk dist/app-kapamilya-serena-recorder-release.apk
+          cp phone/build/outputs/apk/release/phone-release.apk       dist/app-kapamilya-serena-phone-release.apk
+
+      - name: Build debug test APKs (no signing key available)
+        if: env.HAS_SIGNING_KEY != 'true'
+        run: |
+          bash ./gradlew --console=plain \
+            :app:assembleDebug :mailer:assembleDebug :recorder:assembleDebug :phone:assembleDebug
+          mkdir -p dist
+          cp app/build/outputs/apk/debug/app-debug.apk           dist/app-kapamilya-serena-debug.apk
+          cp mailer/build/outputs/apk/debug/mailer-debug.apk     dist/app-kapamilya-serena-mail-debug.apk
+          cp recorder/build/outputs/apk/debug/recorder-debug.apk dist/app-kapamilya-serena-recorder-debug.apk
+          cp phone/build/outputs/apk/debug/phone-debug.apk       dist/app-kapamilya-serena-phone-debug.apk
+
+      - name: Remove keystore
+        if: always()
+        run: rm -f "$RUNNER_TEMP/serena-release.jks"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kapamilya-serena-apks
+          path: dist/*.apk
+          if-no-files-found: error
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: kapamilya-serena-apks
+          path: dist
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*.apk
+          generate_release_notes: true

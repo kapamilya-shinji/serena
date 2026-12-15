@@ -1,6 +1,7 @@
 package com.kapamilya.serena
 
 import android.app.Activity
+import android.content.Context
 import android.media.AudioAttributes
 import android.media.AudioFormat
 import android.media.AudioTrack
@@ -8,6 +9,8 @@ import android.os.SystemClock
 import android.view.View
 import android.view.ViewGroup
 import android.view.accessibility.AccessibilityEvent
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
 import java.util.concurrent.Executors
 import kotlin.math.exp
 import kotlin.math.max
@@ -18,20 +21,87 @@ import kotlin.math.sin
 /**
  * KapamilyaKrisSoundEngine
  * フィリピンの伝統的な波刃の刀剣・短剣「クリス（カリス / Kris / Kalis）」物理モデリング音響合成エンジン
+ *
+ * v2 (2026-12): 本物の刃物らしい音にするため、res/raw の WAV（tools/sounds/kris_sound_synth.py で
+ * 鋼の刃の固有振動・鞘との擦れ・風切りをモデル化して生成）を優先して鳴らす。
+ * WAV が読めないとき、または USE_LEGACY_SYNTH = true のときは、従来の正弦波合成（v1）を使う。
+ * v1 の WAV は tools/sounds/kris_v1_legacy/ に保管している。
  */
 object KapamilyaKrisSoundEngine {
 
     private const val SAMPLE_RATE = 48000
+
+    /** true にすると v1（Antigravity 版）の合成音に戻る。 */
+    const val USE_LEGACY_SYNTH = false
+
+    @Volatile private var appContext: Context? = null
+
+    /** SoundAndHapticHelper / MainActivity から呼ぶ。res/raw の刃物音を読めるようにする。 */
+    fun init(context: Context) {
+        if (appContext == null) appContext = context.applicationContext
+    }
     private val soundExecutor = Executors.newCachedThreadPool()
     @Volatile private var lastClickSoundMs = 0L
     @Volatile private var lastFlickSoundMs = 0L
     @Volatile private var lastEdgeSoundMs = 0L
 
-    private val pcmDrawStartup: ShortArray by lazy { synthesizeKrisDrawStartup() }
-    private val pcmDrawClick: ShortArray by lazy { synthesizeKrisDrawClick() }
-    private val pcmSheatheShutdown: ShortArray by lazy { synthesizeKrisSheatheShutdown() }
-    private val pcmSlashEdge: ShortArray by lazy { synthesizeKrisSlashEdge() }
-    private val pcmSwingFlick: ShortArray by lazy { synthesizeKrisSwingFlick() }
+    private class PcmSlot(private val resId: Int, private val synth: () -> ShortArray) {
+        @Volatile private var cached: ShortArray? = null
+        @Volatile private var triedSample = false
+
+        fun get(): ShortArray {
+            if (!USE_LEGACY_SYNTH && !triedSample && KapamilyaKrisSoundEngine.appContext != null) {
+                triedSample = true
+                KapamilyaKrisSoundEngine.loadRawPcm(resId)?.let { cached = it; return it }
+            }
+            cached?.let { return it }
+            val s = synth()
+            cached = s
+            return s
+        }
+    }
+
+    private val pcmDrawStartup = PcmSlot(R.raw.serena_kris_draw) { synthesizeKrisDrawStartup() }
+    private val pcmDrawClick = PcmSlot(R.raw.serena_click) { synthesizeKrisDrawClick() }
+    private val pcmSheatheShutdown = PcmSlot(R.raw.serena_kris_sheathe) { synthesizeKrisSheatheShutdown() }
+    private val pcmSlashEdge = PcmSlot(R.raw.serena_edge) { synthesizeKrisSlashEdge() }
+    private val pcmSwingFlick = PcmSlot(R.raw.serena_focus) { synthesizeKrisSwingFlick() }
+
+    /** 48 kHz / mono / 16-bit の PCM WAV を読む。形式が違えば null（v1 合成に戻る）。 */
+    private fun loadRawPcm(resId: Int): ShortArray? {
+        val ctx = appContext ?: return null
+        return try {
+            val bytes = ctx.resources.openRawResource(resId).use { it.readBytes() }
+            val bb = ByteBuffer.wrap(bytes).order(ByteOrder.LITTLE_ENDIAN)
+            if (bytes.size < 12 || String(bytes, 0, 4, Charsets.US_ASCII) != "RIFF" ||
+                String(bytes, 8, 4, Charsets.US_ASCII) != "WAVE") return null
+            var pos = 12
+            var rate = 0
+            var channels = 0
+            var bits = 0
+            while (pos + 8 <= bytes.size) {
+                val id = String(bytes, pos, 4, Charsets.US_ASCII)
+                val size = bb.getInt(pos + 4)
+                val body = pos + 8
+                if (size < 0) return null
+                if (id == "fmt " && body + 16 <= bytes.size) {
+                    channels = bb.getShort(body + 2).toInt()
+                    rate = bb.getInt(body + 4)
+                    bits = bb.getShort(body + 14).toInt()
+                } else if (id == "data") {
+                    if (rate != SAMPLE_RATE || channels != 1 || bits != 16) return null
+                    val n = min(size, bytes.size - body) / 2
+                    val out = ShortArray(n)
+                    for (i in 0 until n) out[i] = bb.getShort(body + i * 2)
+                    return out
+                }
+                pos = body + size + (size and 1)
+            }
+            null
+        } catch (_: Throwable) {
+            null
+        }
+    }
 
     private fun pseudoNoise(idx: Int): Double {
         var n = (idx.toLong() * 747796405L + 2891336453L) and 0xFFFFFFFFL
@@ -278,32 +348,33 @@ object KapamilyaKrisSoundEngine {
         }
     }
 
-    fun playKrisDrawStartup() = playPcmAsync(pcmDrawStartup, 1.0f, 1.0f)
+    fun playKrisDrawStartup() = playPcmAsync(pcmDrawStartup.get(), 1.0f, 1.0f)
 
     fun playKrisDrawClick(leftVol: Float = 1.0f, rightVol: Float = 1.0f) {
         val now = SystemClock.uptimeMillis()
         if (now - lastClickSoundMs < 70L) return
         lastClickSoundMs = now
-        playPcmAsync(pcmDrawClick, leftVol, rightVol)
+        playPcmAsync(pcmDrawClick.get(), leftVol, rightVol)
     }
 
-    fun playKrisSheatheShutdown() = playPcmAsync(pcmSheatheShutdown, 1.0f, 1.0f)
+    fun playKrisSheatheShutdown() = playPcmAsync(pcmSheatheShutdown.get(), 1.0f, 1.0f)
 
     fun playKrisSlashEdge() {
         val now = SystemClock.uptimeMillis()
         if (now - lastEdgeSoundMs < 140L) return
         lastEdgeSoundMs = now
-        playPcmAsync(pcmSlashEdge, 1.0f, 1.0f)
+        playPcmAsync(pcmSlashEdge.get(), 1.0f, 1.0f)
     }
 
     fun playKrisSwingFlick(leftVol: Float = 0.9f, rightVol: Float = 0.9f) {
         val now = SystemClock.uptimeMillis()
         if (now - lastFlickSoundMs < 40L) return
         lastFlickSoundMs = now
-        playPcmAsync(pcmSwingFlick, leftVol, rightVol)
+        playPcmAsync(pcmSwingFlick.get(), leftVol, rightVol)
     }
 
     fun attachToActivity(activity: Activity) {
+        init(activity)
         if (!SerenaScreenReaderService.isServiceRunning()) {
             playKrisDrawStartup()
         }
