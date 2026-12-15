@@ -89,3 +89,7 @@ Copyright © 2026 **Shinji Sakiyama** (`shinjisakiyama@gmail.com`). All Rights R
 ### Trademark & Copyright Compliance Notice
 - **Android**, **Google**, **Google TalkBack**, **Gemini**, and **Gemma** are trademarks of **Google LLC**.
 - All other trademarks, service marks, and trade names referenced in this project are the property of their respective owners.
+
+## About the name "Kapamilya"
+
+"Kapamilya" here is the personal brand of Shinji Sakiyama, named for his family (kapamilya = family). This project is not affiliated with ABS-CBN Corporation or any of its services. All Kapamilya-branded software in this repository is authored by Shinji Sakiyama.
