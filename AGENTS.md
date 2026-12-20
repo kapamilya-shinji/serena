@@ -35,3 +35,13 @@ Every AI agent working with **Shinji Sakiyama** in this workspace MUST uphold an
 - **Eternal Rule (未来永劫の鉄則)**: Whenever a new build or commit for Android or Windows is pushed to GitLab, **ONLY AFTER verifying that the build and push succeeded**, the AI agent MUST automatically update the download links and metadata on `C:\echo\shinji5683.github.io\index.html` and `README.md` across all **5 languages (`ja`, `en`, `tl`, `ceb`, `es`)** and JSON-LD `@graph`, then push to both `gitlab-group main` (`https://kapamilya.gitlab.io`) and `github-new main` (`https://kapamilya-shinji.github.io`).
 - **Default 48kHz Studio Neural TTS & 5-Language Localization**: All apps default to the **48kHz broadcast-quality `Kokoro-82M Studio Neural Engine` (`ja`, `en`, `es`) + `Custom Philippine Austronesian G2P & Studio Neural Engine` (`tl` Tagalog & `ceb` Cebuano / Bisaya)**, with full 5-language localization (`ja`, `en`, `tl`, `ceb`, `es`).
 - **Strict Bleeding-Edge Ceiling Rule ("地球上のこれよりも上はない" — Alpha / Experimental / Beta First)**: Across all Android modules (`:app`, `:mailer`, `:phone`, `:recorder`, `:shield`), all dependencies MUST use the absolute highest `alpha`, `exp`, or `beta` version on Earth.
+
+---
+
+## 2. News Page Rule (お知らせページ更新の鉄則)
+- **作業が終わったら、ポータルのお知らせページも更新すること。何をしたか、何が変わったかを、利用者にわかる言葉で 5 言語（`ja`, `en`, `tl`, `ceb`, `es`）で書く。**
+- When a piece of work is finished and its build or deploy has been verified, also update the news page of the portal repository `kapamilya-shinji/kapamilya-shinji.github.io`.
+- **Apps and software** (Kapamilya Serena, Mail, Phone, Recorder, Shield, Windows apps, Kapamilya Voice, Kiku): update ONLY the **App news page** `news/index.html` (https://kapamilya-shinji.github.io/news/).
+- **Music** (new songs, releases, music videos): update ONLY the **Music news page** `music-news/index.html` (https://kapamilya-shinji.github.io/music-news/). Never mix app news and music news.
+- Add one dated entry at the top of every language section. Say in plain words what was done, what changed for users, and whether users need to do anything (for example update or reinstall the app). No commit hashes, build numbers or developer jargon.
+- Write only what actually shipped. If something is only in a test build, say so.
