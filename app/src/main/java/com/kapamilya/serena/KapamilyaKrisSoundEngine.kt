@@ -61,12 +61,13 @@ object KapamilyaKrisSoundEngine {
         }
     }
 
-    // 新しいカリスの音にするのはフリック（serena_focus）とダブルタップ（serena_click）だけ。
-    // 起動・終了・端の音は従来どおり v1 の合成音（resId = null）。
-    private val pcmDrawStartup = PcmSlot(null) { synthesizeKrisDrawStartup() }
+    // 新しいカリスの音：フリック（serena_focus）、ダブルタップ（serena_click）、
+    // 起動（serena_kris_draw）、終了（serena_kris_sheathe）、端（serena_edge）。
+    // スクロールと戻るは v5.14.0 の音のまま。
+    private val pcmDrawStartup = PcmSlot(R.raw.serena_kris_draw) { synthesizeKrisDrawStartup() }
     private val pcmDrawClick = PcmSlot(R.raw.serena_click) { synthesizeKrisDrawClick() }
-    private val pcmSheatheShutdown = PcmSlot(null) { synthesizeKrisSheatheShutdown() }
-    private val pcmSlashEdge = PcmSlot(null) { synthesizeKrisSlashEdge() }
+    private val pcmSheatheShutdown = PcmSlot(R.raw.serena_kris_sheathe) { synthesizeKrisSheatheShutdown() }
+    private val pcmSlashEdge = PcmSlot(R.raw.serena_edge) { synthesizeKrisSlashEdge() }
     private val pcmSwingFlick = PcmSlot(R.raw.serena_focus) { synthesizeKrisSwingFlick() }
 
     /** 48 kHz / mono / 16-bit の PCM WAV を読む。形式が違えば null（v1 合成に戻る）。 */

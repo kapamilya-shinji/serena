@@ -109,10 +109,8 @@ class SoundAndHapticHelper(private val context: Context) {
      * 1. Kapamilya Serena 起動音（フィリピンの波刃の伝統短剣「クリス / カリス」抜刀音）
      */
     fun playSerenaStartupChime() {
+        // エンジンが serena_kris_draw.wav を鳴らすので、SoundPool で同じ音を重ねない（重ねると音がにじむ）。
         KapamilyaKrisSoundEngine.playKrisDrawStartup()
-        if (soundKrisDrawId != 0 && soundPool != null) {
-            soundPool?.play(soundKrisDrawId, 1.0f, 1.0f, 3, 0, 1.0f)
-        }
         vibratePattern(longArrayOf(0, 25, 45, 30, 45, 55))
     }
 
@@ -120,10 +118,8 @@ class SoundAndHapticHelper(private val context: Context) {
      * 2. Kapamilya Serena 終了音（フィリピンの波刃の伝統短剣「クリス / カリス」納刀音 — 鞘に収める音）
      */
     fun playSerenaShutdownChime() {
+        // エンジンが serena_kris_sheathe.wav を鳴らすので、SoundPool で同じ音を重ねない。
         KapamilyaKrisSoundEngine.playKrisSheatheShutdown()
-        if (soundKrisSheatheId != 0 && soundPool != null) {
-            soundPool?.play(soundKrisSheatheId, 1.0f, 1.0f, 3, 0, 1.0f)
-        }
         vibratePattern(longArrayOf(0, 45, 40, 30, 40, 20))
     }
 
