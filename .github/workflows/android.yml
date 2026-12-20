@@ -47,6 +47,14 @@ jobs:
     timeout-minutes: 60
     env:
       HAS_SIGNING_KEY: ${{ secrets.SIGNING_KEYSTORE_BASE64 != '' }}
+      # Kapamilya Serena Phone internet calls (optional; empty turns them off)
+      FIREBASE_API_KEY: ${{ secrets.FIREBASE_API_KEY }}
+      FIREBASE_AUTH_DOMAIN: ${{ secrets.FIREBASE_AUTH_DOMAIN }}
+      FIREBASE_PROJECT_ID: ${{ secrets.FIREBASE_PROJECT_ID }}
+      FIREBASE_APP_ID: ${{ secrets.FIREBASE_APP_ID }}
+      TURN_URLS: ${{ secrets.TURN_URLS }}
+      TURN_USERNAME: ${{ secrets.TURN_USERNAME }}
+      TURN_CREDENTIAL: ${{ secrets.TURN_CREDENTIAL }}
     steps:
       - uses: actions/checkout@v5
 

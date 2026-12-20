@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!--
+  Kapamilya Serena Phone call engine (runs in the app's WebView).
+  - Internet calls: WebRTC, with Firebase (Firestore) used only to pass the
+    offer, answer and ICE candidates between the two phones. Audio and video go
+    directly between the phones, or through a TURN relay when one is set.
+  - Echo test: two WebRTC connections inside this page, joined to each other,
+    so the real WebRTC audio path is used with no network or Firebase. The
+    second connection sends your voice back one second later.
+  The app talks to this page through window.KBridge and window.KCall.
+-->
+<style>
+  body { margin: 0; background: #050B14; color: #FFF; font-family: sans-serif; }
+  .row { display: flex; gap: 6px; padding: 6px; }
+  video { width: 50%; height: 150px; background: #111927; border: 2px solid #00E5FF; border-radius: 8px; object-fit: cover; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<div class="row" id="videos">
+  <video id="local" autoplay muted playsinline aria-hidden="true"></video>
+  <video id="remote" autoplay playsinline aria-hidden="true"></video>
+</div>
+<script>
+(function () {
+  'use strict';
+  var CFG = __KAPAMILYA_CALL_CONFIG__;
+  var B = window.KBridge;
+  var FIREBASE_VERSION = '10.12.2';
+  var RING_TIMEOUT_MS = 45000;
+  var STALE_CALL_MS = 60000;
+
+  var fs = null, db = null;
+  var myId = null, unsubIncoming = null;
+  var pc = null, localStream = null, role = null, incoming = null, connected = false;
+  var callRef = null, unsubCall = null, unsubCands = null, ringTimer = null;
+  var echo = null;
+
+  function el(id) { return document.getElementById(id); }
+  // One bridge method with a fixed number of arguments, as Android's
+  // JavaScript interface matches methods by name and argument count.
+  function send(type, a, b) {
+    try { B.event(String(type), a === undefined ? '' : String(a), b === undefined ? '' : String(b)); } catch (e) {}
+  }
+  function showVideo(on) { el('videos').className = on ? 'row' : 'row hidden'; }
+  showVideo(false);
+
+  function gstatic(file) {
+    return 'https://www.gstatic.com/firebasejs/' + FIREBASE_VERSION + '/' + file;
+  }
+
+  async function initFirebase() {
+    if (!CFG.firebase) return false;
+    if (db) return true;
+    var appMod = await import(gstatic('firebase-app.js'));
+    var authMod = await import(gstatic('firebase-auth.js'));
+    fs = await import(gstatic('firebase-firestore.js'));
+    var app = appMod.initializeApp(CFG.firebase);
+    await authMod.signInAnonymously(authMod.getAuth(app));
+    db = fs.getFirestore(app);
+    return true;
+  }
+
+  function iceServers() {
+    var list = [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }];
+    if (CFG.turn && CFG.turn.urls && CFG.turn.urls.length) list.push(CFG.turn);
+    return list;
+  }
+
+  async function getMedia(video) {
+    return navigator.mediaDevices.getUserMedia({
+      audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+      video: video ? { facingMode: 'user' } : false
+    });
+  }
+
+  function makePc(video) {
+    var p = new RTCPeerConnection({ iceServers: iceServers() });
+    p.ontrack = function (e) {
+      el('remote').srcObject = e.streams[0];
+      el('remote').play().catch(function () {});
+    };
+    p.onconnectionstatechange = function () {
+      if (p !== pc) return;
+      if (p.connectionState === 'connected' && !connected) {
+        connected = true;
+        clearTimeout(ringTimer);
+        send('onConnected', role);
+      } else if (p.connectionState === 'failed') {
+        hangUp('failed');
+      }
+    };
+    showVideo(!!video);
+    return p;
+  }
+
+  function watchCandidates(ref, sub) {
+    return fs.onSnapshot(fs.collection(ref, sub), function (snap) {
+      snap.docChanges().forEach(function (c) {
+        if (c.type === 'added' && pc) pc.addIceCandidate(new RTCIceCandidate(c.doc.data())).catch(function () {});
+      });
+    });
+  }
+
+  async function clearCandidates(ref) {
+    var subs = ['callerCandidates', 'calleeCandidates'];
+    for (var i = 0; i < subs.length; i++) {
+      var q = await fs.getDocs(fs.collection(ref, subs[i]));
+      for (var j = 0; j < q.docs.length; j++) await fs.deleteDoc(q.docs[j].ref);
+    }
+  }
+
+  function endLocal(reason) {
+    clearTimeout(ringTimer); ringTimer = null;
+    if (unsubCall) { unsubCall(); unsubCall = null; }
+    if (unsubCands) { unsubCands(); unsubCands = null; }
+    if (pc) { try { pc.close(); } catch (e) {} pc = null; }
+    if (localStream) { localStream.getTracks().forEach(function (t) { t.stop(); }); localStream = null; }
+    if (echo) { echo.stop(); echo = null; }
+    el('remote').srcObject = null; el('local').srcObject = null;
+    showVideo(false);
+    var had = role !== null;
+    role = null; incoming = null; connected = false; callRef = null;
+    if (had) send('onEnded', reason || 'local');
+  }
+
+  async function listen(id) {
+    myId = id;
+    var ok = false;
+    try { ok = await initFirebase(); } catch (e) { send('onError', 'firebase', e && e.message ? e.message : e); return; }
+    if (!ok) return;
+    if (unsubIncoming) unsubIncoming();
+    unsubIncoming = fs.onSnapshot(fs.doc(db, 'calls', id), function (snap) {
+      var d = snap.data();
+      if (!d) return;
+      if (d.state === 'ringing' && !pc && !echo && role === null && (Date.now() - (d.ts || 0)) < STALE_CALL_MS) {
+        role = 'callee'; incoming = d;
+        send('onIncoming', d.fromName || d.from || '', d.video ? 'video' : 'audio');
+      } else if (d.state === 'ended' && role === 'callee') {
+        endLocal(connected ? 'remote' : 'missed');
+      }
+    }, function (err) { send('onError', 'listen', err && err.message ? err.message : err); });
+    send('onListening', id);
+  }
+
+  async function call(calleeId, myName, video) {
+    if (pc || echo || role) return;
+    try {
+      if (!(await initFirebase())) { send('onError', 'notConfigured', ''); return; }
+      if (calleeId === myId) { send('onError', 'self', ''); return; }
+      role = 'caller';
+      callRef = fs.doc(db, 'calls', calleeId);
+      var existing = await fs.getDoc(callRef);
+      if (existing.exists()) {
+        var ed = existing.data();
+        if ((ed.state === 'ringing' || ed.state === 'answered') && (Date.now() - (ed.ts || 0)) < 2 * STALE_CALL_MS) {
+          role = null; callRef = null; send('onEnded', 'busy'); return;
+        }
+      }
+      await clearCandidates(callRef);
+      pc = makePc(video);
+      localStream = await getMedia(video);
+      el('local').srcObject = localStream;
+      localStream.getTracks().forEach(function (t) { pc.addTrack(t, localStream); });
+      var cands = fs.collection(callRef, 'callerCandidates');
+      pc.onicecandidate = function (e) { if (e.candidate) fs.addDoc(cands, e.candidate.toJSON()); };
+      var offer = await pc.createOffer();
+      await pc.setLocalDescription(offer);
+      await fs.setDoc(callRef, {
+        from: myId || '', fromName: myName || myId || '', video: !!video,
+        offer: { type: offer.type, sdp: offer.sdp }, state: 'ringing', ts: Date.now()
+      });
+      send('onOutgoingRinging');
+      var ref = callRef;
+      unsubCall = fs.onSnapshot(ref, async function (snap) {
+        var d = snap.data();
+        if (!d || d.state === 'ended') { if (role === 'caller') endLocal(connected ? 'remote' : 'declined'); return; }
+        if (d.answer && pc && !pc.currentRemoteDescription) {
+          await pc.setRemoteDescription(d.answer);
+          send('onAnswered');
+        }
+      });
+      unsubCands = watchCandidates(ref, 'calleeCandidates');
+      ringTimer = setTimeout(function () { if (pc && !connected) hangUp('noanswer'); }, RING_TIMEOUT_MS);
+    } catch (e) {
+      send('onError', 'call', e && e.message ? e.message : e);
+      hangUp('failed');
+    }
+  }
+
+  async function answer(video) {
+    if (role !== 'callee' || !incoming || pc) return;
+    try {
+      callRef = fs.doc(db, 'calls', myId);
+      pc = makePc(video);
+      localStream = await getMedia(video);
+      el('local').srcObject = localStream;
+      localStream.getTracks().forEach(function (t) { pc.addTrack(t, localStream); });
+      var cands = fs.collection(callRef, 'calleeCandidates');
+      pc.onicecandidate = function (e) { if (e.candidate) fs.addDoc(cands, e.candidate.toJSON()); };
+      await pc.setRemoteDescription(incoming.offer);
+      var ans = await pc.createAnswer();
+      await pc.setLocalDescription(ans);
+      await fs.updateDoc(callRef, { answer: { type: ans.type, sdp: ans.sdp }, state: 'answered' });
+      unsubCands = watchCandidates(callRef, 'callerCandidates');
+    } catch (e) {
+      send('onError', 'answer', e && e.message ? e.message : e);
+      hangUp('failed');
+    }
+  }
+
+  async function hangUp(reason) {
+    var ref = callRef || (role === 'callee' && myId && db ? fs.doc(db, 'calls', myId) : null);
+    endLocal(reason || 'local');
+    if (ref && fs) {
+      try { await fs.updateDoc(ref, { state: 'ended' }); } catch (e) {}
+      setTimeout(async function () {
+        try { await clearCandidates(ref); await fs.deleteDoc(ref); } catch (e) {}
+      }, 3000);
+    }
+  }
+
+  async function echoTest() {
+    if (pc || echo || role) return;
+    role = 'echo';
+    try {
+      var local = await getMedia(false);
+      var ctx = new AudioContext();
+      var delay = ctx.createDelay(3.0);
+      delay.delayTime.value = 1.0;
+      var a = new RTCPeerConnection();
+      var b = new RTCPeerConnection();
+      var sink = new Audio();
+      sink.muted = true;
+      var usedWebRtc = false;
+      echo = {
+        stop: function () {
+          try { a.close(); b.close(); } catch (e) {}
+          local.getTracks().forEach(function (t) { t.stop(); });
+          try { ctx.close(); } catch (e) {}
+        }
+      };
+      a.onicecandidate = function (e) { if (e.candidate) b.addIceCandidate(e.candidate).catch(function () {}); };
+      b.onicecandidate = function (e) { if (e.candidate) a.addIceCandidate(e.candidate).catch(function () {}); };
+      local.getTracks().forEach(function (t) { a.addTrack(t, local); });
+      var dest = ctx.createMediaStreamDestination();
+      delay.connect(dest);
+      dest.stream.getAudioTracks().forEach(function (t) { b.addTrack(t, dest.stream); });
+      b.ontrack = function (e) {
+        sink.srcObject = e.streams[0];
+        sink.play().catch(function () {});
+        ctx.createMediaStreamSource(e.streams[0]).connect(delay);
+        ctx.resume();
+      };
+      a.ontrack = function (e) {
+        el('remote').srcObject = e.streams[0];
+        el('remote').play().catch(function () {});
+      };
+      a.onconnectionstatechange = function () {
+        if (a.connectionState === 'connected' && !usedWebRtc && echo) {
+          usedWebRtc = true;
+          send('onConnected', 'echo-webrtc');
+        }
+      };
+      var offer = await a.createOffer();
+      await a.setLocalDescription(offer);
+      await b.setRemoteDescription(offer);
+      var ans = await b.createAnswer();
+      await b.setLocalDescription(ans);
+      await a.setRemoteDescription(ans);
+      // Without any network interface the two connections may not find each
+      // other. Then fall back to a direct echo (microphone -> 1 s delay -> speaker).
+      setTimeout(function () {
+        if (!usedWebRtc && echo) {
+          try { a.close(); b.close(); } catch (e) {}
+          var src = ctx.createMediaStreamSource(local);
+          var d2 = ctx.createDelay(3.0);
+          d2.delayTime.value = 1.0;
+          src.connect(d2);
+          d2.connect(ctx.destination);
+          ctx.resume();
+          send('onConnected', 'echo-direct');
+        }
+      }, 5000);
+    } catch (e) {
+      send('onError', 'echo', e && e.message ? e.message : e);
+      endLocal('failed');
+    }
+  }
+
+  window.KCall = {
+    listen: listen,
+    call: call,
+    answer: answer,
+    hangUp: hangUp,
+    echoTest: echoTest,
+    configured: function () { return !!CFG.firebase; }
+  };
+  send('onReady', CFG.firebase ? 'firebase' : 'local');
+})();
+</script>
+</body>
+</html>

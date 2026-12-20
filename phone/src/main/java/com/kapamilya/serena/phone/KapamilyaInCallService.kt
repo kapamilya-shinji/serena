@@ -207,7 +207,8 @@ class KapamilyaInCallService : InCallService(), TextToSpeech.OnInitListener {
         }
 
         val formatted = formatExactDuration(durationMs, lang)
-        KapamilyaPhoneSoundEngine.playCallDisconnectedSound {
+        // The sound of putting the handset down (this also stops the bell of a missed call).
+        KapamilyaHandsetSoundPlayer.playHangUp(applicationContext) {
             val msg = when (lang) {
                 "en" -> "Call ended with $caller. Exact call duration: $formatted."
                 "tl" -> "Tapos na ang tawag kay $caller. Eksaktong tagal ng tawag: $formatted."
@@ -233,7 +234,8 @@ class KapamilyaInCallService : InCallService(), TextToSpeech.OnInitListener {
         when (state) {
             Call.STATE_RINGING -> {
                 callConnectedElapsedMs = 0L
-                KapamilyaPhoneSoundEngine.playConnectingSound()
+                // A real telephone bell while the call rings (follows the ringer switch).
+                KapamilyaHandsetSoundPlayer.startIncomingRing(applicationContext)
                 speakAnnouncement(
                     when (lang) {
                         "en" -> "Incoming call on Kapamilya Serena Phone from $caller. Tap Answer to pick up."
@@ -258,7 +260,8 @@ class KapamilyaInCallService : InCallService(), TextToSpeech.OnInitListener {
             Call.STATE_ACTIVE -> {
                 if (callConnectedElapsedMs == 0L) {
                     callConnectedElapsedMs = SystemClock.elapsedRealtime()
-                    KapamilyaPhoneSoundEngine.playParticipantJoinedSound {
+                    // The sound of lifting the handset when the call connects.
+                    KapamilyaHandsetSoundPlayer.playPickUp(applicationContext) {
                         speakAnnouncement(
                             when (lang) {
                                 "en" -> "Connected with $caller. Call duration timer started."

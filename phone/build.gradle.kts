@@ -30,6 +30,21 @@ android {
         buildConfigField("String", "COPYRIGHT_NOTICE", "\"Copyright © 2026 Shinji Sakiyama. All Rights Reserved. Bayanihan • Magna Carta • Kapamilya\"")
         buildConfigField("String", "PRIMARY_LLM_MODEL", "\"Gemma 4 (google-deepmind/gemma-4-it-int4)\"")
         buildConfigField("String", "PRIMARY_EMBEDDING_MODEL", "\"EmbeddingGemma 2 (google-deepmind/embedding-gemma-2-multimodal-q4)\"")
+
+        // Firebase (call signaling) and TURN relay settings for Kapamilya Serena Phone calls.
+        // Read from local.properties or environment variables (GitHub Actions secrets);
+        // nothing is stored in the repository. Empty values turn Firebase calling off.
+        fun phoneSetting(name: String): String {
+            val v = localProps.getProperty(name) ?: System.getenv(name) ?: ""
+            return "\"" + v.replace("\\", "\\\\").replace("\"", "\\\"") + "\""
+        }
+        buildConfigField("String", "FIREBASE_API_KEY", phoneSetting("FIREBASE_API_KEY"))
+        buildConfigField("String", "FIREBASE_AUTH_DOMAIN", phoneSetting("FIREBASE_AUTH_DOMAIN"))
+        buildConfigField("String", "FIREBASE_PROJECT_ID", phoneSetting("FIREBASE_PROJECT_ID"))
+        buildConfigField("String", "FIREBASE_APP_ID", phoneSetting("FIREBASE_APP_ID"))
+        buildConfigField("String", "TURN_URLS", phoneSetting("TURN_URLS"))
+        buildConfigField("String", "TURN_USERNAME", phoneSetting("TURN_USERNAME"))
+        buildConfigField("String", "TURN_CREDENTIAL", phoneSetting("TURN_CREDENTIAL"))
     }
 
     signingConfigs {

@@ -81,6 +81,7 @@ class KapamilyaPhoneMainActivity : AppCompatActivity(), TextToSpeech.OnInitListe
     companion object {
         private const val TAG = "KapamilyaPhoneMain"
         const val APP_VERSION = "5.15.0"
+        private const val KEY_MY_CALL_ID = "kapamilya_call_my_id"
     }
 
     private var tts: TextToSpeech? = null
@@ -107,6 +108,17 @@ class KapamilyaPhoneMainActivity : AppCompatActivity(), TextToSpeech.OnInitListe
     private lateinit var etPhoneNumberOrRoom: EditText
     private lateinit var etAesPassphrase: EditText
     private lateinit var webRtcView: WebView
+
+    // Internet calls (Firebase signaling + WebRTC) and the echo test call
+    private lateinit var callEngine: KapamilyaCallEngine
+    private lateinit var etMyCallId: EditText
+    private lateinit var tvCallEngineStatus: TextView
+    private var netCallState = "idle" // idle, incoming, outgoing, answering, connected, echo-ringing, echo
+    private var netCallIncomingVideo = false
+    private var netCallPeerName = ""
+    private var netCallConnectedAtMs = 0L
+    private var afterEchoGreeting: (() -> Unit)? = null
+    private val echoAutoEndRunnable = Runnable { if (netCallState.startsWith("echo")) hangUpInternetCall() }
     private lateinit var historyContainer: LinearLayout
 
     private var isSpeakerOn = false
@@ -192,7 +204,9 @@ class KapamilyaPhoneMainActivity : AppCompatActivity(), TextToSpeech.OnInitListe
             toneGenerator = ToneGenerator(AudioManager.STREAM_DTMF, 85)
         } catch (_: Exception) {}
 
+        callEngine = KapamilyaCallEngine(this, callEngineListener)
         buildAccessibleUi()
+        callEngine.load()
         KapamilyaKrisSoundEngine.attachToActivity(this, playStartupSound = true)
         KapamilyaInCallService.addObserver(this)
         requestNecessaryPermissions()
@@ -283,6 +297,11 @@ class KapamilyaPhoneMainActivity : AppCompatActivity(), TextToSpeech.OnInitListe
                     override fun onStart(utteranceId: String?) {}
                     override fun onError(utteranceId: String?) {}
                     override fun onDone(utteranceId: String?) {
+                        if (utteranceId != null && utteranceId.startsWith("echo_greet_")) {
+                            val next = afterEchoGreeting
+                            afterEchoGreeting = null
+                            if (next != null) mainHandler.post(next)
+                        }
                         if (utteranceId != null && utteranceId.startsWith("bot_turn_") && isWebRtcActive && isBotCallActive && !isMicMuted) {
                             mainHandler.postDelayed({
                                 if (isWebRtcActive && isBotCallActive && !isMicMuted) {
@@ -945,6 +964,8 @@ class KapamilyaPhoneMainActivity : AppCompatActivity(), TextToSpeech.OnInitListe
         }
         videoCallTabContainer.addView(webRtcView)
 
+        buildInternetCallSection()
+
         // === 📋 最近の発着信履歴（正確な秒数付き） (Inside Tab 1: Standard Phone Tab) ===
         standardPhoneTabContainer.addView(
             createSectionHeader(
@@ -1278,10 +1299,14 @@ class KapamilyaPhoneMainActivity : AppCompatActivity(), TextToSpeech.OnInitListe
     }
 
     private fun answerIncomingCall() {
+        if (netCallState == "incoming") {
+            answerInternetCall()
+            return
+        }
         val svc = KapamilyaInCallService.instance
         if (svc != null && KapamilyaInCallService.activeCall != null) {
+            // The call service plays the handset pick-up sound when the call connects.
             svc.answerActiveRingingCall()
-            KapamilyaPhoneSoundEngine.playParticipantJoinedSound()
             speak(tr("着信に応答しました。", "Call answered.", "Sinagot na ang tawag.", "Llamada contestada."))
             return
         }
@@ -1291,7 +1316,7 @@ class KapamilyaPhoneMainActivity : AppCompatActivity(), TextToSpeech.OnInitListe
             val tm = getSystemService(Context.TELECOM_SERVICE) as? TelecomManager
             @Suppress("DEPRECATION")
             tm?.acceptRingingCall()
-            KapamilyaPhoneSoundEngine.playParticipantJoinedSound()
+            KapamilyaHandsetSoundPlayer.playPickUp(this)
             speak(tr("着信に応答しました。", "Call answered.", "Sinagot na ang tawag.", "Llamada contestada."))
         } else {
             speak(tr("現在着信中の電話はありません。", "No incoming call right now.", "Walang tumatawag ngayon.", "No hay llamadas entrantes ahora."))
@@ -1299,6 +1324,10 @@ class KapamilyaPhoneMainActivity : AppCompatActivity(), TextToSpeech.OnInitListe
     }
 
     private fun endActiveCallAndAnnounceDuration() {
+        if (netCallState != "idle") {
+            hangUpInternetCall()
+            return
+        }
         if (isWebRtcActive) {
             stopWebRtcCallAndAnnounceDuration()
             return
@@ -1315,7 +1344,7 @@ class KapamilyaPhoneMainActivity : AppCompatActivity(), TextToSpeech.OnInitListe
             @Suppress("DEPRECATION")
             val ended = tm?.endCall() == true
             if (ended) {
-                KapamilyaPhoneSoundEngine.playCallDisconnectedSound()
+                KapamilyaHandsetSoundPlayer.playHangUp(this)
                 speak(tr("通話を終了しました。", "Call ended.", "Tapos na ang tawag.", "Llamada finalizada."))
                 return
             }
@@ -2040,6 +2069,306 @@ class KapamilyaPhoneMainActivity : AppCompatActivity(), TextToSpeech.OnInitListe
         return super.onKeyDown(keyCode, event)
     }
 
+
+    // =========================================================================
+    // Internet calls (Firebase signaling + WebRTC) and the echo test call
+    // =========================================================================
+    private fun savedMyCallId(): String {
+        val prefs = getSharedPreferences(KapamilyaInCallService.PREFS_NAME, Context.MODE_PRIVATE)
+        val saved = prefs.getString(KEY_MY_CALL_ID, null)
+        if (!saved.isNullOrBlank()) return saved
+        val fresh = (100000..999999).random().toString()
+        prefs.edit().putString(KEY_MY_CALL_ID, fresh).apply()
+        return fresh
+    }
+
+    private fun buildInternetCallSection() {
+        videoCallTabContainer.addView(
+            createSectionHeader(
+                tr(
+                    "📞 インターネット通話とテスト通話",
+                    "📞 Internet Calls and Test Call",
+                    "📞 Internet na Tawag at Test Call",
+                    "📞 Llamadas por Internet y Llamada de Prueba"
+                )
+            )
+        )
+        tvCallEngineStatus = TextView(this).apply {
+            setTextColor(Color.parseColor("#E0F7FA"))
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
+            setPadding(8, 8, 8, 8)
+            text = callEngineStatusText()
+        }
+        videoCallTabContainer.addView(tvCallEngineStatus)
+
+        val prevMyId = if (::etMyCallId.isInitialized) etMyCallId.text.toString() else savedMyCallId()
+        etMyCallId = EditText(this).apply {
+            setText(prevMyId)
+            hint = tr("あなたの呼び出し番号", "Your call number", "Ang iyong call number", "Su número de llamada")
+            contentDescription = tr(
+                "あなたの呼び出し番号。相手はこの番号であなたを呼び出します。",
+                "Your call number. Others call you with this number.",
+                "Ang iyong call number. Ito ang gagamitin ng iba para tawagan ka.",
+                "Su número de llamada. Otros le llaman con este número."
+            )
+            setTextColor(Color.WHITE)
+            setHintTextColor(Color.parseColor("#B0BEC5"))
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 18f)
+            inputType = android.text.InputType.TYPE_CLASS_TEXT
+        }
+        videoCallTabContainer.addView(etMyCallId)
+        videoCallTabContainer.addView(
+            createAccessibleButton(
+                tr("この番号で着信を待ち受ける", "Wait for calls with this number", "Hintayin ang tawag gamit ang number na ito", "Esperar llamadas con este número"),
+                "#00695C"
+            ) {
+                val id = etMyCallId.text.toString().trim()
+                if (id.isEmpty()) {
+                    speak(tr("呼び出し番号を入れてください。", "Please enter a call number.", "Pakilagay ang call number.", "Escriba un número de llamada."))
+                } else {
+                    getSharedPreferences(KapamilyaInCallService.PREFS_NAME, Context.MODE_PRIVATE)
+                        .edit().putString(KEY_MY_CALL_ID, id).apply()
+                    if (callEngine.firebaseConfigured) callEngine.listen(id) else speak(callEngineStatusText())
+                }
+            }
+        )
+        videoCallTabContainer.addView(
+            createAccessibleButton(
+                tr("📞 上の欄の番号を音声で呼び出す", "📞 Voice call the number above", "📞 Voice call sa number sa itaas", "📞 Llamada de voz al número de arriba"),
+                "#1565C0"
+            ) { placeInternetCall(video = false) }
+        )
+        videoCallTabContainer.addView(
+            createAccessibleButton(
+                tr("🎥 上の欄の番号をビデオで呼び出す", "🎥 Video call the number above", "🎥 Video call sa number sa itaas", "🎥 Videollamada al número de arriba"),
+                "#4527A0"
+            ) { placeInternetCall(video = true) }
+        )
+        videoCallTabContainer.addView(
+            createAccessibleButton(
+                tr("✅ インターネット通話の着信に出る", "✅ Answer the internet call", "✅ Sagutin ang internet na tawag", "✅ Contestar la llamada por internet"),
+                "#2E7D32"
+            ) { answerInternetCall() }
+        )
+        videoCallTabContainer.addView(
+            createAccessibleButton(
+                tr("❌ 切る（着信を断る）", "❌ Hang up (or decline)", "❌ Ibaba (o tanggihan)", "❌ Colgar (o rechazar)"),
+                "#C62828"
+            ) { hangUpInternetCall() }
+        )
+        videoCallTabContainer.addView(
+            createAccessibleButton(
+                tr(
+                    "🔁 テスト通話（いつでも話せる。声が1秒遅れて返ってくる）",
+                    "🔁 Test call (any time; your voice comes back after 1 second)",
+                    "🔁 Test call (kahit kailan; babalik ang boses mo pagkalipas ng 1 segundo)",
+                    "🔁 Llamada de prueba (cuando quiera; su voz vuelve tras 1 segundo)"
+                ),
+                "#EF6C00"
+            ) { startEchoTestCall() }
+        )
+        callEngine.attachTo(videoCallTabContainer)
+    }
+
+    private fun callEngineStatusText(): String {
+        if (!::callEngine.isInitialized || !callEngine.firebaseConfigured) {
+            return tr(
+                "Firebase の設定がまだないので、インターネット通話は使えません。テスト通話はいつでも使えます。",
+                "Firebase is not set up yet, so internet calls are off. The test call works any time.",
+                "Hindi pa naka-set up ang Firebase, kaya off ang internet na tawag. Gumagana ang test call kahit kailan.",
+                "Firebase aún no está configurado, así que las llamadas por internet están apagadas. La llamada de prueba funciona siempre."
+            )
+        }
+        val id = if (::etMyCallId.isInitialized) etMyCallId.text.toString() else savedMyCallId()
+        return tr(
+            "アプリを開いている間、呼び出し番号 $id で着信を待ち受けます。",
+            "While the app is open, you can be called at number $id.",
+            "Habang bukas ang app, matatawagan ka sa number na $id.",
+            "Mientras la app esté abierta, pueden llamarle al número $id."
+        )
+    }
+
+    private fun placeInternetCall(video: Boolean) {
+        if (netCallState != "idle") {
+            speak(tr("いまは別の通話中です。", "Another call is in progress.", "May ibang tawag pa.", "Hay otra llamada en curso."))
+            return
+        }
+        if (!callEngine.firebaseConfigured) {
+            speak(callEngineStatusText())
+            return
+        }
+        val callee = etPhoneNumberOrRoom.text.toString().trim()
+        if (callee.isEmpty()) {
+            speak(tr("上の番号欄に、相手の呼び出し番号を入れてください。", "Enter the other person's call number in the number field above.", "Ilagay ang call number ng kausap sa number field sa itaas.", "Escriba el número de llamada de la otra persona en el campo de arriba."))
+            return
+        }
+        netCallPeerName = callee
+        netCallState = "outgoing"
+        tvStatusBanner.text = tr("📞 $callee を呼び出しています…", "📞 Calling $callee…", "📞 Tinatawagan si $callee…", "📞 Llamando a $callee…")
+        speak(tr("$callee を呼び出します。", "Calling $callee.", "Tinatawagan si $callee.", "Llamando a $callee."))
+        callEngine.call(callee, etMyCallId.text.toString().trim(), video)
+    }
+
+    private fun answerInternetCall() {
+        if (netCallState != "incoming") {
+            speak(tr("いまインターネット通話の着信はありません。", "There is no internet call ringing.", "Walang internet na tawag na tumutunog.", "No hay ninguna llamada por internet sonando."))
+            return
+        }
+        netCallState = "answering"
+        KapamilyaHandsetSoundPlayer.playPickUp(this)
+        callEngine.answer(netCallIncomingVideo)
+    }
+
+    private fun hangUpInternetCall() {
+        mainHandler.removeCallbacks(echoAutoEndRunnable)
+        when (netCallState) {
+            "idle" -> speak(tr("いまインターネット通話はありません。", "There is no internet call now.", "Walang internet na tawag ngayon.", "No hay ninguna llamada por internet."))
+            "echo-ringing" -> {
+                // The echo has not started in the page yet, so end it here.
+                afterEchoGreeting = null
+                finishInternetCall("local")
+            }
+            else -> callEngine.hangUp()
+        }
+    }
+
+    private fun startEchoTestCall() {
+        if (netCallState != "idle") {
+            speak(tr("いまは別の通話中です。", "Another call is in progress.", "May ibang tawag pa.", "Hay otra llamada en curso."))
+            return
+        }
+        netCallState = "echo-ringing"
+        netCallPeerName = tr("テスト通話", "Test call", "Test call", "Llamada de prueba")
+        tvStatusBanner.text = tr("🔁 テスト通話を呼び出しています…", "🔁 Calling the test line…", "🔁 Tinatawagan ang test line…", "🔁 Llamando a la línea de prueba…")
+        KapamilyaHandsetSoundPlayer.startRingback(this)
+        mainHandler.postDelayed({
+            if (netCallState != "echo-ringing") return@postDelayed
+            KapamilyaHandsetSoundPlayer.playPickUp(this) {
+                if (netCallState != "echo-ringing") return@playPickUp
+                val greeting = tr(
+                    "テスト通話です。話した声が1秒遅れて返ってきます。終わるときは、切るボタンを押してください。",
+                    "This is the test call. Your voice comes back after one second. Press Hang up when you are done.",
+                    "Ito ang test call. Babalik ang boses mo pagkalipas ng isang segundo. Pindutin ang Ibaba kapag tapos ka na.",
+                    "Esta es la llamada de prueba. Su voz vuelve después de un segundo. Pulse Colgar cuando termine."
+                )
+                afterEchoGreeting = {
+                    if (netCallState == "echo-ringing") {
+                        netCallState = "echo"
+                        callEngine.startEchoTest()
+                        mainHandler.postDelayed(echoAutoEndRunnable, 180_000L)
+                    }
+                }
+                if (isTtsReady) {
+                    speak(greeting, "echo_greet_")
+                } else {
+                    mainHandler.postDelayed({ afterEchoGreeting?.invoke(); afterEchoGreeting = null }, 300L)
+                }
+            }
+        }, 3000L)
+    }
+
+    private fun finishInternetCall(reason: String) {
+        val wasConnected = netCallConnectedAtMs > 0L
+        val durationMs = if (wasConnected) (SystemClock.elapsedRealtime() - netCallConnectedAtMs).coerceAtLeast(1000L) else 0L
+        val peer = netCallPeerName
+        netCallState = "idle"
+        netCallConnectedAtMs = 0L
+        mainHandler.removeCallbacks(echoAutoEndRunnable)
+        val reasonText = when (reason) {
+            "busy" -> tr("$peer は話し中です。", "$peer is busy.", "Busy si $peer.", "$peer está ocupado.")
+            "noanswer" -> tr("$peer は応答しませんでした。", "$peer did not answer.", "Hindi sumagot si $peer.", "$peer no contestó.")
+            "declined" -> tr("$peer が通話を終えました。", "$peer ended the call.", "Tinapos ni $peer ang tawag.", "$peer terminó la llamada.")
+            "missed" -> tr("$peer からの着信は切れました。", "The call from $peer stopped ringing.", "Huminto ang tawag mula kay $peer.", "La llamada de $peer dejó de sonar.")
+            "failed" -> tr("$peer とつながりませんでした。", "Could not connect with $peer.", "Hindi makakonekta kay $peer.", "No se pudo conectar con $peer.")
+            else -> tr("通話を終えました。", "Call ended.", "Tapos na ang tawag.", "Llamada finalizada.")
+        }
+        val durText = if (wasConnected) {
+            val f = KapamilyaInCallService.formatExactDuration(durationMs, uiLang)
+            tr("通話時間は ${f}でした。", "Call time: $f.", "Tagal ng tawag: $f.", "Duración: $f.")
+        } else ""
+        tvStatusBanner.text = "📞 $reasonText"
+        KapamilyaHandsetSoundPlayer.playHangUp(this) {
+            speak("$reasonText $durText".trim())
+        }
+    }
+
+    private val callEngineListener = object : KapamilyaCallEngine.Listener {
+        override fun onEngineReady(firebaseConfigured: Boolean) {
+            if (::tvCallEngineStatus.isInitialized) tvCallEngineStatus.text = callEngineStatusText()
+            if (firebaseConfigured) callEngine.listen(savedMyCallId())
+        }
+
+        override fun onListening(myId: String) {
+            if (::tvCallEngineStatus.isInitialized) tvCallEngineStatus.text = callEngineStatusText()
+        }
+
+        override fun onIncoming(fromName: String, isVideo: Boolean) {
+            if (netCallState != "idle") return
+            netCallState = "incoming"
+            netCallIncomingVideo = isVideo
+            netCallPeerName = fromName.ifBlank { tr("相手", "someone", "isang tao", "alguien") }
+            val kind = if (isVideo) tr("ビデオ通話", "video call", "video call", "videollamada") else tr("音声通話", "voice call", "voice call", "llamada de voz")
+            tvStatusBanner.text = tr("📞 $netCallPeerName から$kind の着信", "📞 Incoming $kind from $netCallPeerName", "📞 May $kind mula kay $netCallPeerName", "📞 $kind entrante de $netCallPeerName")
+            speak(
+                tr(
+                    "$netCallPeerName から、インターネットの${kind}の着信です。着信に出るボタンで出られます。",
+                    "Incoming internet $kind from $netCallPeerName. Press Answer to pick up.",
+                    "May internet na $kind mula kay $netCallPeerName. Pindutin ang Sagutin.",
+                    "Llamada por internet ($kind) de $netCallPeerName. Pulse Contestar."
+                )
+            )
+            // Let the announcement finish before the bell starts.
+            mainHandler.postDelayed({
+                if (netCallState == "incoming") KapamilyaHandsetSoundPlayer.startIncomingRing(this@KapamilyaPhoneMainActivity)
+            }, 3500L)
+        }
+
+        override fun onOutgoingRinging() {
+            if (netCallState == "outgoing") KapamilyaHandsetSoundPlayer.startRingback(this@KapamilyaPhoneMainActivity)
+        }
+
+        override fun onAnswered() {
+            // The other phone picked up.
+            KapamilyaHandsetSoundPlayer.playPickUp(this@KapamilyaPhoneMainActivity)
+        }
+
+        override fun onConnected(kind: String) {
+            netCallConnectedAtMs = SystemClock.elapsedRealtime()
+            if (kind.startsWith("echo")) {
+                tvStatusBanner.text = tr("🔁 テスト通話中（声が1秒遅れて返ってきます）", "🔁 Test call (your voice comes back after 1 second)", "🔁 Test call (babalik ang boses mo pagkalipas ng 1 segundo)", "🔁 Llamada de prueba (su voz vuelve tras 1 segundo)")
+                return
+            }
+            netCallState = "connected"
+            KapamilyaHandsetSoundPlayer.stopLoop(this@KapamilyaPhoneMainActivity)
+            tvStatusBanner.text = tr("🟢 $netCallPeerName と通話中", "🟢 In a call with $netCallPeerName", "🟢 Kausap si $netCallPeerName", "🟢 En llamada con $netCallPeerName")
+            speak(tr("$netCallPeerName とつながりました。", "Connected with $netCallPeerName.", "Nakakonekta na kay $netCallPeerName.", "Conectado con $netCallPeerName."))
+        }
+
+        override fun onEnded(reason: String) {
+            if (netCallState == "idle") return
+            finishInternetCall(reason)
+        }
+
+        override fun onError(where: String, detail: String) {
+            Log.w("KapamilyaPhone", "call engine error at $where: $detail")
+            when (where) {
+                "notConfigured" -> speak(callEngineStatusText())
+                "self" -> speak(tr("自分の番号には電話できません。", "You cannot call your own number.", "Hindi mo matatawagan ang sarili mong number.", "No puede llamar a su propio número."))
+                "firebase", "listen" -> {
+                    if (::tvCallEngineStatus.isInitialized) {
+                        tvCallEngineStatus.text = tr(
+                            "Firebase につながりませんでした。インターネット接続と Firebase の設定を確かめてください。",
+                            "Could not reach Firebase. Check the internet connection and the Firebase settings.",
+                            "Hindi maabot ang Firebase. Suriin ang internet at ang Firebase settings.",
+                            "No se pudo conectar con Firebase. Revise la conexión y la configuración de Firebase."
+                        )
+                    }
+                }
+                "echo" -> speak(tr("テスト通話でマイクが使えませんでした。マイクの許可を確かめてください。", "The test call could not use the microphone. Check the microphone permission.", "Hindi magamit ng test call ang mikropono. Suriin ang pahintulot sa mikropono.", "La llamada de prueba no pudo usar el micrófono. Revise el permiso del micrófono."))
+            }
+        }
+    }
+
     override fun onDestroy() {
         if (isFinishing) {
             KapamilyaKrisSoundEngine.playKrisSheatheShutdown()
@@ -2048,6 +2377,11 @@ class KapamilyaPhoneMainActivity : AppCompatActivity(), TextToSpeech.OnInitListe
         KapamilyaInCallService.removeObserver(this)
         aesGcmMeshEngine.stopMeshSignalingService()
         mainHandler.removeCallbacksAndMessages(null)
+        KapamilyaHandsetSoundPlayer.stopLoop(this)
+        if (::callEngine.isInitialized) {
+            if (netCallState != "idle") callEngine.hangUp()
+            callEngine.destroy()
+        }
         try {
             speechRecognizer?.destroy()
             toneGenerator?.release()
