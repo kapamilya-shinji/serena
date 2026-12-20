@@ -1,3 +1,4 @@
+import java.io.File
 import java.util.Properties
 
 plugins {
@@ -37,7 +38,7 @@ android {
                 ?: System.getenv("SERENA_STORE_FILE")
                 ?: "serena-release-key.jks"
             // An absolute path (CI puts the key in a temp folder) is used as is; a bare name is looked up in app/.
-            storeFile = if (java.io.File(keystorePath).isAbsolute) java.io.File(keystorePath) else rootProject.file("app/$keystorePath")
+            storeFile = if (File(keystorePath).isAbsolute) File(keystorePath) else rootProject.file("app/$keystorePath")
             storePassword = localProps.getProperty("SERENA_STORE_PASSWORD")
                 ?: System.getenv("SERENA_STORE_PASSWORD")
                 ?: ""
