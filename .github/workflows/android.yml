@@ -4,6 +4,12 @@
 #
 # - Every push and pull request: builds the APKs of app, mailer, recorder and
 #   phone and keeps them as a downloadable artifact of the run.
+# - Every push to main: publishes the APKs on a GitHub Release page, so they can
+#   be downloaded from a phone with one link:
+#     signed (secrets set):  release "latest-release", marked Latest, so
+#       https://github.com/kapamilya-shinji/serena/releases/latest/download/app-kapamilya-serena-release.apk
+#     unsigned test build:   pre-release "test-build"
+#       https://github.com/kapamilya-shinji/serena/releases/download/test-build/app-kapamilya-serena-debug.apk
 # - A tag like v5.15.0: also publishes the APKs as a GitHub Release.
 #
 # Release signing reads ONLY from these repository secrets
@@ -12,7 +18,10 @@
 #   SIGNING_STORE_PASSWORD   keystore password
 #   SIGNING_KEY_ALIAS        key alias
 #   SIGNING_KEY_PASSWORD     key password
-# scripts/new_signing_key.sh (run it on your own Fedora PC) creates a new key and sets these for you.
+# To use the existing key (serena-release-key.jks), run on your own Fedora PC:
+#   bash scripts/use_existing_signing_key.sh /path/to/serena-release-key.jks
+# scripts/new_signing_key.sh makes a brand-new key instead (installed apps would
+# then have to be uninstalled once).
 # Without the secrets (for example on pull requests), debug-signed test APKs
 # are built instead.
 
@@ -117,3 +126,39 @@ jobs:
         with:
           files: dist/*.apk
           generate_release_notes: true
+
+  publish-main:
+    # Puts the APKs of every successful main build on a Release page.
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: publish-main
+      cancel-in-progress: false
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: kapamilya-serena-apks
+          path: dist
+      - name: Publish APKs on the release page
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          short_sha="${GITHUB_SHA:0:7}"
+          if ls dist/*-release.apk >/dev/null 2>&1; then
+            tag="latest-release"
+            title="Kapamilya Serena - latest signed build (${short_sha})"
+            notes="Signed release APKs built from commit ${GITHUB_SHA} on $(date -u '+%Y-%m-%d %H:%M UTC'). They update an installed Kapamilya Serena signed with the same key. / 同じ署名鍵の正式版です。入っているアプリにそのまま上書きできます。"
+            extra="--latest"
+          else
+            tag="test-build"
+            title="Kapamilya Serena - test build, not signed (${short_sha})"
+            notes="Test APKs built from commit ${GITHUB_SHA} on $(date -u '+%Y-%m-%d %H:%M UTC'). They are signed with a temporary test key, so they cannot update an installed release; uninstall first, for testing only. / テスト用です。仮の鍵で署名しているため、入っている正式版には上書きできません。"
+            extra="--prerelease --latest=false"
+          fi
+          gh release delete "$tag" --repo "$GITHUB_REPOSITORY" --yes --cleanup-tag || true
+          gh release create "$tag" dist/*.apk --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" --title "$title" --notes "$notes" $extra
