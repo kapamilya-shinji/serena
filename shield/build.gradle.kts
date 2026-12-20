@@ -1,5 +1,4 @@
 import java.io.File
-import java.io.File
 import java.util.Properties
 
 plugins {
