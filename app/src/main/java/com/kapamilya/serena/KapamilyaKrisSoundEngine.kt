@@ -22,8 +22,8 @@ import kotlin.math.sin
  * KapamilyaKrisSoundEngine
  * フィリピンの伝統的な波刃の刀剣・短剣「クリス（カリス / Kris / Kalis）」物理モデリング音響合成エンジン
  *
- * v2 (2026-12): 本物の刃物らしい音にするため、res/raw の WAV（tools/sounds/kris_sound_synth.py で
- * 鋼の刃の固有振動・鞘との擦れ・風切りをモデル化して生成）を優先して鳴らす。
+ * v2 (2026-12): フリックとダブルタップだけ、本物の刃物らしい res/raw の WAV（tools/sounds/kris_sound_synth.py で
+ * 鋼の刃の固有振動・風切りをモデル化して生成）を優先して鳴らす。ほかの音は v1 のまま。
  * WAV が読めないとき、または USE_LEGACY_SYNTH = true のときは、従来の正弦波合成（v1）を使う。
  * v1 の WAV は tools/sounds/kris_v1_legacy/ に保管している。
  */
@@ -45,12 +45,12 @@ object KapamilyaKrisSoundEngine {
     @Volatile private var lastFlickSoundMs = 0L
     @Volatile private var lastEdgeSoundMs = 0L
 
-    private class PcmSlot(private val resId: Int, private val synth: () -> ShortArray) {
+    private class PcmSlot(private val resId: Int?, private val synth: () -> ShortArray) {
         @Volatile private var cached: ShortArray? = null
         @Volatile private var triedSample = false
 
         fun get(): ShortArray {
-            if (!USE_LEGACY_SYNTH && !triedSample && KapamilyaKrisSoundEngine.appContext != null) {
+            if (resId != null && !USE_LEGACY_SYNTH && !triedSample && KapamilyaKrisSoundEngine.appContext != null) {
                 triedSample = true
                 KapamilyaKrisSoundEngine.loadRawPcm(resId)?.let { cached = it; return it }
             }
@@ -61,10 +61,12 @@ object KapamilyaKrisSoundEngine {
         }
     }
 
-    private val pcmDrawStartup = PcmSlot(R.raw.serena_kris_draw) { synthesizeKrisDrawStartup() }
+    // 新しいカリスの音にするのはフリック（serena_focus）とダブルタップ（serena_click）だけ。
+    // 起動・終了・端の音は従来どおり v1 の合成音（resId = null）。
+    private val pcmDrawStartup = PcmSlot(null) { synthesizeKrisDrawStartup() }
     private val pcmDrawClick = PcmSlot(R.raw.serena_click) { synthesizeKrisDrawClick() }
-    private val pcmSheatheShutdown = PcmSlot(R.raw.serena_kris_sheathe) { synthesizeKrisSheatheShutdown() }
-    private val pcmSlashEdge = PcmSlot(R.raw.serena_edge) { synthesizeKrisSlashEdge() }
+    private val pcmSheatheShutdown = PcmSlot(null) { synthesizeKrisSheatheShutdown() }
+    private val pcmSlashEdge = PcmSlot(null) { synthesizeKrisSlashEdge() }
     private val pcmSwingFlick = PcmSlot(R.raw.serena_focus) { synthesizeKrisSwingFlick() }
 
     /** 48 kHz / mono / 16-bit の PCM WAV を読む。形式が違えば null（v1 合成に戻る）。 */
