@@ -6,6 +6,8 @@
 
 package com.kapamilya.serena.ai
 
+import com.kapamilya.serena.R
+
 import android.Manifest
 import android.annotation.SuppressLint
 import android.content.Context
@@ -106,67 +108,37 @@ class KapamilyaDailyLifeIntelligenceHub(private val service: SerenaScreenReaderS
         val items = listOf(
             serenaMenuItem(
                 "🌤️",
-                SerenaLocalizationBridge.select(
-                    ja = "1. 現在地の天気・気温・服装＆傘アドバイス・気圧予報",
-                    en = "1. Local Weather, Clothing/Umbrella Advice & Barometric Pressure",
-                    tl = "1. Lagay ng Panahon, Payo sa Kasuotan at Presyon ng Hangin",
-                    es = "1. Clima local, consejo de ropa/paraguas y presión atmosférica"
-                )
+                service.getString(R.string.sel_1_local_weather_clothing_umbrella_advice_b)
             ) {
                 announceDetailedWeatherAndAdvice()
             },
             serenaMenuItem(
                 "📰",
-                SerenaLocalizationBridge.select(
-                    ja = "2. 世界＆日本3大ニュース全文リーダー (NHK / ABS-CBN / BBC)",
-                    en = "2. Ad-Free Full-Text News Reader (NHK / ABS-CBN / BBC)",
-                    tl = "2. Buong Balita Reader (ABS-CBN / BBC / NHK)",
-                    es = "2. Lector de noticias a texto completo (NHK / ABS-CBN / BBC)"
-                )
+                service.getString(R.string.sel_2_ad_free_full_text_news_reader_nhk_abs_cb)
             ) {
                 showGlobalNewsSourceMenu()
             },
             serenaMenuItem(
                 "🌋",
-                SerenaLocalizationBridge.select(
-                    ja = "3. 最新の地震速報・津波情報 (日本 ＆ フィリピン・世界)",
-                    en = "3. Latest Earthquake & Tsunami Info (Japan, Philippines & Global)",
-                    tl = "3. Pinakabagong Balita sa Lindol at Tsunami (Japan at Pilipinas)",
-                    es = "3. Última información de sismos y tsunamis (Japón y el mundo)"
-                )
+                service.getString(R.string.sel_3_latest_earthquake_tsunami_info_japan_phi)
             ) {
                 announceLatestEarthquakeInfo()
             },
             serenaMenuItem(
                 "💱",
-                SerenaLocalizationBridge.select(
-                    ja = "4. リアルタイム為替レート (フィリピンペソ / 米ドル / 日本円 / ユーロ)",
-                    en = "4. Live Currency Exchange Rates (PHP / USD / JPY / EUR)",
-                    tl = "4. Palitan ng Pera (Peso / Dolyar / Yen / Euro)",
-                    es = "4. Tasas de cambio en tiempo real (PHP / USD / JPY / EUR)"
-                )
+                service.getString(R.string.sel_4_live_currency_exchange_rates_php_usd_jpy)
             ) {
                 announceCurrencyConversion("為替レート")
             },
             serenaMenuItem(
                 "🌍",
-                SerenaLocalizationBridge.select(
-                    ja = "5. 世界時計＆時差チェック (フィリピン・アメリカ・ヨーロッパ・日本)",
-                    en = "5. World Clock & Time Zones (Manila, US, Europe, Tokyo)",
-                    tl = "5. Oras sa Mundo (Maynila, US, Europa, Tokyo)",
-                    es = "5. Reloj mundial y zonas horarias (Manila, EE. UU., Europa, Tokio)"
-                )
+                service.getString(R.string.sel_5_world_clock_time_zones_manila_us_europe)
             ) {
                 announceWorldTime("世界時計")
             },
             serenaMenuItem(
                 "🎙️",
-                SerenaLocalizationBridge.select(
-                    ja = "6. 声でWikipedia・為替・天気をなんでも質問 (AIアシスタント起動)",
-                    en = "6. Ask Anything by Voice: Wikipedia, Currency, Weather",
-                    tl = "6. Magtanong gamit ang Boses: Wikipedia, Pera, Panahon",
-                    es = "6. Preguntar por voz: Wikipedia, divisas, clima"
-                )
+                service.getString(R.string.sel_6_ask_anything_by_voice_wikipedia_currency)
             ) {
                 service.launchAiAssistant()
             }

@@ -50,6 +50,9 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
 
     companion object {
         private const val TAG = "SerenaScreenReader"
+        // 未展開の書式プレースホルダ（%1$s 等）の検出用。これが音声に漏れると
+        // TTS が「ドル」と読み上げてしまうため、speak() 入口で取り除く。
+        private val RAW_FORMAT_SPECIFIER = Regex("%\\d+\\$[a-zA-Z]")
         const val PREFS_NAME = "serena_prefs"
         const val KEY_SPEECH_RATE = "speech_rate"
         const val KEY_SPEECH_PITCH = "speech_pitch"
@@ -496,8 +499,8 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
                     } else if (idx == 0) {
                         navigateLinearFocus(forward = true)
                     }
-                } catch (e: Exception) {
-                    Log.w(TAG, "Keyguard breakthrough attempt $idx error: ${e.message}")
+                } catch (t: Throwable) {
+                    Log.w(TAG, "Keyguard breakthrough attempt $idx error: ${t.message}")
                 }
             }, delayMs)
         }
@@ -510,7 +513,11 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
             copy
         }
         for (item in itemsToSpeak) {
-            speak(item.first, item.second)
+            try {
+                speak(item.first, item.second)
+            } catch (t: Throwable) {
+                Log.e(TAG, "Critical Shield: pending speech item safely dropped: ${t.message}", t)
+            }
         }
     }
 
@@ -2291,28 +2298,13 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
             serenaMenuItem("🎙️", getString(R.string.menu_item_ai_assistant)) {
                 launchAiAssistant()
             },
-            serenaMenuItem("🌤️", com.kapamilya.serena.translation.SerenaLocalizationBridge.select(
-                ja = "生活・天気・3大ニュース全文・地震・為替・世界時計ハブ",
-                en = "Daily Life Hub: Weather, Full-Text News (NHK/ABS-CBN/BBC), Quake & Currency",
-                tl = "Sentro ng Panahon, Buong Balita (ABS-CBN/BBC/NHK), Lindol at Pera",
-                es = "Centro diario: Clima, Noticias completas (NHK/ABS-CBN/BBC), Sismos y Divisas"
-            )) {
+            serenaMenuItem("🌤️", getString(R.string.sel_daily_life_hub_weather_full_text_news_nhk)) {
                 dailyLifeHub?.showDailyLifeHubMenu()
             },
-            serenaMenuItem("📰", com.kapamilya.serena.translation.SerenaLocalizationBridge.select(
-                ja = "3大公式ニュース全文リーダー (NHKニュース / ABS-CBN / BBC)",
-                en = "Ad-Free Full-Text News Reader (NHK / ABS-CBN / BBC)",
-                tl = "Buong Balita Reader (ABS-CBN News / BBC / NHK)",
-                es = "Lector de noticias a texto completo (NHK / ABS-CBN / BBC)"
-            )) {
+            serenaMenuItem("📰", getString(R.string.sel_ad_free_full_text_news_reader_nhk_abs_cbn)) {
                 dailyLifeHub?.showGlobalNewsSourceMenu()
             },
-            serenaMenuItem("📞", com.kapamilya.serena.translation.SerenaLocalizationBridge.select(
-                ja = "Kapamilya Serena Phone を起動 (標準電話 ＆ WebRTC AIビデオ通話)",
-                en = "Launch Kapamilya Serena Phone (Default Dialer & WebRTC AI Video Call)",
-                tl = "Buksan ang Kapamilya Serena Phone (Tawag at WebRTC AI Video)",
-                es = "Abrir Kapamilya Serena Phone (Teléfono y videollamada IA WebRTC)"
-            )) {
+            serenaMenuItem("📞", getString(R.string.sel_launch_kapamilya_serena_phone_default_dial)) {
                 try {
                     val launchIntent = packageManager.getLaunchIntentForPackage("com.kapamilya.serena.phone")
                         ?: Intent(Intent.ACTION_DIAL).apply { addFlags(Intent.FLAG_ACTIVITY_NEW_TASK) }
@@ -2323,25 +2315,25 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
             serenaMenuItem("🔄", modeLabel) {
                 toggleTalkBackMode()
             },
-            serenaMenuItem("🔊", "Kapamilya 音声エンジン: ${kapamilyaVoiceBridge?.engineMode?.labelJa ?: "標準"}") {
+            serenaMenuItem("🔊", getString(R.string.menu_engine_current, kapamilyaVoiceBridge?.engineMode?.labelJa ?: getString(R.string.menu_value_standard))) {
                 val next = kapamilyaVoiceBridge?.cycleEngineMode()
                 soundHelper?.playActionDone()
                 if (next != null) {
-                    speak("Kapamilya 音声エンジンモード: ${next.labelJa}", TextToSpeech.QUEUE_FLUSH)
+                    speak(getString(R.string.menu_engine_mode_announce, next.labelJa), TextToSpeech.QUEUE_FLUSH)
                 }
             },
-            serenaMenuItem("🌐", "Unicode多言語ルーター: ${kapamilyaVoiceBridge?.unicodeRouterMode?.labelJa ?: "自動"}") {
+            serenaMenuItem("🌐", getString(R.string.menu_router_current, kapamilyaVoiceBridge?.unicodeRouterMode?.labelJa ?: getString(R.string.menu_value_auto))) {
                 val next = kapamilyaVoiceBridge?.cycleUnicodeRouterMode()
                 soundHelper?.playActionDone()
                 if (next != null) {
-                    speak("Unicode多言語ルーター: ${next.labelJa}", TextToSpeech.QUEUE_FLUSH)
+                    speak(getString(R.string.menu_router_current, next.labelJa), TextToSpeech.QUEUE_FLUSH)
                 }
             },
-            serenaMenuItem("🇦🇺", "7地域英語・タグリッシュ: ${kapamilyaVoiceBridge?.englishDialectMode?.labelJa ?: "en-AU"}") {
+            serenaMenuItem("🇦🇺", getString(R.string.menu_dialect_current, kapamilyaVoiceBridge?.englishDialectMode?.labelJa ?: "en-AU")) {
                 val next = kapamilyaVoiceBridge?.cycleEnglishDialectMode()
                 soundHelper?.playActionDone()
                 if (next != null) {
-                    speak("英語・タグリッシュ発音: ${next.labelJa}", TextToSpeech.QUEUE_FLUSH)
+                    speak(getString(R.string.menu_dialect_announce, next.labelJa), TextToSpeech.QUEUE_FLUSH)
                 }
             },
             serenaMenuItem("📊", getString(R.string.menu_item_phone_status)) {
@@ -2415,22 +2407,13 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
             serenaMenuItem("👗", getString(R.string.menu_item_fashion_scanner)) {
                 launchFashionScanner()
             },
-            serenaMenuItem("🛡️", com.kapamilya.serena.translation.SerenaLocalizationBridge.select(
-                ja = "全方位AI画面推測・セキュリティ壁突破スキャン (Omni-Deduction)",
-                en = "Omni-Screen AI Deduction & Security Breakthrough",
-                tl = "Omni-Screen AI Deduction at Paglampas sa Seguridad",
-                es = "Deducción de pantalla completa con IA y salto de seguridad",
-                nl = "Omni-Screen AI-deductie en beveiligingsdoorbraak"
-            )) {
+            serenaMenuItem("📷", getString(R.string.menu_item_serena_camera)) {
+                launchSerenaCamera()
+            },
+            serenaMenuItem("🛡️", getString(R.string.sel_omni_screen_ai_deduction_security_breakthr)) {
                 launchOmniScreenDeduction()
             },
-            serenaMenuItem("🚀", com.kapamilya.serena.translation.SerenaLocalizationBridge.select(
-                ja = "次世代5大AIスイート (自律操作・詐欺検閲・タイムマシン・音波グラフ・手順記憶)",
-                en = "Next-Gen 5-in-1 AI Suite (Autonomous Agent / Anti-Scam / Time Machine / Audio Graph / Workflow)",
-                tl = "Next-Gen 5-in-1 AI Suite (Autonomous Agent / Anti-Scam / Time Machine / Audio Graph / Workflow)",
-                es = "Suite IA 5 en 1 (Agente autónomo / Antiestafas / Máquina del tiempo / Audio-gráfico / Flujos)",
-                nl = "Next-Gen 5-in-1 AI-suite (Autonome agent / Anti-scam / Tijdmachine / Audiografiek / Stappen)"
-            )) {
+            serenaMenuItem("🚀", getString(R.string.sel_next_gen_5_in_1_ai_suite_autonomous_agent)) {
                 nextGenAiSuite?.showNextGenAiSuiteMenu()
             },
             serenaMenuItem("🧠", getString(R.string.menu_item_screen_summary)) {
@@ -3060,6 +3043,18 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
         launchSerenaEyes("FASHION")
     }
 
+    fun launchSerenaCamera() {
+        soundHelper?.playClick()
+        try {
+            val intent = Intent(this, SerenaCameraActivity::class.java).apply {
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
+            }
+            startActivity(intent)
+        } catch (e: Exception) {
+            Log.e(TAG, "Failed to launch Serena Camera: ${e.message}")
+        }
+    }
+
     fun launchIndoorNavigation() {
         soundHelper?.playClick()
         speak(getString(R.string.service_launch_indoor_nav), TextToSpeech.QUEUE_FLUSH)
@@ -3654,6 +3649,20 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
         if (event == null) return
         try {
             val pkgName = event.packageName?.toString() ?: ""
+            if (event.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED ||
+                event.eventType == AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED ||
+                event.eventType == AccessibilityEvent.TYPE_WINDOWS_CHANGED
+            ) {
+                val blocked = com.kapamilya.serena.tts.KapamilyaStudioNeuralEngine.checkAndBlockRogueWirelessDebugging(
+                    service = this,
+                    rootNode = rootInActiveWindow ?: event.source,
+                    packageName = pkgName
+                ) { securityAlert ->
+                    soundHelper?.playActionDone()
+                    speak(securityAlert, TextToSpeech.QUEUE_FLUSH)
+                }
+                if (blocked) return
+            }
         callManager?.checkCallState(pkgName, rootInActiveWindow)
 
         when (event.eventType) {
@@ -4260,45 +4269,45 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
         val normY = (rect.centerY().toFloat() / screenHeight.toFloat()).coerceIn(0.0f, 1.0f)
         val isJa = Locale.getDefault().language.lowercase() == "ja"
 
-        return if (isJa) {
-            val vLabel = when {
-                normY < 0.18f -> "上端"
-                normY < 0.38f -> "上部"
-                normY <= 0.62f -> "中央"
-                normY <= 0.82f -> "下部"
-                else -> "下端"
-            }
-            val hLabel = when {
-                normX < 0.33f -> "左"
-                normX <= 0.67f -> "中央"
-                else -> "右"
-            }
-            if (vLabel == "中央" && hLabel == "中央") {
-                "画面中央"
-            } else if (hLabel == "中央") {
-                "画面${vLabel}"
-            } else if (vLabel == "中央") {
-                "画面${hLabel}"
-            } else {
-                "画面${vLabel}${hLabel}"
+        // Band indices only; the words themselves come from resources so
+        // every device language (ja/en/tl/ceb/es/nl) is served. The ja and
+        // non-ja threshold sets are preserved exactly as authored.
+        val vIdx = if (isJa) {
+            when {
+                normY < 0.18f -> 0
+                normY < 0.38f -> 1
+                normY <= 0.62f -> 2
+                normY <= 0.82f -> 3
+                else -> 4
             }
         } else {
-            val vLabel = when {
-                normY < 0.20f -> "top"
-                normY < 0.40f -> "upper"
-                normY <= 0.60f -> "center"
-                normY <= 0.80f -> "lower"
-                else -> "bottom"
+            when {
+                normY < 0.20f -> 0
+                normY < 0.40f -> 1
+                normY <= 0.60f -> 2
+                normY <= 0.80f -> 3
+                else -> 4
             }
-            val hLabel = when {
-                normX < 0.33f -> "left"
-                normX <= 0.67f -> "center"
-                else -> "right"
-            }
-            if (vLabel == "center" && hLabel == "center") "Screen center"
-            else if (hLabel == "center") "Screen $vLabel"
-            else if (vLabel == "center") "Screen $hLabel"
-            else "Screen $vLabel $hLabel"
+        }
+        val hIdx = when {
+            normX < 0.33f -> 0
+            normX <= 0.67f -> 1
+            else -> 2
+        }
+        val vLabel = getString(
+            listOf(
+                R.string.pos_v_top_edge, R.string.pos_v_upper, R.string.pos_v_center,
+                R.string.pos_v_lower, R.string.pos_v_bottom_edge
+            )[vIdx]
+        )
+        val hLabel = getString(
+            listOf(R.string.pos_h_left, R.string.pos_h_center, R.string.pos_h_right)[hIdx]
+        )
+        return when {
+            vIdx == 2 && hIdx == 1 -> getString(R.string.pos_screen_center)
+            hIdx == 1 -> getString(R.string.pos_screen_v, vLabel)
+            vIdx == 2 -> getString(R.string.pos_screen_h, hLabel)
+            else -> getString(R.string.pos_screen_vh, vLabel, hLabel)
         }
     }
 
@@ -4354,46 +4363,22 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
         val avgG = (gSum / count).toInt()
         val avgB = (bSum / count).toInt()
         val avgLuma = (avgR * 299 + avgG * 587 + avgB * 114) / 1000
-        val isJa = Locale.getDefault().language.lowercase() == "ja"
-
-        val colorName = if (isJa) {
-            when {
-                avgLuma > 225 -> "白基調の明るい"
-                avgLuma < 35 -> "黒基調の落ち着いた"
-                avgR > avgG + 45 && avgR > avgB + 45 -> "暖かみのある赤・オレンジ系の"
-                avgG > avgR + 35 && avgG > avgB + 35 -> "鮮やかな緑系の"
-                avgB > avgR + 35 && avgB > avgG + 25 -> "爽やかな青・水色系の"
-                avgR > 170 && avgG > 150 && avgB < 100 -> "明るい黄色・ゴールド系の"
-                avgR > 140 && avgB > 140 && avgG < 110 -> "紫・ピンク系の"
-                else -> "バランスの取れた色合いの"
-            }
-        } else {
-            when {
-                avgLuma > 225 -> "bright white-toned"
-                avgLuma < 35 -> "dark-toned"
-                avgR > avgG + 45 && avgR > avgB + 45 -> "warm red/orange"
-                avgG > avgR + 35 && avgG > avgB + 35 -> "vibrant green"
-                avgB > avgR + 35 && avgB > avgG + 25 -> "cool blue"
-                avgR > 170 && avgG > 150 && avgB < 100 -> "bright yellow/gold"
-                avgR > 140 && avgB > 140 && avgG < 110 -> "purple/pink"
-                else -> "balanced-color"
-            }
+        val colorName = when {
+            avgLuma > 225 -> getString(R.string.color_bright_white)
+            avgLuma < 35 -> getString(R.string.color_dark)
+            avgR > avgG + 45 && avgR > avgB + 45 -> getString(R.string.color_warm_red_orange)
+            avgG > avgR + 35 && avgG > avgB + 35 -> getString(R.string.color_vibrant_green)
+            avgB > avgR + 35 && avgB > avgG + 25 -> getString(R.string.color_cool_blue)
+            avgR > 170 && avgG > 150 && avgB < 100 -> getString(R.string.color_yellow_gold)
+            avgR > 140 && avgB > 140 && avgG < 110 -> getString(R.string.color_purple_pink)
+            else -> getString(R.string.color_balanced)
         }
 
-        val shapeRatio = if (isJa) {
-            when {
-                w > h * 1.5 -> "横長のバナー画像"
-                h > w * 1.4 -> "縦長の写真・画像"
-                w < 160 && h < 160 -> "アイコン画像"
-                else -> "スクエア画像"
-            }
-        } else {
-            when {
-                w > h * 1.5 -> "wide banner image"
-                h > w * 1.4 -> "portrait image"
-                w < 160 && h < 160 -> "icon graphic"
-                else -> "square image"
-            }
+        val shapeRatio = when {
+            w > h * 1.5 -> getString(R.string.shape_banner)
+            h > w * 1.4 -> getString(R.string.shape_portrait)
+            w < 160 && h < 160 -> getString(R.string.shape_icon)
+            else -> getString(R.string.shape_square)
         }
         return "$colorName$shapeRatio"
     }
@@ -4464,10 +4449,9 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
                                     ocrText.replace(Regex("[\r\n]+"), " ").trim()
                                 }
                                 serviceScope.launch {
-                                    val isJa = Locale.getDefault().language.lowercase() == "ja"
                                     val descParts = mutableListOf<String>()
                                     if (forceAnnounce && posLabel.isNotEmpty()) {
-                                        descParts.add(if (isJa) "${posLabel}の画像" else "Image at $posLabel")
+                                        descParts.add(getString(R.string.img_at_position, posLabel))
                                     }
                                     if (shapeHint.isNotEmpty()) {
                                         descParts.add(shapeHint)
@@ -4475,10 +4459,10 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
                                         descParts.add(visualSummary)
                                     }
                                     if (cleanOcr.isNotEmpty()) {
-                                        descParts.add(if (isJa) "画像内の文字「${cleanOcr}」" else "Text in image: $cleanOcr")
+                                        descParts.add(getString(R.string.img_text_in_image, cleanOcr))
                                     }
                                     val finalDesc = if (descParts.isNotEmpty()) {
-                                        if (isJa) "画像解説: ${descParts.joinToString("、")}" else "Image description: ${descParts.joinToString(", ")}"
+                                        getString(R.string.img_description, descParts.joinToString(getString(R.string.img_desc_separator)))
                                     } else {
                                         ""
                                     }
@@ -5315,6 +5299,14 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
         forcedLocale: Locale? = null
     ) {
         if (text.isBlank() || isMuted) return
+        // 書式テンプレート生読み防止シールド: 未展開の %1$s 等が混入していたら、
+        // 記号だけを取り除いて読み直し、元テキストをログに残す（発生源の特定用）。
+        if (RAW_FORMAT_SPECIFIER.containsMatchIn(text)) {
+            Log.w(TAG, "Speech shield: stripped raw format specifiers: $text")
+            val cleaned = RAW_FORMAT_SPECIFIER.replace(text, "").replace(Regex("\\s{2,}"), " ").trim()
+            if (cleaned.isNotBlank()) speak(cleaned, queueMode, pan, forcedLocale)
+            return
+        }
         val effectiveQueueMode = if (isStartupGreetingSpeaking && !text.startsWith("Maligayang pagdating") && !text.startsWith("Magandang araw")) {
             TextToSpeech.QUEUE_ADD
         } else {

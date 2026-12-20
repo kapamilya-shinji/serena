@@ -1,5 +1,7 @@
 package com.kapamilya.serena.ai
 
+import com.kapamilya.serena.R
+
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Color
@@ -182,12 +184,7 @@ class Gemma4EdgeEngine(private val context: Context) {
                 tl = "Gemma 4 (Binuo ng Google DeepMind) Full Quantized Model + AICore + ML Kit GenAI + MediaPipe Aktibo (${modelFile.name})",
                 es = "Gemma 4 (Desarrollado por Google DeepMind) Modelo Cuantizado + AICore + ML Kit GenAI + MediaPipe Activo (${modelFile.name})"
             )
-            nanoEngine.isNanoAvailable() -> com.kapamilya.serena.translation.SerenaLocalizationBridge.select(
-                ja = "Gemma 4 マルチモーダルコア ＋ Android AICore ＋ ML Kit GenAI ＋ MediaPipe デュアル稼働中",
-                en = "Gemma 4 Multimodal Core + Android AICore + ML Kit GenAI + MediaPipe Dual Active",
-                tl = "Gemma 4 Multimodal Core + Android AICore + ML Kit GenAI + MediaPipe Aktibo",
-                es = "Gemma 4 Núcleo Multimodal + Android AICore + ML Kit GenAI + MediaPipe Activo"
-            )
+            nanoEngine.isNanoAvailable() -> context.getString(R.string.sel_gemma_4_multimodal_core_android_aicore_ml)
             else -> com.kapamilya.serena.translation.SerenaLocalizationBridge.select(
                 ja = "Gemma 4 マルチモーダルコア ＋ ML Kit ＋ MediaPipe 稼働中（完全オフライン推論有効）",
                 en = "Gemma 4 Multimodal Core + ML Kit + MediaPipe Active (100% Offline Inference Enabled)",

@@ -19,8 +19,8 @@ android {
         applicationId = "com.kapamilya.serena.recorder"
         minSdk = 26
         targetSdk = 36
-        versionCode = 7
-        versionName = "5.9.0"
+        versionCode = 21
+        versionName = "5.11.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 

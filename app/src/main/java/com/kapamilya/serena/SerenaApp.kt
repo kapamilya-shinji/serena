@@ -21,6 +21,14 @@ import java.util.Locale
 class SerenaApp : Application() {
 
     companion object {
+        /**
+         * Application context for resource lookups from companion objects
+         * and other scopes without an instance Context (set in onCreate).
+         */
+        @Volatile
+        lateinit var appContext: Context
+            private set
+
         private const val TAG = "SerenaApp"
         const val CRASH_REPORT_FILE = "serena_last_crash.txt"
         const val PREFS_CRASH = "serena_crash_prefs"
@@ -51,6 +59,7 @@ class SerenaApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        appContext = applicationContext
         setupGlobalCrashHandler()
     }
 

@@ -127,6 +127,7 @@ class RecorderMainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         val savedLang = prefs.getString("ui_lang", null)
         uiLang = savedLang ?: when (Locale.getDefault().language.lowercase(Locale.ROOT)) {
             "en" -> "en"
+            "ceb", "bis" -> "ceb"
             "tl", "fil" -> "tl"
             "es" -> "es"
             else -> "ja"
@@ -154,12 +155,15 @@ class RecorderMainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
 
     private fun applyTtsLanguage() {
         try {
-            tts?.language = when (uiLang) {
+            val loc = when (uiLang) {
                 "en" -> Locale.US
-                "tl" -> Locale("fil", "PH")
-                "es" -> Locale("es", "ES")
+                "ceb", "bis" -> Locale.forLanguageTag("ceb-PH")
+                "tl" -> Locale.forLanguageTag("fil-PH")
+                "es" -> Locale.forLanguageTag("es-ES")
                 else -> Locale.JAPANESE
             }
+            val seg = KapamilyaStudioNeuralEngine.prepareStudioSegment("", loc)
+            KapamilyaStudioNeuralEngine.applyStudioVoiceToSystemTts(tts, seg)
         } catch (_: Exception) {}
     }
 
@@ -202,8 +206,9 @@ class RecorderMainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
             tvStatusBanner.text = text
             tvStatusBanner.contentDescription = text
             if (ttsReady && !KapamilyaRecorderForegroundService.isCurrentlyRecording()) {
-                applyTtsLanguage()
-                tts?.speak(text, TextToSpeech.QUEUE_FLUSH, null, "kapamilya_recorder_utt")
+                val seg = KapamilyaStudioNeuralEngine.prepareStudioSegment(text)
+                val params = KapamilyaStudioNeuralEngine.applyStudioVoiceToSystemTts(tts, seg)
+                tts?.speak(seg.processedPhoneticText, TextToSpeech.QUEUE_FLUSH, params, "kapamilya_recorder_utt")
             }
         }
     }

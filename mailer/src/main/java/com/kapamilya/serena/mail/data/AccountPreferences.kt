@@ -7,7 +7,7 @@ import androidx.security.crypto.MasterKey
 
 /**
  * AccountPreferences
- * Gmailアカウント情報（メールアドレスおよびアプリパスワード）を
+ * Gmailアカウント情報（メールアドレスおよびアプリパスワード／OAuthトークン）を
  * 端末内の暗号化ストレージ（EncryptedSharedPreferences）で安全に保管。
  */
 class AccountPreferences(context: Context) {
@@ -35,7 +35,6 @@ class AccountPreferences(context: Context) {
             EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM
         )
     } catch (_: Exception) {
-        // 暗号化初期化に失敗した場合の標準Prefsフォールバック
         context.getSharedPreferences(PREFS_FILE, Context.MODE_PRIVATE)
     }
 
@@ -59,6 +58,12 @@ class AccountPreferences(context: Context) {
             .apply()
     }
 
+    fun saveSelectedEmailOnly(email: String) {
+        prefs.edit()
+            .putString(KEY_EMAIL, email.trim())
+            .apply()
+    }
+
     fun getEmail(): String = prefs.getString(KEY_EMAIL, "") ?: ""
 
     fun getAppPassword(): String = getAuthCredential()
@@ -76,6 +81,8 @@ class AccountPreferences(context: Context) {
     fun isOAuth(): Boolean = getAuthType() == AUTH_TYPE_OAUTH2
 
     fun hasAccount(): Boolean = getEmail().isNotEmpty() && getAuthCredential().isNotEmpty()
+
+    fun hasSelectedEmail(): Boolean = getEmail().isNotEmpty()
 
     fun clearAccount() {
         prefs.edit().clear().apply()

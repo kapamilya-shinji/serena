@@ -6,6 +6,8 @@
 
 package com.kapamilya.serena.ai
 
+import com.kapamilya.serena.R
+
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Color
@@ -192,85 +194,43 @@ class KapamilyaNextGenAiSuite(private val service: SerenaScreenReaderService) {
             },
             serenaMenuItem(
                 "🤖",
-                SerenaLocalizationBridge.select(
-                    ja = "1. 自律型AI操作エージェント（「セリーナ、これ代わりにやって！」）",
-                    en = "1. Autonomous AI Action Agent ('Serena, do this for me!')",
-                    tl = "1. Autonomous AI Action Agent ('Serena, gawin mo ito!')",
-                    es = "1. Agente autónomo de IA ('¡Serena, haz esto por mí!')",
-                    nl = "1. Autonome AI-actieagent ('Serena, doe dit voor mij!')"
-                )
+                service.getString(R.string.sel_1_autonomous_ai_action_agent_serena_do_thi)
             ) {
                 mainHandler.postDelayed({ showAutonomousAgentGoalMenu() }, 120L)
             },
             serenaMenuItem(
                 "🛡️",
-                SerenaLocalizationBridge.select(
-                    ja = "2. 詐欺・ダークパターン・定期課金トラップAI検閲官",
-                    en = "2. Anti-Scam & Dark-Pattern AI Inspector",
-                    tl = "2. AI Inspector Laban sa Scam at Dark-Pattern",
-                    es = "2. Inspector IA contra estafas y patrones oscuros",
-                    nl = "2. AI-inspecteur tegen oplichting en dark patterns"
-                )
+                service.getString(R.string.sel_2_anti_scam_dark_pattern_ai_inspector)
             ) {
                 mainHandler.postDelayed({ inspectScreenForDarkPatterns() }, 180L)
             },
             serenaMenuItem(
                 "⏱️",
-                SerenaLocalizationBridge.select(
-                    ja = "3. 画面変化のタイムマシン＆差分実況（「さっきと何が変わった？」）",
-                    en = "3. Screen Diff Time Machine ('What changed just now?')",
-                    tl = "3. Time Machine ng Pagbabago sa Screen ('Anong nagbago?')",
-                    es = "3. Máquina del tiempo de cambios en pantalla ('¿Qué cambió?')",
-                    nl = "3. Schermverschil-tijdmachine ('Wat is er net veranderd?')"
-                )
+                service.getString(R.string.sel_3_screen_diff_time_machine_what_changed_ju)
             ) {
                 mainHandler.postDelayed({ announceScreenDiffTimeMachine() }, 180L)
             },
             serenaMenuItem(
                 "🎵",
-                SerenaLocalizationBridge.select(
-                    ja = "4. グラフ音波変換（Audio Graph）＆公式「音声認証ボタン」誘導",
-                    en = "4. Audio Graph Sonification & Official Audio Auth Finder",
-                    tl = "4. Audio Graph Sonification at Paghanap ng Audio Auth",
-                    es = "4. Sonificación de gráficos y buscador de autenticación por voz",
-                    nl = "4. Audiografiek-sonificatie & officiële audio-authenticatiezoeker"
-                )
+                service.getString(R.string.sel_4_audio_graph_sonification_official_audio)
             ) {
                 mainHandler.postDelayed({ runAudioGraphAndOfficialAuthFinder() }, 180L)
             },
             serenaMenuItem(
                 "📓",
-                SerenaLocalizationBridge.select(
-                    ja = "5. 個人専用「全アプリ手順書」自動記憶＆先回りナビ",
-                    en = "5. Personal Cross-App Workflow Memory & Smart Guide",
-                    tl = "5. Personal na Memorya ng Hakbang sa App at Gabay",
-                    es = "5. Memoria personal de pasos por aplicación y guía",
-                    nl = "5. Persoonlijk app-stappengeheugen en slimme gids"
-                )
+                service.getString(R.string.sel_5_personal_cross_app_workflow_memory_smart)
             ) {
                 mainHandler.postDelayed({ showCrossAppWorkflowMemoryMenu() }, 160L)
             },
             serenaMenuItem(
                 "🛰️",
-                SerenaLocalizationBridge.select(
-                    ja = "6. 4Dカメラ空間通路・動体軌道予測ソナー（安全な歩行通路を案内）",
-                    en = "6. 4D Horizon Camera Safe-Corridor & Trajectory Sonar",
-                    tl = "6. 4D Horizon Camera Safe-Corridor at Trajectory Sonar",
-                    es = "6. Sonar 4D de corredor seguro y trayectoria por cámara",
-                    nl = "6. 4D Horizon Camera Veilige-gangpad & Trajectsonar"
-                )
+                service.getString(R.string.sel_6_4d_horizon_camera_safe_corridor_trajecto)
             ) {
                 mainHandler.postDelayed({ run4DHorizonCorridorSonar() }, 180L)
             },
             serenaMenuItem(
                 "🧭",
-                SerenaLocalizationBridge.select(
-                    ja = "7. GPS圏外・緊急逆ルート帰還ブラックボックス（来た道を逆算ナビ）",
-                    en = "7. Emergency Dead-Reckoning Backtrack Blackbox (Zero-GPS Return)",
-                    tl = "7. Emergency Dead-Reckoning Backtrack (Balik-Daan Kahit Walang GPS)",
-                    es = "7. Caja negra de retorno de emergencia sin GPS",
-                    nl = "7. Nood-terugkeer-blackbox zonder GPS"
-                )
+                service.getString(R.string.sel_7_emergency_dead_reckoning_backtrack_black)
             ) {
                 mainHandler.postDelayed({ runEmergencyDeadReckoningBacktrack() }, 180L)
             }
@@ -292,11 +252,11 @@ class KapamilyaNextGenAiSuite(private val service: SerenaScreenReaderService) {
     // =========================================================================
     private fun showAutonomousAgentGoalMenu() {
         val goals = listOf(
-            Triple("🔍", SerenaLocalizationBridge.select("検索欄を探して開く", "Find & open Search bar", "Hanapin at buksan ang Search", "Buscar y abrir barra de búsqueda", "Zoekbalk vinden en openen"), "search find query 検索 探す"),
-            Triple("⚙️", SerenaLocalizationBridge.select("設定・メニューを探して開く", "Find & open Settings / Menu", "Hanapin at buksan ang Settings", "Buscar y abrir Ajustes / Menú", "Instellingen / Menu vinden en openen"), "settings menu config 設定 メニュー オプション"),
-            Triple("🎧", SerenaLocalizationBridge.select("公式の音声認証ボタンを探して移動", "Find official Audio Challenge button", "Hanapin ang Audio Auth button", "Buscar botón de desafío de audio", "Officiële audio-authenticatieknop zoeken"), "audio challenge 音声認証 アクセシビリティ"),
-            Triple("✅", SerenaLocalizationBridge.select("次へ・同意・完了ボタンを探す（安全確認付き）", "Find Next / Agree / Done button (Safety Lock active)", "Hanapin ang Susunod / Sang-ayon", "Buscar Siguiente / Aceptar", "Volgende / Akkoord zoeken (met veiligheidsslot)"), "next continue agree ok done 次へ 同意 完了 進む"),
-            Triple("✖️", SerenaLocalizationBridge.select("本物の「閉じる・戻る」ボタンを探して押す", "Find & activate genuine Close / Back button", "Hanapin ang tunay na Isara / Bumalik", "Buscar y pulsar botón Cerrar / Atrás real", "Echte Sluiten / Terug-knop vinden en indrukken"), "close dismiss back 閉じる 戻る キャンセル")
+            Triple("🔍", service.getString(R.string.sel_find_open_search_bar), "search find query 検索 探す"),
+            Triple("⚙️", service.getString(R.string.sel_find_open_settings_menu), "settings menu config 設定 メニュー オプション"),
+            Triple("🎧", service.getString(R.string.sel_find_official_audio_challenge_button), "audio challenge 音声認証 アクセシビリティ"),
+            Triple("✅", service.getString(R.string.sel_find_next_agree_done_button_safety_lock_ac), "next continue agree ok done 次へ 同意 完了 進む"),
+            Triple("✖️", service.getString(R.string.sel_find_activate_genuine_close_back_button), "close dismiss back 閉じる 戻る キャンセル")
         )
 
         val mainHandler = android.os.Handler(android.os.Looper.getMainLooper())
@@ -324,13 +284,7 @@ class KapamilyaNextGenAiSuite(private val service: SerenaScreenReaderService) {
         val root = resolveTargetAppRootNode()
         if (root == null) {
             service.speak(
-                SerenaLocalizationBridge.select(
-                    ja = "現在の画面を取得できませんでした。",
-                    en = "Could not access the current screen.",
-                    tl = "Hindi ma-access ang kasalukuyang screen.",
-                    es = "No se pudo acceder a la pantalla actual.",
-                    nl = "Kon het huidige scherm niet bereiken."
-                ),
+                service.getString(R.string.sel_could_not_access_the_current_screen),
                 TextToSpeech.QUEUE_FLUSH
             )
             return
@@ -355,13 +309,7 @@ class KapamilyaNextGenAiSuite(private val service: SerenaScreenReaderService) {
 
         if (candidates.isEmpty()) {
             service.speak(
-                SerenaLocalizationBridge.select(
-                    ja = "この画面には操作可能なボタンが見つかりませんでした。",
-                    en = "No actionable buttons found on this screen.",
-                    tl = "Walang nakitang pindutan sa screen na ito.",
-                    es = "No se encontraron botones interactivos en esta pantalla.",
-                    nl = "Geen bedienbare knoppen gevonden op dit scherm."
-                ),
+                service.getString(R.string.sel_no_actionable_buttons_found_on_this_screen),
                 TextToSpeech.QUEUE_FLUSH
             )
             return
@@ -538,13 +486,7 @@ class KapamilyaNextGenAiSuite(private val service: SerenaScreenReaderService) {
 
         val uniqueWarnings = warnings.distinct()
         val speech = if (uniqueWarnings.isEmpty()) {
-            SerenaLocalizationBridge.select(
-                ja = "AIダークパターン検閲完了：この画面に定期課金トラップ、偽装ボタン、不審な事前チェック項目は検出されませんでした。安全です！",
-                en = "AI Dark-Pattern Inspection complete: No subscription traps, fake buttons, or pre-checked tricks detected. Screen looks safe!",
-                tl = "Tapos na ang AI Dark-Pattern Check: Walang nakitang scam, bitag na bayad, o pekeng pindutan. Ligtas ang screen!",
-                es = "Inspección IA completada: No se detectaron trampas de suscripción ni botones falsos. ¡La pantalla es segura!",
-                nl = "AI Dark-Pattern-controle voltooid: Geen abonnementsvallen of nepknoppen gevonden. Het scherm lijkt veilig!"
-            )
+            service.getString(R.string.sel_ai_dark_pattern_inspection_complete_no_sub)
         } else {
             val header = SerenaLocalizationBridge.select(
                 ja = "⚠️ AIダークパターン検閲官から ${uniqueWarnings.size} 件の注意報告があります：",
@@ -955,13 +897,7 @@ class KapamilyaNextGenAiSuite(private val service: SerenaScreenReaderService) {
                     nl = "Nieuw stappengeheugen gemaakt voor deze app! Belangrijke stappen: '$preview'."
                 )
             } else {
-                SerenaLocalizationBridge.select(
-                    ja = "このアプリの手順記憶を開始しました。よく押すボタンの順番を自動で学習します。",
-                    en = "Started Workflow Memory for this app. Your frequent button steps will be learned automatically.",
-                    tl = "Sinimulan ang Workflow Memory para sa app na ito.",
-                    es = "Memoria de flujo de trabajo iniciada para esta aplicación.",
-                    nl = "Stappengeheugen gestart voor deze app."
-                )
+                service.getString(R.string.sel_started_workflow_memory_for_this_app_your)
             }
             service.speak(msg, TextToSpeech.QUEUE_FLUSH)
             return

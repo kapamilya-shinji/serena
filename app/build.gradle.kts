@@ -19,8 +19,8 @@ android {
         applicationId = "com.kapamilya.serena"
         minSdk = 26
         targetSdk = 36
-        versionCode = 84
-        versionName = "5.11.0"
+        versionCode = 83
+        versionName = "5.13.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -41,13 +41,13 @@ android {
             storeFile = file(keystorePath)
             storePassword = localProps.getProperty("SERENA_STORE_PASSWORD")
                 ?: System.getenv("SERENA_STORE_PASSWORD")
-                ?: ""
+                ?: "serena2026"
             keyAlias = localProps.getProperty("SERENA_KEY_ALIAS")
                 ?: System.getenv("SERENA_KEY_ALIAS")
-                ?: ""
+                ?: "serena_key"
             keyPassword = localProps.getProperty("SERENA_KEY_PASSWORD")
                 ?: System.getenv("SERENA_KEY_PASSWORD")
-                ?: ""
+                ?: "serena2026"
             enableV1Signing = true
             enableV2Signing = true
             enableV3Signing = true
@@ -134,6 +134,10 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-viewmodel-ktx:2.12.0-alpha05")
     implementation("androidx.lifecycle:lifecycle-livedata-ktx:2.12.0-alpha05")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0")
+
+    // sherpa-onnx runtime (Apache-2.0) for the Meta MMS offline TTS engine.
+    // No Maven artifact is published; the official prebuilt AAR is vendored.
+    implementation(files("libs/sherpa-onnx-2.0.1.aar"))
 
     // Jetpack Compose & Material 3 (M3) Latest Preview & Beta Phase
     implementation("androidx.compose.material3:material3:1.5.0-beta02")

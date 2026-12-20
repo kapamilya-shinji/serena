@@ -5,6 +5,7 @@ import android.content.SharedPreferences
 import android.media.AudioAttributes
 import android.media.MediaPlayer
 import com.kapamilya.serena.translation.SerenaLocalizationBridge
+import com.kapamilya.serena.tts.KapamilyaStudioNeuralEngine
 import android.os.Build
 import android.os.Bundle
 import android.speech.tts.TextToSpeech
@@ -36,9 +37,12 @@ import java.util.concurrent.Executors
  * Three Core Pillars: Bayanihan • Magna Carta • Kapamilya
  */
 enum class KapamilyaEngineMode(val id: String, val labelJa: String, val enginePackage: String?) {
-    SYSTEM_DEFAULT("system", "ユーザー指定の標準TTS（デフォルト） ＋ 多言語自動切替", null),
+    SYSTEM_DEFAULT("system", "Kokoro-82M (ja/en/es) ＋ フィリピンG2Pスタジオ音声 (tl/ceb) ＋ 標準TTS自動切替", null),
+    KOKORO_STUDIO("kokoro_studio", "Kokoro-82M スタジオアナウンサー (ja/en/es) ＋ Austronesian G2P (tl/ceb)", null),
     OPEN_JTALK("open_jtalk", "Open JTalk エンジン（デフォルト: 東北大学最新モデル tohoku-f01-neutral / mei_normal 切替可）", null),
-    PIPER_FEMALE("piper_female", "Piper 多言語女性音声エンジン（タガログ語・日本語・英語・全13言語 女性音専用）", null),
+    PIPER_FEMALE("piper_female", "Piper 多言語女性音声エンジン（タガログ語・セブアノ語・日本語・英語・全14言語 女性音専用）", null),
+    MMS_MULTILINGUAL("mms", "Meta MMS 多言語オフラインエンジン（1,100言語超・モデルは言語ごとに自動ダウンロード）", null),
+    KOKORO_EMBEDDED("kokoro_embedded", "Kokoro-82M 埋め込み高音質オフラインエンジン（モデル同梱・ja/en/es・本物のKokoro音声）", null),
     GOOGLE("google", "Google 音声サービス (多言語強制切替・女性音優先)", "com.google.android.tts"),
     ESPEAK_EN("espeak_en", "ユーザー指定の標準TTS (日本語) ＋ eSpeak-NG (英語・中国語・多言語共存)", "com.reecedunn.espeak"),
     ESPEAK("espeak", "eSpeak-NG (日本語＋中国語＋英語・多言語共存)", "com.reecedunn.espeak"),
@@ -633,6 +637,7 @@ class KapamilyaVoiceBridge(
         return when (segLang.lowercase(Locale.ROOT)) {
             "ja" -> Locale.JAPANESE
             "en" -> englishDialectMode.locale
+            "ceb-ph", "ceb", "bis" -> Locale.forLanguageTag("ceb-PH")
             "fil-ph", "fil", "tl" -> Locale.forLanguageTag("fil-PH")
             "zh-tw", "zh-hk" -> Locale.TRADITIONAL_CHINESE
             "zh-cn", "zh" -> Locale.SIMPLIFIED_CHINESE
@@ -655,6 +660,8 @@ class KapamilyaVoiceBridge(
         speechGeneration.incrementAndGet()
         KapamilyaOpenJTalkSynthesizer.stopAudioTrack()
         KapamilyaPiperSynthesizer.stopAudioTrack()
+        KapamilyaMmsSynthesizer.stopAudioTrack()
+        KapamilyaKokoroSynthesizer.stopAudioTrack()
         for ((_, engine) in secondaryEngines) {
             try {
                 engine.stop()
@@ -737,11 +744,24 @@ class KapamilyaVoiceBridge(
         val isUnicodeForeign = isNonJp && segLang != "en"
 
         var segText = applyKapamilyaTaglishPhonetics(seg.text, segLang, activeDialect)
+        val studioLang = KapamilyaStudioNeuralEngine.detectLanguageSegment(segText)
+        segText = when (studioLang) {
+            KapamilyaStudioNeuralEngine.StudioLang.CEBUANO ->
+                KapamilyaStudioNeuralEngine.applyPhilippineAustronesianG2P(segText, isCebuano = true)
+            KapamilyaStudioNeuralEngine.StudioLang.TAGALOG ->
+                KapamilyaStudioNeuralEngine.applyPhilippineAustronesianG2P(segText, isCebuano = false)
+            KapamilyaStudioNeuralEngine.StudioLang.JAPANESE,
+            KapamilyaStudioNeuralEngine.StudioLang.ENGLISH,
+            KapamilyaStudioNeuralEngine.StudioLang.SPANISH ->
+                KapamilyaStudioNeuralEngine.applyKokoro82MStudioProsody(segText, studioLang)
+        }
         if (isNonJp) {
             segText = segText.replace("、", ", ").replace("。", ". ").replace("（", "(").replace("）", ")")
         }
 
         val targetBackend: String = when {
+            activeEngine == KapamilyaEngineMode.MMS_MULTILINGUAL -> "mms"
+            activeEngine == KapamilyaEngineMode.KOKORO_EMBEDDED -> "kokoro_embedded"
             activeEngine == KapamilyaEngineMode.PIPER_FEMALE -> "piper_female"
             isNonJp && activeRouter == KapamilyaUnicodeRouterMode.PIPER_FEMALE -> "piper_female"
             activeEngine == KapamilyaEngineMode.OPEN_JTALK && !isNonJp -> "open_jtalk"
@@ -774,7 +794,7 @@ class KapamilyaVoiceBridge(
         } else if (targetBackend == "piper_female") {
             val piperModel = PiperFemaleVoiceModel.forLanguageOrVoiceId(segLang, activeDialect)
             val action = Runnable {
-                KapamilyaPiperSynthesizer.speakDirectFemaleAudioTrack(
+                val handled = KapamilyaPiperSynthesizer.speakDirectFemaleAudioTrack(
                     context = context,
                     text = segText,
                     model = piperModel,
@@ -782,6 +802,69 @@ class KapamilyaVoiceBridge(
                     pitchMultiplier = pitch,
                     flush = (segQueueMode == TextToSpeech.QUEUE_FLUSH)
                 )
+                if (!handled) {
+                    // No bundled Piper model for this language (fil/ja/zh/ko/vi):
+                    // route through the dispatcher's real engines (MMS / Kokoro /
+                    // Open JTalk) and only then to the system TTS — never silence.
+                    val dispatched = KapamilyaTtsDispatcher.synthesize(
+                        context = context,
+                        text = seg.text,
+                        hintLang = segLang,
+                        speed = rate,
+                        pitch = pitch
+                    )
+                    if (dispatched == null || dispatched.pcm.isEmpty()) {
+                        speakWithAndroidTts(primaryTts, segText, segLocale, segQueueMode, rate, pitch, params)
+                    } else {
+                        KapamilyaPiperSynthesizer.playPcm16(
+                            pcm = dispatched.pcm,
+                            sampleRate = dispatched.sampleRate
+                        )
+                    }
+                }
+            }
+            if (runDirectAudioSync) action.run() else bgExecutor.execute(action)
+        } else if (targetBackend == "mms") {
+            // MMS consumes RAW orthography: feed the original segment text,
+            // never the G2P / phonetic respelling prepared for system TTS.
+            // If the language model is not on the device yet, kick off its
+            // download for next time and fall back to the system route so
+            // this utterance is still spoken.
+            val mmsCode = KapamilyaMmsModelManager.code3ForLanguage(segLang)
+            val action = Runnable {
+                val handled = mmsCode != null && KapamilyaMmsSynthesizer.speakDirectAudioTrack(
+                    context = context,
+                    text = seg.text,
+                    code3 = mmsCode,
+                    speedMultiplier = rate,
+                    flush = (segQueueMode == TextToSpeech.QUEUE_FLUSH)
+                )
+                if (!handled) {
+                    if (mmsCode != null) {
+                        KapamilyaMmsModelManager.ensureModelAsync(context, mmsCode)
+                    }
+                    speakWithAndroidTts(primaryTts, segText, segLocale, segQueueMode, rate, pitch, params)
+                }
+            }
+            if (runDirectAudioSync) action.run() else bgExecutor.execute(action)
+        } else if (targetBackend == "kokoro_embedded") {
+            // Embedded Kokoro-82M consumes RAW orthography: feed the original
+            // segment text, never the G2P / phonetic respelling prepared for
+            // system TTS. Languages Kokoro does not cover (tl/ceb/...) and
+            // builds without the bundled model fall back to the system route
+            // so this utterance is still spoken.
+            val kokoroLang = KapamilyaKokoroSynthesizer.langKeyForSegment(segLang)
+            val action = Runnable {
+                val handled = kokoroLang != null && KapamilyaKokoroSynthesizer.speakDirectAudioTrack(
+                    context = context,
+                    text = seg.text,
+                    langKey = kokoroLang,
+                    speedMultiplier = rate,
+                    flush = (segQueueMode == TextToSpeech.QUEUE_FLUSH)
+                )
+                if (!handled) {
+                    speakWithAndroidTts(primaryTts, segText, segLocale, segQueueMode, rate, pitch, params)
+                }
             }
             if (runDirectAudioSync) action.run() else bgExecutor.execute(action)
         } else if (targetBackend == "google_or_piper_female") {
@@ -966,5 +1049,26 @@ class KapamilyaVoiceBridge(
         if (res == TextToSpeech.ERROR) {
             tts.speak(text, queueMode, null, utteranceId)
         }
+    }
+
+    fun isEnabled(): Boolean = true
+
+    fun speak(
+        text: String,
+        queueMode: Int = TextToSpeech.QUEUE_FLUSH,
+        rate: Float = 1.0f,
+        pitch: Float = 1.0f,
+        explicitLocale: Locale? = null
+    ): Boolean {
+        val googleTts = getOrInitSecondaryTts("com.google.android.tts") ?: return false
+        return speakMultilingual(
+            rawText = text,
+            primaryTts = googleTts,
+            queueMode = queueMode,
+            rate = rate,
+            pitch = pitch,
+            params = null,
+            forcedLocale = explicitLocale
+        )
     }
 }

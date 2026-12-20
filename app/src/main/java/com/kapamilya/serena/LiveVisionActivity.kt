@@ -479,27 +479,9 @@ class LiveVisionActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
                             val bc = barcodes[0]
                             val rawValue = bc.rawValue ?: ""
                             val formatName = when (bc.format) {
-                                Barcode.FORMAT_QR_CODE -> com.kapamilya.serena.translation.SerenaLocalizationBridge.select(
-                                    ja = "QRコード",
-                                    en = "QR Code",
-                                    tl = "QR Code",
-                                    es = "Código QR",
-                                    nl = "QR-code"
-                                )
-                                Barcode.FORMAT_EAN_13, Barcode.FORMAT_EAN_8, Barcode.FORMAT_UPC_A, Barcode.FORMAT_UPC_E -> com.kapamilya.serena.translation.SerenaLocalizationBridge.select(
-                                    ja = "商品バーコード",
-                                    en = "Product Barcode",
-                                    tl = "Barcode ng Produkto",
-                                    es = "Código de barras de producto",
-                                    nl = "Productbarcode"
-                                )
-                                else -> com.kapamilya.serena.translation.SerenaLocalizationBridge.select(
-                                    ja = "コード",
-                                    en = "Barcode",
-                                    tl = "Code",
-                                    es = "Código",
-                                    nl = "Code"
-                                )
+                                Barcode.FORMAT_QR_CODE -> getString(R.string.sel_qr_code)
+                                Barcode.FORMAT_EAN_13, Barcode.FORMAT_EAN_8, Barcode.FORMAT_UPC_A, Barcode.FORMAT_UPC_E -> getString(R.string.sel_product_barcode)
+                                else -> getString(R.string.sel_barcode)
                             }
                             val rawMsg = com.kapamilya.serena.translation.SerenaLocalizationBridge.select(
                                 ja = "📌 $formatName を検出: $rawValue",
@@ -614,13 +596,7 @@ class LiveVisionActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
                                 if (announcement.isNotEmpty() && (announcement != lastSpokenText || currentTime - lastSpokenTime > 5000)) {
                                     lastSpokenText = announcement
                                     lastSpokenTime = currentTime
-                                    val indoorPrefix = com.kapamilya.serena.translation.SerenaLocalizationBridge.select(
-                                        ja = "🏠 インドア実況:",
-                                        en = "🏠 Indoor Live:",
-                                        tl = "🏠 Indoor Live:",
-                                        es = "🏠 Interior en vivo:",
-                                        nl = "🏠 Binnen live:"
-                                    )
+                                    val indoorPrefix = getString(R.string.sel_indoor_live)
                                     runOnUiThread {
                                         tvStatus.text = "$indoorPrefix $announcement"
                                     }
@@ -739,13 +715,7 @@ class LiveVisionActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
             else -> {
                 // LIVE リアルタイムAI環境実況モード (EmbeddingGemma 2 + Gemma 4 + Gemini Nano + ML Kit Vision)
                 val straightGazeStr = getString(R.string.face_gaze_straight)
-                val defaultBottomsStr = com.kapamilya.serena.translation.SerenaLocalizationBridge.select(
-                    ja = "ボトムス",
-                    en = "bottoms",
-                    tl = "pang-ibaba",
-                    es = "pantalón/falda",
-                    nl = "broek/rok"
-                )
+                val defaultBottomsStr = getString(R.string.sel_bottoms)
                 faceDetector.process(image)
                     .addOnSuccessListener { faces ->
                         val persons = faces.map { face ->
@@ -851,13 +821,7 @@ class LiveVisionActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
                                         if (finalAnnouncement.isNotEmpty() && (finalAnnouncement != lastSpokenText || currentTime - lastSpokenTime > 3500)) {
                                             lastSpokenText = finalAnnouncement
                                             lastSpokenTime = currentTime
-                                            val livePrefix = com.kapamilya.serena.translation.SerenaLocalizationBridge.select(
-                                                ja = "🌐 リアルタイム実況:",
-                                                en = "🌐 Live Narration:",
-                                                tl = "🌐 Live Narration:",
-                                                es = "🌐 Narración en vivo:",
-                                                nl = "🌐 Live verslag:"
-                                            )
+                                            val livePrefix = getString(R.string.sel_live_narration)
                                             runOnUiThread {
                                                 tvStatus.text = "$livePrefix $finalAnnouncement"
                                             }

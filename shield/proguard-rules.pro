@@ -1,0 +1,2 @@
+-keep class com.kapamilya.serena.shield.** { *; }
+-dontwarn com.google.**

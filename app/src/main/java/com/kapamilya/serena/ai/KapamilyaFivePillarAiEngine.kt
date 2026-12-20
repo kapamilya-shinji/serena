@@ -6,6 +6,8 @@
 
 package com.kapamilya.serena.ai
 
+import com.kapamilya.serena.R
+
 import android.accessibilityservice.AccessibilityService
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -340,27 +342,9 @@ class KapamilyaFivePillarAiEngine(private val service: SerenaScreenReaderService
         lastCommentaryTimeMs = System.currentTimeMillis()
 
         val prefix = when {
-            isScreenShare -> SerenaLocalizationBridge.select(
-                ja = "【画面共有実況】",
-                en = "[Screen Share] ",
-                tl = "[Screen Share] ",
-                es = "[Pantalla compartida] ",
-                nl = "[Schermdeling] "
-            )
-            isVideoStream -> SerenaLocalizationBridge.select(
-                ja = "【AI副音声】",
-                en = "[AI Audio Description] ",
-                tl = "[AI Audio Description] ",
-                es = "[Audiodescripción IA] ",
-                nl = "[AI-audiodescriptie] "
-            )
-            else -> SerenaLocalizationBridge.select(
-                ja = "【ライブ実況】",
-                en = "[Live Commentary] ",
-                tl = "[Live Tagapagsalaysay] ",
-                es = "[Narración en vivo] ",
-                nl = "[Live verslag] "
-            )
+            isScreenShare -> service.getString(R.string.sel_screen_share)
+            isVideoStream -> service.getString(R.string.sel_ai_audio_description)
+            else -> service.getString(R.string.sel_live_commentary)
         }
         if (!service.isSpeaking()) {
             service.speak("$prefix $sig", TextToSpeech.QUEUE_ADD)
@@ -380,13 +364,13 @@ class KapamilyaFivePillarAiEngine(private val service: SerenaScreenReaderService
         return if (isScreenShare) {
             val contentType = when {
                 mainStr.contains("fun ") || mainStr.contains("class ") || mainStr.contains("public ") || mainStr.contains("{") ->
-                    SerenaLocalizationBridge.select("ソースコード・エディタ画面", "Code Editor", "Code Editor", "Editor de código", "Code-editor")
+                    service.getString(R.string.sel_code_editor)
                 mainStr.contains("http") || mainStr.contains("www.") || mainStr.contains("検索") ->
-                    SerenaLocalizationBridge.select("Webブラウザ画面", "Web Browser", "Web Browser", "Navegador web", "Webbrowser")
+                    service.getString(R.string.sel_web_browser)
                 mainStr.contains("合計") || mainStr.contains("%") || mainStr.contains("¥") || mainStr.contains("$") ->
-                    SerenaLocalizationBridge.select("Excel・数値表・グラフ画面", "Spreadsheet / Chart", "Spreadsheet / Chart", "Hoja de cálculo / Gráfico", "Spreadsheet / Grafiek")
+                    service.getString(R.string.sel_spreadsheet_chart)
                 else ->
-                    SerenaLocalizationBridge.select("共有スライド・画面", "Shared Screen / Slide", "Shared Screen / Slide", "Pantalla / Diapositiva compartida", "Gedeeld scherm / Dia")
+                    service.getString(R.string.sel_shared_screen_slide)
             }
             SerenaLocalizationBridge.select(
                 ja = "【画面共有耳打ち実況：$contentType】映像状態：$visualDesc。" +
@@ -749,13 +733,7 @@ class KapamilyaFivePillarAiEngine(private val service: SerenaScreenReaderService
 
     private fun presentStructuredDocumentDialog(items: List<StructuredDocItem>) {
         if (items.isEmpty()) {
-            val emptyMsg = SerenaLocalizationBridge.select(
-                ja = "書類または表のテキストが見つかりませんでした。",
-                en = "No document or table text found on this screen.",
-                tl = "Walang nakitang teksto ng dokumento o talahanayan.",
-                es = "No se encontró texto de documento o tabla.",
-                nl = "Geen document- of tabeltekst gevonden."
-            )
+            val emptyMsg = service.getString(R.string.sel_no_document_or_table_text_found_on_this_sc)
             service.speak(emptyMsg, TextToSpeech.QUEUE_ADD)
             return
         }

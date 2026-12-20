@@ -1,5 +1,8 @@
 package com.kapamilya.serena.location
 
+import com.kapamilya.serena.R
+import com.kapamilya.serena.SerenaApp
+
 import android.annotation.SuppressLint
 import android.content.Context
 import android.location.Location
@@ -70,13 +73,7 @@ class OsmValhallaNavigationHelper(
         ): String {
             val history = customBreadcrumbs ?: getRecordedBreadcrumbs()
             if (history.isEmpty()) {
-                return com.kapamilya.serena.translation.SerenaLocalizationBridge.select(
-                    ja = "緊急逆ルート帰還ブラックボックス：まだ歩行履歴が記録されていません。まずは真後ろ（Uターン方向）へ向き直り、白杖で足元の点字ブロックを確認してください。",
-                    en = "Emergency Backtrack Blackbox: No walking steps recorded yet. Please turn around (U-turn) and check for tactile paving underfoot.",
-                    tl = "Emergency Backtrack Blackbox: Wala pang naitalang hakbang. Mangyaring humarap sa likod (U-turn) at mag-ingat sa daan.",
-                    es = "Caja negra de retorno de emergencia: Aún no hay pasos registrados. Dé media vuelta con precaución.",
-                    nl = "Nood-terugkeer-blackbox: Nog geen stappen geregistreerd. Draai voorzichtig om (U-bocht)."
-                )
+                return SerenaApp.appContext.getString(R.string.sel_emergency_backtrack_blackbox_no_walking_st)
             }
 
             val latest = history.last()
@@ -104,7 +101,7 @@ class OsmValhallaNavigationHelper(
             val totalBackMeters = history.takeLast(5).sumOf { it.distanceMeters.toDouble() }.toInt().coerceAtLeast(5)
             val estSteps = (totalBackMeters / 0.7).toInt().coerceAtLeast(7)
             val landmark = latest.landmarkNote.ifBlank {
-                com.kapamilya.serena.translation.SerenaLocalizationBridge.select("直前の安全地点", "previous safe point", "nakaraang ligtas na punto", "punto seguro anterior", "vorige veilige punt")
+                SerenaApp.appContext.getString(R.string.sel_previous_safe_point)
             }
 
             return com.kapamilya.serena.translation.SerenaLocalizationBridge.select(
@@ -186,15 +183,15 @@ class OsmValhallaNavigationHelper(
                 }
             }
             return when {
-                norm >= -22.5 && norm <= 22.5 -> com.kapamilya.serena.translation.SerenaLocalizationBridge.select("正面", "Straight ahead", "Diretso sa harap", "Recto al frente", "Recht vooruit")
-                norm > 22.5 && norm <= 67.5 -> com.kapamilya.serena.translation.SerenaLocalizationBridge.select("右斜め前", "Front-right", "Harap-kanan", "Frente-derecha", "Rechtsvoor")
-                norm > 67.5 && norm <= 112.5 -> com.kapamilya.serena.translation.SerenaLocalizationBridge.select("右", "Right", "Kanan", "Derecha", "Rechts")
-                norm > 112.5 && norm <= 157.5 -> com.kapamilya.serena.translation.SerenaLocalizationBridge.select("右斜め後ろ", "Back-right", "Likod-kanan", "Atrás-derecha", "Rechtsachter")
-                norm > 157.5 || norm < -157.5 -> com.kapamilya.serena.translation.SerenaLocalizationBridge.select("真後ろ", "Directly behind", "Direktang sa likod", "Directamente detrás", "Recht achter")
-                norm >= -157.5 && norm < -112.5 -> com.kapamilya.serena.translation.SerenaLocalizationBridge.select("左斜め後ろ", "Back-left", "Likod-kaliwa", "Atrás-izquierda", "Linksachter")
-                norm >= -112.5 && norm < -67.5 -> com.kapamilya.serena.translation.SerenaLocalizationBridge.select("左", "Left", "Kaliwa", "Izquierda", "Links")
-                norm >= -67.5 && norm < -22.5 -> com.kapamilya.serena.translation.SerenaLocalizationBridge.select("左斜め前", "Front-left", "Harap-kaliwa", "Frente-izquierda", "Linksvoor")
-                else -> com.kapamilya.serena.translation.SerenaLocalizationBridge.select("正面", "Straight ahead", "Diretso sa harap", "Recto al frente", "Recht vooruit")
+                norm >= -22.5 && norm <= 22.5 -> SerenaApp.appContext.getString(R.string.sel_straight_ahead_2)
+                norm > 22.5 && norm <= 67.5 -> SerenaApp.appContext.getString(R.string.sel_front_right)
+                norm > 67.5 && norm <= 112.5 -> SerenaApp.appContext.getString(R.string.sel_right)
+                norm > 112.5 && norm <= 157.5 -> SerenaApp.appContext.getString(R.string.sel_back_right)
+                norm > 157.5 || norm < -157.5 -> SerenaApp.appContext.getString(R.string.sel_directly_behind)
+                norm >= -157.5 && norm < -112.5 -> SerenaApp.appContext.getString(R.string.sel_back_left)
+                norm >= -112.5 && norm < -67.5 -> SerenaApp.appContext.getString(R.string.sel_left)
+                norm >= -67.5 && norm < -22.5 -> SerenaApp.appContext.getString(R.string.sel_front_left)
+                else -> SerenaApp.appContext.getString(R.string.sel_straight_ahead)
             }
         }
     }
@@ -466,13 +463,7 @@ class OsmValhallaNavigationHelper(
         val legs = trip.optJSONArray("legs") ?: return
         val parsedManeuvers = mutableListOf<NavManeuver>()
 
-        val defaultStreet = com.kapamilya.serena.translation.SerenaLocalizationBridge.select(
-            ja = "道なり",
-            en = "Current road",
-            tl = "Kasalukuyang daan",
-            es = "Camino actual",
-            nl = "Huidige weg"
-        )
+        val defaultStreet = context.getString(R.string.sel_current_road)
         for (l in 0 until legs.length()) {
             val leg = legs.getJSONObject(l)
             val maneuversArr = leg.optJSONArray("maneuvers") ?: continue

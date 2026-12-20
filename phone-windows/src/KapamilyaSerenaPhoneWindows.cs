@@ -1,5 +1,5 @@
 // ============================================================================
-// Kapamilya Serena Phone for Windows v5.11.0
+// Kapamilya Serena Phone for Windows v5.15.0
 // 100% Accessible Windows Phone Dialer, AES-256-GCM E2EE P2P WebRTC Group
 // Audio (Max 10) / Video (Max 6) Calling, Hands-Free Auto-Reply AI Voice/Video
 // Test Bot, Connect/Join/Leave Sound Effects, 4-Language Localization &
@@ -28,7 +28,8 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
-using Microsoft.Win32;
+using Microsoft.Win32;
+using KapamilyaStudioNeuralCore;
 
 namespace KapamilyaSerenaPhoneWindows
 {
@@ -329,7 +330,7 @@ namespace KapamilyaSerenaPhoneWindows
 
     public sealed class PhoneMainForm : Form
     {
-        public const string CURRENT_VERSION = "5.14.0";
+        public const string CURRENT_VERSION = "5.15.0";
         public const int MAX_VIDEO_PARTICIPANTS = 6;
         public const int MAX_AUDIO_PARTICIPANTS = 10;
         private const int WEBRTC_P2P_UDP_PORT = 45882;
@@ -833,14 +834,7 @@ namespace KapamilyaSerenaPhoneWindows
             }
 
             if (_tts == null) return;
-            try
-            {
-                if (interrupt) _tts.SpeakAsyncCancelAll();
-                string prefix = _uiLang == "tl" ? "fil" : (_uiLang == "es" ? "es" : (_uiLang == "en" ? "en" : "ja"));
-                SelectVoiceByLangPrefix(prefix);
-                _tts.SpeakAsync(text);
-            }
-            catch { }
+            KapamilyaStudioNeuralEngine.SpeakViaStudioNeuralOrSapi(_tts, text, _uiLang, interrupt);
         }
 
         private void SpeakTagalogStartupGreeting()
@@ -901,11 +895,10 @@ namespace KapamilyaSerenaPhoneWindows
         {
             try
             {
-                string osIso = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName.ToLowerInvariant();
-                if (osIso == "en") _uiLang = "en";
-                else if (osIso == "tl" || osIso == "fil") _uiLang = "tl";
-                else if (osIso == "es") _uiLang = "es";
-                else _uiLang = "ja";
+                _uiLang = KapamilyaStudioNeuralEngine.DetectDefaultUserLanguage("ja");
+                bool adbSafe;
+                KapamilyaStudioNeuralEngine.VerifyNetworkAndAdbSecurity(out adbSafe);
+                KapamilyaStudioNeuralEngine.EnableCloudflareAndGoogleSecurityShield();
             }
             catch { }
 
@@ -1169,15 +1162,16 @@ namespace KapamilyaSerenaPhoneWindows
                 "日本語 (Japanese)",
                 "English (英語)",
                 "Tagalog / Filipino (タガログ語)",
-                "Español (スペイン語)"
+                "Español (スペイン語)",
+                "Cebuano / Bisaya (セブアノ語)"
             });
             _suppressComboEvents = true;
-            _cmbLang.SelectedIndex = _uiLang == "en" ? 1 : (_uiLang == "tl" ? 2 : (_uiLang == "es" ? 3 : 0));
+            _cmbLang.SelectedIndex = _uiLang == "en" ? 1 : (_uiLang == "tl" ? 2 : (_uiLang == "es" ? 3 : (_uiLang == "ceb" ? 4 : 0)));
             _suppressComboEvents = false;
             _cmbLang.SelectedIndexChanged += (s, e) =>
             {
                 if (_suppressComboEvents) return;
-                _uiLang = _cmbLang.SelectedIndex == 1 ? "en" : (_cmbLang.SelectedIndex == 2 ? "tl" : (_cmbLang.SelectedIndex == 3 ? "es" : "ja"));
+                _uiLang = _cmbLang.SelectedIndex == 1 ? "en" : (_cmbLang.SelectedIndex == 2 ? "tl" : (_cmbLang.SelectedIndex == 3 ? "es" : (_cmbLang.SelectedIndex == 4 ? "ceb" : "ja")));
                 ApplyLocalization();
                 SaveSettings();
                 Speak(_cmbLang.SelectedItem.ToString());
@@ -2097,6 +2091,40 @@ namespace KapamilyaSerenaPhoneWindows
                 if (_btnSpeakSelectedHistory != null) _btnSpeakSelectedHistory.Text = "🔊 Leer Duración de Última Llamada";
                 if (_lblAiLog != null) _lblAiLog.Text = "🤖 Registro de IA EmbeddingGemma 2 + Gemma 4 y Llamadas AES-256-GCM (&G):";
                 if (!_isCallActive && _lblCallStatusBox != null) _lblCallStatusBox.Text = "Listo — F4:Bot IA Automático | F2:Sonido Salida | F5:Llamar | F6:Colgar | F7:Expresión IA | F8:Cámara";
+            }
+            else if (_uiLang == "ceb")
+            {
+                if (_btnTabStandardPhone != null) _btnTabStandardPhone.Text = "📞 Tab sa Standard nga Telepono (&1)";
+                if (_btnTabVideoCall != null) _btnTabVideoCall.Text = "🎥 Tab sa Video Call ug AI Bot (&2)";
+                _lblLang.Text = "Pinulongan (&L):";
+                _chkFocusVerbosity.Text = "Basaha Tanan sa Tab Focus (Ctrl+Shift+F)";
+                _lblDialNumber.Text = "Numero (&N):";
+                _lblWebRtcRoom.Text = "Room (&R):";
+                _lblAesPassphrase.Text = "AES-256-GCM Key (&K):";
+                _btnStartCall.Text = "📞 Tawag AES-GCM (F5)";
+                _btnEndCall.Text = "📴 Ibutang (F6)";
+                _btnPartnerExpressionAi.Text = "😊 Ekspresyon sa Grupo AI (F7)";
+                _btnSelfCameraCheckAi.Text = "📷 Susiha ang Camera (F8)";
+                _btnMuteMic.Text = _isMicMuted ? "🔇 Naka-Mute (F9)" : "🎙️ I-Mute (F9)";
+                _btnGenerateInviteCode.Text = "🔐 Kopyaha AES-GCM Invite (F10)";
+                _btnAcceptInviteCode.Text = "🔗 I-Paste ug Apil (F11)";
+                _btnSpeakMeshRoster.Text = "👥 Mga Apil ug SAS";
+                _btnToggleSpeaker.Text = _isSpeakerphone ? "🔊 Speaker: ON (F12)" : "🎧 Headset (F12)";
+                _chkAutoAiNarrate.Text = "Auto-AI";
+                if (_btnTestBot1on1 != null) _btnTestBot1on1.Text = "🤖 Serena AI Bot (F4)";
+                if (_btnTestBotTalkMic != null) _btnTestBotTalkMic.Text = "🎙️ Storyahi ang Bot (F3)";
+                if (_btnTestBotVideo6 != null) _btnTestBotVideo6.Text = "👥 6-Video Bots (Ctrl+F6)";
+                if (_btnTestBotAudio10 != null) _btnTestBotAudio10.Text = "👥 10-Audio Bots (Ctrl+F10)";
+                if (_btnTestBotLeaveSound != null) _btnTestBotLeaveSound.Text = "🍂 Tingog Pagbiya (F2)";
+                if (_grpKeypad != null) _grpKeypad.Text = "🔢 DTMF Tone Keypad";
+                if (_lblContacts != null) _lblContacts.Text = "⭐ Speed Dial Contacts (&C):";
+                if (_btnCallSelectedContact != null) _btnCallSelectedContact.Text = "Tawagi";
+                if (_btnAddContact != null) _btnAddContact.Text = "Idugang";
+                if (_btnDeleteContact != null) _btnDeleteContact.Text = "Papasa";
+                if (_lblCallHistory != null) _lblCallHistory.Text = "🕒 Kasaysayan sa Tawag (Eksaktong Segundo) (&H):";
+                if (_btnSpeakSelectedHistory != null) _btnSpeakSelectedHistory.Text = "🔊 Basaha ang Gidugayon sa Tawag";
+                if (_lblAiLog != null) _lblAiLog.Text = "🤖 EmbeddingGemma 2 + Gemma 4 AI ug AES-256-GCM Call Log (&G):";
+                if (!_isCallActive && _lblCallStatusBox != null) _lblCallStatusBox.Text = "Andam na — F4:Auto-Reply AI Bot | F2:Tingog Pagbiya | F5:Tawag | F6:Ibutang | F7:Ekspresyon AI | F8:Camera";
             }
             else
             {

@@ -266,7 +266,10 @@ class SerenaSentinelEyesManager(
                     content = "$announcement [EmbeddingGemma2-128D norm=${String.format(java.util.Locale.US, "%.2f", vNorm)}]"
                 )
                 gemma4Engine.isModelDownloaded()
-            } catch (_: Exception) {}
+            } catch (_: Throwable) {
+                // ネイティブ層の Error（UnsatisfiedLinkError 等）でも実況アナウンスと
+                // スクリーンリーダー本体を巻き込まないためのシールド。
+            }
 
             mainHandler.post {
                 speakCallback(announcement)
