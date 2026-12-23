@@ -40,7 +40,7 @@ enum class KapamilyaEngineMode(val id: String, val labelJa: String, val enginePa
     SYSTEM_DEFAULT("system", "標準（スマホの音声エンジン。外国語は自動で切り替え）", null),
     KOKORO_STUDIO("kokoro_studio", "Kokoro-82M（ja/en/es、初めて選んだときに約330MBダウンロード。tl/ceb は標準の声）", null),
     OPEN_JTALK("open_jtalk", "Open JTalk エンジン（デフォルト: 東北大学最新モデル tohoku-f01-neutral / mei_normal 切替可）", null),
-    PIPER_FEMALE("piper_female", "Piper 多言語女性音声エンジン（タガログ語・セブアノ語・日本語・英語・全14言語 女性音専用）", null),
+    PIPER_FEMALE("piper_female", "Piper 女性の声（英語・スペイン語・フランス語・ドイツ語・ロシア語。日本語とタガログ語とセブアノ語は Piper に声が無いので別の声。初めて選んだときに英語の声をダウンロード）", null),
     MMS_MULTILINGUAL("mms", "Meta MMS 多言語オフライン（1,100言語超・言語ごとにダウンロード。日本語の声は無いので日本語は別の声、タガログ語は Google の女性の声）", null),
     KOKORO_EMBEDDED("kokoro_embedded", "Kokoro-82M 高音質オフライン（ja/en/es、初めて選んだときに約330MBダウンロード）", null),
     GOOGLE("google", "Google 音声サービス (多言語強制切替・女性音優先)", "com.google.android.tts"),
@@ -58,7 +58,7 @@ enum class KapamilyaEngineMode(val id: String, val labelJa: String, val enginePa
 
 enum class KapamilyaUnicodeRouterMode(val id: String, val labelJa: String) {
     AUTO_LOCALE("auto_locale", "自動言語切替 (多言語が来たら Google 多言語TTS または Piper 女性音声へ強制自動切替)"),
-    PIPER_FEMALE("piper_female", "Piper 多言語女性音声 (対応するすべての言語へ女性音のみで自動切替)"),
+    PIPER_FEMALE("piper_female", "Piper 女性の声（英語・スペイン語・フランス語・ドイツ語・ロシア語だけ。ほかの言語は別の声）"),
     GOOGLE("google", "Google 音声サービス (多言語が来たら強制的に Google 多言語TTS 女性音へ切替)"),
     ESPEAK("espeak", "eSpeak-NG (Unicode言語判定で自動eSpeak発音: 中国語・韓国語・ロシア語・アラビア語等)"),
     OFF("off", "オフ (メイン音声エンジン設定に従う)");
@@ -670,6 +670,12 @@ class KapamilyaVoiceBridge(
         // (before, nothing downloaded until a sentence happened to go through Kokoro).
         if (next == KapamilyaEngineMode.KOKORO_EMBEDDED || next == KapamilyaEngineMode.KOKORO_STUDIO) {
             try { KapamilyaKokoroSynthesizer.ensureModelAsync(context) } catch (_: Throwable) {}
+        }
+        // Same for Piper: fetch the English voice now (Piper has no Japanese, Tagalog or Cebuano voice).
+        if (next == KapamilyaEngineMode.PIPER_FEMALE) {
+            try {
+                KapamilyaPiperSynthesizer.ensureVoiceAsync(context, PiperFemaleVoiceModel.forLanguageOrVoiceId("en", englishDialectMode))
+            } catch (_: Throwable) {}
         }
         return next
     }
