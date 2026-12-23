@@ -1,0 +1,19 @@
+## Bago na ang Serena (bersyon 5.15.0)
+Sa bersyong ito, pinagsama ang mga ayos sa boses at ang mga bagong boses.
+## Mga bagong boses
+- VOICEVOX Nemo boses ng babae 1 hanggang 6: mga boses na Japanese. Piliin ang mode sa mga speech engine mode, at magpalit sa boses ng babae 1 hanggang 6 sa "Pumili ng boses". Ida-download ang boses at ang diksiyonaryo nito sa unang pagpili. Kredito: VOICEVOX Nemo
+- Style-Bert-VITS2 (pagsubok): isang napakanatural na boses na Japanese. Ang boses ay si Tsukuyomi-chan (つくよみちゃん, boses ni Rei Yumesaki). Mga 1.6 GB ang ida-download sa unang pagpili. Para ito sa mga teleponong may 6 GB na memorya o higit pa, at medyo matagal bago ito magsalita.
+- chibi-tts: isang napakaliit na boses para sa Japanese lang. Mga 10 MB ang ida-download sa unang pagpili.
+## Mga bagong feature
+- Mga password at PIN field: sasabihin ni Serena na "Protektadong field" at bilang lang ng bullet ang sasabihin, hindi ang laman. Bawat titik na ita-type ay may tunog na parang pagpindot sa keypad ng kaha de yero. Binabasa pa rin ang mga key ng on-screen keyboard sa ilalim ng daliri mo.
+- Ang mga download at update sa background ay may tunog na tumataas at may vibration.
+- Kapag ipinapakita ng video app ang subtitle bilang teksto, o sa Live Caption ng Android, babasahin ni Serena ang tekstong iyon.
+- Lahat ng boses sa speech engine ng Google at iba pa ay mapipili sa "Pumili ng boses".
+## Iba pang naayos
+- Boses ng lalaki ang bumabasa ng Tagalog. Ngayon ay boses na Filipino ng Google ang babasa nito sa bawat speech engine mode, at sinusukat ni Serena ang taas ng bawat boses para pumili ng boses ng babae.
+- Na-download ang boses ng Kokoro pero hindi ito nagsasalita. Ingles lang ang kayang basahin ng Kokoro dito, kaya boses ng Google ang babasa ng Japanese at ng iba pang wika. Kapag hindi ma-load ang Kokoro, sasabihin ito ni Serena.
+- Nagsasara si Serena kapag pinalitan ang speech engine mode, kahit i-restart. Ngayon, kapag pumalya ang isang voice engine, babalik si Serena sa boses ng Google at magpapatuloy sa pagbasa.
+- Walang boses na Japanese ang Meta MMS, kaya hindi na ipinapasa sa MMS ang Japanese. Tapat nang sinasabi ng pangalan ng Piper mode kung anong mga wika ang mayroon ito.
+- Pareho na ang test key ng lahat ng test build, kaya mai-install na ang mga ito nang patong. Sa GitHub na tumitingin ang update check sa loob ng app.
+Test build pa ang bersyong ito at hindi pa nasusubukan sa totoong telepono. Sabihin sa amin kung may hindi gumagana.
+Developer: Shinji Sakiyama

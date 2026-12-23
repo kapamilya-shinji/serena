@@ -1,0 +1,19 @@
+## Bag-o na ang Serena (bersyon 5.15.0)
+Niining bersyona, gihiusa ang mga pag-ayo sa tingog ug ang mga bag-ong tingog.
+## Mga bag-ong tingog
+- VOICEVOX Nemo tingog sa babaye 1 hangtod 6: mga tingog nga Japanese. Pilia ang mode sa mga speech engine mode, ug ilisi ang tingog sa babaye 1 hangtod 6 sa "Pagpili og tingog". I-download ang tingog ug ang diksiyonaryo niini sa unang pagpili. Kredito: VOICEVOX Nemo
+- Style-Bert-VITS2 (pagsulay): usa ka natural kaayo nga tingog nga Japanese. Ang tingog kay si Tsukuyomi-chan (つくよみちゃん, tingog ni Rei Yumesaki). Mga 1.6 GB ang i-download sa unang pagpili. Para kini sa mga telepono nga adunay 6 GB nga memorya o labaw pa, ug dugay-dugay una kini mosulti.
+- chibi-tts: usa ka gamay kaayo nga tingog para sa Japanese ra. Mga 10 MB ang i-download sa unang pagpili.
+## Mga bag-ong feature
+- Mga password ug PIN field: moingon si Serena og "Giprotektahan nga field" ug ihap ra sa bullet ang isulti, dili ang sulod. Matag letra nga i-type adunay tingog nga sama sa pagpindot sa keypad sa kaha de yero. Gibasa gihapon ang mga key sa on-screen keyboard ilalom sa imong tudlo.
+- Ang mga download ug update sa background adunay tingog nga mosaka ug adunay pag-uyog.
+- Kung ang video app nagpakita sa subtitle isip teksto, o sa Live Caption sa Android, basahon ni Serena kana nga teksto.
+- Tanang tingog sa speech engine sa Google ug uban pa mapili sa "Pagpili og tingog".
+## Ubang naayo
+- Tingog sa lalaki ang nagbasa sa Tagalog. Karon tingog nga Filipino sa Google na ang mobasa niini sa matag speech engine mode, ug sukdon ni Serena ang kataas sa matag tingog aron mopili og tingog sa babaye.
+- Na-download ang tingog sa Kokoro apan wala kini mosulti. English ra ang mabasa sa Kokoro dinhi, busa tingog sa Google ang mobasa sa Japanese ug sa ubang pinulongan. Kung dili ma-load ang Kokoro, isulti kini ni Serena.
+- Mosira si Serena kung ilisan ang speech engine mode, bisan i-restart. Karon, kung mapakyas ang usa ka voice engine, mobalik si Serena sa tingog sa Google ug magpadayon sa pagbasa.
+- Walay tingog nga Japanese ang Meta MMS, busa dili na ipasa sa MMS ang Japanese. Matinud-anon na nga giingon sa ngalan sa Piper mode kung unsang mga pinulongan ang anaa niini.
+- Parehas na ang test key sa tanang test build, busa ma-install na kini nga patong. Sa GitHub na motan-aw ang update check sulod sa app.
+Test build pa kining bersyona ug wala pa masulayi sa tinuod nga telepono. Sultihi kami kung adunay dili mogana.
+Developer: Shinji Sakiyama

@@ -1,0 +1,19 @@
+## What's new in Serena (version 5.15.0)
+This version brings voice fixes and new voices together.
+## New voices
+- VOICEVOX Nemo female voices 1 to 6: Japanese voices. Pick the mode in the speech engine modes, and switch between female voices 1 to 6 with "Choose a voice". The voice and its dictionary are downloaded the first time you choose it. Credit: VOICEVOX Nemo
+- Style-Bert-VITS2 (experimental): a very natural Japanese voice. The voice is Tsukuyomi-chan (つくよみちゃん, voiced by Rei Yumesaki). About 1.6 GB is downloaded the first time you choose it. It is for phones with 6 GB of memory or more, and it takes a moment before it starts speaking.
+- chibi-tts: a very small, Japanese-only voice. About 10 MB is downloaded the first time you choose it.
+## New features
+- Password and PIN fields: Serena says "Secure field" and gives only the number of bullets, never the contents. Each typed character plays a sound like pressing the keypad of a safe. Keys on the on-screen keyboard are still read under your finger.
+- Downloads and updates running in the background are shown with beeps that rise in pitch, and with vibration.
+- When a video app shows its captions as text, or with Android Live Caption, Serena reads that text.
+- Every voice installed in Google's speech engine and other engines can be chosen from "Choose a voice".
+## Other fixes
+- Tagalog was read with a male voice. It is now read with Google's Filipino voice in every speech engine mode, and Serena measures each voice's pitch to choose a female one.
+- The Kokoro voice downloaded but never spoke. Kokoro can only read English here, so Japanese and other languages are read with Google's voice. If Kokoro can't be loaded, Serena says so.
+- Changing the speech engine mode made Serena close, even after a restart. If a voice engine fails now, Serena goes back to Google's voice and keeps reading.
+- Meta MMS has no Japanese voice, so Japanese is no longer sent to MMS. The Piper mode's name now says honestly which languages it has.
+- Test builds are now always signed with the same test key, so they install over each other. The in-app update check looks at GitHub.
+This version is still a test build and hasn't been tried on a real phone yet. Please tell us if something doesn't work.
+Developer: Shinji Sakiyama

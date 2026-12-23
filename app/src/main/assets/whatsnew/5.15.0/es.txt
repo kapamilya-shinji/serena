@@ -1,0 +1,19 @@
+## Novedades de Serena (versión 5.15.0)
+Esta versión reúne arreglos de voz y voces nuevas.
+## Voces nuevas
+- Voces femeninas 1 a 6 de VOICEVOX Nemo: voces en japonés. Elige el modo en los modos del motor de voz y cambia entre las voces femeninas 1 a 6 con «Elegir una voz». La voz y su diccionario se descargan la primera vez que lo eliges. Crédito: VOICEVOX Nemo
+- Style-Bert-VITS2 (experimental): una voz japonesa muy natural. La voz es Tsukuyomi-chan (つくよみちゃん, con la voz de Rei Yumesaki). La primera vez que lo eliges se descargan unos 1,6 GB. Es para teléfonos con 6 GB de memoria o más, y tarda un poco en empezar a hablar.
+- chibi-tts: una voz muy pequeña, solo para japonés. La primera vez que lo eliges se descargan unos 10 MB.
+## Funciones nuevas
+- Campos de contraseña y PIN: Serena dice «Campo protegido» y solo indica cuántos puntos hay, nunca el contenido. Cada carácter escrito suena como pulsar el teclado de una caja fuerte. Las teclas del teclado en pantalla se siguen leyendo bajo el dedo.
+- Las descargas y actualizaciones en segundo plano se indican con pitidos cada vez más agudos y con vibración.
+- Cuando una app de video muestra los subtítulos como texto, o con Subtítulos instantáneos de Android, Serena lee ese texto.
+- Puedes elegir cualquier voz instalada en el motor de voz de Google y otros desde «Elegir una voz».
+## Otros arreglos
+- El tagalo se leía con una voz masculina. Ahora se lee con la voz filipina de Google en todos los modos del motor de voz, y Serena mide el tono de cada voz para elegir una femenina.
+- La voz de Kokoro se descargaba pero nunca hablaba. Aquí Kokoro solo puede leer inglés, así que el japonés y los demás idiomas se leen con la voz de Google. Si Kokoro no se puede cargar, Serena lo dice.
+- Cambiar el modo del motor de voz cerraba Serena, incluso después de reiniciar. Ahora, si un motor de voz falla, Serena vuelve a la voz de Google y sigue leyendo.
+- Meta MMS no tiene voz en japonés, así que el japonés ya no se envía a MMS. El nombre del modo Piper ahora dice con honestidad qué idiomas tiene.
+- Las versiones de prueba ahora se firman siempre con la misma clave de prueba, así que se instalan unas sobre otras. La búsqueda de actualizaciones dentro de la app mira GitHub.
+Esta versión todavía es de prueba y aún no se ha probado en un teléfono real. Avísanos si algo no funciona.
+Desarrollador: Shinji Sakiyama
