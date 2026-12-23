@@ -1603,4 +1603,5 @@ Ang pagbabahagi ng log na ito sa developer na si Shinji ay makakatulong upang ma
     <string name="chibi_ready">Handa na ang boses ng chibi-tts.</string>
     <string name="chibi_failed">Hindi naihanda ang boses ng chibi-tts. Ibang boses muna ang gagamitin ni Serena. Tingnan ang koneksyon sa internet at piliin ulit ang mode.</string>
     <string name="lai_secure_field">Protektadong field</string>
+    <string name="kokoro_load_failed">Hindi ma-load ang boses ng Kokoro, kaya boses ng Google muna ang gagamitin ni Serena. Kapag pinili ulit ang Kokoro mode, ida-download ito ulit.</string>
 </resources>

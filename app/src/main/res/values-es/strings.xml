@@ -1636,4 +1636,5 @@ Compartir este registro con el desarrollador Shinji ayuda a diagnosticar y soluc
     <string name="chibi_ready">La voz de chibi-tts está lista.</string>
     <string name="chibi_failed">No se pudo preparar la voz de chibi-tts. Serena seguirá leyendo con otra voz. Comprueba la conexión a internet y vuelve a elegir el modo.</string>
     <string name="lai_secure_field">Campo protegido</string>
+    <string name="kokoro_load_failed">No se pudo cargar la voz de Kokoro, así que Serena lee con la voz de Google por ahora. Si vuelves a elegir el modo Kokoro, se descarga de nuevo.</string>
 </resources>

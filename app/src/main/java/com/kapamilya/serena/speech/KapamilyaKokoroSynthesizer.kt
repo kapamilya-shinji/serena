@@ -124,6 +124,24 @@ object KapamilyaKokoroSynthesizer {
         )
     }
 
+    @Volatile private var failureAnnounced = false
+
+    /** Says once, aloud, that Kokoro could not be loaded, instead of staying silent. */
+    private fun announceFailureOnce(context: Context, reason: String?) {
+        if (failureAnnounced) return
+        failureAnnounced = true
+        val ctx = context.applicationContext ?: context
+        android.os.Handler(android.os.Looper.getMainLooper()).post {
+            try {
+                com.kapamilya.serena.SerenaScreenReaderService.instance?.speak(
+                    ctx.getString(com.kapamilya.serena.R.string.kokoro_load_failed),
+                    android.speech.tts.TextToSpeech.QUEUE_ADD
+                )
+            } catch (_: Throwable) {}
+        }
+        Log.w(TAG, "Kokoro could not be loaded: $reason")
+    }
+
     /** Per-language Kokoro configuration: sherpa lang code + speaker id. */
     private data class KokoroLang(val lang: String, val sid: Int)
 
@@ -149,9 +167,10 @@ object KapamilyaKokoroSynthesizer {
     fun langKeyForSegment(segLang: String?): String? {
         val l = segLang?.lowercase()?.trim().orEmpty()
         return when {
-            l.startsWith("ja") -> "ja"
+            // 5.14.8: sherpa-onnx reads text for Kokoro in English and Chinese only. Japanese and
+            // Spanish text gave no sound at all, which is why Kokoro "downloaded but never spoke".
+            // Those languages now go to the normal (Google) voice instead.
             l.startsWith("en") -> "en"
-            l.startsWith("es") -> "es"
             else -> null
         }
     }
@@ -263,6 +282,7 @@ object KapamilyaKokoroSynthesizer {
             tts
         } catch (e: Throwable) {
             Log.w(TAG, "Kokoro engine init (downloaded model) failed for $langKey: ${e.message}")
+            announceFailureOnce(context, e.message)
             null
         }
     }

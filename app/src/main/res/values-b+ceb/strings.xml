@@ -1608,4 +1608,5 @@ Ang pagbabahagi sa log nga kini sa developer nga si Shinji kay makakatulong aron
     <string name="chibi_ready">Andam na ang tingog sa chibi-tts.</string>
     <string name="chibi_failed">Wala naandam ang tingog sa chibi-tts. Laing tingog una ang gamiton ni Serena. Susiha ang koneksyon sa internet ug pilia pag-usab ang mode.</string>
     <string name="lai_secure_field">Giprotektahan nga field</string>
+    <string name="kokoro_load_failed">Dili ma-load ang tingog sa Kokoro, busa tingog sa Google una ang gamiton ni Serena. Kung pilion pag-usab ang Kokoro mode, i-download kini pag-usab.</string>
 </resources>

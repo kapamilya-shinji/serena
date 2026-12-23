@@ -38,11 +38,11 @@ import java.util.concurrent.Executors
  */
 enum class KapamilyaEngineMode(val id: String, val labelJa: String, val enginePackage: String?) {
     SYSTEM_DEFAULT("system", "標準（スマホの音声エンジン。外国語は自動で切り替え）", null),
-    KOKORO_STUDIO("kokoro_studio", "Kokoro-82M（ja/en/es、初めて選んだときに約330MBダウンロード。tl/ceb は標準の声）", null),
+    KOKORO_STUDIO("kokoro_studio", "Kokoro-82M（英語だけ。日本語・スペイン語・タガログ語などは標準の声。初めて選んだときに約330MBダウンロード）", null),
     OPEN_JTALK("open_jtalk", "Open JTalk エンジン（デフォルト: 東北大学最新モデル tohoku-f01-neutral / mei_normal 切替可）", null),
     PIPER_FEMALE("piper_female", "Piper 女性の声（英語・スペイン語・フランス語・ドイツ語・ロシア語。日本語とタガログ語とセブアノ語は Piper に声が無いので別の声。初めて選んだときに英語の声をダウンロード）", null),
     MMS_MULTILINGUAL("mms", "Meta MMS 多言語オフライン（1,100言語超・言語ごとにダウンロード。日本語の声は無いので日本語は別の声、タガログ語は Google の女性の声）", null),
-    KOKORO_EMBEDDED("kokoro_embedded", "Kokoro-82M 高音質オフライン（ja/en/es、初めて選んだときに約330MBダウンロード）", null),
+    KOKORO_EMBEDDED("kokoro_embedded", "Kokoro-82M 高音質オフライン（英語だけ。ほかの言語は標準の声。初めて選んだときに約330MBダウンロード）", null),
     GOOGLE("google", "Google 音声サービス (多言語強制切替・女性音優先)", "com.google.android.tts"),
     ESPEAK_EN("espeak_en", "ユーザー指定の標準TTS (日本語) ＋ eSpeak-NG (英語・中国語・多言語共存)", "com.reecedunn.espeak"),
     ESPEAK("espeak", "eSpeak-NG (日本語＋中国語＋英語・多言語共存)", "com.reecedunn.espeak"),
@@ -657,6 +657,10 @@ class KapamilyaVoiceBridge(
         return l.startsWith("fil") || l.startsWith("tl") || l == "tgl"
     }
 
+    private fun googleInstalled(): Boolean = try {
+        context.packageManager.getPackageInfo("com.google.android.tts", 0); true
+    } catch (_: Throwable) { false }
+
     private fun googleSpeaksFilipino(): Boolean = try {
         val g = getOrInitSecondaryTts("com.google.android.tts")
         g != null && g.isLanguageAvailable(Locale.forLanguageTag("fil-PH")) >= TextToSpeech.LANG_AVAILABLE
@@ -827,7 +831,10 @@ class KapamilyaVoiceBridge(
         val targetBackend: String = when {
             // 5.14.2: Meta MMS has one male voice for Tagalog; use Google's female Filipino voice instead
             // when it is installed, so Tagalog stays female.
-            activeEngine == KapamilyaEngineMode.MMS_MULTILINGUAL && isTagalogSegment(segLang) && googleSpeaksFilipino() -> "google"
+            // 5.14.8: Tagalog always goes to Google's (female) Filipino voice when Google's speech
+            // engine is installed, in every engine mode. Before, Kokoro, Piper and chibi-tts modes
+            // passed Tagalog on to Meta MMS (one male voice) or the system voice.
+            isTagalogSegment(segLang) && googleInstalled() -> "google"
             activeEngine == KapamilyaEngineMode.MMS_MULTILINGUAL -> "mms"
             activeEngine == KapamilyaEngineMode.KOKORO_STUDIO -> "kokoro_embedded"
             activeEngine == KapamilyaEngineMode.CHIBI_TTS && !isNonJp -> "chibi_tts"
@@ -946,7 +953,7 @@ class KapamilyaVoiceBridge(
                         // Model not in this build: fetch it once for next time.
                         KapamilyaKokoroSynthesizer.ensureModelAsync(context)
                     }
-                    speakWithAndroidTts(primaryTts, segText, segLocale, segQueueMode, rate, pitch, params)
+                    speakGoogleFallback(segText, segLocale, segQueueMode, rate, pitch, params, primaryTts)
                 }
             }
             runGuarded(targetBackend, runDirectAudioSync, action) { speakGoogleFallback(segText, segLocale, segQueueMode, rate, pitch, params, primaryTts) }
@@ -1072,6 +1079,12 @@ class KapamilyaVoiceBridge(
                 (vLang == lang || (lang in listOf("fil", "tl") && vLang in listOf("fil", "tl", "tgl")))
             }
             if (matching.isEmpty()) return
+            // 5.14.8: measure the pitch of voices whose gender isn't known yet (once, in the
+            // background), so "female" is a fact and not a guess from the voice's name.
+            try {
+                SerenaVoiceGenderProbe.init(context)
+                SerenaVoiceGenderProbe.probeAsync(tts.defaultEngine, lang, matching)
+            } catch (_: Throwable) {}
             // 5.14.2: the voice the user chose in Serena's voice menu wins.
             SerenaVoicePicker.savedVoiceName(prefs, targetLocale)?.let { saved ->
                 matching.firstOrNull { it.name == saved }?.let { tts.voice = it; return }

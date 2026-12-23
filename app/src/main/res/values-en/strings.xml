@@ -1502,4 +1502,5 @@ Sharing this log with developer Shinji helps diagnose and fix the issue quickly.
     <string name="chibi_ready">The chibi-tts voice is ready.</string>
     <string name="chibi_failed">Could not get the chibi-tts voice ready. Serena keeps reading with another voice. Please check the internet connection and choose the mode again.</string>
     <string name="lai_secure_field">Secure field</string>
+    <string name="kokoro_load_failed">Could not load the Kokoro voice, so Serena reads with Google\'s voice for now. Choosing the Kokoro mode again downloads it again.</string>
 </resources>

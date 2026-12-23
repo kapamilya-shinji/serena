@@ -35,6 +35,8 @@ object SerenaVoicePicker {
     }
 
     fun isLikelyFemale(v: Voice): Boolean {
+        // 5.14.8: a measured pitch beats any guess from the voice's name.
+        SerenaVoiceGenderProbe.measuredFemale(v.name)?.let { return it }
         val n = (v.name + " " + v.features.orEmpty().joinToString(" ")).lowercase(Locale.ROOT)
         if ("female" in n) return true
         if (MALE_HINTS.any { it in n }) return false
