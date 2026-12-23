@@ -71,6 +71,10 @@ object KapamilyaTtsDispatcher {
 
         fun kokoro(): KapamilyaPcmResult? {
             val key = KapamilyaKokoroSynthesizer.langKeyForSegment(lang) ?: return null
+            if (mode == KapamilyaEngineMode.KOKORO_EMBEDDED) {
+                // The user picked Kokoro: fetch its model once if this build lacks it.
+                KapamilyaKokoroSynthesizer.ensureModelAsync(safeCtx)
+            }
             return KapamilyaKokoroSynthesizer.synthesizePcm(safeCtx, text, key, speed)
         }
 
@@ -88,6 +92,8 @@ object KapamilyaTtsDispatcher {
 
         fun piper(): KapamilyaPcmResult? {
             val model = PiperFemaleVoiceModel.forLanguageOrVoiceId(lang)
+            // Only reached in Piper mode: fetch this language's voice once if missing.
+            KapamilyaPiperSynthesizer.ensureVoiceAsync(safeCtx, model)
             return KapamilyaPiperSynthesizer.synthesizePcm(safeCtx, text, model, speed, pitch)
         }
 

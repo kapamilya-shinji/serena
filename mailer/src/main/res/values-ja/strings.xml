@@ -73,6 +73,12 @@
     <string name="mail_btn_open_app_password_page">Googleアプリパスワード発行ページを開く</string>
     <string name="mail_oauth_connecting">Googleアカウントで認証中…</string>
     <string name="mail_oauth_fallback_hint">Googleアカウントの認証に失敗しました。詳細設定からアプリパスワードを入力してください。</string>
+    <string name="mail_oauth_cancelled">Gmailへのアクセスが許可されなかったため、このGoogleアカウントはまだ使えません。もう一度「Googleでログイン」を押すか、下でアプリパスワードを入力してください。</string>
+    <string name="mail_oauth_not_registered">Googleが要求を拒否しました（エラー10）。このアプリはまだ開発者のGoogle Cloudプロジェクトに登録されていません。登録されるまでは、下でアプリパスワードを使ってください。</string>
+    <string name="mail_oauth_failed_fmt">Googleでのログインが完了しませんでした: %1$s。もう一度「Googleでログイン」を押すか、下でアプリパスワードを入力してください。</string>
+    <string name="mail_oauth_imap_failed_fmt">Googleはアクセスを許可しましたが、Gmailが接続を拒否しました: %1$s。もう一度「Googleでログイン」を押すか、下でアプリパスワードを入力してください。</string>
+    <string name="mail_oauth_reauth_needed">GmailへのGoogleアクセスが切れました。「アカウント設定」を開いて、もう一度「Googleでログイン」を押してください。</string>
+    <string name="mail_status_email_only_fmt">%1$s を選択済みです。新規メール作成はすぐに行えます。受信トレイを読み込むには「アカウント設定」で「Googleでログイン」を押すか、アプリパスワードを保存してください。</string>
     <string name="mail_search_hint">EmbeddingGemma 2 でスマート検索（例：支払い、セレナ）</string>
     <string name="mail_btn_clear_search">クリア</string>
     <string name="mail_search_result_fmt">%1$d件のメールが見つかりました</string>

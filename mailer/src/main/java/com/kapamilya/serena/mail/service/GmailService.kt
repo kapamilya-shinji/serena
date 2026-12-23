@@ -4,6 +4,7 @@ import android.content.Context
 import android.net.Uri
 import android.util.Log
 import com.kapamilya.serena.mail.crypto.OpenPgpManager
+import com.kapamilya.serena.mail.data.AccountPreferences
 import com.kapamilya.serena.mail.data.MailAttachment
 import com.kapamilya.serena.mail.data.MailFolderType
 import com.kapamilya.serena.mail.data.MailMessage
@@ -19,6 +20,7 @@ import java.nio.charset.Charset
 import java.util.Properties
 import javax.activation.DataHandler
 import javax.activation.DataSource
+import javax.mail.AuthenticationFailedException
 import javax.mail.Flags
 import javax.mail.Folder
 import javax.mail.Message
@@ -39,8 +41,14 @@ import javax.mail.search.FlagTerm
  *
  * IETF RFC 3501 (IMAP4rev1) ＆ RFC 6154 (IMAP LIST Extension for Special-Use Mailboxes) 準拠の
  * 100%オープン標準・多言語対応メール送受信＆7大フォルダ管理エンジン。
+ *
+ * [context] is optional. When it is given and the account uses Google sign-in (OAuth2),
+ * a token that Gmail refuses (they expire after about an hour) is replaced once with a
+ * fresh one from GoogleMailAuthorizer, and the connection is tried again.
+ * The context is only read when a refresh is needed, so an Activity may pass `this`
+ * from a property initializer.
  */
-class GmailService {
+class GmailService(private val context: Context? = null) {
 
     companion object {
         private const val TAG = "GmailService"
@@ -61,11 +69,53 @@ class GmailService {
             put("mail.imaps.connectiontimeout", timeoutMs)
             put("mail.imaps.writetimeout", timeoutMs)
             if (isOAuth) {
-                put("mail.imaps.sasl.enable", "true")
-                put("mail.imaps.sasl.mechanisms", "XOAUTH2")
+                // JavaMail's built-in XOAUTH2 (1.5.5+). The SASL route used before does
+                // nothing on Android (no javax.security.sasl), so the token was sent as a
+                // plain LOGIN password and Gmail refused it.
+                put("mail.imaps.auth.mechanisms", "XOAUTH2")
                 put("mail.imaps.auth.login.disable", "true")
                 put("mail.imaps.auth.plain.disable", "true")
             }
+        }
+    }
+
+    /**
+     * Gmail refused an OAuth2 token: get a fresh one silently and return it, or rethrow
+     * [cause] when that is not possible (password account, no context, or the user has to
+     * sign in with Google again).
+     */
+    private suspend fun refreshedTokenOrThrow(
+        email: String,
+        staleToken: String,
+        isOAuth: Boolean,
+        cause: AuthenticationFailedException
+    ): String {
+        val ctx = context
+        if (!isOAuth || ctx == null) throw cause
+        val fresh = GoogleMailAuthorizer.refreshAccessToken(ctx, email, staleToken)
+        if (fresh.isNullOrEmpty() || fresh == staleToken) throw cause
+        // Keep the new token for the next connection if this is the saved account.
+        try {
+            val prefs = AccountPreferences(ctx.applicationContext)
+            if (prefs.isOAuth() && prefs.getEmail().equals(email, ignoreCase = true)) {
+                prefs.saveOAuthAccount(prefs.getEmail(), fresh)
+            }
+        } catch (e: Exception) {
+            Log.w(TAG, "Could not save refreshed token: ${e.message}")
+        }
+        Log.i(TAG, "OAuth2 token refreshed after Gmail refused the old one")
+        return fresh
+    }
+
+    /** Connects to Gmail IMAP; for OAuth2, retries once with a fresh token. Returns the credential that worked. */
+    private suspend fun connectImap(store: Store, email: String, tokenOrPassword: String, isOAuth: Boolean): String {
+        return try {
+            store.connect(IMAP_HOST, email, tokenOrPassword)
+            tokenOrPassword
+        } catch (e: AuthenticationFailedException) {
+            val fresh = refreshedTokenOrThrow(email, tokenOrPassword, isOAuth, e)
+            store.connect(IMAP_HOST, email, fresh)
+            fresh
         }
     }
 
@@ -129,7 +179,7 @@ class GmailService {
             val props = buildImapProperties(isOAuth = isOAuth, timeoutMs = "10000")
             val session = Session.getInstance(props)
             store = session.getStore("imaps")
-            store.connect(IMAP_HOST, email, tokenOrPassword)
+            connectImap(store, email, tokenOrPassword, isOAuth)
             Result.success(true)
         } catch (e: CancellationException) {
             throw e
@@ -173,7 +223,7 @@ class GmailService {
             val props = buildImapProperties(isOAuth = isOAuth, timeoutMs = "15000")
             val session = Session.getInstance(props)
             store = session.getStore("imaps")
-            store.connect(IMAP_HOST, email, tokenOrPassword)
+            connectImap(store, email, tokenOrPassword, isOAuth)
 
             var useFlaggedSearchFallback = false
             targetFolder = resolveSpecialUseFolder(store, folderType)
@@ -331,7 +381,7 @@ class GmailService {
             val props = buildImapProperties(isOAuth = isOAuth, timeoutMs = "10000")
             val session = Session.getInstance(props)
             store = session.getStore("imaps")
-            store.connect(IMAP_HOST, email, tokenOrPassword)
+            connectImap(store, email, tokenOrPassword, isOAuth)
 
             folder = resolveSpecialUseFolder(store, folderType) ?: store.getFolder("INBOX")
             folder.open(Folder.READ_WRITE)
@@ -370,7 +420,7 @@ class GmailService {
             val props = buildImapProperties(isOAuth = isOAuth, timeoutMs = "10000")
             val session = Session.getInstance(props)
             store = session.getStore("imaps")
-            store.connect(IMAP_HOST, email, tokenOrPassword)
+            connectImap(store, email, tokenOrPassword, isOAuth)
 
             folder = resolveSpecialUseFolder(store, folderType) ?: store.getFolder("INBOX")
             folder.open(Folder.READ_WRITE)
@@ -407,7 +457,7 @@ class GmailService {
             val props = buildImapProperties(isOAuth = isOAuth, timeoutMs = "15000")
             val session = Session.getInstance(props)
             store = session.getStore("imaps")
-            store.connect(IMAP_HOST, email, tokenOrPassword)
+            connectImap(store, email, tokenOrPassword, isOAuth)
 
             sourceFolder = resolveSpecialUseFolder(store, folderType) ?: store.getFolder("INBOX")
             sourceFolder.open(Folder.READ_WRITE)
@@ -453,7 +503,7 @@ class GmailService {
             val props = buildImapProperties(isOAuth = isOAuth, timeoutMs = "15000")
             val session = Session.getInstance(props)
             store = session.getStore("imaps")
-            store.connect(IMAP_HOST, email, tokenOrPassword)
+            connectImap(store, email, tokenOrPassword, isOAuth)
 
             sourceFolder = resolveSpecialUseFolder(store, folderType) ?: store.getFolder("INBOX")
             sourceFolder.open(Folder.READ_WRITE)
@@ -501,7 +551,7 @@ class GmailService {
             val imapProps = buildImapProperties(isOAuth = isOAuth, timeoutMs = "15000")
             val imapSession = Session.getInstance(imapProps)
             store = imapSession.getStore("imaps")
-            store.connect(IMAP_HOST, fromEmail, tokenOrPassword)
+            connectImap(store, fromEmail, tokenOrPassword, isOAuth)
 
             draftsFolder = resolveSpecialUseFolder(store, MailFolderType.DRAFTS)
                 ?: throw IllegalStateException("Drafts folder not found on server")
@@ -646,8 +696,8 @@ class GmailService {
                     put("mail.$proto.connectiontimeout", "30000")
                     put("mail.$proto.writetimeout", "30000")
                     if (isOAuth) {
-                        put("mail.$proto.sasl.enable", "true")
-                        put("mail.$proto.sasl.mechanisms", "XOAUTH2")
+                        // Built-in XOAUTH2; SASL properties have no effect on Android.
+                        put("mail.$proto.auth.mechanisms", "XOAUTH2")
                         put("mail.$proto.auth.login.disable", "true")
                         put("mail.$proto.auth.plain.disable", "true")
                     }
@@ -675,10 +725,16 @@ class GmailService {
             message.saveChanges()
 
             // SMTP送信
+            var credential = tokenOrPassword
             if (isOAuth) {
                 val transport = session.getTransport("smtps")
                 try {
-                    transport.connect(SMTP_HOST, fromEmail, tokenOrPassword)
+                    try {
+                        transport.connect(SMTP_HOST, fromEmail, credential)
+                    } catch (authEx: AuthenticationFailedException) {
+                        credential = refreshedTokenOrThrow(fromEmail, credential, isOAuth, authEx)
+                        transport.connect(SMTP_HOST, fromEmail, credential)
+                    }
                     transport.sendMessage(message, message.allRecipients)
                 } finally {
                     try { transport.close() } catch (_: Exception) {}
@@ -694,7 +750,7 @@ class GmailService {
                 val imapProps = buildImapProperties(isOAuth = isOAuth, timeoutMs = "15000")
                 val imapSession = Session.getInstance(imapProps)
                 store = imapSession.getStore("imaps")
-                store.connect(IMAP_HOST, fromEmail, tokenOrPassword)
+                connectImap(store, fromEmail, credential, isOAuth)
 
                 sentFolder = resolveSpecialUseFolder(store, MailFolderType.SENT)
                 if (sentFolder != null) {

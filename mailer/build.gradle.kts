@@ -136,7 +136,8 @@ dependencies {
     // Coroutines Latest
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0")
 
-    // Google Sign-In & Google Auth (Play Services Latest with GoogleSignIn API)
+    // Google Identity Services AuthorizationClient: OAuth2 access token for Gmail IMAP/SMTP (XOAUTH2).
+    // The legacy GoogleSignIn API is no longer used (it was removed in play-services-auth 22.0.0).
     implementation("com.google.android.gms:play-services-auth:21.5.1")
 
     // JavaMail API for Android (IMAP / SMTP for Gmail)

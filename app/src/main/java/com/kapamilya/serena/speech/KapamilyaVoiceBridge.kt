@@ -803,7 +803,9 @@ class KapamilyaVoiceBridge(
                     flush = (segQueueMode == TextToSpeech.QUEUE_FLUSH)
                 )
                 if (!handled) {
-                    // No bundled Piper model for this language (fil/ja/zh/ko/vi):
+                    // Piper voice not on the device yet: fetch it once (en/es/fr/de/ru).
+                    KapamilyaPiperSynthesizer.ensureVoiceAsync(context, piperModel)
+                    // No Piper model for this language (fil/ja/zh/ko/vi):
                     // route through the dispatcher's real engines (MMS / Kokoro /
                     // Open JTalk) and only then to the system TTS — never silence.
                     val dispatched = KapamilyaTtsDispatcher.synthesize(
@@ -863,6 +865,10 @@ class KapamilyaVoiceBridge(
                     flush = (segQueueMode == TextToSpeech.QUEUE_FLUSH)
                 )
                 if (!handled) {
+                    if (kokoroLang != null) {
+                        // Model not in this build: fetch it once for next time.
+                        KapamilyaKokoroSynthesizer.ensureModelAsync(context)
+                    }
                     speakWithAndroidTts(primaryTts, segText, segLocale, segQueueMode, rate, pitch, params)
                 }
             }

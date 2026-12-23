@@ -195,9 +195,9 @@ class KapamilyaOmniScreenDeductionEngine(private val service: SerenaScreenReader
             node.isCheckable || cls.contains("Switch", ignoreCase = true) || cls.contains("CheckBox", ignoreCase = true) ->
                 if (isJa) "切り替えスイッチ" else "Toggle switch"
             node.isClickable || cls.contains("Button", ignoreCase = true) ->
-                if (isJa) "Gemma 4 推論ボタン" else "Gemma 4 deduced button"
+                if (isJa) "ボタン" else "button"
             cls.contains("Image", ignoreCase = true) ->
-                if (isJa) "Gemma 4 推論アイコン" else "Gemma 4 deduced icon"
+                if (isJa) "アイコン" else "icon"
             else -> ""
         }
 

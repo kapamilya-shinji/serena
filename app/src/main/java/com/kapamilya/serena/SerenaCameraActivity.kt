@@ -40,6 +40,10 @@ import com.google.mlkit.vision.text.latin.TextRecognizerOptions
 import com.kapamilya.serena.speech.KapamilyaPiperSynthesizer
 import com.kapamilya.serena.speech.KapamilyaTtsDispatcher
 import java.io.File
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
+import com.kapamilya.serena.ai.local.GemmaOnDevice
+import com.kapamilya.serena.ai.local.LocalAiSettings
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 
@@ -249,6 +253,28 @@ class SerenaCameraActivity : AppCompatActivity() {
     }
 
     private fun analyzePhoto(file: File) {
+        // 5.14.0: with Gemma 4 on the phone, the photo is really looked at by AI.
+        if (GemmaOnDevice.isModelInstalled(this)) {
+            showStatus(getString(R.string.camera_analyzing))
+            speak(getString(R.string.camera_analyzing))
+            lifecycleScope.launch {
+                val bmp = try { android.graphics.BitmapFactory.decodeFile(file.absolutePath) } catch (_: Throwable) { null }
+                val answer = if (bmp != null) GemmaOnDevice.describeImage(
+                    this@SerenaCameraActivity, bmp,
+                    "Describe this photo for a blind person: the main subject, where things are, colors, and any readable text or barcode numbers, in three or four short sentences. " +
+                        "Do not guess anyone's gender, age, ethnicity or identity. " + LocalAiSettings.answerLanguageInstruction()
+                ) else null
+                bmp?.recycle()
+                if (!answer.isNullOrBlank()) {
+                    showStatus(answer); speak(answer)
+                } else analyzePhotoWithMlKit(file)
+            }
+            return
+        }
+        analyzePhotoWithMlKit(file)
+    }
+
+    private fun analyzePhotoWithMlKit(file: File) {
         val image = try {
             InputImage.fromFilePath(this, Uri.fromFile(file))
         } catch (e: Exception) {

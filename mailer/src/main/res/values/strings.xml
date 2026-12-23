@@ -73,6 +73,12 @@
     <string name="mail_btn_open_app_password_page">Open Google App Passwords web page</string>
     <string name="mail_oauth_connecting">Authenticating with Google Account…</string>
     <string name="mail_oauth_fallback_hint">Google authentication failed. Please enter an App Password in Manual Setup.</string>
+    <string name="mail_oauth_cancelled">Gmail access was not allowed, so this Google account cannot be used yet. Tap “Sign in with Google” to try again, or enter an App Password below.</string>
+    <string name="mail_oauth_not_registered">Google refused the request (error 10): this copy of the app is not registered in the developer’s Google Cloud project. Until it is, use an App Password below.</string>
+    <string name="mail_oauth_failed_fmt">Google sign-in did not finish: %1$s. Tap “Sign in with Google” to try again, or enter an App Password below.</string>
+    <string name="mail_oauth_imap_failed_fmt">Google allowed access, but Gmail refused the connection: %1$s. Tap “Sign in with Google” to try again, or enter an App Password below.</string>
+    <string name="mail_oauth_reauth_needed">Google access for Gmail has ended. Open Account settings and tap “Sign in with Google” again.</string>
+    <string name="mail_status_email_only_fmt">%1$s is selected. You can write new mail now. To load your inbox, open Account settings and tap “Sign in with Google”, or save an App Password.</string>
     <string name="mail_search_hint">Smart search with EmbeddingGemma 2 (e.g. payment, Serena)</string>
     <string name="mail_btn_clear_search">Clear</string>
     <string name="mail_search_result_fmt">%1$d emails found</string>

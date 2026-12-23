@@ -1,6 +1,5 @@
 package com.kapamilya.serena.mail.ui
 
-import android.accounts.Account
 import android.accounts.AccountManager
 import android.app.Activity
 import android.content.Intent
@@ -12,36 +11,38 @@ import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
-import com.google.android.gms.auth.GoogleAuthUtil
-import com.google.android.gms.auth.UserRecoverableAuthException
-import com.google.android.gms.auth.api.signin.GoogleSignIn
-import com.google.android.gms.auth.api.signin.GoogleSignInAccount
-import com.google.android.gms.auth.api.signin.GoogleSignInClient
-import com.google.android.gms.auth.api.signin.GoogleSignInOptions
+import com.google.android.gms.auth.api.identity.Identity
 import com.google.android.gms.common.api.ApiException
-import com.google.android.gms.common.api.Scope
+import com.google.android.gms.common.api.CommonStatusCodes
 import com.kapamilya.serena.mail.R
 import com.kapamilya.serena.mail.data.AccountPreferences
 import com.kapamilya.serena.mail.service.GmailService
+import com.kapamilya.serena.mail.service.GoogleMailAuthorizer
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 
 /**
  * AccountSettingsActivity
  * Serena Mail アカウント設定 ＆ 接続テスト画面
  * 
- * Google公式の1タップ「Googleでログイン」を最優先に配置し、
- * アプリパスワードの手動入力を不要化。
+ * 「Googleでログイン」: the user picks a Google account on the device, then Google's
+ * AuthorizationClient asks for Gmail access (https://mail.google.com/) and returns an
+ * OAuth2 access token that GmailService uses for IMAP/SMTP with XOAUTH2. The app password
+ * section is only opened when the user taps it, or when Google access was cancelled or
+ * refused, and the screen then says why.
  */
 class AccountSettingsActivity : AppCompatActivity() {
 
+    companion object {
+        private const val STATE_PENDING_OAUTH_EMAIL = "pending_oauth_email"
+    }
+
     private lateinit var accountPrefs: AccountPreferences
-    private val gmailService = GmailService()
-    private lateinit var googleSignInClient: GoogleSignInClient
+    private val gmailService = GmailService(this)
 
     private lateinit var tvSettingsDesc: TextView
     private lateinit var layoutLoggedIn: LinearLayout
@@ -61,58 +62,47 @@ class AccountSettingsActivity : AppCompatActivity() {
 
     private var pendingOAuthEmail: String? = null
 
-    // Google OAuth スコープ同意画面（UserRecoverableAuthException）用ランチャー
+    // Google's Gmail access consent screen (AuthorizationClient resolution)
     private val oauthConsentLauncher = registerForActivityResult(
-        ActivityResultContracts.StartActivityForResult()
+        ActivityResultContracts.StartIntentSenderForResult()
     ) { result ->
         val email = pendingOAuthEmail
         pendingOAuthEmail = null
-        if (result.resultCode == Activity.RESULT_OK && !email.isNullOrEmpty()) {
-            fetchOAuthTokenForEmail(email, allowConsentPrompt = false)
-        } else {
+        if (email.isNullOrEmpty()) {
             btnGoogleSignIn.isEnabled = true
-            Toast.makeText(this, getString(R.string.mail_oauth_fallback_hint), Toast.LENGTH_LONG).show()
-            if (!email.isNullOrEmpty()) {
-                etEmail.setText(email)
+            return@registerForActivityResult
+        }
+        if (result.resultCode != Activity.RESULT_OK) {
+            showOAuthProblem(email, getString(R.string.mail_oauth_cancelled))
+            return@registerForActivityResult
+        }
+        try {
+            val authResult = Identity.getAuthorizationClient(this)
+                .getAuthorizationResultFromIntent(result.data)
+            val token = authResult.accessToken
+            if (token.isNullOrEmpty()) {
+                showOAuthProblem(email, getString(R.string.mail_oauth_cancelled))
+            } else {
+                connectWithOAuthToken(email, token)
             }
-            layoutManualSettings.visibility = View.VISIBLE
+        } catch (e: ApiException) {
+            showOAuthProblem(email, describeAuthorizationError(e))
         }
     }
 
-    // Google Sign-In ランチャー
-    private val googleSignInLauncher = registerForActivityResult(
-        ActivityResultContracts.StartActivityForResult()
-    ) { result ->
-        if (result.data != null) {
-            val task = GoogleSignIn.getSignedInAccountFromIntent(result.data)
-            try {
-                val googleAccount = task.getResult(ApiException::class.java)
-                if (googleAccount != null && !googleAccount.email.isNullOrEmpty()) {
-                    handleGoogleSignInAccount(googleAccount)
-                } else {
-                    fallbackToAccountManager()
-                }
-            } catch (e: Exception) {
-                // Play Console OAuth クライアント未登録 (DEVELOPER_ERROR 10) 等の例外時は即座に AccountManager にフォールバック
-                fallbackToAccountManager()
-            }
-        } else if (result.resultCode == Activity.RESULT_OK) {
-            fallbackToAccountManager()
-        } else {
-            fallbackToAccountManager()
-        }
-    }
-
-    // Android 標準 AccountManager ランチャー（フォールバック用）
+    // Android's Google account chooser
     private val chooseAccountLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
     ) { result ->
-        if (result.resultCode == Activity.RESULT_OK && result.data != null) {
-            val accountName = result.data?.getStringExtra(AccountManager.KEY_ACCOUNT_NAME)
-            if (!accountName.isNullOrEmpty()) {
-                accountPrefs.saveSelectedEmailOnly(accountName)
-                fetchOAuthTokenForEmail(accountName)
-            }
+        val accountName = if (result.resultCode == Activity.RESULT_OK) {
+            result.data?.getStringExtra(AccountManager.KEY_ACCOUNT_NAME)
+        } else {
+            null
+        }
+        if (!accountName.isNullOrEmpty()) {
+            fetchOAuthTokenForEmail(accountName)
+        } else {
+            btnGoogleSignIn.isEnabled = true
         }
     }
 
@@ -122,20 +112,15 @@ class AccountSettingsActivity : AppCompatActivity() {
         com.kapamilya.serena.mail.sound.KapamilyaKrisSoundEngine.attachToActivity(this, playStartupSound = false)
 
         accountPrefs = AccountPreferences(this)
-
-        // Google Sign-In クライアント初期化
-        val gso = GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
-            .requestEmail()
-            .requestProfile()
-            .requestScopes(
-                Scope("https://mail.google.com/"),
-                Scope("https://www.googleapis.com/auth/gmail.modify")
-            )
-            .build()
-        googleSignInClient = GoogleSignIn.getClient(this, gso)
+        pendingOAuthEmail = savedInstanceState?.getString(STATE_PENDING_OAUTH_EMAIL)
 
         initViews()
         updateUiState()
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putString(STATE_PENDING_OAUTH_EMAIL, pendingOAuthEmail)
     }
 
     private fun initViews() {
@@ -159,23 +144,21 @@ class AccountSettingsActivity : AppCompatActivity() {
 
         // 「Googleでログイン」ボタンクリック
         btnGoogleSignIn.setOnClickListener {
-            val signInIntent = googleSignInClient.signInIntent
-            try {
-                googleSignInLauncher.launch(signInIntent)
-            } catch (e: Exception) {
-                fallbackToAccountManager()
-            }
+            chooseGoogleAccount()
         }
 
         // ログアウトボタン
         btnLogout.setOnClickListener {
+            val oldToken = if (accountPrefs.isOAuth()) accountPrefs.getAuthCredential() else ""
             accountPrefs.clearAccount()
-            googleSignInClient.signOut().addOnCompleteListener {
-                if (!isFinishing && !isDestroyed) {
-                    Toast.makeText(this, getString(R.string.mail_logged_out), Toast.LENGTH_SHORT).show()
-                    updateUiState()
+            if (oldToken.isNotEmpty()) {
+                val appContext = applicationContext
+                lifecycleScope.launch(Dispatchers.IO) {
+                    GoogleMailAuthorizer.clearCachedToken(appContext, oldToken)
                 }
             }
+            Toast.makeText(this, getString(R.string.mail_logged_out), Toast.LENGTH_SHORT).show()
+            updateUiState()
         }
 
         // 手動設定の開閉トグル
@@ -296,17 +279,9 @@ class AccountSettingsActivity : AppCompatActivity() {
     }
 
     /**
-     * Google Sign-In 成功時のアカウント処理
+     * Shows Android's Google account chooser. The chosen account is then asked for Gmail access.
      */
-    private fun handleGoogleSignInAccount(googleAccount: GoogleSignInAccount) {
-        val email = googleAccount.email ?: return
-        fetchOAuthTokenForEmail(email, googleAccount.account)
-    }
-
-    /**
-     * AccountManager によるフォールバック
-     */
-    private fun fallbackToAccountManager() {
+    private fun chooseGoogleAccount() {
         try {
             val intent = AccountManager.newChooseAccountIntent(
                 null,
@@ -317,86 +292,97 @@ class AccountSettingsActivity : AppCompatActivity() {
                 null,
                 null
             )
+            btnGoogleSignIn.isEnabled = false
             chooseAccountLauncher.launch(intent)
         } catch (e: Exception) {
-            Toast.makeText(this, getString(R.string.mail_oauth_fallback_hint), Toast.LENGTH_LONG).show()
-            layoutManualSettings.visibility = View.VISIBLE
+            showOAuthProblem(null, getString(R.string.mail_oauth_failed_fmt, e.localizedMessage ?: e.javaClass.simpleName))
         }
     }
 
     /**
-     * OAuthトークンを取得してGmail接続テスト＆保存
+     * Asks Google for Gmail access for [email] with AuthorizationClient. If the user has not
+     * granted it yet, Google's consent screen is shown first.
      */
-    private fun fetchOAuthTokenForEmail(
-        email: String,
-        account: Account? = null,
-        allowConsentPrompt: Boolean = true
-    ) {
+    private fun fetchOAuthTokenForEmail(email: String) {
         Toast.makeText(this, getString(R.string.mail_oauth_connecting), Toast.LENGTH_SHORT).show()
         btnGoogleSignIn.isEnabled = false
 
-        lifecycleScope.launch {
-            var recoveryIntent: Intent? = null
-            val token = withContext(Dispatchers.IO) {
-                try {
-                    val targetAccount = account ?: run {
-                        val am = AccountManager.get(this@AccountSettingsActivity)
-                        val accounts = am.getAccountsByType("com.google")
-                        accounts.find { it.name.equals(email, ignoreCase = true) }
-                            ?: Account(email, "com.google")
+        Identity.getAuthorizationClient(this)
+            .authorize(GoogleMailAuthorizer.buildRequest(email))
+            .addOnSuccessListener(this) { authResult ->
+                if (authResult.hasResolution()) {
+                    val pendingIntent = authResult.pendingIntent
+                    if (pendingIntent == null) {
+                        showOAuthProblem(email, getString(R.string.mail_oauth_cancelled))
+                        return@addOnSuccessListener
                     }
-
-                    // Gmail IMAP / API スコープでトークン取得
-                    val scope = "oauth2:https://mail.google.com/"
-                    GoogleAuthUtil.getToken(this@AccountSettingsActivity, targetAccount, scope)
-                } catch (e: UserRecoverableAuthException) {
-                    recoveryIntent = e.intent
-                    null
-                } catch (e: Exception) {
-                    null
+                    try {
+                        pendingOAuthEmail = email
+                        oauthConsentLauncher.launch(
+                            IntentSenderRequest.Builder(pendingIntent.intentSender).build()
+                        )
+                    } catch (e: Exception) {
+                        pendingOAuthEmail = null
+                        showOAuthProblem(email, getString(R.string.mail_oauth_failed_fmt, e.localizedMessage ?: e.javaClass.simpleName))
+                    }
+                } else {
+                    val token = authResult.accessToken
+                    if (token.isNullOrEmpty()) {
+                        showOAuthProblem(email, getString(R.string.mail_oauth_cancelled))
+                    } else {
+                        connectWithOAuthToken(email, token)
+                    }
                 }
             }
-
-            if (allowConsentPrompt && recoveryIntent != null) {
-                try {
-                    pendingOAuthEmail = email
-                    oauthConsentLauncher.launch(recoveryIntent)
-                    return@launch
-                } catch (_: Exception) {
-                    pendingOAuthEmail = null
-                }
+            .addOnFailureListener(this) { e ->
+                showOAuthProblem(email, describeAuthorizationError(e))
             }
+    }
 
+    /**
+     * Tests Gmail IMAP with the access token and saves the account when it works.
+     */
+    private fun connectWithOAuthToken(email: String, token: String) {
+        btnGoogleSignIn.isEnabled = false
+        lifecycleScope.launch {
+            val testResult = gmailService.testConnection(email, token, isOAuth = true)
             btnGoogleSignIn.isEnabled = true
-
-            if (!token.isNullOrEmpty()) {
-                val testResult = gmailService.testConnection(email, token, isOAuth = true)
-                testResult.onSuccess {
-                    accountPrefs.saveOAuthAccount(email, token)
-                    Toast.makeText(this@AccountSettingsActivity, getString(R.string.mail_status_connected), Toast.LENGTH_LONG).show()
-                    updateUiState()
-                    finish()
-                }.onFailure {
-                    // トークンでのIMAP接続失敗時
-                    accountPrefs.saveSelectedEmailOnly(email)
-                    val guideMsg = "Googleアカウント $email を確認しました。Gmailのセキュリティ保護により、受信トレイの読み込みには16桁のGoogleアプリパスワードが必要です。下のボタンでアプリパスワードを発行し、入力して保存してください。"
-                    Toast.makeText(this@AccountSettingsActivity, guideMsg, Toast.LENGTH_LONG).show()
-                    etEmail.setText(email)
-                    layoutManualSettings.visibility = View.VISIBLE
-                    etAppPassword.requestFocus()
-                    window.decorView.announceForAccessibility(guideMsg)
-                }
-            } else {
-                // OAuth トークン取得不可時（SHA-1未登録または制限付きスコープ保護時）
-                accountPrefs.saveSelectedEmailOnly(email)
-                val guideMsg = "Googleアカウント $email を選択しました。Gmailのセキュリティ保護により、受信トレイの読み込みには16桁のGoogleアプリパスワードが必要です。下のボタンでアプリパスワードを発行し、入力して保存すると受信トレイが開きます。"
-                Toast.makeText(this@AccountSettingsActivity, guideMsg, Toast.LENGTH_LONG).show()
-                etEmail.setText(email)
-                layoutManualSettings.visibility = View.VISIBLE
-                etAppPassword.requestFocus()
-                window.decorView.announceForAccessibility(guideMsg)
+            testResult.onSuccess {
+                accountPrefs.saveOAuthAccount(email, token)
+                val msg = getString(R.string.mail_status_connected)
+                Toast.makeText(this@AccountSettingsActivity, msg, Toast.LENGTH_LONG).show()
+                updateUiState()
+                finish()
+            }.onFailure { e ->
+                showOAuthProblem(
+                    email,
+                    getString(R.string.mail_oauth_imap_failed_fmt, e.localizedMessage ?: e.javaClass.simpleName)
+                )
             }
         }
+    }
+
+    private fun describeAuthorizationError(e: Exception): String {
+        return when ((e as? ApiException)?.statusCode) {
+            CommonStatusCodes.DEVELOPER_ERROR -> getString(R.string.mail_oauth_not_registered)
+            CommonStatusCodes.CANCELED -> getString(R.string.mail_oauth_cancelled)
+            else -> getString(R.string.mail_oauth_failed_fmt, e.localizedMessage ?: e.javaClass.simpleName)
+        }
+    }
+
+    /**
+     * Google sign-in did not give Gmail access. Says why (on screen and to TalkBack) and
+     * opens the app password section so the user can choose that instead.
+     */
+    private fun showOAuthProblem(email: String?, message: String) {
+        btnGoogleSignIn.isEnabled = true
+        if (!email.isNullOrEmpty()) {
+            accountPrefs.saveSelectedEmailOnly(email)
+            etEmail.setText(email)
+        }
+        tvSettingsDesc.text = message
+        layoutManualSettings.visibility = View.VISIBLE
+        window.decorView.announceForAccessibility(message)
     }
 
     override fun onResume() {

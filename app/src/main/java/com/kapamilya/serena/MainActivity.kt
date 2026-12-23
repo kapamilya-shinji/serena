@@ -277,7 +277,7 @@ class MainActivity : AppCompatActivity() {
                 "② 不公平なバイアスや差別の完全排除\n" +
                 "③ 安全性とフェイルセーフ設計の徹底\n" +
                 "④ 完全オンデバイス（Zero Cloud Architecture）による100%のプライバシー保護\n\n" +
-                "すべてのAI推論（Gemini Nano / ML Kit）は端末内NPUで完結し、外部への画像・音声・テキスト送信は一切行いません。"
+                "すべてのAI処理（Gemma 4 / ML Kit）はスマホの中で完結し、外部への画像・音声・テキスト送信は一切行いません。"
             )
             .setPositiveButton("確認・同意する", null)
             .show()

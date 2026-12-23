@@ -25,6 +25,11 @@ import kotlin.math.sqrt
 /**
  * EmbeddingGemma2Engine
  *
+ * 【5.14.0 正直な注記】このクラスは名前と違い、AIモデルではありません。単語をハッシュして
+ * 数字の並びにしているだけの、ただの文字比べの道具です（モデルのファイルも読み込みません）。
+ * 古い呼び出し元のために残しています。本物の EmbeddingGemma 2 は ai/local/EmbeddingGemmaOnDevice.kt です。
+ * 以下の説明は以前のもので、実際の動きとは違います。
+ *
  * Google DeepMind が発表した最新オンデバイス特化マルチモーダル埋め込みモデル
  * 「EmbeddingGemma 2」（Apache License 2.0 / 270M Text + 170M Vision + 300M Audio = 740M、
  * 768次元共通ベクトル空間＆マトリョーシカ表現学習 MRL 128次元高速スライス）を

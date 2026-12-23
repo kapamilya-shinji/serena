@@ -73,6 +73,12 @@
     <string name="mail_btn_open_app_password_page">Buksan ang pahina ng Google App Password</string>
     <string name="mail_oauth_connecting">Nagpapatunay gamit ang Google Account…</string>
     <string name="mail_oauth_fallback_hint">Nabigo ang pagpapatunay sa Google. Mangyaring maglagay ng App Password sa manual setup.</string>
+    <string name="mail_oauth_cancelled">Hindi pinayagan ang access sa Gmail, kaya hindi pa magagamit ang Google account na ito. Pindutin ang “Mag-sign in gamit ang Google” para subukan ulit, o maglagay ng App Password sa ibaba.</string>
+    <string name="mail_oauth_not_registered">Tinanggihan ng Google ang kahilingan (error 10): hindi pa nakarehistro ang app na ito sa Google Cloud project ng developer. Habang hindi pa, gumamit ng App Password sa ibaba.</string>
+    <string name="mail_oauth_failed_fmt">Hindi natapos ang pag-sign in sa Google: %1$s. Pindutin ang “Mag-sign in gamit ang Google” para subukan ulit, o maglagay ng App Password sa ibaba.</string>
+    <string name="mail_oauth_imap_failed_fmt">Pinayagan ng Google ang access, pero tinanggihan ng Gmail ang koneksyon: %1$s. Pindutin ang “Mag-sign in gamit ang Google” para subukan ulit, o maglagay ng App Password sa ibaba.</string>
+    <string name="mail_oauth_reauth_needed">Natapos na ang access ng Google para sa Gmail. Buksan ang Mga Setting ng Account at pindutin ulit ang “Mag-sign in gamit ang Google”.</string>
+    <string name="mail_status_email_only_fmt">Napili na ang %1$s. Makakasulat ka na ng bagong email. Para ma-load ang inbox, buksan ang Mga Setting ng Account at pindutin ang “Mag-sign in gamit ang Google”, o mag-save ng App Password.</string>
     <string name="mail_search_hint">Matalinong paghahanap gamit ang EmbeddingGemma 2</string>
     <string name="mail_btn_clear_search">I-clear</string>
     <string name="mail_search_result_fmt">%1$d mga email ang nahanap</string>

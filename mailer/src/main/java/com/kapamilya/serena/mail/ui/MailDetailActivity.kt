@@ -30,7 +30,7 @@ class MailDetailActivity : AppCompatActivity() {
 
     private var currentMail: MailMessage? = null
     private val gemma4Engine by lazy { Gemma4MailEngine.getInstance(this) }
-    private val gmailService = GmailService()
+    private val gmailService = GmailService(this)
     private val dateFormat = SimpleDateFormat("yyyy/MM/dd HH:mm", Locale.getDefault())
 
     private lateinit var btnSummarizeGemma4: Button

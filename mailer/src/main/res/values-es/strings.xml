@@ -73,6 +73,12 @@
     <string name="mail_btn_open_app_password_page">Abrir página de contraseñas de aplicaciones de Google</string>
     <string name="mail_oauth_connecting">Autenticando con Cuenta de Google…</string>
     <string name="mail_oauth_fallback_hint">Falló la autenticación con Google. Ingresa una contraseña de aplicación en la configuración manual.</string>
+    <string name="mail_oauth_cancelled">No se permitió el acceso a Gmail, así que esta cuenta de Google aún no se puede usar. Pulsa «Iniciar sesión con Google» para intentarlo de nuevo o introduce una contraseña de aplicación abajo.</string>
+    <string name="mail_oauth_not_registered">Google rechazó la solicitud (error 10): esta copia de la app no está registrada en el proyecto de Google Cloud del desarrollador. Mientras tanto, usa una contraseña de aplicación abajo.</string>
+    <string name="mail_oauth_failed_fmt">El inicio de sesión con Google no terminó: %1$s. Pulsa «Iniciar sesión con Google» para intentarlo de nuevo o introduce una contraseña de aplicación abajo.</string>
+    <string name="mail_oauth_imap_failed_fmt">Google permitió el acceso, pero Gmail rechazó la conexión: %1$s. Pulsa «Iniciar sesión con Google» para intentarlo de nuevo o introduce una contraseña de aplicación abajo.</string>
+    <string name="mail_oauth_reauth_needed">El acceso de Google a Gmail ha terminado. Abre la configuración de la cuenta y pulsa «Iniciar sesión con Google» otra vez.</string>
+    <string name="mail_status_email_only_fmt">%1$s está seleccionada. Ya puedes escribir correos nuevos. Para cargar la bandeja de entrada, abre la configuración de la cuenta y pulsa «Iniciar sesión con Google», o guarda una contraseña de aplicación.</string>
     <string name="mail_search_hint">Búsqueda inteligente con EmbeddingGemma 2</string>
     <string name="mail_btn_clear_search">Borrar</string>
     <string name="mail_search_result_fmt">%1$d correos encontrados</string>

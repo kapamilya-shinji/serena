@@ -3,7 +3,7 @@
     <string name="app_name">Kapamilya Serena</string>
     <string name="accessibility_service_name">Kapamilya Serena</string>
     <string name="ime_name">Kapamilya Serena IME (Meertalig fonetisch toetsenbord)</string>
-    <string name="accessibility_service_description">Krachtige toegankelijke schermlezer met live gesproken navigatie, belleridentificatie, gespreksduur, camera-AI en Gemini Nano on-device AI voor blinde gebruikers.</string>
+    <string name="accessibility_service_description">Krachtige toegankelijke schermlezer met live gesproken navigatie, belleridentificatie, gespreksduur, camera-AI en Gemma 4 on-device AI voor blinde gebruikers.</string>
     
     <string name="status_label">Servicestatus</string>
     <string name="status_disabled">Uitgeschakeld (Schakel in via Instellingen)</string>
@@ -293,7 +293,7 @@
     <string name="welcome_feature_5_title">🌐 5. Meertalige vertaling &amp; Tagalog-ondersteuning</string>
     <string name="welcome_feature_5_desc">On-device realtime vertaling van buitenlandse tekst, met toewijding aan de Tagalog-taal van geliefde echtgenote Serena.</string>
     <string name="welcome_feature_6_title">👁️ 6. On-Device AI Vision &amp; Ruimtelijke Sonar</string>
-    <string name="welcome_feature_6_desc">Gemini Nano en ML Kit omgevingsherkenning, OCR en 3D ruimtelijke audiosonar voor obstakels.</string>
+    <string name="welcome_feature_6_desc">Gemma 4 en ML Kit omgevingsherkenning op het toestel, OCR en 3D ruimtelijke audiosonar voor obstakels.</string>
     <string name="welcome_dont_show_again">Dit welkomstscherm niet meer weergeven</string>
     <string name="welcome_btn_start">🚀 Aan de slag met Kapamilya Serena</string>
     <string name="welcome_tts_guide_text">Welkom bij Kapamilya Serena! Gemaakt door de volledig blinde ontwikkelaar Shinji. De belangrijkste kenmerken: 1, Intuïtieve navigatie en TalkBack-modus. 2, Slimme oproepassistent met beller-ID en gespreksduur. 3, Uurlijkse beltoon en snelle schudstatus. 4, Intuïtieve ruimtelijke navigatie met relatieve richtingen zoals recht vooruit en schuin rechts. 5, Realtime meertalige vertaling en ondersteuning voor Tagalog. 6, On-device AI vision en 3D ruimtelijke obstakelsonar. Geniet van een vrijere en betere smartphone-ervaring met Serena!</string>
@@ -305,7 +305,7 @@
     <string name="disclosure_cancel">Annuleren</string>
 
     <string name="ai_ethics_title">🤖 Google Responsible AI-richtlijnen en toestemming</string>
-    <string name="ai_ethics_message">Kapamilya Serena gebruikt on-device AI (Gemini Nano) en machine learning voor ruimtelijke begeleiding, scèneherkenning, OCR en slimme samenvattingen.\n\n【1. Verantwoorde AI-principes】\nOntworpen in overeenstemming met de Google Responsible AI Principles (https://ai.google/responsibility/principles/).\n\n【2. Veiligheid en disclaimer】\n・AI-resultaten zijn hulpmiddelen en kunnen variëren afhankelijk van belichting en omgeving.\n・Gebruik in veiligheidskritieke situaties (oversteekplaatsen, trappen, platforms) altijd uw taststok en omgevingsgeluiden.\n\n【3. 100% Privacy op het apparaat】\nAlle AI-berekeningen draaien lokaal. Camerabeelden en spraak worden nooit geüpload naar de cloud.\n\nGaat u akkoord met deze richtlijnen om de AI-functies in te schakelen?</string>
+    <string name="ai_ethics_message">Kapamilya Serena gebruikt on-device AI (Gemma 4) en machine learning voor ruimtelijke begeleiding, scèneherkenning, OCR en slimme samenvattingen.\n\n【1. Verantwoorde AI-principes】\nOntworpen in overeenstemming met de Google Responsible AI Principles (https://ai.google/responsibility/principles/).\n\n【2. Veiligheid en disclaimer】\n・AI-resultaten zijn hulpmiddelen en kunnen variëren afhankelijk van belichting en omgeving.\n・Gebruik in veiligheidskritieke situaties (oversteekplaatsen, trappen, platforms) altijd uw taststok en omgevingsgeluiden.\n\n【3. 100% Privacy op het apparaat】\nAlle AI-berekeningen draaien lokaal. Camerabeelden en spraak worden nooit geüpload naar de cloud.\n\nGaat u akkoord met deze richtlijnen om de AI-functies in te schakelen?</string>
     <string name="ai_ethics_agree">Akkoord en Inschakelen</string>
     <string name="ai_ethics_view_google">Google AI-principes bekijken</string>
     <string name="ai_ethics_disagree">Weigeren</string>
@@ -507,11 +507,11 @@
     <string name="ocr_no_text_found">Geen tekst gevonden.</string>
     <string name="ocr_error">Fout bij lezen van tekst.</string>
     <string name="face_summary_none">Geen personen in zicht.</string>
-    <string name="face_distance_close_50cm">heel dichtbij, circa 50 cm</string>
-    <string name="face_distance_1m">ongeveer 80 cm tot 1 meter afstand</string>
-    <string name="face_distance_2m">ongeveer 1.5 tot 2 meter afstand</string>
-    <string name="face_distance_3m">ongeveer 2.5 tot 3 meter afstand</string>
-    <string name="face_distance_far">meer dan 3 meter afstand</string>
+    <string name="face_distance_close_50cm">heel dichtbij</string>
+    <string name="face_distance_1m">dichtbij</string>
+    <string name="face_distance_2m">iets verder weg</string>
+    <string name="face_distance_3m">verder weg</string>
+    <string name="face_distance_far">verder weg</string>
 
     <!-- Service Feature Launchers & Toggles -->
     <string name="service_launch_realtime_camera">Realtime live AI-commentaarcamera starten</string>
@@ -835,11 +835,11 @@
     <string name="color_lavender_desc">Sierlijk lavendelpaars zoals tere bloesems. Elegant en rustgevend.</string>
     <string name="color_noble_purple_desc">Mystiek edelpaars. Volwassen sereniteit en vorstelijke elegantie.</string>
     <string name="color_bright_pink_desc">Warm bloeiend roze. Lieflijk, charmant en opbeurend.</string>
-    <string name="face_distance_close_60cm">Zeer dichtbij (ongeveer 60 cm)</string>
-    <string name="face_distance_approx_1m">Dichtbij (ongeveer 1 m)</string>
-    <string name="face_distance_approx_1_5m">Ongeveer 1,5 m</string>
-    <string name="face_distance_approx_2_5m">Ongeveer 2,5 m</string>
-    <string name="face_distance_away_3m">Iets verder weg (3 m of meer)</string>
+    <string name="face_distance_close_60cm">Heel dichtbij</string>
+    <string name="face_distance_approx_1m">Dichtbij</string>
+    <string name="face_distance_approx_1_5m">Iets verder weg</string>
+    <string name="face_distance_approx_2_5m">Verder weg</string>
+    <string name="face_distance_away_3m">Verder weg</string>
     <string name="gaze_eyes_closed_relax">Ogen gesloten, ontspannen</string>
     <string name="gaze_right_wink">Knipoogt met het rechteroog 😉</string>
     <string name="gaze_left_wink">Knipoogt met het linkeroog 😉</string>
@@ -916,12 +916,12 @@
     <string name="ai_greet_night">Goed gewerkt vandaag Shinji! Rust lekker uit en slaap zacht. Goedenacht! 🌙</string>
     <string name="ai_greet_thanks">Graag gedaan! Heel fijn om je te helpen Shinji! Walang anuman! 🥰</string>
     <string name="ai_greet_love">Mahal na mahal kita, Shinji! Kapamilya Serena staat als familie altijd aan jouw zijde! 💖✨</string>
-    <string name="ai_about_model">De AI van Kapamilya Serena (Kapamilya Kausap) wordt aangedreven door Google Gemma 4 en Gemini Nano op je apparaat! 🚀✨</string>
+    <string name="ai_about_model">Serena\'s AI draait Google\'s Gemma 4 op je telefoon. Je kiest E2B of E4B in de instellingen voor AI op het toestel. Niets van je scherm wordt verstuurd.</string>
     <string name="gemma4_status_ready">Gemma 4 on-device model gereed</string>
     <string name="gemma4_analyzing">Gemma 4 analyseert scherm…</string>
     <string name="gemma4_scene_analyzing">Gemma 4 analyseert visuele scène…</string>
     <string name="ai_about_author">Kapamilya Serena is ontwikkeld door Shinji Sakiyama onder de vlag van Bayanihan, Magna Carta en Kapamilya (Bantay ng Dangal)! 🚀✨</string>
-    <string name="ai_default_response_fmt">"%1$s" begrepen! Kapamilya Serena met Gemma 4 en Gemini Nano staat altijd als familie voor je klaar!</string>
+    <string name="ai_default_response_fmt">Ik hoorde \"%1$s\". Download Gemma 4 in de instellingen voor AI op het toestel om met AI te antwoorden.</string>
     <string name="ai_notif_auth_fmt">Verificatiecode van %1$s: De code is %2$s.</string>
     <string name="ai_notif_call_fmt">Inkomende oproep via %1$s van %2$s.</string>
     <string name="ai_notif_promo_fmt">Promotiemelding van %1$s.</string>
@@ -967,9 +967,9 @@
     <string name="ime_short_mode_braille">6-Punts Braille</string>
     <string name="ime_short_mode_global">Globaal</string>
     <string name="ime_short_mode_japanese">Japans</string>
-    <string name="ime_phonetic_on">AI Voorspelling &amp; Gedetailleerde Fonetiek Aan</string>
+    <string name="ime_phonetic_on">Woordenboeksuggesties &amp; Gedetailleerde Fonetiek Aan</string>
     <string name="ime_phonetic_off">Standaard Lezing</string>
-    <string name="ime_phonetic_on_short">AI &amp; Fonetiek AAN</string>
+    <string name="ime_phonetic_on_short">Woordenboek &amp; Fonetiek AAN</string>
     <string name="ime_phonetic_off_short">Standaard Lezing</string>
     <string name="ime_candidate_selected_with_detail">Geselecteerd: %1$s (%2$s)</string>
     <string name="ime_candidate_selected">Geselecteerd: %1$s</string>
@@ -1028,10 +1028,10 @@
     <string name="food_default_package">Voedselverpakking</string>
     <string name="food_label_best_before">Ten minste houdbaar tot</string>
     <string name="food_label_expiry">Uiterste gebruiksdatum</string>
-    <string name="face_distance_1m_short">Dichtbij (ongeveer 1m)</string>
-    <string name="face_distance_1_5m">Ongeveer 1.5m</string>
-    <string name="face_distance_2_5m">Ongeveer 2.5m</string>
-    <string name="face_distance_far_3m">Verder weg (ongeveer 3m of meer)</string>
+    <string name="face_distance_1m_short">Dichtbij</string>
+    <string name="face_distance_1_5m">Iets verder weg</string>
+    <string name="face_distance_2_5m">Verder weg</string>
+    <string name="face_distance_far_3m">Verder weg</string>
     <string name="face_gaze_eyes_closed">Ogen gesloten en ontspannen</string>
     <string name="face_gaze_wink_right">Knipoogt met rechteroog</string>
     <string name="face_gaze_wink_left">Knipoogt met linkeroog</string>
@@ -1430,7 +1430,7 @@ Het delen van dit logboek met ontwikkelaar Shinji helpt het probleem snel op te 
     <string name="sel_screen_share">[Schermdeling] </string>
     <string name="sel_no_content_available">Geen inhoud beschikbaar.</string>
     <string name="sel_no_people_detected_nearby">Geen personen in de buurt gedetecteerd. </string>
-    <string name="sel_gemma_4_multimodal_core_android_aicore_ml">Gemma 4 Multimodal Core + Android AICore + ML Kit GenAI + MediaPipe Dual Active</string>
+    <string name="sel_gemma_4_multimodal_core_android_aicore_ml">AI op het toestel: Gemma 4 (op de telefoon)</string>
     <string name="sel_current_road">Huidige weg</string>
     <string name="sel_emergency_backtrack_blackbox_no_walking_st">Nood-terugkeer-blackbox: Nog geen stappen geregistreerd. Draai voorzichtig om (U-bocht).</string>
     <string name="sel_straight_ahead">Recht vooruit</string>
@@ -1500,4 +1500,7 @@ Het delen van dit logboek met ontwikkelaar Shinji helpt het probleem snel op te 
     <string name="menu_value_standard">Standaard</string>
     <string name="menu_value_auto">Automatisch</string>
     <string name="live_caption_secure_window">Deze app blokkeert schermopnames, dus de ondertitels kunnen niet worden gelezen.</string>
+    <string name="voice_download_started">De stem %1$s wordt gedownload. De spraak schakelt over zodra hij klaar is.</string>
+    <string name="voice_download_done">De stem %1$s is klaar.</string>
+    <string name="voice_download_failed">De stem %1$s kon niet worden gedownload. Controleer de internetverbinding. Over 10 minuten probeer ik het opnieuw.</string>
 </resources>

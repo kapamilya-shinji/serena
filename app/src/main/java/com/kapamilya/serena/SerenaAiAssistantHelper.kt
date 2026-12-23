@@ -328,7 +328,7 @@ class SerenaAiAssistantHelper(private val service: SerenaScreenReaderService) {
             }
 
             query.contains("何ができる") || query.contains("使い方") || query.contains("機能") || query.contains("ヘルプ") || query.contains("コマンド") -> {
-                service.speak("セレナは、Gemini Nanoカメラ実況、文字読み取りOCR、3D障害物ソナー、実名8大施設ナビ、4言語フォネティック詳細読み、画面スマート要約、時報チャイムなど、何でもお手伝いできますよ！", TextToSpeech.QUEUE_FLUSH)
+                service.speak("セレナは、Gemma 4 のカメラ実況と画面への質問、文字読み取りOCR、3D障害物ソナー、実名8大施設ナビ、4言語フォネティック詳細読み、画面スマート要約、時報チャイムなど、何でもお手伝いできますよ！", TextToSpeech.QUEUE_FLUSH)
             }
 
             // === 愛情・挨拶・Shinjiさん専用 ===
@@ -454,16 +454,12 @@ class SerenaAiAssistantHelper(private val service: SerenaScreenReaderService) {
                 service.toggleTalkBackMode()
             }
 
-            // === Gemma 4 & Gemini Nano オンデバイス最高峰AI推論パイプライン ===
+            // === それ以外は Gemma 4（スマホの中）で答える ===
             else -> {
                 service.serviceScope.launch {
+                    // 5.14.0: Gemma 4 only (its answer, or an honest "not downloaded yet").
                     val response = gemma4Engine.generateResponse(inputQuery)
-                    val finalResponse = if (response.isNotEmpty()) {
-                        response
-                    } else {
-                        nanoEngine.executePromptOnDevice(inputQuery)
-                    }
-                    service.speak(finalResponse, TextToSpeech.QUEUE_FLUSH)
+                    if (response.isNotEmpty()) service.speak(response, TextToSpeech.QUEUE_FLUSH)
                 }
             }
 
