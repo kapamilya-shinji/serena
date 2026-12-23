@@ -1520,4 +1520,7 @@
     <string name="camera_result_face_eyes_closed">目は閉じているようです</string>
     <string name="camera_result_nothing">この写真からは、文字や物や顔を認識できませんでした。</string>
     <string name="live_caption_secure_window">このアプリは画面の撮影を禁止しているため、字幕を読めません。</string>
+    <string name="voice_download_started">%1$s の音声をダウンロードしています。終わったらこの音声に切り替わります。</string>
+    <string name="voice_download_done">%1$s の音声の準備ができました。</string>
+    <string name="voice_download_failed">%1$s の音声をダウンロードできませんでした。インターネット接続を確認してください。10分後にもう一度試します。</string>
 </resources>

@@ -1519,4 +1519,7 @@ Sharing this log with developer Shinji helps diagnose and fix the issue quickly.
     <string name="camera_result_face_eyes_closed">eyes look closed</string>
     <string name="camera_result_nothing">I could not recognise any text, objects, or faces in this photo.</string>
     <string name="live_caption_secure_window">This app blocks screen capture, so its captions can\'t be read.</string>
+    <string name="voice_download_started">Downloading the %1$s voice. Speech will switch to it when it is ready.</string>
+    <string name="voice_download_done">The %1$s voice is ready.</string>
+    <string name="voice_download_failed">Could not download the %1$s voice. Check the internet connection. I will try again in 10 minutes.</string>
 </resources>

@@ -73,6 +73,12 @@
     <string name="mail_btn_open_app_password_page">Ablihi ang panid sa Google App Passwords</string>
     <string name="mail_oauth_connecting">Nagpamatuod gamit ang Google Account…</string>
     <string name="mail_oauth_fallback_hint">Napakyas ang pagpamatuod sa Google. Palihug isulod ang App Password sa Manual Setup.</string>
+    <string name="mail_oauth_cancelled">Wala gitugotan ang access sa Gmail, mao nga dili pa magamit kining Google account. Pindota ang “Pag-sign in gamit ang Google” aron sulayan pag-usab, o isulod ang App Password sa ubos.</string>
+    <string name="mail_oauth_not_registered">Gibalibaran sa Google ang hangyo (error 10): kining app wala pa marehistro sa Google Cloud project sa developer. Samtang wala pa, gamita ang App Password sa ubos.</string>
+    <string name="mail_oauth_failed_fmt">Wala nahuman ang pag-sign in sa Google: %1$s. Pindota ang “Pag-sign in gamit ang Google” aron sulayan pag-usab, o isulod ang App Password sa ubos.</string>
+    <string name="mail_oauth_imap_failed_fmt">Gitugotan sa Google ang access, apan gibalibaran sa Gmail ang koneksyon: %1$s. Pindota ang “Pag-sign in gamit ang Google” aron sulayan pag-usab, o isulod ang App Password sa ubos.</string>
+    <string name="mail_oauth_reauth_needed">Nahuman na ang access sa Google para sa Gmail. Ablihi ang Mga Setting sa Account ug pindota pag-usab ang “Pag-sign in gamit ang Google”.</string>
+    <string name="mail_status_email_only_fmt">Napili na ang %1$s. Makasulat ka na og bag-ong email. Aron ma-load ang inbox, ablihi ang Mga Setting sa Account ug pindota ang “Pag-sign in gamit ang Google”, o i-save ang App Password.</string>
     <string name="mail_search_hint">Maalamong pagpangita gamit ang EmbeddingGemma 2 (pananglitan bayad, Serena)</string>
     <string name="mail_btn_clear_search">Hawani</string>
     <string name="mail_search_result_fmt">%1$d ka mga email ang nakit-an</string>

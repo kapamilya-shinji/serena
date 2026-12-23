@@ -35,7 +35,7 @@ import kotlinx.coroutines.launch
 class ComposeMailActivity : AppCompatActivity() {
 
     private lateinit var accountPrefs: AccountPreferences
-    private val gmailService = GmailService()
+    private val gmailService = GmailService(this)
     private val gemma4Engine by lazy { Gemma4MailEngine.getInstance(this) }
 
     private lateinit var etTo: EditText

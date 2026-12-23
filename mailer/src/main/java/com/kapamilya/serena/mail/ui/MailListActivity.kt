@@ -48,7 +48,7 @@ class MailListActivity : AppCompatActivity() {
     }
 
     private lateinit var accountPrefs: AccountPreferences
-    private val gmailService = GmailService()
+    private val gmailService = GmailService(this)
     private lateinit var mailAdapter: MailAdapter
 
     private lateinit var tvTitle: TextView
@@ -309,7 +309,7 @@ class MailListActivity : AppCompatActivity() {
         if (!accountPrefs.hasAccount()) {
             val savedEmail = accountPrefs.getEmail()
             if (savedEmail.isNotEmpty()) {
-                val msg = "$savedEmail を選択済みです。新規メール作成はすぐに行えます。受信トレイを読み込むには「アカウント設定」から16桁のGoogleアプリパスワードを保存してください。"
+                val msg = getString(R.string.mail_status_email_only_fmt, savedEmail)
                 showStatus(msg)
                 window.decorView.announceForAccessibility(msg)
             } else {
@@ -351,7 +351,13 @@ class MailListActivity : AppCompatActivity() {
                     showStatus("$folderName : ${getString(R.string.mail_status_fetched_fmt, list.size)}")
                 }
             }.onFailure { e ->
-                showStatus(getString(R.string.mail_status_error_fmt, e.localizedMessage ?: "Network error"))
+                if (isOAuth && e is javax.mail.AuthenticationFailedException) {
+                    // The token could not be renewed without the user (access removed or expired).
+                    // tvStatus is a live region, so TalkBack reads this.
+                    showStatus(getString(R.string.mail_oauth_reauth_needed))
+                } else {
+                    showStatus(getString(R.string.mail_status_error_fmt, e.localizedMessage ?: "Network error"))
+                }
             }
         }
     }

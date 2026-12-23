@@ -3,12 +3,8 @@ package com.kapamilya.serena.speech
 import android.content.Context
 import android.util.Log
 import java.io.File
-import java.io.FileOutputStream
-import java.net.HttpURLConnection
-import java.net.URL
 import java.security.MessageDigest
-import java.util.concurrent.ConcurrentHashMap
-import java.util.concurrent.Executors
+import java.util.Locale
 
 /**
  * KapamilyaMmsModelManager
@@ -68,11 +64,18 @@ object KapamilyaMmsModelManager {
      */
     const val CODE_JAPANESE = "jpn"
 
-    private val downloadExecutor = Executors.newSingleThreadExecutor()
-    private val downloading = ConcurrentHashMap.newKeySet<String>()
-
+    /**
+     * Always device-protected storage, whichever Context is passed. Before,
+     * the download wrote through `applicationContext` (credential-protected
+     * storage) while the synthesizer read through the device-protected
+     * context, so a finished download was never found.
+     */
     fun modelDir(context: Context, code3: String): File =
-        File(File(context.filesDir, "mms"), code3)
+        File(File(KapamilyaVoiceDownloader.storageContext(context).filesDir, "mms"), code3)
+
+    /** Where older builds put downloaded models (credential-protected storage). */
+    private fun legacyModelDir(context: Context, code3: String): File =
+        File(File((context.applicationContext ?: context).filesDir, "mms"), code3)
 
     fun modelFile(context: Context, code3: String): File =
         File(modelDir(context, code3), "model.onnx")
@@ -179,8 +182,8 @@ object KapamilyaMmsModelManager {
         code3: String,
         onReady: ((Boolean) -> Unit)? = null
     ) {
-        val appCtx = context.applicationContext
-        if (isInstalled(appCtx, code3)) {
+        val appCtx = context.applicationContext ?: context
+        if (isInstalled(appCtx, code3) || moveLegacyModel(appCtx, code3)) {
             onReady?.invoke(true)
             return
         }
@@ -188,30 +191,67 @@ object KapamilyaMmsModelManager {
             onReady?.invoke(false)
             return
         }
-        if (!downloading.add(code3)) return // already in progress
-        downloadExecutor.execute {
-            var ok = false
-            try {
-                ok = download(appCtx, code3)
-            } catch (e: Exception) {
-                Log.w(TAG, "MMS model download failed for $code3: ${e.message}")
-            } finally {
-                downloading.remove(code3)
+        val label = "Meta MMS " + Locale(code3).getDisplayLanguage(Locale.getDefault())
+        // Already running, or failed a moment ago: nothing to do now.
+        KapamilyaVoiceDownloader.runOnce(
+            context = appCtx,
+            key = "mms:$code3",
+            label = label,
+            task = { download(appCtx, code3) },
+            onDone = onReady
+        )
+    }
+
+    /**
+     * A model that an older build downloaded into credential-protected
+     * storage is moved to where the synthesizer looks (a cheap rename on
+     * the same partition), instead of being downloaded again.
+     */
+    private fun moveLegacyModel(context: Context, code3: String): Boolean {
+        return try {
+            val old = legacyModelDir(context, code3)
+            val dir = modelDir(context, code3)
+            if (old.canonicalPath == dir.canonicalPath) return false
+            val oldModel = File(old, "model.onnx")
+            val oldTokens = File(old, "tokens.txt")
+            if (!(oldModel.isFile && oldModel.length() > 1_000_000L && oldTokens.isFile && oldTokens.length() > 0L)) {
+                return false
             }
-            onReady?.invoke(ok)
+            dir.mkdirs()
+            for (name in listOf("model.onnx", "tokens.txt", "model.sha256")) {
+                val src = File(old, name)
+                if (!src.isFile) continue
+                val dst = File(dir, name)
+                dst.delete()
+                if (!src.renameTo(dst)) return false
+            }
+            old.deleteRecursively()
+            Log.i(TAG, "Moved MMS model for $code3 to device-protected storage")
+            isInstalled(context, code3)
+        } catch (e: Exception) {
+            Log.w(TAG, "Could not move older MMS model for $code3: ${e.message}")
+            false
         }
     }
 
     private fun download(context: Context, code3: String): Boolean {
         val dir = modelDir(context, code3)
         if (!dir.exists()) dir.mkdirs()
-        val modelTmp = File(dir, "model.onnx.part")
-        val tokensTmp = File(dir, "tokens.txt.part")
-        downloadFile("$HF_BASE/$code3/model.onnx", modelTmp)
-        downloadFile("$HF_BASE/$code3/tokens.txt", tokensTmp)
-        // Publish atomically only after both files arrived completely.
-        if (!modelTmp.renameTo(modelFile(context, code3))) return false
-        if (!tokensTmp.renameTo(tokensFile(context, code3))) return false
+        KapamilyaVoiceDownloader.requireFreeSpace(dir, 250_000_000L)
+        // downloadFile writes <name>.part and renames only a complete file.
+        val modelTmp = File(dir, "model.onnx.download")
+        val tokensTmp = File(dir, "tokens.txt.download")
+        try {
+            KapamilyaVoiceDownloader.downloadFile("$HF_BASE/$code3/model.onnx", modelTmp, minBytes = 1_000_000L)
+            KapamilyaVoiceDownloader.downloadFile("$HF_BASE/$code3/tokens.txt", tokensTmp, minBytes = 10L)
+            // Publish only after both files arrived completely.
+            File(dir, "model.sha256").delete()
+            if (!modelTmp.renameTo(modelFile(context, code3))) return false
+            if (!tokensTmp.renameTo(tokensFile(context, code3))) return false
+        } finally {
+            modelTmp.delete()
+            tokensTmp.delete()
+        }
         // Trust-on-first-use: pin the digest of what we just fetched over HTTPS.
         try {
             shaFile(context, code3).writeText(sha256Hex(modelFile(context, code3)))
@@ -220,27 +260,6 @@ object KapamilyaMmsModelManager {
         }
         Log.i(TAG, "MMS model ready for $code3")
         return isInstalled(context, code3)
-    }
-
-    private fun downloadFile(url: String, dest: File) {
-        val conn = (URL(url).openConnection() as HttpURLConnection).apply {
-            connectTimeout = 30_000
-            readTimeout = 120_000
-            instanceFollowRedirects = true
-            setRequestProperty("User-Agent", "KapamilyaSerena/MMS")
-        }
-        conn.inputStream.use { input ->
-            FileOutputStream(dest).use { output ->
-                val buf = ByteArray(64 * 1024)
-                while (true) {
-                    val n = input.read(buf)
-                    if (n < 0) break
-                    output.write(buf, 0, n)
-                }
-                output.flush()
-            }
-        }
-        if (dest.length() == 0L) throw IllegalStateException("Empty download: $url")
     }
 
     private fun sha256Hex(file: File): String {

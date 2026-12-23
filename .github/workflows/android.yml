@@ -84,7 +84,7 @@ jobs:
       - name: DEV compile check with errors as annotations
         run: |
           set +e
-          bash ./gradlew --console=plain :app:compileDebugKotlin > build.log 2>&1
+          bash ./gradlew --console=plain :app:compileDebugKotlin :mailer:compileDebugKotlin > build.log 2>&1
           rc=$?
           grep -E "^e: |error:|FAILURE|What went wrong" build.log | head -30 | while IFS= read -r l; do echo "::error::${l//$'\n'/ }"; done
           t=$(grep -v '^\s*$' build.log | tail -40 | tr '\n' '~'); echo "::notice title=buildlog-tail::${t: -3800}"

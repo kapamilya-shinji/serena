@@ -1500,4 +1500,7 @@ Het delen van dit logboek met ontwikkelaar Shinji helpt het probleem snel op te 
     <string name="menu_value_standard">Standaard</string>
     <string name="menu_value_auto">Automatisch</string>
     <string name="live_caption_secure_window">Deze app blokkeert schermopnames, dus de ondertitels kunnen niet worden gelezen.</string>
+    <string name="voice_download_started">De stem %1$s wordt gedownload. De spraak schakelt over zodra hij klaar is.</string>
+    <string name="voice_download_done">De stem %1$s is klaar.</string>
+    <string name="voice_download_failed">De stem %1$s kon niet worden gedownload. Controleer de internetverbinding. Over 10 minuten probeer ik het opnieuw.</string>
 </resources>

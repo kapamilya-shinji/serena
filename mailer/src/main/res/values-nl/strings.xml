@@ -73,6 +73,12 @@
     <string name="mail_btn_open_app_password_page">Webpagina voor Google App-wachtwoorden openen</string>
     <string name="mail_oauth_connecting">Verifiëren met Google-account…</string>
     <string name="mail_oauth_fallback_hint">Google-authenticatie mislukt. Voer een app-wachtwoord in bij handmatige instelling.</string>
+    <string name="mail_oauth_cancelled">Toegang tot Gmail is niet toegestaan, dus dit Google-account kan nog niet worden gebruikt. Tik op ‘Inloggen met Google’ om het opnieuw te proberen, of voer hieronder een app-wachtwoord in.</string>
+    <string name="mail_oauth_not_registered">Google heeft het verzoek geweigerd (fout 10): deze kopie van de app is niet geregistreerd in het Google Cloud-project van de ontwikkelaar. Gebruik tot die tijd hieronder een app-wachtwoord.</string>
+    <string name="mail_oauth_failed_fmt">Inloggen met Google is niet voltooid: %1$s. Tik op ‘Inloggen met Google’ om het opnieuw te proberen, of voer hieronder een app-wachtwoord in.</string>
+    <string name="mail_oauth_imap_failed_fmt">Google heeft toegang gegeven, maar Gmail weigerde de verbinding: %1$s. Tik op ‘Inloggen met Google’ om het opnieuw te proberen, of voer hieronder een app-wachtwoord in.</string>
+    <string name="mail_oauth_reauth_needed">De Google-toegang voor Gmail is verlopen. Open de accountinstellingen en tik opnieuw op ‘Inloggen met Google’.</string>
+    <string name="mail_status_email_only_fmt">%1$s is geselecteerd. U kunt nu nieuwe e-mail schrijven. Open de accountinstellingen en tik op ‘Inloggen met Google’, of sla een app-wachtwoord op, om uw inbox te laden.</string>
     <string name="mail_search_hint">Slim zoeken met EmbeddingGemma 2</string>
     <string name="mail_btn_clear_search">Wissen</string>
     <string name="mail_search_result_fmt">%1$d e-mails gevonden</string>

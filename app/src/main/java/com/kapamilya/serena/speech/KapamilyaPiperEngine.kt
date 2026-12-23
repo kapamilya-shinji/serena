@@ -254,9 +254,137 @@ object KapamilyaPiperSynthesizer {
 
     private val piperEngines = ConcurrentHashMap<String, OfflineTts>()
 
+    /**
+     * Official sherpa-onnx conversions of the Piper voices
+     * (https://github.com/k2-fsa/sherpa-onnx/releases/tag/tts-models).
+     * GitHub Actions builds carry no Piper model in the APK, so each voice
+     * is downloaded once, on first use, into
+     * `<device-protected files>/piper/voices/<voiceId>/`.
+     * [sid] picks the speaker inside the model: es_ES-sharvard has two
+     * speakers ({"M": 0, "F": 1}), and this engine is female-only.
+     */
+    private class PiperDownload(val archive: String, val sid: Int = 0)
+
+    private const val RELEASE_BASE = "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models"
+
+    private val DOWNLOADS: Map<String, PiperDownload> = mapOf(
+        "piper-en-US-amy-female" to PiperDownload("vits-piper-en_US-amy-medium"),
+        "piper-en-GB-alba-female" to PiperDownload("vits-piper-en_GB-alba-medium"),
+        "piper-es-ES-elena-female" to PiperDownload("vits-piper-es_ES-sharvard-medium", sid = 1),
+        "piper-fr-FR-siwis-female" to PiperDownload("vits-piper-fr_FR-siwis-medium"),
+        "piper-de-DE-eva-female" to PiperDownload("vits-piper-de_DE-eva_k-x_low"),
+        "piper-ru-RU-irina-female" to PiperDownload("vits-piper-ru_RU-irina-medium")
+    )
+
+    /** True when [model] has a downloadable Piper voice. */
+    fun hasDownloadableVoice(model: PiperFemaleVoiceModel): Boolean = model.voiceId in DOWNLOADS
+
+    fun voiceDir(context: Context, voiceId: String): File =
+        File(ensurePiperDirectories(context), voiceId)
+
+    /** The voice's .onnx file after download (named like `en_US-amy-medium.onnx`), or null. */
+    private fun downloadedModelFile(context: Context, voiceId: String): File? {
+        val dir = voiceDir(context, voiceId)
+        if (!File(dir, "tokens.txt").isFile || !File(dir, "espeak-ng-data").isDirectory) return null
+        return dir.listFiles()
+            ?.firstOrNull { it.isFile && it.name.endsWith(".onnx") && it.length() > 1_000_000L }
+    }
+
+    fun isVoiceDownloaded(context: Context, voiceId: String): Boolean =
+        downloadedModelFile(context, voiceId) != null
+
+    private fun assetsBundled(context: Context, voiceId: String): Boolean {
+        if (voiceId !in BUNDLED_VOICE_IDS) return false
+        return try {
+            context.assets.open("piper/$voiceId/model.onnx").close()
+            context.assets.open("piper/$voiceId/tokens.txt").close()
+            context.assets.open("kokoro/espeak-ng-data/phontab").close()
+            true
+        } catch (_: Exception) {
+            false
+        }
+    }
+
+    /**
+     * Start the one-time download of [model]'s Piper voice in the
+     * background when it is neither bundled nor downloaded. Safe to call
+     * on every utterance. Returns false when no Piper voice exists for
+     * this language (the caller keeps using its fallback engines).
+     */
+    fun ensureVoiceAsync(
+        context: Context,
+        model: PiperFemaleVoiceModel,
+        onReady: ((Boolean) -> Unit)? = null
+    ): Boolean {
+        val download = DOWNLOADS[model.voiceId] ?: return false
+        if (assetsBundled(context, model.voiceId) || isVoiceDownloaded(context, model.voiceId)) {
+            onReady?.invoke(true)
+            return true
+        }
+        val appCtx = context.applicationContext ?: context
+        val label = "Piper " + model.locale.getDisplayName(Locale.getDefault())
+        KapamilyaVoiceDownloader.runOnce(
+            context = appCtx,
+            key = "piper:${model.voiceId}",
+            label = label,
+            task = {
+                KapamilyaVoiceDownloader.downloadAndExtractTarBz2(
+                    "$RELEASE_BASE/${download.archive}.tar.bz2",
+                    voiceDir(appCtx, model.voiceId),
+                    300_000_000L
+                )
+                isVoiceDownloaded(appCtx, model.voiceId)
+            },
+            onDone = onReady
+        )
+        return true
+    }
+
+    private fun speakerIdFor(voiceId: String, tts: OfflineTts): Int {
+        val sid = DOWNLOADS[voiceId]?.sid ?: 0
+        val speakers = try { tts.numSpeakers() } catch (_: Throwable) { 1 }
+        return if (sid < speakers) sid else 0
+    }
+
+    private fun createEngineFromDownload(context: Context, voiceId: String): OfflineTts? {
+        val modelFile = downloadedModelFile(context, voiceId) ?: return null
+        val dir = voiceDir(context, voiceId)
+        return try {
+            val config = OfflineTtsConfig(
+                model = OfflineTtsModelConfig(
+                    vits = OfflineTtsVitsModelConfig(
+                        model = modelFile.absolutePath,
+                        lexicon = "",
+                        tokens = File(dir, "tokens.txt").absolutePath,
+                        dataDir = File(dir, "espeak-ng-data").absolutePath,
+                        dictDir = "",
+                        noiseScale = 0.667f,
+                        noiseScaleW = 0.8f,
+                        lengthScale = 1.0f
+                    ),
+                    numThreads = 2,
+                    debug = false,
+                    provider = "cpu"
+                ),
+                maxNumSentences = 1
+            )
+            val tts = OfflineTts(null, config)
+            piperEngines[voiceId] = tts
+            Log.i(TAG, "Piper engine ready for $voiceId from download (sampleRate=${tts.sampleRate()})")
+            tts
+        } catch (e: Throwable) {
+            Log.w(TAG, "Piper engine init (downloaded voice) failed for $voiceId: ${e.message}")
+            null
+        }
+    }
+
     private fun getOrCreatePiperEngine(context: Context, voiceId: String): OfflineTts? {
         piperEngines[voiceId]?.let { return it }
-        if (voiceId !in BUNDLED_VOICE_IDS) return null
+        if (!assetsBundled(context, voiceId)) {
+            // Without this check a build lacking the assets handed sherpa-onnx
+            // paths that do not exist; now it uses the downloaded voice, if any.
+            return createEngineFromDownload(context, voiceId)
+        }
         return try {
             val config = OfflineTtsConfig(
                 model = OfflineTtsModelConfig(
@@ -302,7 +430,7 @@ object KapamilyaPiperSynthesizer {
         if (text.isBlank()) return KapamilyaPcmResult(ByteArray(0), 22050)
         val tts = getOrCreatePiperEngine(context, model.voiceId) ?: return null
         return try {
-            val audio = tts.generate(text.trim(), 0, speedMultiplier.coerceIn(0.5f, 2.0f))
+            val audio = tts.generate(text.trim(), speakerIdFor(model.voiceId, tts), speedMultiplier.coerceIn(0.5f, 2.0f))
             KapamilyaPcmResult(
                 KapamilyaKokoroSynthesizer.floatToPcm16(audio.samples),
                 tts.sampleRate()

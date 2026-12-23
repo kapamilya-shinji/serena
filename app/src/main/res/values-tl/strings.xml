@@ -1498,4 +1498,7 @@ Ang pagbabahagi ng log na ito sa developer na si Shinji ay makakatulong upang ma
     <string name="menu_value_standard">Standard</string>
     <string name="menu_value_auto">Auto</string>
     <string name="live_caption_secure_window">Hinaharangan ng app na ito ang pagkuha ng screen, kaya hindi mabasa ang mga caption nito.</string>
+    <string name="voice_download_started">Dina-download ang boses na %1$s. Lilipat dito ang pagsasalita kapag handa na ito.</string>
+    <string name="voice_download_done">Handa na ang boses na %1$s.</string>
+    <string name="voice_download_failed">Hindi ma-download ang boses na %1$s. Pakisuri ang koneksyon sa internet. Susubukan ko ulit pagkalipas ng 10 minuto.</string>
 </resources>

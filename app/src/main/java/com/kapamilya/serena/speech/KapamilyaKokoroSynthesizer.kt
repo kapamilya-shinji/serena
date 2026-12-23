@@ -10,6 +10,7 @@ import com.k2fsa.sherpa.onnx.OfflineTts
 import com.k2fsa.sherpa.onnx.OfflineTtsConfig
 import com.k2fsa.sherpa.onnx.OfflineTtsKokoroModelConfig
 import com.k2fsa.sherpa.onnx.OfflineTtsModelConfig
+import java.io.File
 import java.util.concurrent.ConcurrentHashMap
 
 /**
@@ -59,6 +60,69 @@ object KapamilyaKokoroSynthesizer {
     private const val DATA_DIR = "$ASSET_DIR/espeak-ng-data"
     private const val LEXICONS =
         "$ASSET_DIR/lexicon-us-en.txt,$ASSET_DIR/lexicon-gb-en.txt,$ASSET_DIR/lexicon-zh.txt"
+
+    /**
+     * Official sherpa-onnx release of Kokoro-82M v1.0 (multi-lang, 53
+     * speakers; the speaker ids below are from this version's map).
+     * GitHub Actions builds do not carry the model in the APK (it was only
+     * ever on the old local build machine), so it is downloaded once,
+     * on first use of the Kokoro engine, and unpacked into
+     * device-protected storage.
+     */
+    private const val DOWNLOAD_URL =
+        "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/kokoro-multi-lang-v1_0.tar.bz2"
+    private const val DOWNLOAD_KEY = "kokoro:multi-lang-v1_0"
+
+    /** Download + unpacked model need roughly 700 MB at the same time. */
+    private const val DOWNLOAD_FREE_BYTES = 800_000_000L
+
+    /** Folder holding the downloaded model (model.onnx, voices.bin, tokens.txt, espeak-ng-data/, ...). */
+    fun downloadedModelDir(context: Context): File =
+        File(KapamilyaVoiceDownloader.storageContext(context).filesDir, "kokoro-multi-lang-v1_0")
+
+    /** True when the downloaded model is complete on the device. */
+    fun isModelDownloaded(context: Context): Boolean {
+        val dir = downloadedModelDir(context)
+        val model = File(dir, "model.onnx")
+        return model.isFile && model.length() > 1_000_000L &&
+            File(dir, "voices.bin").isFile &&
+            File(dir, "tokens.txt").isFile &&
+            File(dir, "espeak-ng-data").isDirectory
+    }
+
+    /**
+     * True when Kokoro can speak in this build: bundled in the APK assets
+     * or already downloaded.
+     */
+    fun isAvailable(context: Context): Boolean = assetsBundled(context) || isModelDownloaded(context)
+
+    /**
+     * Start the one-time Kokoro model download in the background when the
+     * model is neither bundled nor downloaded. Safe to call on every
+     * utterance: a running or recently failed download is not restarted.
+     * The user hears when it starts, finishes or fails.
+     */
+    fun ensureModelAsync(context: Context, onReady: ((Boolean) -> Unit)? = null) {
+        if (isAvailable(context)) {
+            onReady?.invoke(true)
+            return
+        }
+        val appCtx = context.applicationContext ?: context
+        KapamilyaVoiceDownloader.runOnce(
+            context = appCtx,
+            key = DOWNLOAD_KEY,
+            label = "Kokoro",
+            task = {
+                KapamilyaVoiceDownloader.downloadAndExtractTarBz2(
+                    DOWNLOAD_URL,
+                    downloadedModelDir(appCtx),
+                    DOWNLOAD_FREE_BYTES
+                )
+                isModelDownloaded(appCtx)
+            },
+            onDone = onReady
+        )
+    }
 
     /** Per-language Kokoro configuration: sherpa lang code + speaker id. */
     private data class KokoroLang(val lang: String, val sid: Int)
@@ -131,7 +195,8 @@ object KapamilyaKokoroSynthesizer {
         engines[langKey]?.let { return it }
         val spec = LANGS[langKey] ?: return null
         if (!assetsBundled(context)) {
-            Log.w(TAG, "Kokoro model assets are not bundled in this build")
+            if (isModelDownloaded(context)) return createEngineFromDownload(context, langKey, spec)
+            Log.w(TAG, "Kokoro model is neither bundled nor downloaded yet")
             return null
         }
         return try {
@@ -162,6 +227,42 @@ object KapamilyaKokoroSynthesizer {
             // surfaces as UnsatisfiedLinkError (an Error) and must degrade
             // to the fallback route, never crash the host process.
             Log.w(TAG, "Kokoro engine init failed for $langKey: ${e.message}")
+            null
+        }
+    }
+
+    /** Same engine as the asset route, loaded from the downloaded files by absolute path. */
+    private fun createEngineFromDownload(context: Context, langKey: String, spec: KokoroLang): OfflineTts? {
+        val dir = downloadedModelDir(context)
+        val lexicons = listOf("lexicon-us-en.txt", "lexicon-gb-en.txt", "lexicon-zh.txt")
+            .map { File(dir, it) }
+            .filter { it.isFile }
+            .joinToString(",") { it.absolutePath }
+        return try {
+            val config = OfflineTtsConfig(
+                model = OfflineTtsModelConfig(
+                    kokoro = OfflineTtsKokoroModelConfig(
+                        model = File(dir, "model.onnx").absolutePath,
+                        voices = File(dir, "voices.bin").absolutePath,
+                        tokens = File(dir, "tokens.txt").absolutePath,
+                        dataDir = File(dir, "espeak-ng-data").absolutePath,
+                        lexicon = lexicons,
+                        lang = spec.lang,
+                        dictDir = "",
+                        lengthScale = 1.0f
+                    ),
+                    numThreads = 2,
+                    debug = false,
+                    provider = "cpu"
+                ),
+                maxNumSentences = 1
+            )
+            val tts = OfflineTts(null, config)
+            engines[langKey] = tts
+            Log.i(TAG, "Kokoro engine ready for $langKey from download (sampleRate=${tts.sampleRate()})")
+            tts
+        } catch (e: Throwable) {
+            Log.w(TAG, "Kokoro engine init (downloaded model) failed for $langKey: ${e.message}")
             null
         }
     }

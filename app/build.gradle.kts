@@ -138,6 +138,9 @@ dependencies {
     // sherpa-onnx runtime (Apache-2.0) for the Meta MMS offline TTS engine.
     // No Maven artifact is published; the official prebuilt AAR is vendored.
     implementation(files("libs/sherpa-onnx-2.0.1.aar"))
+    // Unpacks the official sherpa-onnx voice archives (.tar.bz2) for the
+    // Kokoro and Piper voices downloaded on first use (Apache-2.0).
+    implementation("org.apache.commons:commons-compress:1.27.1")
 
     // Jetpack Compose & Material 3 (M3) Latest Preview & Beta Phase
     implementation("androidx.compose.material3:material3:1.5.0-beta02")

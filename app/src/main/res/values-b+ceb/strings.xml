@@ -1503,4 +1503,7 @@ Ang pagbabahagi sa log nga kini sa developer nga si Shinji kay makakatulong aron
     <string name="menu_value_standard">Standard</string>
     <string name="menu_value_auto">Auto</string>
     <string name="live_caption_secure_window">Gibabagan niini nga app ang pagkuha sa screen, mao nga dili mabasa ang mga caption niini.</string>
+    <string name="voice_download_started">Gi-download ang tingog nga %1$s. Mobalhin ang pagsulti niini kung andam na kini.</string>
+    <string name="voice_download_done">Andam na ang tingog nga %1$s.</string>
+    <string name="voice_download_failed">Dili ma-download ang tingog nga %1$s. Palihug susiha ang koneksyon sa internet. Sulayan nako pag-usab human sa 10 ka minuto.</string>
 </resources>
