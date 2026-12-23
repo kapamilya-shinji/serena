@@ -109,12 +109,31 @@ object KapamilyaTtsDispatcher {
             return if (pcm.isNotEmpty()) KapamilyaPcmResult(pcm, 48000) else null
         }
 
+        // 5.14.2: an engine that throws must never take the app down; it is skipped instead,
+        // and the caller falls back to the system voice. A native crash is caught at the next
+        // start by EngineCrashGuard.
+        fun safe(engine: String, block: () -> KapamilyaPcmResult?): KapamilyaPcmResult? {
+            if (EngineCrashGuard.isDisabled(safeCtx, engine)) return null
+            EngineCrashGuard.begin(safeCtx, engine)
+            return try {
+                block()
+            } catch (t: Throwable) {
+                Log.e(TAG, "Engine $engine failed: ${t.message}", t)
+                null
+            } finally {
+                EngineCrashGuard.end(safeCtx)
+            }
+        }
+        val k = { safe("kokoro_embedded") { kokoro() } }
+        val m = { safe("mms") { mms() } }
+        val j = { safe("open_jtalk") { jtalk() } }
+        val pi = { safe("piper_female") { piper() } }
         val result = when (mode) {
-            KapamilyaEngineMode.KOKORO_EMBEDDED -> kokoro() ?: mms() ?: jtalk()
-            KapamilyaEngineMode.MMS_MULTILINGUAL -> mms() ?: kokoro() ?: jtalk()
-            KapamilyaEngineMode.OPEN_JTALK -> jtalk() ?: kokoro() ?: mms()
-            KapamilyaEngineMode.PIPER_FEMALE -> piper() ?: jtalk() ?: kokoro() ?: mms()
-            else -> kokoro() ?: mms() ?: jtalk()
+            KapamilyaEngineMode.KOKORO_EMBEDDED -> k() ?: m() ?: j()
+            KapamilyaEngineMode.MMS_MULTILINGUAL -> m() ?: k() ?: j()
+            KapamilyaEngineMode.OPEN_JTALK -> j() ?: k() ?: m()
+            KapamilyaEngineMode.PIPER_FEMALE -> pi() ?: j() ?: k() ?: m()
+            else -> k() ?: m() ?: j()
         }
         if (result == null) {
             Log.w(TAG, "No offline engine could synthesise lang=$lang mode=$mode")

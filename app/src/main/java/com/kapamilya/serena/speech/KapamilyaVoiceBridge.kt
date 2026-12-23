@@ -624,6 +624,10 @@ class KapamilyaVoiceBridge(
      */
     private fun runGuarded(engine: String, sync: Boolean, action: Runnable, fallback: () -> Unit) {
         val guarded = Runnable {
+            if (EngineCrashGuard.isDisabled(context, engine)) {
+                try { fallback() } catch (_: Throwable) {}
+                return@Runnable
+            }
             EngineCrashGuard.begin(context, engine)
             var failed = false
             try {
@@ -651,6 +655,7 @@ class KapamilyaVoiceBridge(
         val all = KapamilyaEngineMode.entries
         val next = all[(all.indexOf(engineMode) + 1) % all.size]
         engineMode = next
+        EngineCrashGuard.clearDisabled(context)
         return next
     }
 

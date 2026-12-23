@@ -19,6 +19,8 @@ object EngineCrashGuard {
     private const val PREFS = "serena_engine_guard"
     private const val KEY_RUNNING = "running_engine"
     private const val KEY_NOTICE = "fallback_notice_engine"
+    private const val KEY_DISABLED = "disabled_engines"
+    @Volatile private var checkedThisProcess = false
 
     /** Called (once per start) when Serena switched to Google; the service speaks the notice. */
     @Volatile var onFallback: ((String) -> Unit)? = null
@@ -26,6 +28,32 @@ object EngineCrashGuard {
     private fun prefs(ctx: Context): SharedPreferences {
         val c = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) ctx.applicationContext.createDeviceProtectedStorageContext() else ctx.applicationContext
         return c.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+    }
+
+    /**
+     * Once per process: an engine that was still running when the last process died is put on a
+     * skip list, so the TTS service doesn't crash on it again. Cleared when the user picks a mode.
+     */
+    private fun checkProcessStart(ctx: Context) {
+        if (checkedThisProcess) return
+        checkedThisProcess = true
+        try {
+            val p = prefs(ctx)
+            val crashed = p.getString(KEY_RUNNING, null) ?: return
+            val set = HashSet(p.getStringSet(KEY_DISABLED, emptySet()) ?: emptySet())
+            set.add(crashed)
+            p.edit().putStringSet(KEY_DISABLED, set).putString(KEY_NOTICE, crashed).commit()
+        } catch (_: Throwable) {}
+    }
+
+    fun isDisabled(ctx: Context, engine: String): Boolean {
+        checkProcessStart(ctx)
+        return try { prefs(ctx).getStringSet(KEY_DISABLED, emptySet())?.contains(engine) == true } catch (_: Throwable) { false }
+    }
+
+    /** The user chose an engine mode themselves: give every engine another chance. */
+    fun clearDisabled(ctx: Context) {
+        try { prefs(ctx).edit().remove(KEY_DISABLED).commit() } catch (_: Throwable) {}
     }
 
     fun begin(ctx: Context, engine: String) {
@@ -45,7 +73,10 @@ object EngineCrashGuard {
             val p = prefs(ctx)
             val crashed = p.getString(KEY_RUNNING, null) ?: return null
             Log.w(TAG, "Last run ended inside the $crashed engine; switching to Google TTS.")
-            p.edit().remove(KEY_RUNNING).putString(KEY_NOTICE, crashed).commit()
+            val set = HashSet(p.getStringSet(KEY_DISABLED, emptySet()) ?: emptySet())
+            set.add(crashed)
+            p.edit().remove(KEY_RUNNING).putString(KEY_NOTICE, crashed).putStringSet(KEY_DISABLED, set).commit()
+            checkedThisProcess = true
             switchToGoogle(bridgePrefs)
             crashed
         } catch (_: Throwable) { null }
