@@ -420,6 +420,10 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
                 try { com.kapamilya.serena.speech.SerenaVoicePicker.apply(tts, prefs, tts?.voice?.locale ?: defaultLocale) } catch (_: Exception) {}
                 isTtsReady = true
                 speakStartupGreeting()
+                // 5.14.2: if the last run crashed inside an offline voice engine, say that Serena moved to Google's voice.
+                com.kapamilya.serena.speech.EngineCrashGuard.consumeNotice(this)?.let { e ->
+                    speak(getString(R.string.lai_engine_fallback, engineDisplayName(e)), TextToSpeech.QUEUE_ADD)
+                }
             } catch (e: Exception) {
                 Log.e(TAG, "onInit configuration error: ${e.message}")
                 isTtsReady = true
@@ -538,6 +542,9 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
         super.onServiceConnected()
         instance = this
         com.kapamilya.serena.progress.ProgressSounds.appContext = applicationContext
+        com.kapamilya.serena.speech.EngineCrashGuard.onFallback = { e ->
+            android.os.Handler(android.os.Looper.getMainLooper()).post { speak(getString(R.string.lai_engine_fallback, engineDisplayName(e)), TextToSpeech.QUEUE_ADD) }
+        }
         com.kapamilya.serena.progress.ProgressSounds.speaker = { text -> speak(text, TextToSpeech.QUEUE_ADD) }
         com.kapamilya.serena.progress.ProgressSounds.milestoneText = { label, pct -> getString(R.string.lai_progress_milestone_fmt, label, pct) }
         modelProgressHandler.removeCallbacks(modelProgressTick)
@@ -3104,6 +3111,14 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
     fun openLocalAiSettings() {
         soundHelper?.playClick()
         startActivity(Intent(this, com.kapamilya.serena.ai.local.LocalAiSettingsActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+    }
+
+    private fun engineDisplayName(id: String): String = when (id) {
+        "mms" -> "Meta MMS"
+        "kokoro_embedded" -> "Kokoro"
+        "piper_female", "google_or_piper_female" -> "Piper"
+        "open_jtalk" -> "Open JTalk"
+        else -> id
     }
 
     /** Lists every installed voice for the current language; picking one keeps it. */

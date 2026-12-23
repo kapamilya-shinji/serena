@@ -588,6 +588,11 @@ class KapamilyaVoiceBridge(
     private val speechGeneration = java.util.concurrent.atomic.AtomicInteger(0)
 
     init {
+        // 5.14.2: if the last run died inside an offline engine, switch to Google before anything speaks.
+        try { EngineCrashGuard.recoverAtStartup(context, prefs) } catch (_: Throwable) {}
+    }
+
+    init {
         // Pre-warm Google Multilingual Natural TTS so Tagalog, English, Japanese, Spanish, etc. speak at highest quality immediately
         try {
             getOrInitSecondaryTts("com.google.android.tts")
@@ -611,6 +616,36 @@ class KapamilyaVoiceBridge(
         set(value) {
             prefs.edit().putString(KEY_ENGLISH_DIALECT, value.id).apply()
         }
+
+    /**
+     * Runs an offline engine so that an error never takes Serena down: a caught error switches
+     * to Google's voice and says the text with it; a crash in native code is caught at the next
+     * start by [EngineCrashGuard].
+     */
+    private fun runGuarded(engine: String, sync: Boolean, action: Runnable, fallback: () -> Unit) {
+        val guarded = Runnable {
+            EngineCrashGuard.begin(context, engine)
+            var failed = false
+            try {
+                action.run()
+            } catch (t: Throwable) {
+                failed = true
+                Log.e("KapamilyaVoiceBridge", "Engine $engine failed: ${t.message}", t)
+            } finally {
+                EngineCrashGuard.end(context)
+            }
+            if (failed) {
+                EngineCrashGuard.failedNow(context, prefs, engine)
+                try { fallback() } catch (_: Throwable) {}
+            }
+        }
+        if (sync) guarded.run() else bgExecutor.execute(guarded)
+    }
+
+    private fun speakGoogleFallback(text: String, locale: Locale, queueMode: Int, rate: Float, pitch: Float, params: Bundle?, primaryTts: TextToSpeech) {
+        val google = try { getOrInitSecondaryTts("com.google.android.tts") } catch (_: Throwable) { null }
+        speakWithAndroidTts(google ?: primaryTts, text, locale, queueMode, rate, pitch, params)
+    }
 
     fun cycleEngineMode(): KapamilyaEngineMode {
         val all = KapamilyaEngineMode.entries
@@ -790,7 +825,7 @@ class KapamilyaVoiceBridge(
                     flush = (segQueueMode == TextToSpeech.QUEUE_FLUSH)
                 )
             }
-            if (runDirectAudioSync) action.run() else bgExecutor.execute(action)
+            runGuarded(targetBackend, runDirectAudioSync, action) { speakGoogleFallback(segText, segLocale, segQueueMode, rate, pitch, params, primaryTts) }
         } else if (targetBackend == "piper_female") {
             val piperModel = PiperFemaleVoiceModel.forLanguageOrVoiceId(segLang, activeDialect)
             val action = Runnable {
@@ -825,7 +860,7 @@ class KapamilyaVoiceBridge(
                     }
                 }
             }
-            if (runDirectAudioSync) action.run() else bgExecutor.execute(action)
+            runGuarded(targetBackend, runDirectAudioSync, action) { speakGoogleFallback(segText, segLocale, segQueueMode, rate, pitch, params, primaryTts) }
         } else if (targetBackend == "mms") {
             // MMS consumes RAW orthography: feed the original segment text,
             // never the G2P / phonetic respelling prepared for system TTS.
@@ -848,7 +883,7 @@ class KapamilyaVoiceBridge(
                     speakWithAndroidTts(primaryTts, segText, segLocale, segQueueMode, rate, pitch, params)
                 }
             }
-            if (runDirectAudioSync) action.run() else bgExecutor.execute(action)
+            runGuarded(targetBackend, runDirectAudioSync, action) { speakGoogleFallback(segText, segLocale, segQueueMode, rate, pitch, params, primaryTts) }
         } else if (targetBackend == "kokoro_embedded") {
             // Embedded Kokoro-82M consumes RAW orthography: feed the original
             // segment text, never the G2P / phonetic respelling prepared for
@@ -872,7 +907,7 @@ class KapamilyaVoiceBridge(
                     speakWithAndroidTts(primaryTts, segText, segLocale, segQueueMode, rate, pitch, params)
                 }
             }
-            if (runDirectAudioSync) action.run() else bgExecutor.execute(action)
+            runGuarded(targetBackend, runDirectAudioSync, action) { speakGoogleFallback(segText, segLocale, segQueueMode, rate, pitch, params, primaryTts) }
         } else if (targetBackend == "google_or_piper_female") {
             val googleTts = getOrInitSecondaryTts("com.google.android.tts")
             val chosenTts = googleTts ?: primaryTts
@@ -891,7 +926,7 @@ class KapamilyaVoiceBridge(
                         flush = (segQueueMode == TextToSpeech.QUEUE_FLUSH)
                     )
                 }
-                if (runDirectAudioSync) action.run() else bgExecutor.execute(action)
+                runGuarded(targetBackend, runDirectAudioSync, action) { speakGoogleFallback(segText, segLocale, segQueueMode, rate, pitch, params, primaryTts) }
             }
         } else if (targetBackend in listOf("espeak", "google", "samsung")) {
             val pkg = when (targetBackend) {

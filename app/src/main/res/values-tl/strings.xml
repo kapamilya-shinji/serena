@@ -1597,4 +1597,5 @@ Ang pagbabahagi ng log na ito sa developer na si Shinji ay makakatulong upang ma
     <string name="lai_progress_speak_now_on">Babasahin ni Serena ang progreso sa 25, 50, 75 at 100 porsiyento.</string>
     <string name="lai_progress_speak_now_off">Hindi na babasahin ni Serena ang progreso.</string>
     <string name="lai_progress_milestone_fmt">%1$s: %2$d porsiyento</string>
+    <string name="lai_engine_fallback">Nagka-error ang voice engine na %1$s, kaya lumipat si Serena sa boses ng Google. Mapapalitan mo ulit ito sa menu.</string>
 </resources>
