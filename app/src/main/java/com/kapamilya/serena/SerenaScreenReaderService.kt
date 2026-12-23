@@ -3123,6 +3123,10 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
 
     /** Lists every installed voice for the current language; picking one keeps it. */
     fun showVoiceChooser() {
+        if (kapamilyaVoiceBridge?.engineMode == com.kapamilya.serena.speech.KapamilyaEngineMode.VOICEVOX_NEMO) {
+            showVoicevoxChooser()
+            return
+        }
         val engineTts = tts ?: return
         val locale = engineTts.voice?.locale ?: Locale.getDefault()
         val voices = com.kapamilya.serena.speech.SerenaVoicePicker.voicesFor(engineTts, locale)
@@ -3156,6 +3160,30 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
                 speak(getString(R.string.lai_voice_menu_opened, voices.size), TextToSpeech.QUEUE_FLUSH)
             } catch (e: Exception) {
                 Log.e(TAG, "voice chooser failed: ${e.message}")
+            }
+        }
+    }
+
+    /** In the VOICEVOX mode, "Choose a voice" lists VOICEVOX Nemo's 女声1〜6. */
+    private fun showVoicevoxChooser() {
+        val engine = com.kapamilya.serena.speech.VoicevoxEngine
+        val current = engine.styleIndex(this)
+        val items = (0 until 6).map { i ->
+            val title = getString(R.string.voicevox_voice_item_fmt, i + 1) +
+                    (if (i == current) "、" + getString(R.string.lai_voice_current) else "")
+            serenaMenuItem("🗣️", title) {
+                engine.setStyleIndex(this, i)
+                speak(getString(R.string.voicevox_voice_set_fmt, i + 1), TextToSpeech.QUEUE_FLUSH)
+            }
+        }
+        android.os.Handler(android.os.Looper.getMainLooper()).post {
+            try {
+                val dialog = serenaMenuDialog(this, false, items)
+                activeMenuDialog = dialog
+                dialog.show()
+                speak(getString(R.string.lai_voice_menu_opened, 6), TextToSpeech.QUEUE_FLUSH)
+            } catch (e: Exception) {
+                Log.e(TAG, "VOICEVOX voice chooser failed: ${e.message}")
             }
         }
     }

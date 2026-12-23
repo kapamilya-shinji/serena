@@ -1637,4 +1637,8 @@ Compartir este registro con el desarrollador Shinji ayuda a diagnosticar y soluc
     <string name="chibi_failed">No se pudo preparar la voz de chibi-tts. Serena seguirá leyendo con otra voz. Comprueba la conexión a internet y vuelve a elegir el modo.</string>
     <string name="lai_secure_field">Campo protegido</string>
     <string name="kokoro_load_failed">No se pudo cargar la voz de Kokoro, así que Serena lee con la voz de Google por ahora. Si vuelves a elegir el modo Kokoro, se descarga de nuevo.</string>
+    <string name="voicevox_not_in_build">Esta versión de Serena no incluye VOICEVOX, así que lee con otra voz.</string>
+    <string name="voicevox_load_failed">No se pudo cargar la voz de VOICEVOX, así que Serena lee con la voz de Google por ahora.</string>
+    <string name="voicevox_voice_item_fmt">VOICEVOX Nemo voz femenina %1$d</string>
+    <string name="voicevox_voice_set_fmt">Ahora lee con la voz femenina %1$d de VOICEVOX Nemo.</string>
 </resources>

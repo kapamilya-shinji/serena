@@ -10,6 +10,8 @@ dependencyResolutionManagement {
     repositories {
         google()
         mavenCentral()
+        // VOICEVOX CORE for Android, fetched by scripts/fetch_voicevox.sh (optional).
+        maven { url = uri("${rootDir}/third_party/voicevox-maven") }
     }
 }
 

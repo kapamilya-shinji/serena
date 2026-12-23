@@ -73,6 +73,9 @@ jobs:
       - name: Write local.properties
         run: echo "sdk.dir=$ANDROID_HOME" > local.properties
 
+      - name: Fetch VOICEVOX CORE for Android (official releases)
+        run: bash scripts/fetch_voicevox.sh
+
       - name: Restore release keystore from secrets
         if: env.HAS_SIGNING_KEY == 'true'
         env:

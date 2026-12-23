@@ -1609,4 +1609,8 @@ Ang pagbabahagi sa log nga kini sa developer nga si Shinji kay makakatulong aron
     <string name="chibi_failed">Wala naandam ang tingog sa chibi-tts. Laing tingog una ang gamiton ni Serena. Susiha ang koneksyon sa internet ug pilia pag-usab ang mode.</string>
     <string name="lai_secure_field">Giprotektahan nga field</string>
     <string name="kokoro_load_failed">Dili ma-load ang tingog sa Kokoro, busa tingog sa Google una ang gamiton ni Serena. Kung pilion pag-usab ang Kokoro mode, i-download kini pag-usab.</string>
+    <string name="voicevox_not_in_build">Walay VOICEVOX kining bersyon sa Serena, busa laing tingog ang gamiton.</string>
+    <string name="voicevox_load_failed">Dili ma-load ang tingog sa VOICEVOX, busa tingog sa Google una ang gamiton ni Serena.</string>
+    <string name="voicevox_voice_item_fmt">VOICEVOX Nemo tingog sa babaye %1$d</string>
+    <string name="voicevox_voice_set_fmt">Gamiton na ang VOICEVOX Nemo tingog sa babaye %1$d.</string>
 </resources>

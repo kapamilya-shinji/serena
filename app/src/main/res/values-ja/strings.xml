@@ -1626,4 +1626,8 @@
     <string name="chibi_failed">chibi-tts の声を準備できませんでした。今は別の声で読みます。インターネットにつながっているか確かめて、もう一度モードを選んでください。</string>
     <string name="lai_secure_field">セキュリティ保護されたフィールド</string>
     <string name="kokoro_load_failed">Kokoro の声を読み込めなかったので、今は Google の声で読みます。もう一度 Kokoro のモードを選ぶと、ダウンロードし直します。</string>
+    <string name="voicevox_not_in_build">このセレナには VOICEVOX が入っていないので、別の声で読みます。</string>
+    <string name="voicevox_load_failed">VOICEVOX の声を読み込めなかったので、今は Google の声で読みます。</string>
+    <string name="voicevox_voice_item_fmt">VOICEVOX Nemo 女声%1$d</string>
+    <string name="voicevox_voice_set_fmt">VOICEVOX Nemo の女声%1$dで読みます。</string>
 </resources>

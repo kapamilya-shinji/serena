@@ -11,6 +11,10 @@ val localProps = Properties().apply {
     }
 }
 
+val voicevoxAvailable: Boolean = rootProject.file(
+    "third_party/voicevox-maven/jp/hiroshiba/voicevoxcore/voicevoxcore-android/0.17.1"
+).isDirectory && rootProject.file("third_party/voicevox-jni/arm64-v8a/libvoicevox_onnxruntime.so").isFile
+
 android {
     namespace = "com.kapamilya.serena"
     compileSdk = 36
@@ -95,6 +99,10 @@ android {
         buildConfig = true
     }
 
+    // VOICEVOX engine: compiled in only when scripts/fetch_voicevox.sh has fetched VOICEVOX CORE.
+    sourceSets["main"].java.srcDir(if (voicevoxAvailable) "src/voicevox/java" else "src/novoicevox/java")
+    if (voicevoxAvailable) sourceSets["main"].jniLibs.srcDir("${rootDir}/third_party/voicevox-jni")
+
     packaging {
         jniLibs {
             useLegacyPackaging = true
@@ -132,6 +140,7 @@ configurations.all {
 }
 
 dependencies {
+    if (voicevoxAvailable) implementation("jp.hiroshiba.voicevoxcore:voicevoxcore-android:0.17.1")
     // AndroidX & Jetpack Core Latest (Preview / Bleeding-Edge Alpha/Beta Phase)
     implementation("androidx.core:core-ktx:1.19.1")
     implementation("androidx.appcompat:appcompat:1.8.0")
