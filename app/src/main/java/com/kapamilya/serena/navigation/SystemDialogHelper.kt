@@ -31,7 +31,95 @@ object SystemDialogHelper {
 
     private val mainHandler by lazy { Handler(Looper.getMainLooper()) }
     private var pendingDialogRunnable: Runnable? = null
+    // 実行待ちのリトライが参照する最新のフォールバックノード（イベント連打でもリトライ連鎖を最初からやり直さないため）
+    private var pendingFallbackNode: AccessibilityNodeInfo? = null
     private var lastHandledDialogKey: String = ""
+
+    /**
+     * ダイアログの重複判定キー。同じ文言でも別ウィンドウ（開き直し）なら別ダイアログとして読み上げる。
+     */
+    private fun dialogKeyOf(info: DialogInfo, root: AccessibilityNodeInfo?): String {
+        val winId = try { root?.windowId ?: -1 } catch (_: Exception) { -1 }
+        return "$winId:${info.packageName}:${info.title}:${info.message}"
+    }
+
+    /**
+     * アプリが出した「画面より小さい浮いたウィンドウ」（Compose のダイアログ、ボトムシート、ポップアップ等）判定。
+     * ダイアログ特有の ID やクラス名を持たないダイアログも、ウィンドウの大きさで拾う。
+     */
+    fun isFloatingAppWindow(service: SerenaScreenReaderService, w: AccessibilityWindowInfo?): Boolean {
+        if (w == null || w.type != AccessibilityWindowInfo.TYPE_APPLICATION) return false
+        return try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && w.isInPictureInPictureMode) return false
+            val wins = service.windows ?: return false
+            // 画面分割中は、半分の大きさのアプリ窓をダイアログと誤認しない
+            if (wins.any { it.type == AccessibilityWindowInfo.TYPE_SPLIT_SCREEN_DIVIDER }) return false
+            val r = android.graphics.Rect()
+            w.getBoundsInScreen(r)
+            val area = r.width().toLong() * r.height().toLong()
+            if (area <= 0L) return false
+            // 一番大きいアプリウィンドウ（＝背後の全画面アプリ）と比べる
+            var maxArea = 0L
+            var maxId = -1
+            for (o in wins) {
+                if (o.type != AccessibilityWindowInfo.TYPE_APPLICATION) continue
+                val orc = android.graphics.Rect()
+                o.getBoundsInScreen(orc)
+                val a = orc.width().toLong() * orc.height().toLong()
+                if (a > maxArea) { maxArea = a; maxId = o.id }
+            }
+            if (maxArea <= 0L || w.id == maxId) return false
+            if (area * 100 > maxArea * 85) return false
+            val root = w.root ?: return false
+            // 押せる項目が一つも無い浮遊ウィンドウ（トースト風の表示など）は対象外
+            hasClickableDescendant(root, 0)
+        } catch (_: Exception) {
+            false
+        }
+    }
+
+    private fun hasClickableDescendant(node: AccessibilityNodeInfo?, depth: Int): Boolean {
+        if (node == null || depth > 15) return false
+        if (node.isClickable && node.isVisibleToUser) return true
+        for (i in 0 until node.childCount.coerceAtMost(30)) {
+            if (hasClickableDescendant(node.getChild(i), depth + 1)) return true
+        }
+        return false
+    }
+
+    /**
+     * 最前面の浮遊アプリウィンドウ（ダイアログらしい新しい窓）を探す
+     */
+    fun findTopFloatingAppWindow(service: SerenaScreenReaderService): Pair<AccessibilityWindowInfo, AccessibilityNodeInfo>? {
+        return try {
+            val wins = service.windows ?: return null
+            for (w in wins.sortedByDescending { it.layer }) {
+                if (w.type != AccessibilityWindowInfo.TYPE_APPLICATION) continue
+                // 最前面のアプリウィンドウだけを見る（背後の小さい窓を拾わない）
+                if (!isFloatingAppWindow(service, w)) return null
+                val root = w.root ?: return null
+                return Pair(w, root)
+            }
+            null
+        } catch (_: Exception) {
+            null
+        }
+    }
+
+    /**
+     * ダイアログ内に「押せる項目」が無い場合でも、窓の中へフォーカスを移すための最初の読める項目
+     */
+    private fun firstReadableNode(root: AccessibilityNodeInfo?, service: SerenaScreenReaderService, depth: Int = 0): AccessibilityNodeInfo? {
+        if (root == null || depth > 15) return null
+        if (root.isVisibleToUser && (root.isFocusable || root.isClickable || service.getNodeText(root).isNotBlank()) && root.childCount == 0) {
+            return root
+        }
+        for (i in 0 until root.childCount.coerceAtMost(30)) {
+            val found = firstReadableNode(root.getChild(i), service, depth + 1)
+            if (found != null) return found
+        }
+        return null
+    }
 
     @Volatile
     var lastHandledTimeMs: Long = 0L
@@ -283,6 +371,9 @@ object SystemDialogHelper {
                         }
                     }
                 }
+
+                // 4.5 ダイアログ用の ID やクラス名を持たない浮遊ウィンドウ（Compose のダイアログ、ボトムシート等）
+                findTopFloatingAppWindow(service)?.let { return it }
             }
         } catch (e: Exception) {
             Log.w(TAG, "findTopDialogWindow error: ${e.message}")
@@ -541,7 +632,7 @@ object SystemDialogHelper {
 
         val info = inspectDialog(dialogRoot, service)
         if (info.title.isEmpty() && info.message.isEmpty()) return
-        val dialogKey = "${info.packageName}:${info.title}:${info.message}"
+        val dialogKey = dialogKeyOf(info, dialogRoot)
         if (dialogKey != lastHandledDialogKey) {
             announceDialogWithRetry(service, attempt = 1, fallbackNode = dialogRoot)
         }
@@ -556,25 +647,35 @@ object SystemDialogHelper {
         attempt: Int = 1,
         fallbackNode: AccessibilityNodeInfo? = null
     ) {
+        // 画面切り替えイベントが続けて届いても、実行待ちのリトライ連鎖は最初からやり直さない。
+        // （以前は毎回 attempt 1 から組み直していたため、アニメーション中にいつまでも読まないことがあった）
+        if (attempt == 1 && pendingDialogRunnable != null) {
+            if (fallbackNode != null) pendingFallbackNode = fallbackNode
+            return
+        }
         pendingDialogRunnable?.let { mainHandler.removeCallbacks(it) }
         pendingDialogRunnable = null
+        pendingFallbackNode = fallbackNode
 
         val delays = longArrayOf(80L, 220L, 400L, 650L)
         val delayMs = if (attempt - 1 in delays.indices) delays[attempt - 1] else 250L
 
         val runnable = Runnable {
             pendingDialogRunnable = null
+            val latestFallback = pendingFallbackNode ?: fallbackNode
+            pendingFallbackNode = null
             try {
                 // 最前面ダイアログウィンドウを探索
-                val topDialog = findTopDialogWindow(service, fallbackNode)
-                val dialogRoot = topDialog?.second ?: getRootAndRefresh(fallbackNode) ?: service.rootInActiveWindow
+                val topDialog = findTopDialogWindow(service, latestFallback)
+                val dialogRoot = topDialog?.second ?: getRootAndRefresh(latestFallback) ?: service.rootInActiveWindow
 
                 if (dialogRoot != null) {
                     val pkg = dialogRoot.packageName?.toString() ?: ""
                     val isPerm = isPurePermissionPackage(pkg) ||
                             (isOemSecurityPackage(pkg) && (isGeneralDialog(dialogRoot) || hasDialogIndicators(dialogRoot)))
                     val isSpecial = isSpecialSystemDialogPackage(pkg) || isSystemUiDialog(dialogRoot) || isSettingsConfirmationDialog(dialogRoot)
-                    val isGen = isGeneralDialog(dialogRoot) || hasDialogIndicators(dialogRoot)
+                    val isGen = isGeneralDialog(dialogRoot) || hasDialogIndicators(dialogRoot) ||
+                            isFloatingAppWindow(service, topDialog?.first)
 
                     if (isPerm || isSpecial || isGen) {
                         val info = inspectDialog(dialogRoot, service)
@@ -588,11 +689,17 @@ object SystemDialogHelper {
 
                         if (isReady) {
                             val now = System.currentTimeMillis()
-                            val dialogKey = "${info.packageName}:${info.title}:${info.message}"
-                            if (dialogKey == lastHandledDialogKey && (now - lastHandledTimeMs) < 1500L) {
-                                // フォーカスのみ確実に適用
-                                info.primaryButton?.let { btn ->
-                                    service.focusNavigator?.setFocusAndShowOnScreen(btn)
+                            val dialogKey = dialogKeyOf(info, dialogRoot)
+                            // 同じウィンドウ・同じ文言のイベント重複だけを抑える（開き直したダイアログは読み上げる）
+                            val focused = try { service.getAccessibilityFocusedNode() } catch (_: Exception) { null }
+                            val focusInsideDialog = focused != null && focused.windowId == dialogRoot.windowId
+                            if (dialogKey == lastHandledDialogKey && (focusInsideDialog || (now - lastHandledTimeMs) < 1500L)) {
+                                // 既に読み上げ済みのダイアログ。利用者がダイアログ内で項目を移動中なら
+                                // フォーカスを「許可」ボタンへ奪い返さない（「許可しない」を選べなくなるため）。
+                                if (!focusInsideDialog) {
+                                    info.primaryButton?.let { btn ->
+                                        service.focusNavigator?.setFocusAndShowOnScreen(btn)
+                                    }
                                 }
                                 return@Runnable
                             }
@@ -629,7 +736,8 @@ object SystemDialogHelper {
 
                             // 主要アクションボタンにフォーカスを設定
                             // （フォーカスイベント時に QUEUE_ADD でボタン読み上げが行われるよう lastHandledTimeMs で保護！）
-                            val targetBtn = info.primaryButton
+                            // 押せるボタンが見つからない窓でも、窓の中の最初の項目へフォーカスを移す
+                            val targetBtn = info.primaryButton ?: firstReadableNode(dialogRoot, service)
                             if (targetBtn != null) {
                                 service.focusNavigator?.setFocusAndShowOnScreen(targetBtn)
 
@@ -647,7 +755,7 @@ object SystemDialogHelper {
 
                 // まだノードが描画完了していない場合、リトライ
                 if (attempt < 4) {
-                    announceDialogWithRetry(service, attempt + 1, fallbackNode)
+                    announceDialogWithRetry(service, attempt + 1, latestFallback)
                 } else {
                     // 全リトライ完了後も要素が取れなかった場合のフォールバックヒント
                     if (service.isTtsReady) {

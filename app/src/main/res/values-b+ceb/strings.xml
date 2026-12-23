@@ -1502,4 +1502,5 @@ Ang pagbabahagi sa log nga kini sa developer nga si Shinji kay makakatulong aron
     <string name="menu_dialect_announce">Paglitok sa English ug Taglish: %1$s</string>
     <string name="menu_value_standard">Standard</string>
     <string name="menu_value_auto">Auto</string>
+    <string name="live_caption_secure_window">Gibabagan niini nga app ang pagkuha sa screen, mao nga dili mabasa ang mga caption niini.</string>
 </resources>

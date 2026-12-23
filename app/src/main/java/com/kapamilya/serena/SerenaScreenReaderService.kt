@@ -3611,7 +3611,14 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
         android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
             // 最前面にダイアログが存在する場合、または直近にダイアログ処理が行われた場合は背景へのフォーカス遷移を中断
             val topDialog = com.kapamilya.serena.navigation.SystemDialogHelper.findTopDialogWindow(this)
-            if (topDialog != null) return@postDelayed
+            if (topDialog != null) {
+                // ダイアログ用の ID を持たない窓（Compose のダイアログ等）は、ここで初めて見つかることがある。
+                // 黙って戻らず、まだ処理中でなければ読み上げる（同じ窓の二重読みは SystemDialogHelper 側で防ぐ）。
+                if (!com.kapamilya.serena.navigation.SystemDialogHelper.isDialogHandlingActive()) {
+                    announcePermissionDialogWithRetry(attempt = 1, fallbackNode = topDialog.second)
+                }
+                return@postDelayed
+            }
             val now = System.currentTimeMillis()
             if (now - com.kapamilya.serena.navigation.SystemDialogHelper.lastHandledTimeMs < 2500L) return@postDelayed
             if (com.kapamilya.serena.navigation.SystemDialogHelper.isDialogHandlingActive()) return@postDelayed
@@ -3706,6 +3713,18 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
                 }
 
                 if (activeMenuDialog != null) return
+                // アクセシビリティフォーカスの移動だけで届く TYPE_WINDOWS_CHANGED では、ダイアログを読み直したり
+                // フォーカスを「許可」ボタンへ戻したりしない（ダイアログ内で「許可しない」へ移動できなくなるため）。
+                // 窓が増えた・消えた・前面が変わった・題名が変わった時だけ処理する。
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                    val relevantChanges = AccessibilityEvent.WINDOWS_CHANGE_ADDED or
+                            AccessibilityEvent.WINDOWS_CHANGE_REMOVED or
+                            AccessibilityEvent.WINDOWS_CHANGE_ACTIVE or
+                            AccessibilityEvent.WINDOWS_CHANGE_FOCUSED or
+                            AccessibilityEvent.WINDOWS_CHANGE_TITLE
+                    val changes = event.windowChanges
+                    if (changes != 0 && (changes and relevantChanges) == 0) return
+                }
                 if (!isKeyguardLocked()) {
                     try {
                         val tbWindow = com.kapamilya.serena.navigation.TalkBack17SystemWindowBridge.evaluateActiveSystemWindow(this)

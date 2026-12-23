@@ -1499,4 +1499,5 @@ Het delen van dit logboek met ontwikkelaar Shinji helpt het probleem snel op te 
     <string name="menu_dialect_announce">Uitspraak Engels &amp; Taglish: %1$s</string>
     <string name="menu_value_standard">Standaard</string>
     <string name="menu_value_auto">Automatisch</string>
+    <string name="live_caption_secure_window">Deze app blokkeert schermopnames, dus de ondertitels kunnen niet worden gelezen.</string>
 </resources>

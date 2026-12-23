@@ -1497,4 +1497,5 @@ Ang pagbabahagi ng log na ito sa developer na si Shinji ay makakatulong upang ma
     <string name="menu_dialect_announce">Pagbigkas ng English at Taglish: %1$s</string>
     <string name="menu_value_standard">Standard</string>
     <string name="menu_value_auto">Auto</string>
+    <string name="live_caption_secure_window">Hinaharangan ng app na ito ang pagkuha ng screen, kaya hindi mabasa ang mga caption nito.</string>
 </resources>

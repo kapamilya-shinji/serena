@@ -1396,4 +1396,5 @@ Sharing this log with developer Shinji helps diagnose and fix the issue quickly.
     <string name="btn_artist_spotify">🟢 Listen on Spotify</string>
     <string name="btn_artist_amazon_music">📦 Listen on Amazon Music</string>
     <string name="btn_artist_apple_music">🍎 Listen on Apple Music</string>
+    <string name="live_caption_secure_window">This app blocks screen capture, so its captions can\'t be read.</string>
 </resources>

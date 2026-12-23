@@ -71,6 +71,8 @@ class KapamilyaFivePillarAiEngine(private val service: SerenaScreenReaderService
         const val VERSION_SIGNATURE = "KapamilyaFivePillarAiEngine v5.1.0"
         const val BAYANIHAN_UDP_PORT = 45829
         private const val BAYANIHAN_MAGIC = "KAPAMILYA_LINK_V51|"
+        // 字幕を取りこぼさないよう、画面の読み取り間隔を短くする（以前は 2.4 秒）
+        private const val LIVE_FRAME_INTERVAL_MS = 1200L
 
         // Official Pure-Tagalog Menu Titles (Zero Clutter, 100% Unified Across All Languages)
         const val MENU_TITLE_LIVE_TAGAPAGSALAYSAY = "🎬 Mata ng Kapamilya: Live Tagapagsalaysay"
@@ -143,6 +145,10 @@ class KapamilyaFivePillarAiEngine(private val service: SerenaScreenReaderService
     private var lastFrameSignature = ""
     private var lastFrameVector: FloatArray? = null
     private var lastCommentaryTimeMs = 0L
+    // 字幕の読み上げ状態（字幕の文字だけで重複を判定する）
+    private var lastCaptionText = ""
+    private var lastCaptionSpeakTimeMs = 0L
+    private var lastSecureWindowNoticePkg = ""
 
     // 5: Kapamilya Bayanihan Link State
     private val isBayanihanLinkActive = AtomicBoolean(false)
@@ -154,7 +160,7 @@ class KapamilyaFivePillarAiEngine(private val service: SerenaScreenReaderService
             if (!isLiveTagapagsalaysayActive.get()) return
             performLiveTagapagsalaysayFrameTick()
             if (isLiveTagapagsalaysayActive.get()) {
-                mainHandler.postDelayed(this, 2400L)
+                mainHandler.postDelayed(this, LIVE_FRAME_INTERVAL_MS)
             }
         }
     }
@@ -185,6 +191,9 @@ class KapamilyaFivePillarAiEngine(private val service: SerenaScreenReaderService
         isLiveTagapagsalaysayActive.set(true)
         lastFrameSignature = ""
         lastFrameVector = null
+        lastCaptionText = ""
+        lastCaptionSpeakTimeMs = 0L
+        lastSecureWindowNoticePkg = ""
         service.soundHelper?.playActionDone()
         speakUnconditionalTagalog(GREETING_LIVE_ON, TextToSpeech.QUEUE_FLUSH)
 
@@ -219,12 +228,14 @@ class KapamilyaFivePillarAiEngine(private val service: SerenaScreenReaderService
     private fun performLiveTagapagsalaysayFrameTick() {
         if (!isLiveTagapagsalaysayActive.get()) return
         val now = System.currentTimeMillis()
-        if (now - lastCommentaryTimeMs < 2000L) return
+        if (now - lastCommentaryTimeMs < 1000L) return
 
         val root = try { service.rootInActiveWindow } catch (_: Exception) { null }
         val pkg = (root?.packageName?.toString() ?: service.currentActivePackage ?: "").lowercase(Locale.ROOT)
         val isScreenShare = SCREEN_SHARE_PACKAGES.any { pkg.contains(it) }
         val isVideoStream = VIDEO_STREAM_PACKAGES.any { pkg.contains(it) }
+        // 動画プレーヤーの位置（画面上の枠）。字幕はこの枠の下の方から拾う
+        val playerRect = findVideoPlayerBounds(root)
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             try {
@@ -247,13 +258,20 @@ class KapamilyaFivePillarAiEngine(private val service: SerenaScreenReaderService
                             } catch (_: Exception) { null }
 
                             if (swBmp != null) {
-                                analyzeLiveFrameBitmap(swBmp, root, isScreenShare, isVideoStream)
+                                analyzeLiveFrameBitmap(swBmp, root, isScreenShare, isVideoStream, playerRect)
                             } else {
                                 analyzeLiveAccessibilityFallback(root, isScreenShare, isVideoStream)
                             }
                         }
 
                         override fun onFailure(errorCode: Int) {
+                            // 画面の撮影を禁止しているアプリ（有料動画サービス等）では字幕を読めないことを一度だけ伝える
+                            if (errorCode == AccessibilityService.ERROR_TAKE_SCREENSHOT_SECURE_WINDOW &&
+                                pkg.isNotEmpty() && pkg != lastSecureWindowNoticePkg
+                            ) {
+                                lastSecureWindowNoticePkg = pkg
+                                service.speak(service.getString(R.string.live_caption_secure_window), TextToSpeech.QUEUE_ADD)
+                            }
                             analyzeLiveAccessibilityFallback(root, isScreenShare, isVideoStream)
                         }
                     }
@@ -268,7 +286,8 @@ class KapamilyaFivePillarAiEngine(private val service: SerenaScreenReaderService
         bitmap: Bitmap,
         root: AccessibilityNodeInfo?,
         isScreenShare: Boolean,
-        isVideoStream: Boolean
+        isVideoStream: Boolean,
+        playerRect: Rect? = null
     ) {
         try {
             val visualDesc = sampleFrameVisualAtmosphere(bitmap)
@@ -287,11 +306,29 @@ class KapamilyaFivePillarAiEngine(private val service: SerenaScreenReaderService
                         val txt = b.text.trim().replace("\n", " ")
                         if (txt.isEmpty()) continue
                         val box = b.boundingBox
-                        if (box != null && box.centerY() >= (h * 0.65f)) {
+                        val isCaptionArea = if (box == null) {
+                            false
+                        } else if (playerRect != null) {
+                            // 動画の枠の下側 45% にある文字を字幕とみなす（縦画面の YouTube でも字幕を拾える）
+                            box.centerX() in playerRect.left..playerRect.right &&
+                                box.centerY() >= playerRect.top + (playerRect.height() * 0.55f).toInt() &&
+                                box.centerY() <= playerRect.bottom + (playerRect.height() * 0.05f).toInt()
+                        } else {
+                            // プレーヤーの枠が分からない時は、従来どおり画面の下の方
+                            box.centerY() >= (h * 0.65f)
+                        }
+                        if (isCaptionArea) {
                             telopLines.add(txt)
                         } else {
                             mainLines.add(txt)
                         }
+                    }
+
+                    // 字幕が見つかった時は、字幕だけを前置きなしで読む。重複判定も字幕の文字だけで行う
+                    // （以前は画面全体の文字と比べていたため、字幕が変わっても「同じ」とみなして飛ばしていた）。
+                    if (telopLines.isNotEmpty() && (isVideoStream || playerRect != null)) {
+                        speakCaptionIfNew(telopLines.joinToString(" "))
+                        return@addOnSuccessListener
                     }
 
                     val combinedSig = (telopLines + mainLines.take(4)).joinToString(" | ") + " :: $visualDesc"
@@ -894,6 +931,80 @@ class KapamilyaFivePillarAiEngine(private val service: SerenaScreenReaderService
                 } catch (_: Exception) {}
             }
         } catch (_: Exception) {}
+    }
+
+    /**
+     * 新しい字幕だけを読む。前の字幕の続き（ロールアップ字幕）なら増えた部分だけを読む。
+     * 直前に読んだ字幕がまだ読み上げ中なら打ち切って新しい字幕を読む（遅れて溜まらないように）。
+     */
+    private fun speakCaptionIfNew(rawCaption: String) {
+        val caption = rawCaption.replace(Regex("\\s+"), " ").trim()
+        if (caption.isEmpty()) return
+        val norm = normalizeCaption(caption)
+        val lastNorm = normalizeCaption(lastCaptionText)
+        if (norm.isEmpty() || norm == lastNorm || (lastNorm.isNotEmpty() && lastNorm.contains(norm))) return
+
+        var toSpeak = caption
+        if (lastNorm.length >= 4 && norm.startsWith(lastNorm)) {
+            // 前の字幕の後ろに文字が足されただけなら、足された部分だけ
+            val idx = caption.indexOf(lastCaptionText.trim())
+            if (idx >= 0) {
+                val tail = caption.substring(idx + lastCaptionText.trim().length).trim()
+                if (tail.isNotEmpty()) toSpeak = tail
+            }
+        }
+        lastCaptionText = caption
+        val now = System.currentTimeMillis()
+        lastCommentaryTimeMs = now
+        val previousCaptionStillPlaying = service.isSpeaking() && (now - lastCaptionSpeakTimeMs) < 4000L
+        val queueMode = if (!service.isSpeaking() || previousCaptionStillPlaying) {
+            TextToSpeech.QUEUE_FLUSH
+        } else {
+            // 利用者の操作による読み上げ中は割り込まず後ろに並べる
+            TextToSpeech.QUEUE_ADD
+        }
+        lastCaptionSpeakTimeMs = now
+        service.speak(toSpeak, queueMode)
+    }
+
+    private fun normalizeCaption(text: String): String =
+        text.lowercase(Locale.ROOT).replace(Regex("[\\s\\p{Punct}、。・「」『』！？!?…ー-]+"), "")
+
+    /**
+     * 画面の部品から動画プレーヤーの枠を探す（一番大きい動画表示部品）。見つからなければ null。
+     */
+    private fun findVideoPlayerBounds(root: AccessibilityNodeInfo?): Rect? {
+        if (root == null) return null
+        var best: Rect? = null
+        var bestArea = 0L
+        val screen = Rect()
+        try { root.getBoundsInScreen(screen) } catch (_: Exception) {}
+        val screenArea = screen.width().toLong() * screen.height().toLong()
+
+        fun visit(n: AccessibilityNodeInfo?, depth: Int) {
+            if (n == null || depth > 20) return
+            val cls = n.className?.toString() ?: ""
+            val id = n.viewIdResourceName?.lowercase(Locale.ROOT) ?: ""
+            val looksLikePlayer = cls.contains("SurfaceView") || cls.contains("TextureView") ||
+                cls.contains("VideoView") || cls.contains("PlayerView") ||
+                id.contains("player_view") || id.contains("video_view") || id.contains("watch_player") ||
+                id.contains("exo_content_frame") || id.contains("player_container") || id.endsWith(":id/player")
+            if (looksLikePlayer && n.isVisibleToUser) {
+                val r = Rect()
+                n.getBoundsInScreen(r)
+                val area = r.width().toLong() * r.height().toLong()
+                // 画面の 5% 未満の小さな部品（サムネイル等）は除外
+                if (area > bestArea && (screenArea <= 0L || area * 20 >= screenArea)) {
+                    best = r
+                    bestArea = area
+                }
+            }
+            for (i in 0 until n.childCount.coerceAtMost(30)) {
+                visit(n.getChild(i), depth + 1)
+            }
+        }
+        try { visit(root, 0) } catch (_: Exception) {}
+        return best
     }
 
     private fun collectVisibleTexts(node: AccessibilityNodeInfo?, out: MutableList<String>, depth: Int) {

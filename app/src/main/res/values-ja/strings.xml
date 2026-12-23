@@ -1519,4 +1519,5 @@
     <string name="camera_result_face_eyes_open">目は開いているようです</string>
     <string name="camera_result_face_eyes_closed">目は閉じているようです</string>
     <string name="camera_result_nothing">この写真からは、文字や物や顔を認識できませんでした。</string>
+    <string name="live_caption_secure_window">このアプリは画面の撮影を禁止しているため、字幕を読めません。</string>
 </resources>

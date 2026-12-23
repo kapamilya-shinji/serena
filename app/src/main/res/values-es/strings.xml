@@ -1530,4 +1530,5 @@ Compartir este registro con el desarrollador Shinji ayuda a diagnosticar y soluc
     <string name="menu_dialect_announce">Pronunciación de inglés y taglish: %1$s</string>
     <string name="menu_value_standard">Estándar</string>
     <string name="menu_value_auto">Automático</string>
+    <string name="live_caption_secure_window">Esta aplicación bloquea la captura de pantalla, así que no se pueden leer sus subtítulos.</string>
 </resources>

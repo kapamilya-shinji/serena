@@ -463,14 +463,19 @@ object KapamilyaStudioNeuralEngine {
     // 4. Anti-Wireless-Debugging Cyberattack Shield
     // =========================================================================
 
+    // 許可を求めるダイアログの文だけに反応させる。単語の「ワイヤレス デバッグ」だけでは反応しない
+    // （設定の開発者向けオプション画面にも同じ単語があり、以前はその画面で勝手に戻る・キャンセルを押していた）。
+    // 空白を取り除いた文と比べる。
     private val WIRELESS_DEBUG_TRIGGER_PHRASES = listOf(
         "ワイヤレスデバッグを許可",
-        "ワイヤレス デバッグを許可",
-        "このネットワークでワイヤレス",
-        "ワイヤレスデバッグ",
-        "ワイヤレス デバッグ",
-        "allow wireless debugging",
-        "wireless debugging on this network",
+        "このネットワークでワイヤレスデバッグ",
+        "このネットワークでのワイヤレスデバッグ",
+        "allowwirelessdebugging",
+        "wirelessdebuggingonthisnetwork"
+    )
+
+    // USB デバッグの文言は従来どおり（空白を残したまま）比べる。挙動を広げないため。
+    private val USB_DEBUG_TRIGGER_PHRASES = listOf(
         "usbデバッグを許可",
         "allow usb debugging"
     )
@@ -524,11 +529,25 @@ object KapamilyaStudioNeuralEngine {
         collectNodesForSecurityScan(rootNode, allTexts, clickableNodes, depth = 0)
 
         val combinedText = allTexts.joinToString(" ").lowercase(Locale.ROOT)
+        val compactText = combinedText.replace(Regex("[\\s\u3000]+"), "")
         val isWirelessDebugPrompt = WIRELESS_DEBUG_TRIGGER_PHRASES.any { phrase ->
-            combinedText.contains(phrase.lowercase(Locale.ROOT))
+            compactText.contains(phrase)
+        } || USB_DEBUG_TRIGGER_PHRASES.any { phrase ->
+            combinedText.contains(phrase)
         }
 
         if (!isWirelessDebugPrompt) return false
+
+        // ダイアログらしい形（押せる項目が少なく、肯定・否定ボタンがある）の時だけ止める。
+        // 設定画面の一覧（押せる項目が多い）では何もしない。
+        val looksLikeDialog = clickableNodes.size in 1..6 && clickableNodes.any { node ->
+            val viewId = node.viewIdResourceName?.lowercase(Locale.ROOT) ?: ""
+            val label = ((node.text?.toString() ?: "") + " " + (node.contentDescription?.toString() ?: ""))
+                .trim().lowercase(Locale.ROOT)
+            viewId.endsWith(":id/button1") || viewId.endsWith(":id/button2") ||
+                DENY_BUTTON_LABELS.any { label == it }
+        }
+        if (!looksLikeDialog) return false
 
         val now = System.currentTimeMillis()
         val shouldAnnounce = (now - lastWirelessDebugBlockTimeMs) > 2500L
