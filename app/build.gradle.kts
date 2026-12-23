@@ -154,8 +154,8 @@ configurations.all {
 }
 
 dependencies {
-    // ONNX Runtime's Java API for Style-Bert-VITS2 (MIT). Same version as the ONNX Runtime inside sherpa-onnx 2.0.1 (1.28.2), so whichever copy of libonnxruntime.so is packaged, both work.
-    implementation("com.microsoft.onnxruntime:onnxruntime-android:1.28.2")
+    // ONNX Runtime's Java API for Style-Bert-VITS2 (MIT). Same version as the ONNX Runtime inside sherpa-onnx 2.0.1 (1.28.x; both use ONNX Runtime API version 28), so whichever copy of libonnxruntime.so is packaged, both work.
+    implementation("com.microsoft.onnxruntime:onnxruntime-android:1.28.0")
     if (voicevoxAvailable) implementation("jp.hiroshiba.voicevoxcore:voicevoxcore-android:0.17.1")
     // AndroidX & Jetpack Core Latest (Preview / Bleeding-Edge Alpha/Beta Phase)
     implementation("androidx.core:core-ktx:1.19.1")
