@@ -507,11 +507,11 @@
     <string name="ocr_no_text_found">Geen tekst gevonden.</string>
     <string name="ocr_error">Fout bij lezen van tekst.</string>
     <string name="face_summary_none">Geen personen in zicht.</string>
-    <string name="face_distance_close_50cm">heel dichtbij, circa 50 cm</string>
-    <string name="face_distance_1m">ongeveer 80 cm tot 1 meter afstand</string>
-    <string name="face_distance_2m">ongeveer 1.5 tot 2 meter afstand</string>
-    <string name="face_distance_3m">ongeveer 2.5 tot 3 meter afstand</string>
-    <string name="face_distance_far">meer dan 3 meter afstand</string>
+    <string name="face_distance_close_50cm">heel dichtbij</string>
+    <string name="face_distance_1m">dichtbij</string>
+    <string name="face_distance_2m">iets verder weg</string>
+    <string name="face_distance_3m">verder weg</string>
+    <string name="face_distance_far">verder weg</string>
 
     <!-- Service Feature Launchers & Toggles -->
     <string name="service_launch_realtime_camera">Realtime live AI-commentaarcamera starten</string>
@@ -835,11 +835,11 @@
     <string name="color_lavender_desc">Sierlijk lavendelpaars zoals tere bloesems. Elegant en rustgevend.</string>
     <string name="color_noble_purple_desc">Mystiek edelpaars. Volwassen sereniteit en vorstelijke elegantie.</string>
     <string name="color_bright_pink_desc">Warm bloeiend roze. Lieflijk, charmant en opbeurend.</string>
-    <string name="face_distance_close_60cm">Zeer dichtbij (ongeveer 60 cm)</string>
-    <string name="face_distance_approx_1m">Dichtbij (ongeveer 1 m)</string>
-    <string name="face_distance_approx_1_5m">Ongeveer 1,5 m</string>
-    <string name="face_distance_approx_2_5m">Ongeveer 2,5 m</string>
-    <string name="face_distance_away_3m">Iets verder weg (3 m of meer)</string>
+    <string name="face_distance_close_60cm">Heel dichtbij</string>
+    <string name="face_distance_approx_1m">Dichtbij</string>
+    <string name="face_distance_approx_1_5m">Iets verder weg</string>
+    <string name="face_distance_approx_2_5m">Verder weg</string>
+    <string name="face_distance_away_3m">Verder weg</string>
     <string name="gaze_eyes_closed_relax">Ogen gesloten, ontspannen</string>
     <string name="gaze_right_wink">Knipoogt met het rechteroog 😉</string>
     <string name="gaze_left_wink">Knipoogt met het linkeroog 😉</string>
@@ -1028,10 +1028,10 @@
     <string name="food_default_package">Voedselverpakking</string>
     <string name="food_label_best_before">Ten minste houdbaar tot</string>
     <string name="food_label_expiry">Uiterste gebruiksdatum</string>
-    <string name="face_distance_1m_short">Dichtbij (ongeveer 1m)</string>
-    <string name="face_distance_1_5m">Ongeveer 1.5m</string>
-    <string name="face_distance_2_5m">Ongeveer 2.5m</string>
-    <string name="face_distance_far_3m">Verder weg (ongeveer 3m of meer)</string>
+    <string name="face_distance_1m_short">Dichtbij</string>
+    <string name="face_distance_1_5m">Iets verder weg</string>
+    <string name="face_distance_2_5m">Verder weg</string>
+    <string name="face_distance_far_3m">Verder weg</string>
     <string name="face_gaze_eyes_closed">Ogen gesloten en ontspannen</string>
     <string name="face_gaze_wink_right">Knipoogt met rechteroog</string>
     <string name="face_gaze_wink_left">Knipoogt met linkeroog</string>

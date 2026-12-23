@@ -94,7 +94,8 @@ class IndoorNavigationHelper(private val context: Context) {
 
         // 人物（服装・年代・性別・表情・視線）の詳細実況
         for (p in people) {
-            val distStr = if (p.distanceMeter <= 1.0f) "1m" else "${p.distanceMeter.toInt()}m"
+            // Distances are spoken only when they were really measured (> 0); camera guesses are not presented as fact.
+            val distStr = if (p.distanceMeter <= 0f) "" else if (p.distanceMeter <= 1.0f) "1m" else "${p.distanceMeter.toInt()}m"
             val clothingStr = if (p.clothingColor.isNotEmpty() && !p.clothingColor.equals("unknown", ignoreCase = true)) p.clothingColor else ""
             val personLabel = if (p.genderAndAge.isNotEmpty()) p.genderAndAge else (if (p.poseDescription.isNotEmpty()) p.poseDescription else context.getString(R.string.person_generic))
             val lookingStr = if (p.isLookingAtCamera) "looking" else ""
@@ -105,13 +106,13 @@ class IndoorNavigationHelper(private val context: Context) {
 
         // 重要家具・扉・足元障害物の実況
         for (obj in objects.take(3)) {
-            val distStr = if (obj.direction == Direction.FOOT) "" else "${obj.distanceMeter.toInt()}m"
+            val distStr = if (obj.direction == Direction.FOOT || obj.distanceMeter <= 0f) "" else "${obj.distanceMeter.toInt()}m"
             val detailStr = if (obj.detail.isNotEmpty()) " (${obj.detail})" else ""
             parts.add("${obj.direction.getLabel(context)}: ${distStr} ${obj.name}${detailStr}")
         }
 
         // 通路クリアランス判定
-        if (isPathClear && objects.none { it.direction == Direction.FOOT || (it.direction == Direction.FRONT && it.distanceMeter < 1.0f) }) {
+        if (isPathClear && objects.none { it.direction == Direction.FOOT || (it.direction == Direction.FRONT && it.distanceMeter in 0.01f..1.0f) }) {
             parts.add(context.getString(R.string.eyes_front_clear))
         }
 

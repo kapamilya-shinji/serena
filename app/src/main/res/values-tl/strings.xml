@@ -491,11 +491,11 @@
     <string name="ocr_no_text_found">Walang nakitang teksto.</string>
     <string name="ocr_error">Nabigong basahin ang teksto.</string>
     <string name="face_summary_none">Walang taong nakikita.</string>
-    <string name="face_distance_close_50cm">napalapit, mga 50 cm</string>
-    <string name="face_distance_1m">mga 80 cm hanggang 1 metro</string>
-    <string name="face_distance_2m">mga 1.5 hanggang 2 metro</string>
-    <string name="face_distance_3m">mga 2.5 hanggang 3 metro</string>
-    <string name="face_distance_far">mahigit 3 metro ang layo</string>
+    <string name="face_distance_close_50cm">napakalapit</string>
+    <string name="face_distance_1m">malapit</string>
+    <string name="face_distance_2m">medyo malayo</string>
+    <string name="face_distance_3m">malayo pa</string>
+    <string name="face_distance_far">malayo pa</string>
 
     <!-- Service Feature Launchers & Toggles -->
     <string name="service_launch_realtime_camera">Sinisimulan ang real-time live commentary AI camera</string>
@@ -819,11 +819,11 @@
     <string name="color_lavender_desc">Lavender purple na parang bulaklak sa simoy ng hangin. Elegante at payapa.</string>
     <string name="color_noble_purple_desc">Noble purple na may hiwaga at lalim. Maygulang na hinahon at rangya.</string>
     <string name="color_bright_pink_desc">Mainit at magandang pink. Kaakit-akit at nagpapasaya sa paligid.</string>
-    <string name="face_distance_close_60cm">Napakalapit (mga 60cm)</string>
-    <string name="face_distance_approx_1m">Malapit (mga 1m)</string>
-    <string name="face_distance_approx_1_5m">Mga 1.5m</string>
-    <string name="face_distance_approx_2_5m">Mga 2.5m</string>
-    <string name="face_distance_away_3m">Medyo malayo (3m o higit pa)</string>
+    <string name="face_distance_close_60cm">Napakalapit</string>
+    <string name="face_distance_approx_1m">Malapit</string>
+    <string name="face_distance_approx_1_5m">Medyo malayo</string>
+    <string name="face_distance_approx_2_5m">Malayo pa</string>
+    <string name="face_distance_away_3m">Malayo pa</string>
     <string name="gaze_eyes_closed_relax">Nakatikom ang mga mata, nagpapahinga</string>
     <string name="gaze_right_wink">Kumikindat ang kanang mata 😉</string>
     <string name="gaze_left_wink">Kumikindat ang kaliwang mata 😉</string>
@@ -1012,10 +1012,10 @@
     <string name="food_default_package">Pakete ng pagkain</string>
     <string name="food_label_best_before">Pinakamainam bago ang</string>
     <string name="food_label_expiry">Petsa ng pagkapaso</string>
-    <string name="face_distance_1m_short">Malapit (humigit-kumulang 1m)</string>
-    <string name="face_distance_1_5m">Humigit-kumulang 1.5m</string>
-    <string name="face_distance_2_5m">Humigit-kumulang 2.5m</string>
-    <string name="face_distance_far_3m">Medyo malayo (humigit-kumulang 3m o higit pa)</string>
+    <string name="face_distance_1m_short">Malapit</string>
+    <string name="face_distance_1_5m">Medyo malayo</string>
+    <string name="face_distance_2_5m">Malayo pa</string>
+    <string name="face_distance_far_3m">Malayo pa</string>
     <string name="face_gaze_eyes_closed">Nakatikom ang mata at relaks</string>
     <string name="face_gaze_wink_right">Kumikindat gamit ang kanang mata</string>
     <string name="face_gaze_wink_left">Kumikindat gamit ang kaliwang mata</string>
@@ -1566,4 +1566,10 @@ Ang pagbabahagi ng log na ito sa developer na si Shinji ay makakatulong upang ma
     <string name="lai_report_note">Walang maipapadala hangga\'t hindi mo pinipindot ang Send sa sarili mong mail app.</string>
     <string name="lai_report_no_mail_app">Walang nakitang mail app.</string>
     <string name="lai_whats_new_close">Isara</string>
+    <string name="lai_person">isang tao</string>
+    <string name="lai_face_very_close">napakalapit</string>
+    <string name="lai_face_close">malapit</string>
+    <string name="lai_face_mid">medyo malayo</string>
+    <string name="lai_face_far">malayo</string>
+    <string name="lai_ai_says">Sabi ng AI: %1$s</string>
 </resources>

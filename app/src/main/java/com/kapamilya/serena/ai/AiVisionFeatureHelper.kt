@@ -49,11 +49,11 @@ object AiVisionFeatureHelper {
         // 1. 距離の推定（画面内の顔の幅の割合から算出）
         val widthRatio = box.width().toFloat() / imageWidth.coerceAtLeast(1)
         val distanceStr = when {
-            widthRatio > 0.40f -> context?.getString(R.string.face_distance_close_60cm) ?: "すぐ近く（約60cm）"
-            widthRatio > 0.25f -> context?.getString(R.string.face_distance_1m_short) ?: "近く（約1m）"
-            widthRatio > 0.14f -> context?.getString(R.string.face_distance_1_5m) ?: "約1.5m"
-            widthRatio > 0.08f -> context?.getString(R.string.face_distance_2_5m) ?: "約2.5m"
-            else -> context?.getString(R.string.face_distance_far_3m) ?: "少し離れた場所（約3m以上）"
+            // Rough size of the face in the picture only. The camera cannot measure meters, so no numbers.
+            widthRatio > 0.40f -> context?.getString(R.string.lai_face_very_close) ?: "すぐ近く"
+            widthRatio > 0.20f -> context?.getString(R.string.lai_face_close) ?: "近く"
+            widthRatio > 0.09f -> context?.getString(R.string.lai_face_mid) ?: "少し離れたところ"
+            else -> context?.getString(R.string.lai_face_far) ?: "離れたところ"
         }
 
         // 2. 表情・感情・視線の高精度解析
@@ -142,41 +142,9 @@ object AiVisionFeatureHelper {
             fullDescription = fullDesc
         )
 
-        // 3. 性別・詳細年代のオンデバイス推定
-        val boxAspect = box.height().toFloat() / box.width().coerceAtLeast(1).toFloat()
-        val genderAndAge = when {
-            // 顔幅が小さく丸みが強い（子供・幼児）
-            widthRatio < 0.12f && boxAspect > 1.30f -> {
-                if (eyeAvg > 0.6f && smile > 0.3f) {
-                    context?.getString(R.string.face_gender_age_girl) ?: "女の子（子供）"
-                } else {
-                    context?.getString(R.string.face_gender_age_boy) ?: "男の子（子供）"
-                }
-            }
-            // 縦横比がすっきり＆笑顔・目元が優しい（女性）
-            boxAspect in 1.10f..1.45f && (smile > 0.25f || eyeAvg > 0.50f) -> {
-                when {
-                    smile > 0.50f -> context?.getString(R.string.face_gender_age_f20s) ?: "20代くらいの女性"
-                    eyeAvg > 0.60f -> context?.getString(R.string.face_gender_age_f20s_30s) ?: "20代から30代くらいの女性"
-                    else -> context?.getString(R.string.face_gender_age_f_adult) ?: "大人の女性（30代から40代くらい）"
-                }
-            }
-            // 輪郭がしっかりめ（男性）
-            boxAspect in 0.88f..1.18f -> {
-                when {
-                    smile > 0.40f -> context?.getString(R.string.face_gender_age_m20s_30s) ?: "20代から30代くらいの男性"
-                    eyeAvg > 0.55f -> context?.getString(R.string.face_gender_age_m30s_40s) ?: "30代から40代くらいの男性"
-                    else -> context?.getString(R.string.face_gender_age_m_adult) ?: "大人の男性（30代から50代くらい）"
-                }
-            }
-            else -> {
-                if (smile > 0.30f) {
-                    context?.getString(R.string.face_gender_age_f20s_30s) ?: "20代から30代くらいの女性"
-                } else {
-                    context?.getString(R.string.face_gender_age_m30s_40s) ?: "30代から40代くらいの男性"
-                }
-            }
-        }
+        // 3. 以前はここで顔の枠の形と笑顔から性別と年代を当てずっぽうで決めていた。根拠がないので廃止。
+        //    （見えている様子だけを伝える。性別・年齢は推測しない）
+        val genderAndAge = context?.getString(R.string.lai_person) ?: ""
 
         // 4. 上半身・胸元領域の服装カラーサンプリング
         val clothingColor = when {

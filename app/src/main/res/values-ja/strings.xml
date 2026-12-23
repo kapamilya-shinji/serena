@@ -507,11 +507,11 @@
     <string name="ocr_no_text_found">文字は見つかりませんでした。</string>
     <string name="ocr_error">文字の読み取りに失敗しました。</string>
     <string name="face_summary_none">人物は見当たりません。</string>
-    <string name="face_distance_close_50cm">約50cmの至近距離</string>
-    <string name="face_distance_1m">約80cm〜1mの距離</string>
-    <string name="face_distance_2m">約1.5m〜2mの距離</string>
-    <string name="face_distance_3m">約2.5m〜3mの距離</string>
-    <string name="face_distance_far">3m以上先</string>
+    <string name="face_distance_close_50cm">すぐ近く</string>
+    <string name="face_distance_1m">近く</string>
+    <string name="face_distance_2m">少し離れたところ</string>
+    <string name="face_distance_3m">離れたところ</string>
+    <string name="face_distance_far">離れたところ</string>
 
     <!-- サービス内ランチャー＆トグル音声 -->
     <string name="service_launch_realtime_camera">リアルタイム実況AIカメラを起動します</string>
@@ -835,11 +835,11 @@
     <string name="color_lavender_desc">そよ風に揺れる花のようなラベンダーパープル。優雅で心安らぐ雰囲気です。</string>
     <string name="color_noble_purple_desc">深みのあるノーブルパープル。大人の落ち着きと華やかさを感じる装いです。</string>
     <string name="color_bright_pink_desc">パッと華やぐ温かいピンク。周りを明るくする愛らしく魅力的な印象です。</string>
-    <string name="face_distance_close_60cm">すぐ近く（約60cm）</string>
-    <string name="face_distance_approx_1m">近く（約1m）</string>
-    <string name="face_distance_approx_1_5m">約1.5m</string>
-    <string name="face_distance_approx_2_5m">約2.5m</string>
-    <string name="face_distance_away_3m">少し離れた場所（約3m以上）</string>
+    <string name="face_distance_close_60cm">すぐ近く</string>
+    <string name="face_distance_approx_1m">近く</string>
+    <string name="face_distance_approx_1_5m">少し離れたところ</string>
+    <string name="face_distance_approx_2_5m">離れたところ</string>
+    <string name="face_distance_away_3m">離れたところ</string>
     <string name="gaze_eyes_closed_relax">目をつぶってリラックスしています</string>
     <string name="gaze_right_wink">右目でウインクしています😉</string>
     <string name="gaze_left_wink">左目でウインクしています😉</string>
@@ -1028,10 +1028,10 @@
     <string name="food_default_package">食品パッケージ</string>
     <string name="food_label_best_before">賞味期限</string>
     <string name="food_label_expiry">消費期限</string>
-    <string name="face_distance_1m_short">近く（約1m）</string>
-    <string name="face_distance_1_5m">約1.5m</string>
-    <string name="face_distance_2_5m">約2.5m</string>
-    <string name="face_distance_far_3m">少し離れた場所（約3m以上）</string>
+    <string name="face_distance_1m_short">近く</string>
+    <string name="face_distance_1_5m">少し離れたところ</string>
+    <string name="face_distance_2_5m">離れたところ</string>
+    <string name="face_distance_far_3m">離れたところ</string>
     <string name="face_gaze_eyes_closed">目をつぶってリラックスしています</string>
     <string name="face_gaze_wink_right">右目でウインクしています</string>
     <string name="face_gaze_wink_left">左目でウインクしています</string>
@@ -1588,4 +1588,10 @@
     <string name="lai_report_note">メールアプリで送信を押すまで、何も送られません。</string>
     <string name="lai_report_no_mail_app">メールアプリが見つかりませんでした。</string>
     <string name="lai_whats_new_close">閉じる</string>
+    <string name="lai_person">人</string>
+    <string name="lai_face_very_close">すぐ近く</string>
+    <string name="lai_face_close">近く</string>
+    <string name="lai_face_mid">少し離れたところ</string>
+    <string name="lai_face_far">離れたところ</string>
+    <string name="lai_ai_says">AIの見立て：%1$s</string>
 </resources>

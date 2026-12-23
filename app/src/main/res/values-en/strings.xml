@@ -507,11 +507,11 @@
     <string name="ocr_no_text_found">No text found.</string>
     <string name="ocr_error">Failed to read text.</string>
     <string name="face_summary_none">No person in view.</string>
-    <string name="face_distance_close_50cm">about 50 cm close range</string>
-    <string name="face_distance_1m">about 1 meter away</string>
-    <string name="face_distance_2m">about 1.5 to 2 meters away</string>
-    <string name="face_distance_3m">about 2.5 to 3 meters away</string>
-    <string name="face_distance_far">over 3 meters away</string>
+    <string name="face_distance_close_50cm">very close</string>
+    <string name="face_distance_1m">close</string>
+    <string name="face_distance_2m">a little further away</string>
+    <string name="face_distance_3m">further away</string>
+    <string name="face_distance_far">further away</string>
 
     <!-- Service Feature Launchers & Toggles -->
     <string name="service_launch_realtime_camera">Starting real-time live commentary AI camera</string>
@@ -835,11 +835,11 @@
     <string name="color_lavender_desc">Graceful lavender purple like gentle blossoms. Elegant and soothing.</string>
     <string name="color_noble_purple_desc">Mystic noble purple. Mature serenity and regal elegance.</string>
     <string name="color_bright_pink_desc">Warm blooming pink. Lovely, charming and uplifting.</string>
-    <string name="face_distance_close_60cm">Very close (about 60cm)</string>
-    <string name="face_distance_approx_1m">Nearby (about 1m)</string>
-    <string name="face_distance_approx_1_5m">About 1.5m</string>
-    <string name="face_distance_approx_2_5m">About 2.5m</string>
-    <string name="face_distance_away_3m">A little further (3m or more)</string>
+    <string name="face_distance_close_60cm">Very close</string>
+    <string name="face_distance_approx_1m">Close</string>
+    <string name="face_distance_approx_1_5m">A little further away</string>
+    <string name="face_distance_approx_2_5m">Further away</string>
+    <string name="face_distance_away_3m">Further away</string>
     <string name="gaze_eyes_closed_relax">Eyes closed, relaxing</string>
     <string name="gaze_right_wink">Winking with the right eye 😉</string>
     <string name="gaze_left_wink">Winking with the left eye 😉</string>
@@ -1028,10 +1028,10 @@
     <string name="food_default_package">Food package</string>
     <string name="food_label_best_before">Best before</string>
     <string name="food_label_expiry">Expiration date</string>
-    <string name="face_distance_1m_short">Near (approx. 1m)</string>
-    <string name="face_distance_1_5m">Approx. 1.5m</string>
-    <string name="face_distance_2_5m">Approx. 2.5m</string>
-    <string name="face_distance_far_3m">Further away (approx. 3m or more)</string>
+    <string name="face_distance_1m_short">Close</string>
+    <string name="face_distance_1_5m">A little further away</string>
+    <string name="face_distance_2_5m">Further away</string>
+    <string name="face_distance_far_3m">Further away</string>
     <string name="face_gaze_eyes_closed">Eyes closed and relaxed</string>
     <string name="face_gaze_wink_right">Winking with right eye</string>
     <string name="face_gaze_wink_left">Winking with left eye</string>
@@ -1465,4 +1465,10 @@ Sharing this log with developer Shinji helps diagnose and fix the issue quickly.
     <string name="lai_report_note">Nothing is sent until you press Send in your own mail app.</string>
     <string name="lai_report_no_mail_app">No mail app was found.</string>
     <string name="lai_whats_new_close">Close</string>
+    <string name="lai_person">a person</string>
+    <string name="lai_face_very_close">very close</string>
+    <string name="lai_face_close">close</string>
+    <string name="lai_face_mid">a little further away</string>
+    <string name="lai_face_far">further away</string>
+    <string name="lai_ai_says">AI says: %1$s</string>
 </resources>

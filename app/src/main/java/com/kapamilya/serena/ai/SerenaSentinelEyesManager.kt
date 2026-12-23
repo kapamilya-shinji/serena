@@ -59,8 +59,9 @@ class SerenaSentinelEyesManager(
     private var lastAnnounceTimeMs = 0L
     private var lastFaceCount = 0
 
-    private val embeddingGemma2 by lazy { EmbeddingGemma2Engine.getInstance(context) }
-    private val gemma4Engine by lazy { Gemma4EdgeEngine.getInstance(context) }
+    @Volatile private var gemmaBusy = false
+    @Volatile private var lastGemmaMs = 0L
+    private val gemmaScope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.Default)
 
     init {
         lifecycleRegistry.currentState = Lifecycle.State.CREATED
@@ -155,6 +156,36 @@ class SerenaSentinelEyesManager(
 
             imageAnalysis.setAnalyzer(executor) { imageProxy ->
                 val mediaImage = imageProxy.image
+                // 5.14.0: when a person is in view, Gemma 4 on the phone looks at the picture
+                // at most every 12 seconds and says what it really sees.
+                if (mediaImage != null && isSentinelActive && lastFaceCount > 0 && !gemmaBusy &&
+                    System.currentTimeMillis() - lastGemmaMs > 12000L &&
+                    com.kapamilya.serena.ai.local.GemmaOnDevice.isModelInstalled(context)) {
+                    gemmaBusy = true
+                    lastGemmaMs = System.currentTimeMillis()
+                    val rot = imageProxy.imageInfo.rotationDegrees
+                    val raw = try { imageProxy.toBitmap() } catch (_: Throwable) { null }
+                    val frame = if (raw != null && rot != 0) {
+                        val m = android.graphics.Matrix().apply { postRotate(rot.toFloat()) }
+                        android.graphics.Bitmap.createBitmap(raw, 0, 0, raw.width, raw.height, m, true).also { if (it !== raw) raw.recycle() }
+                    } else raw
+                    if (frame != null) {
+                        gemmaScope.launch {
+                            val text = com.kapamilya.serena.ai.local.GemmaOnDevice.describeImage(
+                                context, frame,
+                                "In one or two short sentences, tell a blind person who is in front of the camera and what they are doing: position (left, center, right), visible expression, clothing. " +
+                                    "Do not guess gender, age, ethnicity or identity. Do not give distances in meters. " +
+                                    com.kapamilya.serena.ai.local.LocalAiSettings.answerLanguageInstruction()
+                            )
+                            frame.recycle()
+                            gemmaBusy = false
+                            if (!text.isNullOrBlank() && isSentinelActive) {
+                                lastAnnounceTimeMs = System.currentTimeMillis()
+                                mainHandler.post { speakCallback(text) }
+                            }
+                        }
+                    } else gemmaBusy = false
+                }
                 if (mediaImage != null && isSentinelActive) {
                     val inputImage = InputImage.fromMediaImage(mediaImage, imageProxy.imageInfo.rotationDegrees)
                     val width = imageProxy.width
@@ -246,30 +277,6 @@ class SerenaSentinelEyesManager(
             lastAnnouncement = announcement
             lastAnnounceTimeMs = now
             lastFaceCount = currentCount
-
-            // Stage 1: EmbeddingGemma 2 (128D Matryoshka Vision-Spatial Vector & RAG Memory) -> Stage 2: Gemma 4
-            try {
-                val vec = embeddingGemma2.embedMultimodalElement(
-                    text = announcement,
-                    contentDesc = "${attrs.genderAndAge} ${attrs.clothingDescription}",
-                    className = "SerenaSentinelEyes",
-                    viewId = directionStr,
-                    spatialNormX = centerXRatio.coerceIn(0f, 1f),
-                    spatialNormY = 0.5f,
-                    useFast128D = true
-                )
-                val vNorm = vec.take(8).map { kotlin.math.abs(it) }.average().toFloat()
-                embeddingGemma2.memorizeKnowledgeChunk(
-                    id = "sentinel_eyes_latest",
-                    category = "sentinel_vision",
-                    title = "Kapamilya Serena Sentinel Eyes",
-                    content = "$announcement [EmbeddingGemma2-128D norm=${String.format(java.util.Locale.US, "%.2f", vNorm)}]"
-                )
-                gemma4Engine.isModelDownloaded()
-            } catch (_: Throwable) {
-                // ネイティブ層の Error（UnsatisfiedLinkError 等）でも実況アナウンスと
-                // スクリーンリーダー本体を巻き込まないためのシールド。
-            }
 
             mainHandler.post {
                 speakCallback(announcement)

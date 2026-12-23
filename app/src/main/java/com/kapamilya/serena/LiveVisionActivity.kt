@@ -3,6 +3,8 @@ package com.kapamilya.serena
 import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Bundle
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
 import android.speech.tts.TextToSpeech
 import android.util.Log
 import android.widget.Button
@@ -203,6 +205,23 @@ class LiveVisionActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
     }
 
     private val geminiNanoEngine by lazy { com.kapamilya.serena.ai.GeminiNanoEngine(this) }
+
+    @Volatile private var gemmaBusy = false
+    private var lastGemmaTime = 0L
+    private var gemmaNotInstalledSpoken = false
+
+    /** What Gemma 4 is asked to look for in each camera mode. */
+    private fun gemmaPromptFor(mode: String): String {
+        val rules = " Do not guess anyone's gender, age, ethnicity or identity, and do not estimate distances in meters. " +
+            com.kapamilya.serena.ai.local.LocalAiSettings.answerLanguageInstruction()
+        return when (mode) {
+            "FACE" -> "Describe the people in front of the camera for a blind person: where they are (left, center, right), their visible expression, what they are doing and wearing." + rules
+            "FOOD_EXPIRATION" -> "Identify the food or product in front of the camera, read the expiry or best-before date exactly as printed, and mention allergens if they are visible. Say if the date cannot be read." + rules
+            "INDOOR" -> "For a blind person walking indoors, list the obstacles, doors, steps, furniture and people in front of the camera, each with a clock direction such as 12 o'clock or 2 o'clock. Mention anything at foot level first." + rules
+            "FASHION" -> "Describe the clothing or item in front of the camera: colors, pattern, material as it looks, and whether the colors go well together." + rules
+            else -> "Describe what is in front of the camera for a blind person in two or three short sentences: the main things and where they are (left, center, right), any readable text, and any hazard." + rules
+        }
+    }
     private val embeddingGemma2 by lazy { com.kapamilya.serena.ai.EmbeddingGemma2Engine.getInstance(this) }
     private val gemma4Engine by lazy { com.kapamilya.serena.ai.Gemma4EdgeEngine.getInstance(this) }
 
@@ -281,6 +300,39 @@ class LiveVisionActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
             }
         } else {
             getString(R.string.eyes_brightness_bright)
+        }
+
+        // 5.14.0: the AI camera modes look at the picture with Gemma 4 on the phone.
+        val gemmaModes = mode !in setOf("OCR", "WALK_TRANSIT", "SONAR", "BARCODE_DOC")
+        if (gemmaModes) {
+            if (com.kapamilya.serena.ai.local.GemmaOnDevice.isModelInstalled(this)) {
+                if (gemmaBusy || currentTime - lastGemmaTime < 6000L) { imageProxy.close(); return }
+                val rotation = imageProxy.imageInfo.rotationDegrees
+                val bmp = try { imageProxy.toBitmap() } catch (_: Throwable) { null }
+                imageProxy.close()
+                if (bmp == null) return
+                val frame = if (rotation != 0) {
+                    val m = android.graphics.Matrix().apply { postRotate(rotation.toFloat()) }
+                    android.graphics.Bitmap.createBitmap(bmp, 0, 0, bmp.width, bmp.height, m, true).also { if (it !== bmp) bmp.recycle() }
+                } else bmp
+                gemmaBusy = true
+                lastGemmaTime = currentTime
+                lifecycleScope.launch {
+                    val answer = com.kapamilya.serena.ai.local.GemmaOnDevice.describeImage(this@LiveVisionActivity, frame, gemmaPromptFor(mode))
+                    frame.recycle()
+                    gemmaBusy = false
+                    if (!answer.isNullOrBlank() && answer != lastSpokenText) {
+                        lastSpokenText = answer
+                        lastSpokenTime = System.currentTimeMillis()
+                        tvStatus.text = answer
+                        speak(answer, TextToSpeech.QUEUE_ADD)
+                    }
+                }
+                return
+            } else if (!gemmaNotInstalledSpoken) {
+                gemmaNotInstalledSpoken = true
+                speak(getString(R.string.lai_not_installed, com.kapamilya.serena.ai.local.GemmaOnDevice.selectedModelName(this)), TextToSpeech.QUEUE_ADD)
+            }
         }
 
         when (mode) {
@@ -555,7 +607,7 @@ class LiveVisionActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
                             )
                             IndoorNavigationHelper.PersonState(
                                 direction = dir,
-                                distanceMeter = dist,
+                                distanceMeter = -1f, // the camera cannot measure distance; do not state one
                                 genderAndAge = attrs.genderAndAge,
                                 clothingColor = attrs.clothingDescription,
                                 expression = "${attrs.emotion.category} (${attrs.emotion.emotionalVibe})",
@@ -573,7 +625,7 @@ class LiveVisionActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
                                     IndoorNavigationHelper.IndoorObject(
                                         name = translated,
                                         direction = dir,
-                                        distanceMeter = 1.5f + idx * 0.8f
+                                        distanceMeter = -1f // was an invented 1.5 m / 2.3 m; no distance without a real measurement
                                     )
                                 }
 

@@ -363,6 +363,11 @@ class SmartNotificationFilterHelper(private val context: Context) {
         }
     }
 
+    /** Recent notifications as plain lines, for the on-device AI summary. */
+    fun recentNotificationsForAi(): String = recentNotifications.take(15).joinToString("\n") {
+        "${it.appDisplayName} | ${it.senderOrTitle} | ${it.contentBody.take(200)}"
+    }
+
     fun buildNotificationDigest(): String {
         if (recentNotifications.isEmpty()) {
             return context.getString(R.string.notification_digest_empty)

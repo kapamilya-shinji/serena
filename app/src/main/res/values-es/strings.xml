@@ -538,11 +538,11 @@ Todo el análisis de imágenes por IA y el reconocimiento de voz se realiza de f
     <string name="ocr_no_text_found">No se encontró texto.</string>
     <string name="ocr_error">Error al leer el texto.</string>
     <string name="face_summary_none">No hay personas a la vista.</string>
-    <string name="face_distance_close_50cm">muy cerca, a unos 50 cm</string>
-    <string name="face_distance_1m">a unos 80 cm a 1 metro</string>
-    <string name="face_distance_2m">a unos 1.5 a 2 metros</string>
-    <string name="face_distance_3m">a unos 2.5 a 3 metros</string>
-    <string name="face_distance_far">a más de 3 metros</string>
+    <string name="face_distance_close_50cm">muy cerca</string>
+    <string name="face_distance_1m">cerca</string>
+    <string name="face_distance_2m">un poco más lejos</string>
+    <string name="face_distance_3m">más lejos</string>
+    <string name="face_distance_far">más lejos</string>
 
     <!-- Service Feature Launchers & Toggles -->
     <string name="service_launch_realtime_camera">Iniciando cámara de narración en vivo con IA</string>
@@ -866,11 +866,11 @@ Todo el análisis de imágenes por IA y el reconocimiento de voz se realiza de f
     <string name="color_lavender_desc">Púrpura lavanda delicado y elegante. Sereno y acogedor.</string>
     <string name="color_noble_purple_desc">Púrpura noble y misterioso. Serenidad y distinción.</string>
     <string name="color_bright_pink_desc">Rosa floreciente y cálido. Encantador y radiante.</string>
-    <string name="face_distance_close_60cm">Muy cerca (unos 60 cm)</string>
-    <string name="face_distance_approx_1m">Cerca (aprox. 1m)</string>
-    <string name="face_distance_approx_1_5m">Aprox. 1.5m</string>
-    <string name="face_distance_approx_2_5m">Aprox. 2.5m</string>
-    <string name="face_distance_away_3m">Un poco más lejos (3m o más)</string>
+    <string name="face_distance_close_60cm">Muy cerca</string>
+    <string name="face_distance_approx_1m">Cerca</string>
+    <string name="face_distance_approx_1_5m">Un poco más lejos</string>
+    <string name="face_distance_approx_2_5m">Más lejos</string>
+    <string name="face_distance_away_3m">Más lejos</string>
     <string name="gaze_eyes_closed_relax">Ojos cerrados, relajándose</string>
     <string name="gaze_right_wink">Guiñando el ojo derecho 😉</string>
     <string name="gaze_left_wink">Guiñando el ojo izquierdo 😉</string>
@@ -1059,10 +1059,10 @@ Todo el análisis de imágenes por IA y el reconocimiento de voz se realiza de f
     <string name="food_default_package">Paquete de alimentos</string>
     <string name="food_label_best_before">Consumir preferentemente antes de</string>
     <string name="food_label_expiry">Fecha de caducidad</string>
-    <string name="face_distance_1m_short">Cerca (aprox. 1m)</string>
-    <string name="face_distance_1_5m">Aprox. 1.5m</string>
-    <string name="face_distance_2_5m">Aprox. 2.5m</string>
-    <string name="face_distance_far_3m">Algo lejos (aprox. 3m o más)</string>
+    <string name="face_distance_1m_short">Cerca</string>
+    <string name="face_distance_1_5m">Un poco más lejos</string>
+    <string name="face_distance_2_5m">Más lejos</string>
+    <string name="face_distance_far_3m">Más lejos</string>
     <string name="face_gaze_eyes_closed">Ojos cerrados y relajados</string>
     <string name="face_gaze_wink_right">Guiñando el ojo derecho</string>
     <string name="face_gaze_wink_left">Guiñando el ojo izquierdo</string>
@@ -1599,4 +1599,10 @@ Compartir este registro con el desarrollador Shinji ayuda a diagnosticar y soluc
     <string name="lai_report_note">No se envía nada hasta que pulses Enviar en tu propia app de correo.</string>
     <string name="lai_report_no_mail_app">No se encontró ninguna app de correo.</string>
     <string name="lai_whats_new_close">Cerrar</string>
+    <string name="lai_person">una persona</string>
+    <string name="lai_face_very_close">muy cerca</string>
+    <string name="lai_face_close">cerca</string>
+    <string name="lai_face_mid">un poco más lejos</string>
+    <string name="lai_face_far">más lejos</string>
+    <string name="lai_ai_says">La IA dice: %1$s</string>
 </resources>
