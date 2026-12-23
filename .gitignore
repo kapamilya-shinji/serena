@@ -36,3 +36,6 @@ tools/modules.json
 # Fixed key for test builds only (public on purpose; never for real releases)
 !testkey/serena-test-debug.keystore
 third_party/
+
+# What's-new notices are app content, not notes
+!app/src/main/assets/whatsnew/**/*.txt

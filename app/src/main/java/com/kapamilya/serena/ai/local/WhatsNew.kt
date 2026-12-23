@@ -59,7 +59,12 @@ object WhatsNewManager {
         return try {
             ctx.assets.open("whatsnew/$NOTICE_VERSION/$lang.txt").bufferedReader(Charsets.UTF_8).use { it.readText() }
         } catch (_: Exception) {
-            ctx.assets.open("whatsnew/$NOTICE_VERSION/en.txt").bufferedReader(Charsets.UTF_8).use { it.readText() }
+            try {
+                ctx.assets.open("whatsnew/$NOTICE_VERSION/en.txt").bufferedReader(Charsets.UTF_8).use { it.readText() }
+            } catch (_: Exception) {
+                // Never crash the notice screen if the text is missing from the build.
+                "## Serena $NOTICE_VERSION"
+            }
         }
     }
 }
