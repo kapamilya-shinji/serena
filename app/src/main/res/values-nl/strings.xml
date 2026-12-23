@@ -916,7 +916,7 @@
     <string name="ai_greet_night">Goed gewerkt vandaag Shinji! Rust lekker uit en slaap zacht. Goedenacht! 🌙</string>
     <string name="ai_greet_thanks">Graag gedaan! Heel fijn om je te helpen Shinji! Walang anuman! 🥰</string>
     <string name="ai_greet_love">Mahal na mahal kita, Shinji! Kapamilya Serena staat als familie altijd aan jouw zijde! 💖✨</string>
-    <string name="ai_about_model">Serena's AI draait Google's Gemma 4 op je telefoon. Je kiest E2B of E4B in de instellingen voor AI op het toestel. Niets van je scherm wordt verstuurd.</string>
+    <string name="ai_about_model">Serena\'s AI draait Google\'s Gemma 4 op je telefoon. Je kiest E2B of E4B in de instellingen voor AI op het toestel. Niets van je scherm wordt verstuurd.</string>
     <string name="gemma4_status_ready">Gemma 4 on-device model gereed</string>
     <string name="gemma4_analyzing">Gemma 4 analyseert scherm…</string>
     <string name="gemma4_scene_analyzing">Gemma 4 analyseert visuele scène…</string>

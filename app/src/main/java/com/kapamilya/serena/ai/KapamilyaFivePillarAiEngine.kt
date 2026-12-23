@@ -457,15 +457,15 @@ class KapamilyaFivePillarAiEngine(private val service: SerenaScreenReaderService
             )
         } else {
             SerenaLocalizationBridge.select(
-                ja = "【AI副音声】映像：$visualDesc。" +
+                ja = "【副音声】映像：$visualDesc。" +
                         (if (telopStr.isNotEmpty()) "字幕テロップ：『$telopStr』。" else "") +
                         (if (mainStr.isNotEmpty()) "画面内文字：$mainStr" else ""),
-                en = "[AI Audio Description] Scene: $visualDesc. " +
+                en = "[Audio Description] Scene: $visualDesc. " +
                         (if (telopStr.isNotEmpty()) "Subtitle: '$telopStr'. " else "") +
                         (if (mainStr.isNotEmpty()) "On-screen text: $mainStr" else ""),
-                tl = "[AI Audio Description] Eksena: $visualDesc. Subtitle: $telopStr. $mainStr",
-                es = "[Audiodescripción IA] Escena: $visualDesc. Subtítulo: '$telopStr'. $mainStr",
-                nl = "[AI-audiodescriptie] Scène: $visualDesc. Ondertitel: '$telopStr'. $mainStr"
+                tl = "[Audio Description] Eksena: $visualDesc. Subtitle: $telopStr. $mainStr",
+                es = "[Audiodescripción] Escena: $visualDesc. Subtítulo: '$telopStr'. $mainStr",
+                nl = "[Audiodescriptie] Scène: $visualDesc. Ondertitel: '$telopStr'. $mainStr"
             )
         }
     }
