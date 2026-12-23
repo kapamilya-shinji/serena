@@ -1621,4 +1621,7 @@
     <string name="lai_progress_milestone_fmt">%1$s：%2$dパーセント</string>
     <string name="lai_engine_fallback">%1$s の音声エンジンでエラーが出たで、Google の声に切り替えたよ。メニューからまた変えられるよ。</string>
     <string name="voice_download_failed_space">%1$s の声をダウンロードできんかった。スマホの空き容量が足りんのよ。Kokoro には約800MBの空きが要るよ。</string>
+    <string name="chibi_downloading">chibi-tts の声を準備しています。初めてのときは約10MBをダウンロードします。</string>
+    <string name="chibi_ready">chibi-tts の声が使えるようになりました。</string>
+    <string name="chibi_failed">chibi-tts の声を準備できませんでした。今は別の声で読みます。インターネットにつながっているか確かめて、もう一度モードを選んでください。</string>
 </resources>

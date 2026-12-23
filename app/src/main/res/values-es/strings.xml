@@ -1632,4 +1632,7 @@ Compartir este registro con el desarrollador Shinji ayuda a diagnosticar y soluc
     <string name="lai_progress_milestone_fmt">%1$s: %2$d por ciento</string>
     <string name="lai_engine_fallback">El motor de voz %1$s dio un error, así que Serena cambió a la voz de Google. Puedes cambiarla de nuevo en el menú.</string>
     <string name="voice_download_failed_space">No se pudo descargar la voz %1$s: el teléfono no tiene espacio libre suficiente. Kokoro necesita unos 800 MB.</string>
+    <string name="chibi_downloading">Preparando la voz de chibi-tts. La primera vez se descargan unos 10 MB.</string>
+    <string name="chibi_ready">La voz de chibi-tts está lista.</string>
+    <string name="chibi_failed">No se pudo preparar la voz de chibi-tts. Serena seguirá leyendo con otra voz. Comprueba la conexión a internet y vuelve a elegir el modo.</string>
 </resources>

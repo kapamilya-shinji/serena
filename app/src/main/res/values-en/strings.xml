@@ -1498,4 +1498,7 @@ Sharing this log with developer Shinji helps diagnose and fix the issue quickly.
     <string name="lai_progress_milestone_fmt">%1$s: %2$d percent</string>
     <string name="lai_engine_fallback">The %1$s voice engine stopped with an error, so Serena switched to Google\'s voice. You can change it again in the menu.</string>
     <string name="voice_download_failed_space">Could not download the %1$s voice: the phone does not have enough free space. About 800 MB is needed for Kokoro.</string>
+    <string name="chibi_downloading">Getting the chibi-tts voice ready. The first time, about 10 MB is downloaded.</string>
+    <string name="chibi_ready">The chibi-tts voice is ready.</string>
+    <string name="chibi_failed">Could not get the chibi-tts voice ready. Serena keeps reading with another voice. Please check the internet connection and choose the mode again.</string>
 </resources>

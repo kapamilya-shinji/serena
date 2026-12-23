@@ -46,7 +46,8 @@ enum class KapamilyaEngineMode(val id: String, val labelJa: String, val enginePa
     GOOGLE("google", "Google 音声サービス (多言語強制切替・女性音優先)", "com.google.android.tts"),
     ESPEAK_EN("espeak_en", "ユーザー指定の標準TTS (日本語) ＋ eSpeak-NG (英語・中国語・多言語共存)", "com.reecedunn.espeak"),
     ESPEAK("espeak", "eSpeak-NG (日本語＋中国語＋英語・多言語共存)", "com.reecedunn.espeak"),
-    SAMSUNG("samsung", "Samsung TTS (日本語 ＋ 英語・多言語)", "com.samsung.SMT");
+    SAMSUNG("samsung", "Samsung TTS (日本語 ＋ 英語・多言語)", "com.samsung.SMT"),
+    CHIBI_TTS("chibi_tts", "chibi-tts（日本語だけの小さな声、声は mio。初めて選んだときに約10MBダウンロード。日本語以外は標準の声）", null);
 
     companion object {
         fun fromId(id: String?): KapamilyaEngineMode {
@@ -671,6 +672,9 @@ class KapamilyaVoiceBridge(
         if (next == KapamilyaEngineMode.KOKORO_EMBEDDED || next == KapamilyaEngineMode.KOKORO_STUDIO) {
             try { KapamilyaKokoroSynthesizer.ensureModelAsync(context) } catch (_: Throwable) {}
         }
+        if (next == KapamilyaEngineMode.CHIBI_TTS) {
+            try { ChibiTtsEngine.ensureLoaded(context, announce = true) } catch (_: Throwable) {}
+        }
         // Same for Piper: fetch the English voice now (Piper has no Japanese, Tagalog or Cebuano voice).
         if (next == KapamilyaEngineMode.PIPER_FEMALE) {
             try {
@@ -826,6 +830,7 @@ class KapamilyaVoiceBridge(
             activeEngine == KapamilyaEngineMode.MMS_MULTILINGUAL && isTagalogSegment(segLang) && googleSpeaksFilipino() -> "google"
             activeEngine == KapamilyaEngineMode.MMS_MULTILINGUAL -> "mms"
             activeEngine == KapamilyaEngineMode.KOKORO_STUDIO -> "kokoro_embedded"
+            activeEngine == KapamilyaEngineMode.CHIBI_TTS && !isNonJp -> "chibi_tts"
             activeEngine == KapamilyaEngineMode.KOKORO_EMBEDDED -> "kokoro_embedded"
             activeEngine == KapamilyaEngineMode.PIPER_FEMALE -> "piper_female"
             isNonJp && activeRouter == KapamilyaUnicodeRouterMode.PIPER_FEMALE -> "piper_female"
@@ -889,6 +894,13 @@ class KapamilyaVoiceBridge(
                         )
                     }
                 }
+            }
+            runGuarded(targetBackend, runDirectAudioSync, action) { speakGoogleFallback(segText, segLocale, segQueueMode, rate, pitch, params, primaryTts) }
+        } else if (targetBackend == "chibi_tts") {
+            // chibi-tts reads the original Japanese text with its own reading/accent front-end.
+            val action = Runnable {
+                val handled = ChibiTtsEngine.speakBlocking(context, seg.text, rate)
+                if (!handled) speakWithAndroidTts(primaryTts, segText, segLocale, segQueueMode, rate, pitch, params)
             }
             runGuarded(targetBackend, runDirectAudioSync, action) { speakGoogleFallback(segText, segLocale, segQueueMode, rate, pitch, params, primaryTts) }
         } else if (targetBackend == "mms") {

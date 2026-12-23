@@ -1604,4 +1604,7 @@ Ang pagbabahagi sa log nga kini sa developer nga si Shinji kay makakatulong aron
     <string name="lai_progress_milestone_fmt">%1$s: %2$d porsyento</string>
     <string name="lai_engine_fallback">Nagka-error ang voice engine nga %1$s, mao nga mibalhin si Serena sa tingog sa Google. Mausab nimo kini pag-usab sa menu.</string>
     <string name="voice_download_failed_space">Dili ma-download ang tingog nga %1$s: kulang ang libre nga espasyo sa telepono. Mga 800 MB ang kinahanglan alang sa Kokoro.</string>
+    <string name="chibi_downloading">Giandam ang tingog sa chibi-tts. Sa unang higayon, mga 10 MB ang i-download.</string>
+    <string name="chibi_ready">Andam na ang tingog sa chibi-tts.</string>
+    <string name="chibi_failed">Wala naandam ang tingog sa chibi-tts. Laing tingog una ang gamiton ni Serena. Susiha ang koneksyon sa internet ug pilia pag-usab ang mode.</string>
 </resources>

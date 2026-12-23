@@ -1,0 +1,42 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Serena chibi-tts</title>
+<script type="module">
+// Kapamilya Serena: runs chibi-tts (Apache-2.0, simulacra-inc) with chibi-runtime in a hidden WebView.
+// Model files come from the official Hugging Face repositories, checked by size and SHA-256 and kept in Cache Storage.
+import { load } from "./js/tts.mjs";
+
+let speaker = null;
+
+window.chibiInit = async () => {
+  try {
+    speaker = await load("chibi-tts", { progress: (f) => SerenaChibi.progress(Math.round(f * 100)) });
+    SerenaChibi.ready(JSON.stringify(speaker.voices));
+  } catch (e) {
+    SerenaChibi.failed(String(e && e.message || e));
+  }
+};
+
+function toBase64(audio) {
+  const bytes = new Uint8Array(audio.length * 2);
+  const view = new DataView(bytes.buffer);
+  for (let i = 0; i < audio.length; i++) {
+    const s = Math.max(-1, Math.min(1, audio[i]));
+    view.setInt16(i * 2, s < 0 ? s * 0x8000 : s * 0x7fff, true);
+  }
+  let bin = "";
+  const step = 0x8000;
+  for (let i = 0; i < bytes.length; i += step) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + step));
+  return btoa(bin);
+}
+
+window.chibiSpeak = (id, text, voice, speed) => {
+  try {
+    if (!speaker) throw new Error("not loaded");
+    const r = speaker.speak(text, { voice, speed });
+    SerenaChibi.audio(id, toBase64(r.audio), r.sampleRate);
+  } catch (e) {
+    SerenaChibi.speakFailed(id, String(e && e.message || e));
+  }
+};
+</script>
