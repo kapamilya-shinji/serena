@@ -17,7 +17,7 @@ import com.kapamilya.serena.SoundAndHapticHelper
 /**
  * Serena IME - アクセシブル・オンスクリーンキーボードビュー
  * タッチ探索 (Hover to Focus, Lift to Type)、上下フリックカーソル移動、
- * マルチリンガルAI予測変換候補表示、音響・振動フィードバックを提供。
+ * マルチリンガル辞書予測変換候補表示、音響・振動フィードバックを提供。
  */
 class SerenaKeyboardView @JvmOverloads constructor(
     context: Context,

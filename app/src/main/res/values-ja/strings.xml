@@ -293,10 +293,10 @@
     <string name="welcome_feature_5_title">🌐 5. リアルタイム多言語翻訳 ＆ タガログ語対応</string>
     <string name="welcome_feature_5_desc">画面上の英語や外国語を自動判別して日本語へオンデバイス翻訳。愛する妻セレナさんの故郷タガログ語にもネイティブ対応しています。</string>
     <string name="welcome_feature_6_title">👁️ 6. オンデバイスAI認識 ＆ 漢字詳細説明</string>
-    <string name="welcome_feature_6_desc">Gemini Nano / ML Kit による情景・OCR読み上げに加え、同音異義語も迷わない「詳細な漢字の組み合わせ説明」を搭載。</string>
+    <string name="welcome_feature_6_desc">スマホの中で動く Gemma 4 と ML Kit による情景・OCR読み上げに加え、内蔵の漢字辞書による「詳細な漢字の組み合わせ説明」を搭載。</string>
     <string name="welcome_dont_show_again">次回からこのようこそ画面を表示しない</string>
     <string name="welcome_btn_start">🚀 さっそく Kapamilya Serena をはじめる</string>
-    <string name="welcome_tts_guide_text">Kapamilya Serena へようこそ！Bayanihan、Magna Carta、Kapamilya の三大精神と日本の誠の心で、全盲の開発者 Shinji が創り上げた次世代スクリーンリーダーです。主な特徴をご紹介します。1、直感的なタッチ探索とTalkBackモードの切替。2、着信相手や通話時間を自動で知らせるスマート通話アシスタント。3、毎時0分の時報チャイムと、端末を振るだけで状態がわかるシェイク通知。4、正面や右斜め前など直感的な表現で案内する Bayanihan Gabay 歩行ナビ。5、画面の外国語を自動で日本語に訳すリアルタイム翻訳と、タガログ語への対応。6、Mata ng Kapamilya オンデバイスAIによる情景認識と漢字の詳細説明。Kapamilya Serena と一緒に、もっと自由で快適なスマートフォン体験をお楽しみください！</string>
+    <string name="welcome_tts_guide_text">Kapamilya Serena へようこそ！Bayanihan、Magna Carta、Kapamilya の三大精神と日本の誠の心で、全盲の開発者 Shinji が創り上げた次世代スクリーンリーダーです。主な特徴をご紹介します。1、直感的なタッチ探索とTalkBackモードの切替。2、着信相手や通話時間を自動で知らせるスマート通話アシスタント。3、毎時0分の時報チャイムと、端末を振るだけで状態がわかるシェイク通知。4、正面や右斜め前など直感的な表現で案内する Bayanihan Gabay 歩行ナビ。5、画面の外国語を自動で日本語に訳すリアルタイム翻訳と、タガログ語への対応。6、Mata ng Kapamilya スマホの中で動くAI、Gemma 4 による情景認識と、内蔵辞書による漢字の詳細説明。Kapamilya Serena と一緒に、もっと自由で快適なスマートフォン体験をお楽しみください！</string>
 
     <!-- Disclosures & Ethics Dialogs -->
     <string name="disclosure_title">🌸 Kapamilya Serena アクセシビリティ機能について</string>
@@ -305,7 +305,7 @@
     <string name="disclosure_cancel">キャンセル</string>
 
     <string name="ai_ethics_title">🤖 Google 責任あるAI倫理ガイドライン及びAI機能の同意</string>
-    <string name="ai_ethics_message">Kapamilya Serena は、オンデバイスAI（Gemini Nano）や機械学習を活用した空間案内・情景認識・表情認識・OCR・スマート要約機能を提供します。\n\n【1. Google 責任あるAI倫理原則の遵守】\n本アプリのAI機能は、Google の責任あるAI倫理原則 (Responsible AI Principles: https://ai.google/responsibility/principles/) に基づいて設計されています。\n\n【2. AI推論の特性と安全に関する免責事項】\n・表情認識、人物認識、物体認識、距離・位置推定などのAI機能は推論による補助情報であり、環境（暗所、逆光、カメラ角度、電波状態等）により誤認識や誤差が生じる場合があります。\n・横断歩道、階段、駅のホーム、道路など安全が最優先される場面では、必ず白杖や周囲の音、身体感覚による安全確認を併用してください。\n\n【3. 完全オンデバイス・プライバシー保護】\nAI画像解析や音声認識はすべて端末内（オンデバイス）で完結し、カメラ映像や個人データが外部サーバーに送信・収集されることはありません。\n\n上記ガイドラインおよび利用規約に同意して利用を開始しますか？</string>
+    <string name="ai_ethics_message">Kapamilya Serena は、オンデバイスAI（Gemma 4）や機械学習を活用した空間案内・情景認識・表情認識・OCR・スマート要約機能を提供します。\n\n【1. Google 責任あるAI倫理原則の遵守】\n本アプリのAI機能は、Google の責任あるAI倫理原則 (Responsible AI Principles: https://ai.google/responsibility/principles/) に基づいて設計されています。\n\n【2. AI推論の特性と安全に関する免責事項】\n・表情認識、人物認識、物体認識、距離・位置推定などのAI機能は推論による補助情報であり、環境（暗所、逆光、カメラ角度、電波状態等）により誤認識や誤差が生じる場合があります。\n・横断歩道、階段、駅のホーム、道路など安全が最優先される場面では、必ず白杖や周囲の音、身体感覚による安全確認を併用してください。\n\n【3. 完全オンデバイス・プライバシー保護】\nAI画像解析や音声認識はすべて端末内（オンデバイス）で完結し、カメラ映像や個人データが外部サーバーに送信・収集されることはありません。\n\n上記ガイドラインおよび利用規約に同意して利用を開始しますか？</string>
     <string name="ai_ethics_agree">同意して利用する</string>
     <string name="ai_ethics_view_google">Google AI倫理原則を確認</string>
     <string name="ai_ethics_disagree">同意しない</string>
@@ -916,12 +916,12 @@
     <string name="ai_greet_night">Shinji、今日もお疲れ様！ゆっくり休んで良い夢を見てね。おやすみ！🌙</string>
     <string name="ai_greet_thanks">どういたしまして！Shinjiのお役に立ててすっごく嬉しいよ！Walang anuman!🥰</string>
     <string name="ai_greet_love">Mahal na mahal kita, Shinji！Kapamilya Serena は本当の家族（Kapamilya）として、ずーっとShinjiの味方だよ！💖✨</string>
-    <string name="ai_about_model">Kapamilya Serena（Kapamilya Kausap）のベースAIは、Google最新のモバイル最高峰オンデバイス基盤モデル「Gemma 4」と「Gemini Nano」のハイブリッド構成だよ！APIキー不要・完全オフライン・超高速・プライバシー完全保護で動作してるよ！✨</string>
+    <string name="ai_about_model">セレナのAIは、Google の Gemma 4 をスマホの中で動かしています。E2B と E4B は、オンデバイスAIの設定で選べます。画面の中身はどこにも送りません。</string>
     <string name="gemma4_status_ready">Gemma 4 オンデバイス基盤モデル準備完了</string>
     <string name="gemma4_analyzing">Gemma 4 が画面を解析中…</string>
     <string name="gemma4_scene_analyzing">Gemma 4 が視覚情景を解析中…</string>
     <string name="ai_about_author">Kapamilya Serena の開発者はShinji（崎山慎二）だよ！Bantay ng Dangal の旗の下に、Bayanihan・Magna Carta・Kapamilya の三大精神と日本の誠の心で創られてるんだ！🚀✨</string>
-    <string name="ai_default_response_fmt">「%1$s」だね！Kapamilya Serena は Gemma 4 と Gemini Nano のオンデバイスAIで、家族（Kapamilya）として常にShinjiをサポートするよ！</string>
+    <string name="ai_default_response_fmt">「%1$s」と聞こえたよ。AIで答えるには、オンデバイスAIの設定で Gemma 4 をダウンロードしてね。</string>
     <string name="ai_notif_auth_fmt">%1$sから認証コードです。コードは、%2$s、です。</string>
     <string name="ai_notif_call_fmt">%1$sで%2$sから着信です。</string>
     <string name="ai_notif_promo_fmt">%1$sのプロモーション通知です。</string>
@@ -967,9 +967,9 @@
     <string name="ime_short_mode_braille">6点点字</string>
     <string name="ime_short_mode_global">グローバル</string>
     <string name="ime_short_mode_japanese">日本語</string>
-    <string name="ime_phonetic_on">AI予測＆詳細読み オン</string>
+    <string name="ime_phonetic_on">辞書の予測＆詳細読み オン</string>
     <string name="ime_phonetic_off">通常読み</string>
-    <string name="ime_phonetic_on_short">AI予測＆詳細読みON</string>
+    <string name="ime_phonetic_on_short">辞書予測＆詳細読みON</string>
     <string name="ime_phonetic_off_short">通常読み</string>
     <string name="ime_candidate_selected_with_detail">選択：%1$s（%2$s）</string>
     <string name="ime_candidate_selected">選択：%1$s</string>
@@ -1430,7 +1430,7 @@
     <string name="sel_screen_share">【画面共有実況】</string>
     <string name="sel_no_content_available">内容がありません。</string>
     <string name="sel_no_people_detected_nearby">周囲に人物は見当たりません。</string>
-    <string name="sel_gemma_4_multimodal_core_android_aicore_ml">Gemma 4 マルチモーダルコア ＋ Android AICore ＋ ML Kit GenAI ＋ MediaPipe デュアル稼働中</string>
+    <string name="sel_gemma_4_multimodal_core_android_aicore_ml">オンデバイスAI：Gemma 4（スマホの中）</string>
     <string name="sel_current_road">道なり</string>
     <string name="sel_emergency_backtrack_blackbox_no_walking_st">緊急逆ルート帰還ブラックボックス：まだ歩行履歴が記録されていません。まずは真後ろ（Uターン方向）へ向き直り、白杖で足元の点字ブロックを確認してください。</string>
     <string name="sel_straight_ahead">正面</string>

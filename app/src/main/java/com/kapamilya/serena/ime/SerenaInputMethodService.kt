@@ -9,7 +9,7 @@ import com.kapamilya.serena.SoundAndHapticHelper
 
 /**
  * Serena IME - Android InputMethodService
- * 日本語・英語・タガログ語のマルチリンガルAI予測変換、
+ * 日本語・英語・タガログ語のマルチリンガル辞書予測変換、
  * 上下フリックによる直感的カーソル移動とフォネティック詳細読み上げを提供。
  * 音量キーはOS標準のボリューム操作を維持。
  */

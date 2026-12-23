@@ -5823,7 +5823,7 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
                 assistantHelper?.speakWarmHeartGreeting()
             },
             serenaMenuItem("🎙️", getString(R.string.service_menu_assistant_voice)) {
-                assistantHelper?.startListening()
+                localAiFeatures?.startAssistant() ?: assistantHelper?.startListening()
             },
             serenaMenuItem("📷", getString(R.string.service_menu_assistant_ocr)) {
                 launchCameraOcr()

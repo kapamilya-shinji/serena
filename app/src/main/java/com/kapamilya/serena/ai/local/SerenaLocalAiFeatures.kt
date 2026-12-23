@@ -161,6 +161,17 @@ class SerenaLocalAiFeatures(private val service: SerenaScreenReaderService) {
 
     private data class ScreenItem(val node: AccessibilityNodeInfo, val label: String, val role: String)
 
+    /**
+     * On a long screen, EmbeddingGemma 2 (on the phone) picks the items whose meaning is closest
+     * to what the user asked, so Gemma 4 gets a short, relevant list. Screen order is kept.
+     */
+    private suspend fun focusOnRequest(items: List<ScreenItem>, request: String, keep: Int = 40): List<ScreenItem> {
+        if (items.size <= keep || !EmbeddingGemmaOnDevice.isInstalled(ctx)) return items
+        val ranked = EmbeddingGemmaOnDevice.rank(ctx, request, items.map { "${it.role}: ${it.label}" }) ?: return items
+        val chosen = ranked.take(keep).map { it.first }.toSortedSet()
+        return items.filterIndexed { i, _ -> i in chosen }
+    }
+
     private fun collectScreen(max: Int = 90): List<ScreenItem> {
         val root = service.rootInActiveWindow ?: return emptyList()
         val out = ArrayList<ScreenItem>()
@@ -239,7 +250,7 @@ class SerenaLocalAiFeatures(private val service: SerenaScreenReaderService) {
                 speak(service.getString(R.string.lai_agent_handoff, service.getString(R.string.lai_agent_handoff_secure)))
                 return
             }
-            val items = collectScreen()
+            val items = focusOnRequest(collectScreen(), request)
             val screenshot = ScreenCapture.capture(service)
             val actions = if (answerOnly) {
                 "answer (say the answer), focus (move the screen reader focus to item index, together with say)"
