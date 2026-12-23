@@ -81,6 +81,16 @@ object LocalAiSettings {
     fun isAutoLabelEnabled(ctx: Context) = prefs(ctx).getBoolean(KEY_AUTO_LABEL, true)
     fun setAutoLabelEnabled(ctx: Context, on: Boolean) = prefs(ctx).edit().putBoolean(KEY_AUTO_LABEL, on).apply()
 
+    enum class ImageDescMode { TEXT_ONLY, IMAGE_ONLY, ALL }
+    private const val KEY_IMAGE_DESC_MODE = "image_description_mode"
+
+    /** Like TalkBack's image description setting. Default: ALL (text in the image plus a description). */
+    fun imageDescMode(ctx: Context): ImageDescMode =
+        runCatching { ImageDescMode.valueOf(prefs(ctx).getString(KEY_IMAGE_DESC_MODE, ImageDescMode.ALL.name)!!) }
+            .getOrDefault(ImageDescMode.ALL)
+
+    fun setImageDescMode(ctx: Context, mode: ImageDescMode) = prefs(ctx).edit().putString(KEY_IMAGE_DESC_MODE, mode.name).apply()
+
     fun isWhatChangedEnabled(ctx: Context) = prefs(ctx).getBoolean(KEY_WHAT_CHANGED, false)
     fun setWhatChangedEnabled(ctx: Context, on: Boolean) = prefs(ctx).edit().putBoolean(KEY_WHAT_CHANGED, on).apply()
 

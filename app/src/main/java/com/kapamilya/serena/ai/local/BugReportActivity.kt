@@ -1,0 +1,104 @@
+package com.kapamilya.serena.ai.local
+
+import android.app.Activity
+import android.content.Intent
+import android.net.Uri
+import android.os.Build
+import android.os.Bundle
+import android.speech.tts.TextToSpeech
+import android.util.TypedValue
+import android.view.ViewGroup
+import android.widget.Button
+import android.widget.CheckBox
+import android.widget.EditText
+import android.widget.LinearLayout
+import android.widget.ScrollView
+import android.widget.TextView
+import android.widget.Toast
+import com.kapamilya.serena.R
+import com.kapamilya.serena.SerenaScreenReaderService
+
+/**
+ * "Report a problem": builds a short report and hands it to the phone's own mail app.
+ * Nothing is sent by Serena itself; the user presses Send in their mail app.
+ * Screen text is left out unless the user ticks the box, because it can hold mail or personal data.
+ */
+class BugReportActivity : Activity() {
+
+    companion object {
+        /** Recipient chosen by the developer (public on purpose, Dec 23, 2026). */
+        const val REPORT_EMAIL = "shinjisakiyama@gmail.com"
+        const val EXTRA_SCREEN_TEXT = "screen_text"
+        const val EXTRA_PACKAGE = "screen_package"
+    }
+
+    private lateinit var describe: EditText
+    private lateinit var includeScreen: CheckBox
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        title = getString(R.string.lai_report_title)
+        val pad = dp(16)
+        val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(pad, pad, pad, pad) }
+        root.addView(TextView(this).apply {
+            text = getString(R.string.lai_report_title); textSize = 22f
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) isAccessibilityHeading = true
+        })
+        root.addView(TextView(this).apply { text = getString(R.string.lai_report_note); textSize = 18f })
+        describe = EditText(this).apply {
+            hint = getString(R.string.lai_report_describe_hint)
+            contentDescription = getString(R.string.lai_report_describe_hint)
+            textSize = 18f
+            minLines = 3
+        }
+        root.addView(describe)
+        includeScreen = CheckBox(this).apply {
+            text = getString(R.string.lai_report_include_screen); textSize = 18f; isChecked = false
+            isEnabled = !intent.getStringExtra(EXTRA_SCREEN_TEXT).isNullOrBlank()
+        }
+        root.addView(includeScreen)
+        root.addView(button(getString(R.string.lai_report_preview_button)) {
+            SerenaScreenReaderService.instance?.speak(buildBody(), TextToSpeech.QUEUE_FLUSH)
+        })
+        root.addView(button(getString(R.string.lai_report_send)) { send() })
+        setContentView(ScrollView(this).apply { addView(root) })
+    }
+
+    private fun versionName(): String = try {
+        packageManager.getPackageInfo(packageName, 0).versionName ?: "?"
+    } catch (_: Exception) { "?" }
+
+    private fun buildBody(): String = buildString {
+        val note = describe.text?.toString()?.trim().orEmpty()
+        if (note.isNotEmpty()) appendLine(note).appendLine()
+        appendLine("Serena: ${versionName()}")
+        appendLine("Android: ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})")
+        appendLine("Device: ${Build.MANUFACTURER} ${Build.MODEL}")
+        intent.getStringExtra(EXTRA_PACKAGE)?.takeIf { it.isNotBlank() }?.let { appendLine("App on screen: $it") }
+        appendLine("AI model: ${LocalAiSettings.selectedChatModel(this@BugReportActivity).displayName}, installed=${GemmaOnDevice.isModelInstalled(this@BugReportActivity)}")
+        if (includeScreen.isChecked) {
+            intent.getStringExtra(EXTRA_SCREEN_TEXT)?.let { appendLine().appendLine("Screen text:").appendLine(it.take(4000)) }
+        }
+    }
+
+    private fun send() {
+        val mail = Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:")).apply {
+            putExtra(Intent.EXTRA_EMAIL, arrayOf(REPORT_EMAIL))
+            putExtra(Intent.EXTRA_SUBJECT, getString(R.string.lai_report_subject, versionName()))
+            putExtra(Intent.EXTRA_TEXT, buildBody())
+        }
+        try {
+            startActivity(mail)
+        } catch (_: Exception) {
+            Toast.makeText(this, getString(R.string.lai_report_no_mail_app), Toast.LENGTH_LONG).show()
+        }
+    }
+
+    private fun dp(v: Int) = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v.toFloat(), resources.displayMetrics).toInt()
+
+    private fun button(t: String, onClick: () -> Unit) = Button(this).apply {
+        text = t; textSize = 18f; isAllCaps = false
+        layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+        setOnClickListener { onClick() }
+    }
+}

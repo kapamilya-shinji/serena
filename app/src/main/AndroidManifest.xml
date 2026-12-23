@@ -153,6 +153,20 @@
             android:theme="@style/Theme.Serena" />
 
         <!-- Serena オンデバイスAI対話チャット -->
+        <!-- On-device AI (Gemma 4 / EmbeddingGemma 2 via LiteRT-LM) -->
+        <uses-native-library android:name="libOpenCL.so" android:required="false" />
+        <uses-native-library android:name="libvndksupport.so" android:required="false" />
+        <activity
+            android:name=".ai.local.LocalAiSettingsActivity"
+            android:exported="false"
+            android:label="@string/lai_settings_title" />
+        <activity
+            android:name=".ai.local.WhatsNewActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ai.local.BugReportActivity"
+            android:exported="false"
+            android:label="@string/lai_report_title" />
         <activity
             android:name=".ai.SerenaAiChatActivity"
             android:exported="true"
