@@ -32,3 +32,6 @@ jdk-21/
 
 # Local memo for modules list
 tools/modules.json
+
+# Fixed key for test builds only (public on purpose; never for real releases)
+!testkey/serena-test-debug.keystore

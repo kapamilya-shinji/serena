@@ -35,6 +35,14 @@ android {
     }
 
     signingConfigs {
+        // Fixed key for test builds only (not the release key). It is public on purpose, so test
+        // builds from CI install over each other. Never sign a real release with it.
+        create("serenaTest") {
+            storeFile = rootProject.file("testkey/serena-test-debug.keystore")
+            storePassword = "android"
+            keyAlias = "serena_test"
+            keyPassword = "android"
+        }
         create("release") {
             val keystorePath = localProps.getProperty("SERENA_STORE_FILE")
                 ?: System.getenv("SERENA_STORE_FILE")
@@ -43,13 +51,13 @@ android {
             storeFile = if (File(keystorePath).isAbsolute) File(keystorePath) else rootProject.file("app/$keystorePath")
             storePassword = localProps.getProperty("SERENA_STORE_PASSWORD")
                 ?: System.getenv("SERENA_STORE_PASSWORD")
-                ?: "serena2026"
+                ?: ""
             keyAlias = localProps.getProperty("SERENA_KEY_ALIAS")
                 ?: System.getenv("SERENA_KEY_ALIAS")
                 ?: "serena_key"
             keyPassword = localProps.getProperty("SERENA_KEY_PASSWORD")
                 ?: System.getenv("SERENA_KEY_PASSWORD")
-                ?: "serena2026"
+                ?: ""
             enableV1Signing = true
             enableV2Signing = true
             enableV3Signing = true
@@ -71,8 +79,10 @@ android {
         }
         debug {
             val releaseSign = signingConfigs.getByName("release")
-            if (releaseSign.storeFile?.exists() == true && !releaseSign.storePassword.isNullOrEmpty()) {
-                signingConfig = releaseSign
+            signingConfig = if (releaseSign.storeFile?.exists() == true && !releaseSign.storePassword.isNullOrEmpty()) {
+                releaseSign
+            } else {
+                signingConfigs.getByName("serenaTest")
             }
         }
     }

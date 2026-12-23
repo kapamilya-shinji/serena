@@ -109,6 +109,13 @@ jobs:
           cp phone/build/outputs/apk/debug/phone-debug.apk       dist/app-kapamilya-serena-phone-debug.apk
           cp shield/build/outputs/apk/debug/shield-debug.apk     dist/app-kapamilya-serena-shield-debug.apk
 
+      - name: Record the app version for the in-app updater
+        run: |
+          vc=$(grep -oP 'versionCode\s*=\s*\K[0-9]+' app/build.gradle.kts | head -1)
+          vn=$(grep -oP 'versionName\s*=\s*"\K[^"]+' app/build.gradle.kts | head -1)
+          echo "${vn} ${vc}" > dist/serena-version.txt
+          cat dist/serena-version.txt
+
       - name: Remove keystore
         if: always()
         run: rm -f "$RUNNER_TEMP/serena-release.jks"
@@ -116,7 +123,9 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: kapamilya-serena-apks
-          path: dist/*.apk
+          path: |
+            dist/*.apk
+            dist/serena-version.txt
           if-no-files-found: error
 
   release:
@@ -156,15 +165,18 @@ jobs:
         run: |
           set -e
           short_sha="${GITHUB_SHA:0:7}"
+          # "5.14.1 88": the app's updater reads "build 88" from the release title.
+          read -r vn vc < dist/serena-version.txt || true
+          ver="v${vn:-?}, build ${vc:-0}"
           if ls dist/*-release.apk >/dev/null 2>&1; then
             tag="latest-release"
-            title="Kapamilya Serena - latest signed build (${short_sha})"
+            title="Kapamilya Serena ${ver} - signed (${short_sha})"
             notes="Signed release APKs built from commit ${GITHUB_SHA} on $(date -u '+%Y-%m-%d %H:%M UTC'). They update an installed Kapamilya Serena signed with the same key. / 同じ署名鍵の正式版です。入っているアプリにそのまま上書きできます。"
             extra="--latest"
           else
             tag="test-build"
-            title="Kapamilya Serena - test build, not signed (${short_sha})"
-            notes="Test APKs built from commit ${GITHUB_SHA} on $(date -u '+%Y-%m-%d %H:%M UTC'). They are signed with a temporary test key, so they cannot update an installed release; uninstall first, for testing only. / テスト用です。仮の鍵で署名しているため、入っている正式版には上書きできません。"
+            title="Kapamilya Serena ${ver} - test build (${short_sha})"
+            notes="Test APKs built from commit ${GITHUB_SHA} on $(date -u '+%Y-%m-%d %H:%M UTC'). They are signed with the fixed public test key (testkey/), so they install over earlier test builds from 5.14.1 on, but not over a signed release; for testing only. / テスト用です。固定のテスト用の鍵で署名しているので、5.14.1 以降のテスト版どうしは上書きできます。正式版には上書きできません。"
             extra="--prerelease --latest=false"
           fi
           gh release delete "$tag" --repo "$GITHUB_REPOSITORY" --yes --cleanup-tag || true

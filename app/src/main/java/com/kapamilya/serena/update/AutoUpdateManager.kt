@@ -40,8 +40,11 @@ class AutoUpdateManager(private val context: Context) {
 
     companion object {
         private const val TAG = "AutoUpdateManager"
-        private const val GITLAB_REPO_MANIFEST_URL = "https://gitlab.com/kapamilya/serena/-/raw/main/latest.json"
-        private const val GITLAB_PAGES_MANIFEST_URL = "https://kapamilya.gitlab.io/latest.json"
+        // 5.14.1: updates come from GitHub. Signed builds check "latest", test builds check "test-build".
+        private const val GITHUB_LATEST_RELEASE_API = "https://api.github.com/repos/kapamilya-shinji/serena/releases/latest"
+        private const val GITHUB_TEST_BUILD_API = "https://api.github.com/repos/kapamilya-shinji/serena/releases/tags/test-build"
+        private const val GITHUB_RELEASES_PAGE = "https://github.com/kapamilya-shinji/serena/releases"
+        private const val TEST_APK_NAME = "app-kapamilya-serena-debug.apk"
         private const val EXPECTED_APK_NAME = "app-kapamilya-serena-release.apk"
         private const val LEGACY_APK_NAME = "app-serena-release.apk"
         const val PREFS_NAME = "serena_update_prefs"
@@ -160,54 +163,58 @@ class AutoUpdateManager(private val context: Context) {
     fun checkForUpdate(onResult: (UpdateInfo?) -> Unit) {
         thread(name = "SerenaUpdateChecker") {
             try {
-                val pagesProbe = probeManifestEndpoint("GitLab Pages", GITLAB_PAGES_MANIFEST_URL)
-                val repoProbe = probeManifestEndpoint("GitLab Repository", GITLAB_REPO_MANIFEST_URL)
+                // A test build (debug) follows the test-build page; a signed build follows the latest release.
+                val isTestBuild = BuildConfig.DEBUG
+                val apiUrl = if (isTestBuild) GITHUB_TEST_BUILD_API else GITHUB_LATEST_RELEASE_API
+                val apkName = if (isTestBuild) TEST_APK_NAME else EXPECTED_APK_NAME
 
-                val winner = when {
-                    pagesProbe != null && repoProbe != null ->
-                        if (pagesProbe.latencyMs <= repoProbe.latencyMs) pagesProbe else repoProbe
-                    pagesProbe != null -> pagesProbe
-                    repoProbe != null -> repoProbe
-                    else -> null
+                val conn = (URL(apiUrl).openConnection() as HttpURLConnection).apply {
+                    connectTimeout = 15000
+                    readTimeout = 20000
+                    setRequestProperty("Accept", "application/vnd.github+json")
+                    setRequestProperty("User-Agent", "Serena-ScreenReader/${BuildConfig.VERSION_NAME}")
                 }
-
-                if (winner == null) {
+                val code = conn.responseCode
+                if (code != HttpURLConnection.HTTP_OK) {
+                    // 404 simply means no such release yet (for example no signed release).
+                    conn.disconnect()
                     Handler(Looper.getMainLooper()).post { onResult(null) }
                     return@thread
                 }
+                val body = conn.inputStream.bufferedReader().use { it.readText() }
+                conn.disconnect()
 
-                val json = JSONObject(winner.jsonBody)
-                val appsObj = json.optJSONObject("apps")
-                val appEntry = appsObj?.optJSONObject(BuildConfig.APPLICATION_ID)
+                val json = JSONObject(body)
+                val title = json.optString("name", "")
+                // The CI writes "v5.14.1, build 88" into the release title.
+                val latestCode = Regex("""build\s+(\d+)""").find(title)?.groupValues?.get(1)?.toIntOrNull() ?: 0
+                val latestName = Regex("""v(\d+(?:\.\d+)+)""").find(title)?.groupValues?.get(1) ?: ""
 
-                val latestVer = appEntry?.optString("version", "")?.removePrefix("v")?.trim()
-                    ?.takeIf { it.isNotEmpty() }
-                    ?: json.optString("tag_name", "").removePrefix("v").trim()
-                val tagName = if (latestVer.startsWith("v")) latestVer else "v$latestVer"
-                val rawNotes = appEntry?.optString("notes", "")?.takeIf { it.isNotEmpty() }
-                    ?: json.optString("body", "")
-                val releaseDate = json.optString("updated_at", json.optString("published_at", ""))
-
-                val repoDlUrl = appEntry?.optString("gitlab_repo_url", "") ?: ""
-                val pagesDlUrl = appEntry?.optString("gitlab_pages_url", "") ?: ""
-                var downloadUrl = if (winner.routeName == "GitLab Pages" && pagesDlUrl.isNotEmpty()) pagesDlUrl else repoDlUrl
-                if (downloadUrl.isEmpty()) {
-                    downloadUrl = "https://gitlab.com/api/v4/projects/kapamilya%2Fserena/packages/generic/kapamilya-serena/5.14.0/$EXPECTED_APK_NAME"
+                var downloadUrl = ""
+                val assets = json.optJSONArray("assets")
+                if (assets != null) {
+                    for (i in 0 until assets.length()) {
+                        val a = assets.getJSONObject(i)
+                        if (a.optString("name") == apkName) {
+                            downloadUrl = a.optString("browser_download_url", "")
+                            break
+                        }
+                    }
                 }
+                // Only follow links that stay on GitHub.
+                if (!downloadUrl.startsWith("https://github.com/kapamilya-shinji/serena/releases/download/")) downloadUrl = ""
 
-                val latestClean = latestVer.removePrefix("v").trim()
-                val currentClean = BuildConfig.VERSION_NAME.removePrefix("v").trim()
-                val hasUpdate = isNewerVersion(latestClean, currentClean)
+                val hasUpdate = latestCode > BuildConfig.VERSION_CODE && downloadUrl.isNotEmpty()
+                val shownVersion = if (latestName.isNotEmpty()) "v$latestName" else "build $latestCode"
 
                 val info = UpdateInfo(
                     isUpdateAvailable = hasUpdate,
-                    latestVersion = tagName,
+                    latestVersion = shownVersion,
                     currentVersion = "v${BuildConfig.VERSION_NAME}",
-                    releaseNotes = "【高速回線自動選択: ${winner.routeName} (${winner.latencyMs}ms)】\n$rawNotes",
+                    releaseNotes = json.optString("body", ""),
                     downloadUrl = downloadUrl,
-                    releaseDate = releaseDate
+                    releaseDate = json.optString("published_at", "")
                 )
-
                 Handler(Looper.getMainLooper()).post { onResult(info) }
             } catch (e: Exception) {
                 Log.e(TAG, "Error checking for update: ${e.message}")
@@ -215,6 +222,7 @@ class AutoUpdateManager(private val context: Context) {
             }
         }
     }
+
     private fun isNewerVersion(latest: String, current: String): Boolean {
         try {
             val latestBase = latest.substringBefore("-")
@@ -679,7 +687,7 @@ class AutoUpdateManager(private val context: Context) {
                 }
                 .setNeutralButton(R.string.update_btn_open_github) { _, _ ->
                     try {
-                        val browserIntent = Intent(Intent.ACTION_VIEW, Uri.parse("https://kapamilya.gitlab.io"))
+                        val browserIntent = Intent(Intent.ACTION_VIEW, Uri.parse(GITHUB_RELEASES_PAGE))
                         activityContext.startActivity(browserIntent)
                     } catch (_: Exception) {}
                 }
@@ -699,7 +707,7 @@ class AutoUpdateManager(private val context: Context) {
                     }
                     .setNeutralButton(R.string.update_btn_open_github) { _, _ ->
                         try {
-                            val browserIntent = Intent(Intent.ACTION_VIEW, Uri.parse("https://kapamilya.gitlab.io")).apply {
+                            val browserIntent = Intent(Intent.ACTION_VIEW, Uri.parse(GITHUB_RELEASES_PAGE)).apply {
                                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                             }
                             service.startActivity(browserIntent)
