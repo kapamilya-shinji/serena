@@ -87,7 +87,7 @@ jobs:
           bash ./gradlew --console=plain :app:compileDebugKotlin > build.log 2>&1
           rc=$?
           grep -E "^e: |error:|FAILURE|What went wrong" build.log | head -30 | while IFS= read -r l; do echo "::error::${l//$'\n'/ }"; done
-          tail -5 build.log
+          t=$(grep -v '^\s*$' build.log | tail -40 | tr '\n' '~'); echo "::notice title=buildlog-tail::${t: -3800}"
           mkdir -p dist
           cp app/build/outputs/apk/debug/app-debug.apk dist/ 2>/dev/null
           exit $rc
@@ -98,9 +98,10 @@ jobs:
           aar=$(find ~/.gradle/caches -name 'litertlm-android-0.18.1.aar' | head -1)
           mkdir -p /tmp/lm && cd /tmp/lm && unzip -o -q "$aar" classes.jar && unzip -o -q classes.jar
           all=$(find com -name '*.class' | sed 's/\.class$//' | tr '/' '.' | sort)
+          set +e
           for c in EngineConfig Backend Content Contents Message; do
             fq="com.google.ai.edge.litertlm.$c"
-            nested=$(echo "$all" | grep -F "${fq}\$" | grep -vE '\$[0-9]' )
+            nested=$(echo "$all" | grep -F "${fq}\$" | grep -vE '\$[0-9]' || true)
             out=$(javap -cp classes.jar -public $fq $nested 2>/dev/null | grep -v -e '^Compiled' -e '\$default' -e 'component[0-9]' -e ' copy(' -e 'hashCode()' -e 'equals(' -e 'toString()' | sed -e 's/com\.google\.ai\.edge\.litertlm\.//g' -e 's/java\.lang\.//g' -e 's/java\.util\.//g' -e 's/kotlin\.jvm\.internal\.//g' -e 's/^  public //' | tr '\n' '~')
             echo "::notice title=$c::${out:0:4000}"
           done
@@ -110,9 +111,10 @@ jobs:
           aar=$(find ~/.gradle/caches -name 'litertlm-android-0.18.1.aar' | head -1)
           mkdir -p /tmp/lm && cd /tmp/lm && unzip -o -q "$aar" classes.jar && unzip -o -q classes.jar
           all=$(find com -name '*.class' | sed 's/\.class$//' | tr '/' '.' | sort)
+          set +e
           for c in ConversationConfig SamplerConfig EmbeddingEngine EmbeddingEngineConfig InputData; do
             fq="com.google.ai.edge.litertlm.$c"
-            nested=$(echo "$all" | grep -F "${fq}\$" | grep -vE '\$[0-9]' )
+            nested=$(echo "$all" | grep -F "${fq}\$" | grep -vE '\$[0-9]' || true)
             out=$(javap -cp classes.jar -public $fq $nested 2>/dev/null | grep -v -e '^Compiled' -e '\$default' -e 'component[0-9]' -e ' copy(' -e 'hashCode()' -e 'equals(' -e 'toString()' | sed -e 's/com\.google\.ai\.edge\.litertlm\.//g' -e 's/java\.lang\.//g' -e 's/java\.util\.//g' -e 's/kotlin\.jvm\.internal\.//g' -e 's/^  public //' | tr '\n' '~')
             echo "::notice title=$c::${out:0:4000}"
           done
@@ -122,9 +124,10 @@ jobs:
           aar=$(find ~/.gradle/caches -name 'litertlm-android-0.18.1.aar' | head -1)
           mkdir -p /tmp/lm && cd /tmp/lm && unzip -o -q "$aar" classes.jar && unzip -o -q classes.jar
           all=$(find com -name '*.class' | sed 's/\.class$//' | tr '/' '.' | sort)
+          set +e
           for c in EmbeddingResponse EmbeddingOptions ModelType Modality SupportedModalities; do
             fq="com.google.ai.edge.litertlm.$c"
-            nested=$(echo "$all" | grep -F "${fq}\$" | grep -vE '\$[0-9]' )
+            nested=$(echo "$all" | grep -F "${fq}\$" | grep -vE '\$[0-9]' || true)
             out=$(javap -cp classes.jar -public $fq $nested 2>/dev/null | grep -v -e '^Compiled' -e '\$default' -e 'component[0-9]' -e ' copy(' -e 'hashCode()' -e 'equals(' -e 'toString()' | sed -e 's/com\.google\.ai\.edge\.litertlm\.//g' -e 's/java\.lang\.//g' -e 's/java\.util\.//g' -e 's/kotlin\.jvm\.internal\.//g' -e 's/^  public //' | tr '\n' '~')
             echo "::notice title=$c::${out:0:4000}"
           done
