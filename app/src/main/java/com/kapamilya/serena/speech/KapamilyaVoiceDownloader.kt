@@ -170,7 +170,20 @@ object KapamilyaVoiceDownloader {
             val expected = c.contentLengthLong
             c.inputStream.use { input ->
                 FileOutputStream(part).use { output ->
-                    input.copyTo(output, 64 * 1024)
+                    // 5.14.2: copy in chunks so the progress sound can follow the download.
+                    val buf = ByteArray(64 * 1024)
+                    var done = 0L
+                    while (true) {
+                        val n = input.read(buf)
+                        if (n < 0) break
+                        output.write(buf, 0, n)
+                        done += n
+                        if (expected > 0L) {
+                            com.kapamilya.serena.progress.ProgressSounds.onProgress(
+                                "voice:" + dest.name, dest.nameWithoutExtension, ((done * 100) / expected).toInt()
+                            )
+                        }
+                    }
                     output.flush()
                     output.fd.sync()
                 }

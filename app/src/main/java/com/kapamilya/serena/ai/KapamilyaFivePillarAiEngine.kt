@@ -67,6 +67,11 @@ import kotlin.math.abs
 class KapamilyaFivePillarAiEngine(private val service: SerenaScreenReaderService) {
 
     companion object {
+        private val CAPTION_VIEW_ID_HINTS = listOf(
+            "subtitle", "caption", "exo_subtitles", "cc_text", "closed_caption", "telop", "lyrics_line"
+        )
+        private val CAPTION_CONTROL_WORDS = listOf("cc", "字幕", "subtitles", "captions", "off", "on")
+
         private const val TAG = "KapamilyaFivePillarAi"
         const val VERSION_SIGNATURE = "KapamilyaFivePillarAiEngine v5.1.0"
         const val BAYANIHAN_UDP_PORT = 45829
@@ -236,6 +241,17 @@ class KapamilyaFivePillarAiEngine(private val service: SerenaScreenReaderService
         val isVideoStream = VIDEO_STREAM_PACKAGES.any { pkg.contains(it) }
         // 動画プレーヤーの位置（画面上の枠）。字幕はこの枠の下の方から拾う
         val playerRect = findVideoPlayerBounds(root)
+
+        // 5.14.2 hybrid: if the app exposes its captions as text (subtitle/caption views, or the
+        // phone's own Live Caption window), read that text directly. Only when no caption text is
+        // available do we fall back to reading the picture (OCR of the player's lower part).
+        val dataCaption = findCaptionTextFromApps(root)
+        if (dataCaption != null) {
+            usingCaptionData = true
+            speakCaptionIfNew(dataCaption)
+            return
+        }
+        usingCaptionData = false
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             try {
@@ -996,6 +1012,57 @@ class KapamilyaFivePillarAiEngine(private val service: SerenaScreenReaderService
     /**
      * 画面の部品から動画プレーヤーの枠を探す（一番大きい動画表示部品）。見つからなければ null。
      */
+    @Volatile private var usingCaptionData = false
+
+    /**
+     * Caption text that the video app (or Android's Live Caption) exposes in the accessibility tree.
+     * Returns null when nothing readable is there, so the caller falls back to OCR.
+     */
+    private fun findCaptionTextFromApps(appRoot: AccessibilityNodeInfo?): String? {
+        val found = mutableListOf<String>()
+        fun textOf(n: AccessibilityNodeInfo, depth: Int, out: MutableList<String>) {
+            if (depth > 6 || out.size > 6) return
+            val t = (n.text?.toString() ?: n.contentDescription?.toString() ?: "").trim()
+            if (t.isNotEmpty()) out.add(t)
+            for (i in 0 until n.childCount) n.getChild(i)?.let { textOf(it, depth + 1, out) }
+        }
+        fun visit(n: AccessibilityNodeInfo?, depth: Int, inCaption: Boolean) {
+            if (n == null || depth > 30 || found.size > 4) return
+            if (!n.isVisibleToUser) return
+            val id = n.viewIdResourceName?.lowercase(Locale.ROOT) ?: ""
+            val cls = n.className?.toString() ?: ""
+            val isCaptionView = !n.isClickable && (
+                CAPTION_VIEW_ID_HINTS.any { id.contains(it) } ||
+                    cls.endsWith("SubtitleView") || cls.endsWith("SubtitlePainter") || cls.contains("CaptionView"))
+            if (isCaptionView && !inCaption) {
+                val parts = mutableListOf<String>()
+                textOf(n, 0, parts)
+                val joined = parts.distinct().joinToString(" ").replace(Regex("\\s+"), " ").trim()
+                // Ignore short control labels such as "CC" or "字幕".
+                if (joined.length >= 3 && CAPTION_CONTROL_WORDS.none { joined.equals(it, ignoreCase = true) }) found.add(joined)
+                return
+            }
+            for (i in 0 until n.childCount) visit(n.getChild(i), depth + 1, inCaption)
+        }
+        visit(appRoot, 0, false)
+        if (found.isEmpty()) {
+            // Android's own Live Caption shows its text in a window of the "Android System Intelligence" app.
+            try {
+                for (w in service.windows) {
+                    val r = w.root ?: continue
+                    val pkg = r.packageName?.toString() ?: continue
+                    if (pkg == "com.google.android.as") {
+                        val parts = mutableListOf<String>()
+                        textOf(r, 0, parts)
+                        val joined = parts.distinct().joinToString(" ").replace(Regex("\\s+"), " ").trim()
+                        if (joined.length >= 3) found.add(joined)
+                    }
+                }
+            } catch (_: Exception) {}
+        }
+        return found.distinct().joinToString(" ").takeIf { it.isNotBlank() }
+    }
+
     private fun findVideoPlayerBounds(root: AccessibilityNodeInfo?): Rect? {
         if (root == null) return null
         var best: Rect? = null

@@ -348,6 +348,7 @@ class AutoUpdateManager(private val context: Context) {
                             downloadedBytes += bytesRead
                             if (totalBytes > 0L) {
                                 val pct = ((downloadedBytes * 100L) / totalBytes).toInt()
+                                com.kapamilya.serena.progress.ProgressSounds.onProgress(appContext, "serena-update", "Kapamilya Serena", pct)
                                 val milestone = when {
                                     pct >= 75 && lastAnnouncedMilestone < 75 -> 75
                                     pct >= 50 && lastAnnouncedMilestone < 50 -> 50

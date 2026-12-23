@@ -416,6 +416,8 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
                     }
                 }
                 updateTtsSettings()
+                // 5.14.2: use the voice chosen in Serena's voice menu, or the best (female, offline, high quality) one.
+                try { com.kapamilya.serena.speech.SerenaVoicePicker.apply(tts, prefs, tts?.voice?.locale ?: defaultLocale) } catch (_: Exception) {}
                 isTtsReady = true
                 speakStartupGreeting()
             } catch (e: Exception) {
@@ -535,6 +537,11 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
     override fun onServiceConnected() {
         super.onServiceConnected()
         instance = this
+        com.kapamilya.serena.progress.ProgressSounds.appContext = applicationContext
+        com.kapamilya.serena.progress.ProgressSounds.speaker = { text -> speak(text, TextToSpeech.QUEUE_ADD) }
+        com.kapamilya.serena.progress.ProgressSounds.milestoneText = { label, pct -> getString(R.string.lai_progress_milestone_fmt, label, pct) }
+        modelProgressHandler.removeCallbacks(modelProgressTick)
+        modelProgressHandler.postDelayed(modelProgressTick, 3000L)
         try {
             val info = serviceInfo ?: AccessibilityServiceInfo()
             info.eventTypes = AccessibilityEvent.TYPES_ALL_MASK
@@ -2318,6 +2325,24 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
             serenaMenuItem("🐞", getString(R.string.lai_report_problem)) {
                 openBugReport()
             },
+            serenaMenuItem("🗣️", getString(R.string.lai_voice_menu)) {
+                showVoiceChooser()
+            },
+            serenaMenuItem("🔔", getString(if (com.kapamilya.serena.progress.ProgressSounds.soundOn(this)) R.string.lai_progress_sound_turn_off else R.string.lai_progress_sound_turn_on)) {
+                val on = !com.kapamilya.serena.progress.ProgressSounds.soundOn(this)
+                com.kapamilya.serena.progress.ProgressSounds.setSoundOn(this, on)
+                speak(getString(if (on) R.string.lai_progress_sound_now_on else R.string.lai_progress_sound_now_off), TextToSpeech.QUEUE_FLUSH)
+            },
+            serenaMenuItem("📳", getString(if (com.kapamilya.serena.progress.ProgressSounds.hapticOn(this)) R.string.lai_progress_haptic_turn_off else R.string.lai_progress_haptic_turn_on)) {
+                val on = !com.kapamilya.serena.progress.ProgressSounds.hapticOn(this)
+                com.kapamilya.serena.progress.ProgressSounds.setHapticOn(this, on)
+                speak(getString(if (on) R.string.lai_progress_haptic_now_on else R.string.lai_progress_haptic_now_off), TextToSpeech.QUEUE_FLUSH)
+            },
+            serenaMenuItem("📣", getString(if (com.kapamilya.serena.progress.ProgressSounds.speakOn(this)) R.string.lai_progress_speak_turn_off else R.string.lai_progress_speak_turn_on)) {
+                val on = !com.kapamilya.serena.progress.ProgressSounds.speakOn(this)
+                com.kapamilya.serena.progress.ProgressSounds.setSpeakOn(this, on)
+                speak(getString(if (on) R.string.lai_progress_speak_now_on else R.string.lai_progress_speak_now_off), TextToSpeech.QUEUE_FLUSH)
+            },
             serenaMenuItem("🌤️", getString(R.string.sel_daily_life_hub_weather_full_text_news_nhk)) {
                 dailyLifeHub?.showDailyLifeHubMenu()
             },
@@ -3081,6 +3106,60 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
         startActivity(Intent(this, com.kapamilya.serena.ai.local.LocalAiSettingsActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     }
 
+    /** Lists every installed voice for the current language; picking one keeps it. */
+    fun showVoiceChooser() {
+        val engineTts = tts ?: return
+        val locale = engineTts.voice?.locale ?: Locale.getDefault()
+        val voices = com.kapamilya.serena.speech.SerenaVoicePicker.voicesFor(engineTts, locale)
+        if (voices.isEmpty()) {
+            speak(getString(R.string.lai_voice_none), TextToSpeech.QUEUE_FLUSH)
+            return
+        }
+        val current = engineTts.voice?.name
+        val items = voices.mapIndexed { i, v ->
+            val parts = mutableListOf<String>()
+            if (com.kapamilya.serena.speech.SerenaVoicePicker.isLikelyFemale(v)) parts.add(getString(R.string.lai_voice_female_hint))
+            if (v.quality >= android.speech.tts.Voice.QUALITY_HIGH) parts.add(getString(R.string.lai_voice_high_quality))
+            parts.add(getString(if (v.isNetworkConnectionRequired) R.string.lai_voice_network else R.string.lai_voice_local))
+            if (v.name == current) parts.add(getString(R.string.lai_voice_current))
+            val title = getString(R.string.lai_voice_item_fmt, i + 1, parts.joinToString("、"), v.name)
+            serenaMenuItem("🗣️", title) {
+                com.kapamilya.serena.speech.SerenaVoicePicker.saveVoice(prefs, locale, v.name)
+                com.kapamilya.serena.speech.SerenaVoicePicker.apply(tts, prefs, locale)
+                speak(getString(R.string.lai_voice_set_sample, i + 1), TextToSpeech.QUEUE_FLUSH)
+            }
+        } + serenaMenuItem("↩️", getString(R.string.lai_voice_auto)) {
+            com.kapamilya.serena.speech.SerenaVoicePicker.saveVoice(prefs, locale, null)
+            val v = com.kapamilya.serena.speech.SerenaVoicePicker.apply(tts, prefs, locale)
+            speak(getString(R.string.lai_voice_auto_done, (voices.indexOfFirst { it.name == v?.name } + 1).coerceAtLeast(1)), TextToSpeech.QUEUE_FLUSH)
+        }
+        android.os.Handler(android.os.Looper.getMainLooper()).post {
+            try {
+                val dialog = serenaMenuDialog(this, false, items)
+                activeMenuDialog = dialog
+                dialog.show()
+                speak(getString(R.string.lai_voice_menu_opened, voices.size), TextToSpeech.QUEUE_FLUSH)
+            } catch (e: Exception) {
+                Log.e(TAG, "voice chooser failed: ${e.message}")
+            }
+        }
+    }
+
+    private val modelProgressHandler = android.os.Handler(android.os.Looper.getMainLooper())
+    private val modelProgressTick = object : Runnable {
+        override fun run() {
+            try {
+                for (m in com.kapamilya.serena.ai.local.LocalAiModel.entries) {
+                    val st = com.kapamilya.serena.ai.local.LocalModelManager.refresh(this@SerenaScreenReaderService, m)
+                    if (st.state == com.kapamilya.serena.ai.local.LocalModelManager.State.DOWNLOADING && st.totalBytes > 0) {
+                        com.kapamilya.serena.progress.ProgressSounds.onProgress(this@SerenaScreenReaderService, "model:" + m.id, m.displayName, st.percent)
+                    }
+                }
+            } catch (_: Throwable) {}
+            modelProgressHandler.postDelayed(this, 1500L)
+        }
+    }
+
     fun openBugReport() {
         val pkg = try { rootInActiveWindow?.packageName?.toString() } catch (_: Exception) { null }
         val text = localAiFeatures?.currentScreenTextForReport() ?: ""
@@ -3744,6 +3823,8 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
 
         when (event.eventType) {
             AccessibilityEvent.TYPE_NOTIFICATION_STATE_CHANGED -> {
+                // 5.14.2: progress notifications (app updates, system update downloads) get a tone, not speech.
+                if (com.kapamilya.serena.progress.ProgressSounds.handleNotification(this, event, event.packageName?.toString() ?: "")) return
                 val rawNotifText = event.text.joinToString(" ").trim()
                 if (rawNotifText.isNotEmpty()) {
                     fivePillarAiEngine?.onNotificationOrTextObservedForOtp(rawNotifText)
@@ -4037,6 +4118,8 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
             AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUSED,
             AccessibilityEvent.TYPE_VIEW_SELECTED -> {
                 val node = event.source ?: return
+                // 5.14.2: a moving progress bar gets a rising tone instead of being read again and again.
+                if (com.kapamilya.serena.progress.ProgressSounds.handleViewSelected(this, event, node)) return
                 selectedCustomActionIndex = 0
                 val now = System.currentTimeMillis()
                 lastFocusTimeMs = now

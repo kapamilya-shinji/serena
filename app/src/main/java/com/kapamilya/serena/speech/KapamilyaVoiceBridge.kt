@@ -995,6 +995,10 @@ class KapamilyaVoiceBridge(
                 (vLang == lang || (lang in listOf("fil", "tl") && vLang in listOf("fil", "tl", "tgl")))
             }
             if (matching.isEmpty()) return
+            // 5.14.2: the voice the user chose in Serena's voice menu wins.
+            SerenaVoicePicker.savedVoiceName(prefs, targetLocale)?.let { saved ->
+                matching.firstOrNull { it.name == saved }?.let { tts.voice = it; return }
+            }
             // Prefer highest-quality Natural / Neural female voice for every language (Tagalog, Japanese, English, Spanish, etc.)
             val bestFemale = matching.sortedByDescending { v ->
                 val n = v.name.lowercase(Locale.ROOT)
