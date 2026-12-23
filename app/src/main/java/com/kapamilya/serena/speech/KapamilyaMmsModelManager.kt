@@ -147,7 +147,9 @@ object KapamilyaMmsModelManager {
             l.startsWith("fr") || l == "fra" -> "fra"
             l.startsWith("de") || l == "deu" -> "deu"
             l.startsWith("ru") || l == "rus" -> "rus"
-            l.startsWith("ja") || l == "jpn" -> CODE_JAPANESE
+            // 5.14.2: no Japanese MMS model exists in the download source, so Japanese never goes to MMS
+            // (it used to try a download that could only fail, again and again).
+            l.startsWith("ja") || l == "jpn" -> null
             else -> null
         }
     }

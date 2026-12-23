@@ -71,7 +71,7 @@ object KapamilyaTtsDispatcher {
 
         fun kokoro(): KapamilyaPcmResult? {
             val key = KapamilyaKokoroSynthesizer.langKeyForSegment(lang) ?: return null
-            if (mode == KapamilyaEngineMode.KOKORO_EMBEDDED) {
+            if (mode == KapamilyaEngineMode.KOKORO_EMBEDDED || mode == KapamilyaEngineMode.KOKORO_STUDIO) {
                 // The user picked Kokoro: fetch its model once if this build lacks it.
                 KapamilyaKokoroSynthesizer.ensureModelAsync(safeCtx)
             }
@@ -129,7 +129,7 @@ object KapamilyaTtsDispatcher {
         val j = { safe("open_jtalk") { jtalk() } }
         val pi = { safe("piper_female") { piper() } }
         val result = when (mode) {
-            KapamilyaEngineMode.KOKORO_EMBEDDED -> k() ?: m() ?: j()
+            KapamilyaEngineMode.KOKORO_EMBEDDED, KapamilyaEngineMode.KOKORO_STUDIO -> k() ?: m() ?: j()
             KapamilyaEngineMode.MMS_MULTILINGUAL -> m() ?: k() ?: j()
             KapamilyaEngineMode.OPEN_JTALK -> j() ?: k() ?: m()
             KapamilyaEngineMode.PIPER_FEMALE -> pi() ?: j() ?: k() ?: m()

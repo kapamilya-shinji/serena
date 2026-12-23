@@ -90,10 +90,12 @@ object KapamilyaVoiceDownloader {
         announce(appCtx, R.string.voice_download_started, label)
         executor.execute {
             var ok = false
+            var noSpace = false
             try {
                 ok = task()
             } catch (t: Throwable) {
                 Log.w(TAG, "Voice download failed for $key: ${t.message}", t)
+                noSpace = t.message?.contains("Not enough free space") == true
             } finally {
                 inFlight.remove(key)
             }
@@ -103,7 +105,8 @@ object KapamilyaVoiceDownloader {
                 announce(appCtx, R.string.voice_download_done, label)
             } else {
                 lastFailure[key] = System.currentTimeMillis()
-                announce(appCtx, R.string.voice_download_failed, label)
+                // 5.14.2: say why, when we know: no room on the phone is not an internet problem.
+                announce(appCtx, if (noSpace) R.string.voice_download_failed_space else R.string.voice_download_failed, label)
             }
             try {
                 onDone?.invoke(ok)

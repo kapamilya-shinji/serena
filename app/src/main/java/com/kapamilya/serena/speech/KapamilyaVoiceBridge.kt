@@ -37,12 +37,12 @@ import java.util.concurrent.Executors
  * Three Core Pillars: Bayanihan • Magna Carta • Kapamilya
  */
 enum class KapamilyaEngineMode(val id: String, val labelJa: String, val enginePackage: String?) {
-    SYSTEM_DEFAULT("system", "Kokoro-82M (ja/en/es) ＋ フィリピンG2Pスタジオ音声 (tl/ceb) ＋ 標準TTS自動切替", null),
-    KOKORO_STUDIO("kokoro_studio", "Kokoro-82M スタジオアナウンサー (ja/en/es) ＋ Austronesian G2P (tl/ceb)", null),
+    SYSTEM_DEFAULT("system", "標準（スマホの音声エンジン。外国語は自動で切り替え）", null),
+    KOKORO_STUDIO("kokoro_studio", "Kokoro-82M（ja/en/es、初めて選んだときに約330MBダウンロード。tl/ceb は標準の声）", null),
     OPEN_JTALK("open_jtalk", "Open JTalk エンジン（デフォルト: 東北大学最新モデル tohoku-f01-neutral / mei_normal 切替可）", null),
     PIPER_FEMALE("piper_female", "Piper 多言語女性音声エンジン（タガログ語・セブアノ語・日本語・英語・全14言語 女性音専用）", null),
-    MMS_MULTILINGUAL("mms", "Meta MMS 多言語オフラインエンジン（1,100言語超・モデルは言語ごとに自動ダウンロード）", null),
-    KOKORO_EMBEDDED("kokoro_embedded", "Kokoro-82M 埋め込み高音質オフラインエンジン（モデル同梱・ja/en/es・本物のKokoro音声）", null),
+    MMS_MULTILINGUAL("mms", "Meta MMS 多言語オフライン（1,100言語超・言語ごとにダウンロード。日本語の声は無いので日本語は別の声、タガログ語は Google の女性の声）", null),
+    KOKORO_EMBEDDED("kokoro_embedded", "Kokoro-82M 高音質オフライン（ja/en/es、初めて選んだときに約330MBダウンロード）", null),
     GOOGLE("google", "Google 音声サービス (多言語強制切替・女性音優先)", "com.google.android.tts"),
     ESPEAK_EN("espeak_en", "ユーザー指定の標準TTS (日本語) ＋ eSpeak-NG (英語・中国語・多言語共存)", "com.reecedunn.espeak"),
     ESPEAK("espeak", "eSpeak-NG (日本語＋中国語＋英語・多言語共存)", "com.reecedunn.espeak"),
@@ -651,11 +651,26 @@ class KapamilyaVoiceBridge(
         speakWithAndroidTts(google ?: primaryTts, text, locale, queueMode, rate, pitch, params)
     }
 
+    private fun isTagalogSegment(lang: String): Boolean {
+        val l = lang.lowercase(Locale.ROOT)
+        return l.startsWith("fil") || l.startsWith("tl") || l == "tgl"
+    }
+
+    private fun googleSpeaksFilipino(): Boolean = try {
+        val g = getOrInitSecondaryTts("com.google.android.tts")
+        g != null && g.isLanguageAvailable(Locale.forLanguageTag("fil-PH")) >= TextToSpeech.LANG_AVAILABLE
+    } catch (_: Throwable) { false }
+
     fun cycleEngineMode(): KapamilyaEngineMode {
         val all = KapamilyaEngineMode.entries
         val next = all[(all.indexOf(engineMode) + 1) % all.size]
         engineMode = next
         EngineCrashGuard.clearDisabled(context)
+        // 5.14.2: picking a Kokoro mode starts the one-time Kokoro download right away
+        // (before, nothing downloaded until a sentence happened to go through Kokoro).
+        if (next == KapamilyaEngineMode.KOKORO_EMBEDDED || next == KapamilyaEngineMode.KOKORO_STUDIO) {
+            try { KapamilyaKokoroSynthesizer.ensureModelAsync(context) } catch (_: Throwable) {}
+        }
         return next
     }
 
@@ -800,7 +815,11 @@ class KapamilyaVoiceBridge(
         }
 
         val targetBackend: String = when {
+            // 5.14.2: Meta MMS has one male voice for Tagalog; use Google's female Filipino voice instead
+            // when it is installed, so Tagalog stays female.
+            activeEngine == KapamilyaEngineMode.MMS_MULTILINGUAL && isTagalogSegment(segLang) && googleSpeaksFilipino() -> "google"
             activeEngine == KapamilyaEngineMode.MMS_MULTILINGUAL -> "mms"
+            activeEngine == KapamilyaEngineMode.KOKORO_STUDIO -> "kokoro_embedded"
             activeEngine == KapamilyaEngineMode.KOKORO_EMBEDDED -> "kokoro_embedded"
             activeEngine == KapamilyaEngineMode.PIPER_FEMALE -> "piper_female"
             isNonJp && activeRouter == KapamilyaUnicodeRouterMode.PIPER_FEMALE -> "piper_female"
@@ -1039,24 +1058,8 @@ class KapamilyaVoiceBridge(
             SerenaVoicePicker.savedVoiceName(prefs, targetLocale)?.let { saved ->
                 matching.firstOrNull { it.name == saved }?.let { tts.voice = it; return }
             }
-            // Prefer highest-quality Natural / Neural female voice for every language (Tagalog, Japanese, English, Spanish, etc.)
-            val bestFemale = matching.sortedByDescending { v ->
-                val n = v.name.lowercase(Locale.ROOT)
-                val f = v.features?.joinToString(",")?.lowercase(Locale.ROOT) ?: ""
-                var score = 0
-                // 1. Acoustic / Natural Voice Quality (QUALITY_VERY_HIGH = 500, QUALITY_HIGH = 400, QUALITY_NORMAL = 300)
-                score += (v.quality / 10)
-                if ("natural" in n || "neural" in n || "wavenet" in n || "studio" in n || "journey" in n) score += 45
-                if ("blessica" in n || "nanami" in n || "kyoko" in n || "aria" in n || "jenny" in n || "natasha" in n) score += 40
-                // 2. Country / Dialect match
-                if (v.locale.country.lowercase(Locale.ROOT) == country) score += 15
-                // 3. Female voice preference
-                if ("female" in n || "female" in f || "-f-" in n || "sfg" in n || "tpf" in n || "iol" in n || "sfs" in n || "htm" in n) score += 25
-                if ("male" in n && "female" !in n) score -= 35
-                // 4. Low latency preference when quality is equal
-                if (!v.isNetworkConnectionRequired) score += 8
-                score
-            }.firstOrNull()
+            // 5.14.2: one shared rule for "best voice": female (by name), offline, highest quality.
+            val bestFemale = SerenaVoicePicker.bestVoice(matching, targetLocale)
             if (bestFemale != null) {
                 tts.voice = bestFemale
             }
