@@ -1624,4 +1624,5 @@
     <string name="chibi_downloading">chibi-tts の声を準備しています。初めてのときは約10MBをダウンロードします。</string>
     <string name="chibi_ready">chibi-tts の声が使えるようになりました。</string>
     <string name="chibi_failed">chibi-tts の声を準備できませんでした。今は別の声で読みます。インターネットにつながっているか確かめて、もう一度モードを選んでください。</string>
+    <string name="lai_secure_field">セキュリティ保護されたフィールド</string>
 </resources>

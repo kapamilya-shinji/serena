@@ -1602,4 +1602,5 @@ Ang pagbabahagi ng log na ito sa developer na si Shinji ay makakatulong upang ma
     <string name="chibi_downloading">Inihahanda ang boses ng chibi-tts. Sa unang beses, mga 10 MB ang ida-download.</string>
     <string name="chibi_ready">Handa na ang boses ng chibi-tts.</string>
     <string name="chibi_failed">Hindi naihanda ang boses ng chibi-tts. Ibang boses muna ang gagamitin ni Serena. Tingnan ang koneksyon sa internet at piliin ulit ang mode.</string>
+    <string name="lai_secure_field">Protektadong field</string>
 </resources>

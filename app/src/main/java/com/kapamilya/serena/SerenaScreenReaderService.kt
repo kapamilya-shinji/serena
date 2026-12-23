@@ -4234,7 +4234,12 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
                 val text = event.text.joinToString(" ").trim()
                 val fromIndex = event.fromIndex
                 val toIndex = event.toIndex
-                if (text.isNotEmpty() && fromIndex >= 0 && fromIndex < text.length && isTtsReady) {
+                val traverseSource = try { event.source } catch (_: Exception) { null }
+                if (isTtsReady && com.kapamilya.serena.security.SecureFieldGuard.isSecure(event, traverseSource)) {
+                    // Never read a password's characters, even when moving the cursor through it.
+                    val moved = if (toIndex > fromIndex) toIndex - fromIndex else 1
+                    speak(if (moved == 1) getString(R.string.service_pin_bullet_single) else getString(R.string.service_pin_bullet_multi_fmt, moved), TextToSpeech.QUEUE_FLUSH)
+                } else if (text.isNotEmpty() && fromIndex >= 0 && fromIndex < text.length && isTtsReady) {
                     val end = if (toIndex in (fromIndex + 1)..text.length) toIndex else fromIndex + 1
                     val traversed = text.substring(fromIndex, end)
                     if (currentGranularity == GranularityMode.CHARACTERS || traversed.length == 1) {
@@ -4254,8 +4259,7 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
                 val beforeText = event.beforeText?.toString() ?: ""
                 val sourceNode = try { event.source } catch (_: Exception) { null }
                 val viewId = sourceNode?.viewIdResourceName?.lowercase() ?: ""
-                val isPasswordField = event.isPassword || 
-                        sourceNode?.isPassword == true ||
+                val isPasswordField = com.kapamilya.serena.security.SecureFieldGuard.isSecure(event, sourceNode) ||
                         viewId.contains("pin") ||
                         viewId.contains("password") ||
                         viewId.contains("keyguard")
@@ -4263,7 +4267,7 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
                 if (isTtsReady) {
                     if (isPasswordField) {
                         if (addedCount > 0) {
-                            soundHelper?.playClick()
+                            com.kapamilya.serena.security.SecureFieldGuard.playKeySound()
                             val bulletText = if (addedCount == 1) {
                                 getString(R.string.service_pin_bullet_single)
                             } else {
@@ -4757,6 +4761,7 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
     }
 
     private fun buildNodeAnnouncement(node: AccessibilityNodeInfo): String {
+        if (com.kapamilya.serena.security.SecureFieldGuard.isSecure(node)) return buildSecureFieldAnnouncement(node)
         var text = getNodeText(node)
         val role = getNodeRole(node)
         val state = getNodeState(node)
@@ -4904,6 +4909,20 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
             if (found != null) return found
         }
         return null
+    }
+
+    /** A password or PIN field: its label, "secure field", the kind of field and how many bullets. Never its text. */
+    private fun buildSecureFieldAnnouncement(node: AccessibilityNodeInfo): String {
+        val g = com.kapamilya.serena.security.SecureFieldGuard
+        val comma = if (Locale.getDefault().language == "ja") "、" else ", "
+        val parts = mutableListOf<String>()
+        g.label(node).takeIf { it.isNotEmpty() }?.let { parts.add(it) }
+        parts.add(getString(R.string.lai_secure_field))
+        val kind = getNodeRole(node)
+        if (kind.isNotEmpty()) parts.add(kind)
+        val count = g.charCount(node)
+        if (count > 0) parts.add(if (count == 1) getString(R.string.service_pin_bullet_single) else getString(R.string.service_pin_bullet_multi_fmt, count))
+        return parts.joinToString(comma)
     }
 
     fun getNodeText(node: AccessibilityNodeInfo): String {

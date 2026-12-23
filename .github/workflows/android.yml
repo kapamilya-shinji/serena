@@ -180,5 +180,15 @@ jobs:
             extra="--prerelease --latest=false"
           fi
           gh release delete "$tag" --repo "$GITHUB_REPOSITORY" --yes --cleanup-tag || true
-          gh release create "$tag" dist/*.apk --repo "$GITHUB_REPOSITORY" \
-            --target "$GITHUB_SHA" --title "$title" --notes "$notes" $extra
+          # GitHub can take a moment to forget the deleted tag; creating the release right away
+          # sometimes failed and left the page empty. Wait and try again a few times.
+          for attempt in 1 2 3 4 5 6; do
+            sleep $((attempt * 5))
+            if gh release create "$tag" dist/*.apk --repo "$GITHUB_REPOSITORY" \
+                --target "$GITHUB_SHA" --title "$title" --notes "$notes" $extra; then
+              exit 0
+            fi
+            echo "Release create failed (attempt $attempt); cleaning up and retrying"
+            gh release delete "$tag" --repo "$GITHUB_REPOSITORY" --yes --cleanup-tag || true
+          done
+          exit 1
