@@ -81,61 +81,43 @@ jobs:
           echo "$SIGNING_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/serena-release.jks"
           echo "SERENA_STORE_FILE=$RUNNER_TEMP/serena-release.jks" >> "$GITHUB_ENV"
 
-      - name: DEV compile check with errors as annotations
+      - name: Build signed release APKs
+        if: env.HAS_SIGNING_KEY == 'true'
+        env:
+          SERENA_STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
+          SERENA_KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
+          SERENA_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
         run: |
-          set +e
-          bash ./gradlew --console=plain :app:compileDebugKotlin :mailer:compileDebugKotlin > build.log 2>&1
-          rc=$?
-          grep -E "^e: |error:|FAILURE|What went wrong" build.log | head -30 | while IFS= read -r l; do echo "::error::${l//$'\n'/ }"; done
-          t=$(grep -v '^\s*$' build.log | tail -40 | tr '\n' '~'); echo "::notice title=buildlog-tail::${t: -3800}"
+          bash ./gradlew --console=plain \
+            :app:assembleRelease :mailer:assembleRelease :recorder:assembleRelease :phone:assembleRelease :shield:assembleRelease
           mkdir -p dist
-          cp app/build/outputs/apk/debug/app-debug.apk dist/ 2>/dev/null
-          exit $rc
+          cp app/build/outputs/apk/release/app-release.apk           dist/app-kapamilya-serena-release.apk
+          cp mailer/build/outputs/apk/release/mailer-release.apk     dist/app-kapamilya-serena-mail-release.apk
+          cp recorder/build/outputs/apk/release/recorder-release.apk dist/app-kapamilya-serena-recorder-release.apk
+          cp phone/build/outputs/apk/release/phone-release.apk       dist/app-kapamilya-serena-phone-release.apk
+          cp shield/build/outputs/apk/release/shield-release.apk     dist/app-kapamilya-serena-shield-release.apk
 
-      - name: DEV dump A
-        if: always()
+      - name: Build debug test APKs (no signing key available)
+        if: env.HAS_SIGNING_KEY != 'true'
         run: |
-          aar=$(find ~/.gradle/caches -name 'litertlm-android-0.18.1.aar' | head -1)
-          mkdir -p /tmp/lm && cd /tmp/lm && unzip -o -q "$aar" classes.jar && unzip -o -q classes.jar
-          all=$(find com -name '*.class' | sed 's/\.class$//' | tr '/' '.' | sort)
-          set +e
-          for c in EngineConfig Backend Content Contents Message; do
-            fq="com.google.ai.edge.litertlm.$c"
-            nested=$(echo "$all" | grep -F "${fq}\$" | grep -vE '\$[0-9]' || true)
-            out=$(javap -cp classes.jar -public $fq $nested 2>/dev/null | grep -v -e '^Compiled' -e '\$default' -e 'component[0-9]' -e ' copy(' -e 'hashCode()' -e 'equals(' -e 'toString()' | sed -e 's/com\.google\.ai\.edge\.litertlm\.//g' -e 's/java\.lang\.//g' -e 's/java\.util\.//g' -e 's/kotlin\.jvm\.internal\.//g' -e 's/^  public //' | tr '\n' '~')
-            echo "::notice title=$c::${out:0:4000}"
-          done
-      - name: DEV dump B
+          bash ./gradlew --console=plain \
+            :app:assembleDebug :mailer:assembleDebug :recorder:assembleDebug :phone:assembleDebug :shield:assembleDebug
+          mkdir -p dist
+          cp app/build/outputs/apk/debug/app-debug.apk           dist/app-kapamilya-serena-debug.apk
+          cp mailer/build/outputs/apk/debug/mailer-debug.apk     dist/app-kapamilya-serena-mail-debug.apk
+          cp recorder/build/outputs/apk/debug/recorder-debug.apk dist/app-kapamilya-serena-recorder-debug.apk
+          cp phone/build/outputs/apk/debug/phone-debug.apk       dist/app-kapamilya-serena-phone-debug.apk
+          cp shield/build/outputs/apk/debug/shield-debug.apk     dist/app-kapamilya-serena-shield-debug.apk
+
+      - name: Remove keystore
         if: always()
-        run: |
-          aar=$(find ~/.gradle/caches -name 'litertlm-android-0.18.1.aar' | head -1)
-          mkdir -p /tmp/lm && cd /tmp/lm && unzip -o -q "$aar" classes.jar && unzip -o -q classes.jar
-          all=$(find com -name '*.class' | sed 's/\.class$//' | tr '/' '.' | sort)
-          set +e
-          for c in ConversationConfig SamplerConfig EmbeddingEngine EmbeddingEngineConfig InputData; do
-            fq="com.google.ai.edge.litertlm.$c"
-            nested=$(echo "$all" | grep -F "${fq}\$" | grep -vE '\$[0-9]' || true)
-            out=$(javap -cp classes.jar -public $fq $nested 2>/dev/null | grep -v -e '^Compiled' -e '\$default' -e 'component[0-9]' -e ' copy(' -e 'hashCode()' -e 'equals(' -e 'toString()' | sed -e 's/com\.google\.ai\.edge\.litertlm\.//g' -e 's/java\.lang\.//g' -e 's/java\.util\.//g' -e 's/kotlin\.jvm\.internal\.//g' -e 's/^  public //' | tr '\n' '~')
-            echo "::notice title=$c::${out:0:4000}"
-          done
-      - name: DEV dump C
-        if: always()
-        run: |
-          aar=$(find ~/.gradle/caches -name 'litertlm-android-0.18.1.aar' | head -1)
-          mkdir -p /tmp/lm && cd /tmp/lm && unzip -o -q "$aar" classes.jar && unzip -o -q classes.jar
-          all=$(find com -name '*.class' | sed 's/\.class$//' | tr '/' '.' | sort)
-          set +e
-          for c in EmbeddingResponse EmbeddingOptions ModelType Modality SupportedModalities; do
-            fq="com.google.ai.edge.litertlm.$c"
-            nested=$(echo "$all" | grep -F "${fq}\$" | grep -vE '\$[0-9]' || true)
-            out=$(javap -cp classes.jar -public $fq $nested 2>/dev/null | grep -v -e '^Compiled' -e '\$default' -e 'component[0-9]' -e ' copy(' -e 'hashCode()' -e 'equals(' -e 'toString()' | sed -e 's/com\.google\.ai\.edge\.litertlm\.//g' -e 's/java\.lang\.//g' -e 's/java\.util\.//g' -e 's/kotlin\.jvm\.internal\.//g' -e 's/^  public //' | tr '\n' '~')
-            echo "::notice title=$c::${out:0:4000}"
-          done
+        run: rm -f "$RUNNER_TEMP/serena-release.jks"
+
       - uses: actions/upload-artifact@v4
         with:
           name: kapamilya-serena-apks
           path: dist/*.apk
-          if-no-files-found: ignore
+          if-no-files-found: error
 
   release:
     if: startsWith(github.ref, 'refs/tags/v')
