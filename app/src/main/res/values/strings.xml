@@ -1629,4 +1629,8 @@ Sharing this log with developer Shinji helps diagnose and fix the issue quickly.
     <string name="voicevox_load_failed">Could not load the VOICEVOX voice, so Serena reads with Google\'s voice for now.</string>
     <string name="voicevox_voice_item_fmt">VOICEVOX Nemo female voice %1$d</string>
     <string name="voicevox_voice_set_fmt">Now reading with VOICEVOX Nemo female voice %1$d.</string>
+    <string name="sbv2_downloading">Getting the Style-Bert-VITS2 voice ready. The first time, about 1.6 GB is downloaded, so Wi-Fi is better.</string>
+    <string name="sbv2_not_enough_space">There is not enough free space for Style-Bert-VITS2. About 2.2 GB of free space is needed.</string>
+    <string name="sbv2_not_enough_memory">This phone does not have enough memory for Style-Bert-VITS2, so Serena keeps using another voice.</string>
+    <string name="sbv2_load_failed">Could not load the Style-Bert-VITS2 voice, so Serena reads with Google\'s voice for now.</string>
 </resources>

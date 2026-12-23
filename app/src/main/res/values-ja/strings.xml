@@ -1630,4 +1630,8 @@
     <string name="voicevox_load_failed">VOICEVOX の声を読み込めなかったので、今は Google の声で読みます。</string>
     <string name="voicevox_voice_item_fmt">VOICEVOX Nemo 女声%1$d</string>
     <string name="voicevox_voice_set_fmt">VOICEVOX Nemo の女声%1$dで読みます。</string>
+    <string name="sbv2_downloading">Style-Bert-VITS2 の声を準備しています。初めてのときは約1.6GBをダウンロードするので、Wi-Fi がおすすめです。</string>
+    <string name="sbv2_not_enough_space">Style-Bert-VITS2 に必要な空き容量が足りません。約2.2GBの空きが必要です。</string>
+    <string name="sbv2_not_enough_memory">このスマホは Style-Bert-VITS2 に必要なメモリが足りないので、別の声で読みます。</string>
+    <string name="sbv2_load_failed">Style-Bert-VITS2 の声を読み込めなかったので、今は Google の声で読みます。</string>
 </resources>

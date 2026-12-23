@@ -1608,4 +1608,8 @@ Ang pagbabahagi ng log na ito sa developer na si Shinji ay makakatulong upang ma
     <string name="voicevox_load_failed">Hindi ma-load ang boses ng VOICEVOX, kaya boses ng Google muna ang gagamitin ni Serena.</string>
     <string name="voicevox_voice_item_fmt">VOICEVOX Nemo boses ng babae %1$d</string>
     <string name="voicevox_voice_set_fmt">Gagamitin na ang VOICEVOX Nemo boses ng babae %1$d.</string>
+    <string name="sbv2_downloading">Inihahanda ang boses ng Style-Bert-VITS2. Sa unang beses, mga 1.6 GB ang ida-download, kaya mas mainam ang Wi-Fi.</string>
+    <string name="sbv2_not_enough_space">Kulang ang libreng espasyo para sa Style-Bert-VITS2. Kailangan ng mga 2.2 GB na libre.</string>
+    <string name="sbv2_not_enough_memory">Kulang ang memorya ng teleponong ito para sa Style-Bert-VITS2, kaya ibang boses ang gagamitin.</string>
+    <string name="sbv2_load_failed">Hindi ma-load ang boses ng Style-Bert-VITS2, kaya boses ng Google muna ang gagamitin ni Serena.</string>
 </resources>

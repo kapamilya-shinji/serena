@@ -1641,4 +1641,8 @@ Compartir este registro con el desarrollador Shinji ayuda a diagnosticar y soluc
     <string name="voicevox_load_failed">No se pudo cargar la voz de VOICEVOX, así que Serena lee con la voz de Google por ahora.</string>
     <string name="voicevox_voice_item_fmt">VOICEVOX Nemo voz femenina %1$d</string>
     <string name="voicevox_voice_set_fmt">Ahora lee con la voz femenina %1$d de VOICEVOX Nemo.</string>
+    <string name="sbv2_downloading">Preparando la voz de Style-Bert-VITS2. La primera vez se descargan unos 1,6 GB, así que es mejor usar Wi-Fi.</string>
+    <string name="sbv2_not_enough_space">No hay suficiente espacio libre para Style-Bert-VITS2. Se necesitan unos 2,2 GB libres.</string>
+    <string name="sbv2_not_enough_memory">Este teléfono no tiene memoria suficiente para Style-Bert-VITS2, así que Serena sigue con otra voz.</string>
+    <string name="sbv2_load_failed">No se pudo cargar la voz de Style-Bert-VITS2, así que Serena lee con la voz de Google por ahora.</string>
 </resources>

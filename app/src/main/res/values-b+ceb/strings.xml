@@ -1613,4 +1613,8 @@ Ang pagbabahagi sa log nga kini sa developer nga si Shinji kay makakatulong aron
     <string name="voicevox_load_failed">Dili ma-load ang tingog sa VOICEVOX, busa tingog sa Google una ang gamiton ni Serena.</string>
     <string name="voicevox_voice_item_fmt">VOICEVOX Nemo tingog sa babaye %1$d</string>
     <string name="voicevox_voice_set_fmt">Gamiton na ang VOICEVOX Nemo tingog sa babaye %1$d.</string>
+    <string name="sbv2_downloading">Giandam ang tingog sa Style-Bert-VITS2. Sa unang higayon, mga 1.6 GB ang i-download, busa mas maayo ang Wi-Fi.</string>
+    <string name="sbv2_not_enough_space">Kulang ang libre nga espasyo para sa Style-Bert-VITS2. Kinahanglan og mga 2.2 GB nga libre.</string>
+    <string name="sbv2_not_enough_memory">Kulang ang memorya niining telepono para sa Style-Bert-VITS2, busa laing tingog ang gamiton.</string>
+    <string name="sbv2_load_failed">Dili ma-load ang tingog sa Style-Bert-VITS2, busa tingog sa Google una ang gamiton ni Serena.</string>
 </resources>

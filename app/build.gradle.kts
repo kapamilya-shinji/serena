@@ -23,10 +23,18 @@ android {
         applicationId = "com.kapamilya.serena"
         minSdk = 26
         targetSdk = 36
-        versionCode = 94
-        versionName = "5.14.7"
+        versionCode = 95
+        versionName = "5.15.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+        // Style-Bert-VITS2's text front end (src/main/cpp) is built for the same ABI as the
+        // prebuilt libopenjtalk_jni.so it uses.
+        externalNativeBuild {
+            cmake {
+                abiFilters += "arm64-v8a"
+            }
+        }
 
         buildConfigField("String", "DEVELOPER_NAME", "\"Shinji\"")
         buildConfigField("String", "DEVELOPER_EMAIL", "\"shinjisakiyama@gmail.com\"")
@@ -99,6 +107,12 @@ android {
         buildConfig = true
     }
 
+    externalNativeBuild {
+        cmake {
+            path = file("src/main/cpp/CMakeLists.txt")
+        }
+    }
+
     // VOICEVOX engine: included only when scripts/fetch_voicevox.sh has fetched VOICEVOX CORE.
     // Serena reaches it by reflection (VoicevoxNative), so the app builds without it too.
     if (voicevoxAvailable) sourceSets["main"].jniLibs.srcDir("${rootDir}/third_party/voicevox-jni")
@@ -140,6 +154,8 @@ configurations.all {
 }
 
 dependencies {
+    // ONNX Runtime's Java API for Style-Bert-VITS2 (MIT). Same version as the ONNX Runtime inside sherpa-onnx 2.0.1 (1.28.2), so whichever copy of libonnxruntime.so is packaged, both work.
+    implementation("com.microsoft.onnxruntime:onnxruntime-android:1.28.2")
     if (voicevoxAvailable) implementation("jp.hiroshiba.voicevoxcore:voicevoxcore-android:0.17.1")
     // AndroidX & Jetpack Core Latest (Preview / Bleeding-Edge Alpha/Beta Phase)
     implementation("androidx.core:core-ktx:1.19.1")
