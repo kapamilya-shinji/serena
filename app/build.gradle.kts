@@ -183,7 +183,7 @@ dependencies {
     // Google AI Edge / Gemma 4 / LiteRT-LM / LocalAgents / AICore Experimental / MediaPipe Tasks Latest
     implementation("com.google.ai.client.generativeai:generativeai:0.9.0")
     implementation("com.google.ai.edge.aicore:aicore:0.0.1-exp02")
-    implementation("com.google.ai.edge.litertlm:litertlm-android:0.18.1")
+    implementation("com.google.ai.edge.litertlm:litertlm-android:0.19.0")
     implementation("com.google.ai.edge.localagents:localagents-fc:0.1.0")
     implementation("com.google.ai.edge.localagents:localagents-rag:0.3.0")
     implementation("com.google.mediapipe:tasks-core:1.1.1")
