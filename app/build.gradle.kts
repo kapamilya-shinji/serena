@@ -99,8 +99,8 @@ android {
         buildConfig = true
     }
 
-    // VOICEVOX engine: compiled in only when scripts/fetch_voicevox.sh has fetched VOICEVOX CORE.
-    sourceSets["main"].java.srcDir(if (voicevoxAvailable) "src/voicevox/java" else "src/novoicevox/java")
+    // VOICEVOX engine: included only when scripts/fetch_voicevox.sh has fetched VOICEVOX CORE.
+    // Serena reaches it by reflection (VoicevoxNative), so the app builds without it too.
     if (voicevoxAvailable) sourceSets["main"].jniLibs.srcDir("${rootDir}/third_party/voicevox-jni")
 
     packaging {
