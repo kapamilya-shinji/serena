@@ -57,6 +57,12 @@ class SignalEyeTest {
         assertTrue(said.isEmpty())
     }
 
+    /** A hot phone looks only every 0.7 s; it must get slower, not silent. */
+    @Test fun aSlowPhoneStillSpeaks() {
+        repeat(12) { now += 700; eye.look(now, listOf(SeenLight(1, 0.0, 0.8, now - 300)), emptyList()); eye.news(now)?.let { said.add(it); eye.said(it, now) } }
+        assertEquals(1, said.size)
+    }
+
     @Test fun aMapLightSomewhereElseConfirmsNothing() {
         see(6_000, listOf(MappedLight(30.0, 120.0)), ahead)
         assertFalse(said.single().sure)
