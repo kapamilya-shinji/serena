@@ -1408,7 +1408,6 @@ Ang pagbabahagi sa log nga kini sa developer nga si Shinji kay makakatulong aron
     <string name="sel_no_actionable_buttons_found_on_this_screen">Walang nakitang pindutan sa screen na ito.</string>
     <string name="sel_could_not_access_the_current_screen">Hindi ma-access ang kasalukuyang screen.</string>
     <string name="sel_7_emergency_dead_reckoning_backtrack_black">7. Emergency Dead-Reckoning Backtrack (Balik-Daan Kahit Walang GPS)</string>
-    <string name="sel_6_4d_horizon_camera_safe_corridor_trajecto">6. 4D Horizon Camera Safe-Corridor at Trajectory Sonar</string>
     <string name="sel_5_personal_cross_app_workflow_memory_smart">5. Personal na Memorya ng Hakbang sa App at Gabay</string>
     <string name="sel_4_audio_graph_sonification_official_audio">4. Audio Graph Sonification at Paghanap ng Audio Auth</string>
     <string name="sel_3_screen_diff_time_machine_what_changed_ju">3. Time Machine ng Pagbabago sa Screen (\'Anong nagbago?\')</string>
@@ -1685,4 +1684,8 @@ Ang pagbabahagi sa log nga kini sa developer nga si Shinji kay makakatulong aron
     <string name="lai_step_back">Mobalik</string>
     <string name="lai_step_home">Moadto sa home screen</string>
     <string name="lai_step_open">Ablihan ang %1$s</string>
+    <string name="sel_6_4d_horizon_camera_safe_corridor_trajecto">6. Basaha ang palibot (camera)</string>
+    <string name="surroundings_title">Basaha ang palibot</string>
+    <string name="surroundings_start">Basahon nako ang palibot gamit ang camera. Palihug hunong sa una samtang gigamit kini. Basin naay dili niini mamatikdan.</string>
+    <string name="surroundings_not_seeing">Wala koy makita karon.</string>
 </resources>

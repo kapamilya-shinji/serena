@@ -1405,7 +1405,6 @@ Het delen van dit logboek met ontwikkelaar Shinji helpt het probleem snel op te 
     <string name="sel_no_actionable_buttons_found_on_this_screen">Geen bedienbare knoppen gevonden op dit scherm.</string>
     <string name="sel_could_not_access_the_current_screen">Kon het huidige scherm niet bereiken.</string>
     <string name="sel_7_emergency_dead_reckoning_backtrack_black">7. Nood-terugkeer-blackbox zonder GPS</string>
-    <string name="sel_6_4d_horizon_camera_safe_corridor_trajecto">6. 4D Horizon Camera Veilige-gangpad &amp; Trajectsonar</string>
     <string name="sel_5_personal_cross_app_workflow_memory_smart">5. Persoonlijk app-stappengeheugen en slimme gids</string>
     <string name="sel_4_audio_graph_sonification_official_audio">4. Audiografiek-sonificatie &amp; officiële audio-authenticatiezoeker</string>
     <string name="sel_3_screen_diff_time_machine_what_changed_ju">3. Schermverschil-tijdmachine (\'Wat is er net veranderd?\')</string>
@@ -1502,4 +1501,8 @@ Het delen van dit logboek met ontwikkelaar Shinji helpt het probleem snel op te 
     <string name="transit_braille_slight_right">Iets rechts is iets geels te zien. Het kan een geleidelijn zijn.</string>
     <string name="transit_braille_far_right">Rechts is iets geels te zien. Het kan een geleidelijn zijn.</string>
     <string name="walk_no_traffic_light">De kleur van verkeerslichten kan ik voorlopig niet zeggen.</string>
+    <string name="sel_6_4d_horizon_camera_safe_corridor_trajecto">6. De omgeving lezen (camera)</string>
+    <string name="surroundings_title">De omgeving lezen</string>
+    <string name="surroundings_start">Ik lees de omgeving met de camera. Blijf stilstaan terwijl je dit gebruikt. Er kan iets gemist worden.</string>
+    <string name="surroundings_not_seeing">Ik zie nu niets.</string>
 </resources>

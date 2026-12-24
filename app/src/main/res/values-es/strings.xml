@@ -1436,7 +1436,6 @@ Compartir este registro con el desarrollador Shinji ayuda a diagnosticar y soluc
     <string name="sel_no_actionable_buttons_found_on_this_screen">No se encontraron botones interactivos en esta pantalla.</string>
     <string name="sel_could_not_access_the_current_screen">No se pudo acceder a la pantalla actual.</string>
     <string name="sel_7_emergency_dead_reckoning_backtrack_black">7. Caja negra de retorno de emergencia sin GPS</string>
-    <string name="sel_6_4d_horizon_camera_safe_corridor_trajecto">6. Sonar 4D de corredor seguro y trayectoria por cámara</string>
     <string name="sel_5_personal_cross_app_workflow_memory_smart">5. Memoria personal de pasos por aplicación y guía</string>
     <string name="sel_4_audio_graph_sonification_official_audio">4. Sonificación de gráficos y buscador de autenticación por voz</string>
     <string name="sel_3_screen_diff_time_machine_what_changed_ju">3. Máquina del tiempo de cambios en pantalla (\'¿Qué cambió?\')</string>
@@ -1713,4 +1712,8 @@ Compartir este registro con el desarrollador Shinji ayuda a diagnosticar y soluc
     <string name="lai_step_back">Volviendo atrás</string>
     <string name="lai_step_home">Yendo a la pantalla de inicio</string>
     <string name="lai_step_open">Abriendo %1$s</string>
+    <string name="sel_6_4d_horizon_camera_safe_corridor_trajecto">6. Leer el entorno (cámara)</string>
+    <string name="surroundings_title">Leer el entorno</string>
+    <string name="surroundings_start">Leo lo que te rodea con la cámara. Quédate quieto mientras lo usas. Puede pasar cosas por alto.</string>
+    <string name="surroundings_not_seeing">Ahora no veo nada.</string>
 </resources>
