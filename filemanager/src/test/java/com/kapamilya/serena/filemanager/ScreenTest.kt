@@ -94,7 +94,14 @@ class ScreenTest {
         shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(900))
     }
 
-    private fun start() { control.setup().windowFocusChanged(true); until("home") { rows().isNotEmpty() } }
+    private fun start() {
+        control.setup().windowFocusChanged(true)
+        // On a phone the system tells the window that it can be seen. Here nobody does, and Android takes the
+        // screen reader's focus away from a window that cannot be seen.
+        val root = screen.window.decorView.parent
+        root.javaClass.getDeclaredMethod("handleAppVisibility", Boolean::class.javaPrimitiveType).apply { isAccessible = true }.invoke(root, true)
+        until("home") { rows().isNotEmpty() }
+    }
 
     private fun <T : View> all(type: Class<T>, v: View = screen.window.decorView): List<T> {
         val out = ArrayList<T>()
@@ -142,25 +149,6 @@ class ScreenTest {
     }
 
     // ---- Tests -------------------------------------------------------------------------------------------
-
-    @Test fun debugFocus() {
-        start(); open("ダウンロード", "旅行"); press("上のフォルダへ")
-        val log = StringBuilder()
-        val am = shadowOf(app.getSystemService(AccessibilityManager::class.java))
-        var seen = am.sentAccessibilityEvents.size
-        for (i in 0 until 60) {
-            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(20)); Thread.sleep(5)
-            val ev = am.sentAccessibilityEvents
-            for (e in ev.drop(seen)) if (e.eventType in listOf(32768, 65536, 1)) log.append(" [$i ${e.eventType} ${e.className} ${e.contentDescription}]")
-            seen = ev.size
-            log.append(focused()?.javaClass?.simpleName?.first() ?: '-')
-        }
-        val v = rowView("旅行")
-        val ok = v.performAccessibilityAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS, null)
-        log.append(" manual=$ok now=${v.isAccessibilityFocused} attached=${v.isAttachedToWindow}")
-        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(20)); log.append(" later=${v.isAccessibilityFocused} focused=${focused()}")
-        fail(log.toString())
-    }
 
     @Test fun homeListsThePlacesByNameAndEverythingHasOne() {
         start()
@@ -233,7 +221,8 @@ class ScreenTest {
         assertEquals("同じ名前がもうここにあります: 「りんご.txt」", shadowOf(dialog()).title.toString())
         assertEquals("old", File(top, "Download/旅行/りんご.txt").readText())
         choose("置き換える。前からある物はゴミ箱へ入れる")
-        until("replaced") { File(top, "Download/旅行/りんご.txt").readText() == "ringo" && OperationRunner.job == null }
+        until("replaced") { OperationRunner.job == null && "「りんご.txt」を旅行にコピーしました。" in status() }
+        assertEquals("ringo", File(top, "Download/旅行/りんご.txt").readText())
         assertEquals("old", File(top, FileWork.TRASH).walkTopDown().first { it.name == "りんご.txt" }.readText())
     }
 
