@@ -3913,6 +3913,8 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
         com.kapamilya.serena.navigation.SystemDialogHelper.announceDialogWithRetry(this, attempt, fallbackNode)
     }
 
+    private var lastPipSkipRecordMs = 0L
+
     private fun handleWindowFocusTransition(windowTitle: String, isDialog: Boolean, delayMs: Long = 150L) {
         android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
             // 最前面にダイアログが存在する場合、または直近にダイアログ処理が行われた場合は背景へのフォーカス遷移を中断
@@ -3935,6 +3937,19 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
                 val isDifferentWindow = currentFocus == null || currentFocus.windowId != nodes[0].windowId
                 val isFocusLost = currentFocus == null || !nodes.any { isSameNode(it, currentFocus) }
 
+                // 5.15.8: never move focus into a picture-in-picture video window on its own.
+                val pipTarget = try {
+                    windows?.firstOrNull { it.id == nodes[0].windowId }?.let { com.kapamilya.serena.navigation.SystemDialogHelper.isPipWindow(it) } == true
+                } catch (_: Exception) { false }
+                if (pipTarget) {
+                    val t = System.currentTimeMillis()
+                    if (t - lastPipSkipRecordMs > 10_000L) {
+                        lastPipSkipRecordMs = t
+                        com.kapamilya.serena.speech.SerenaDiagnostics.record(this, "Focus", null,
+                            "kept focus out of a picture-in-picture window after a window change")
+                    }
+                    return@postDelayed
+                }
                 if (isDifferentWindow || isFocusLost) {
                     val targetNode = if (isDialog) {
                         nodes.find { it.isClickable && (it.className?.toString()?.contains("Button") == true || it.isCheckable) }

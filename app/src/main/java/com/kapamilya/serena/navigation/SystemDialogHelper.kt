@@ -90,11 +90,41 @@ object SystemDialogHelper {
     /**
      * 最前面の浮遊アプリウィンドウ（ダイアログらしい新しい窓）を探す
      */
+    /**
+     * 5.15.8: a picture-in-picture video window (YouTube's small player) or SystemUI's menu over it.
+     * Such a window is never a dialog, and focus goes into it only when the user touches it or is
+     * already in it; before, the small window was taken for the "top dialog" and flicking on the home
+     * screen jumped into it ("collapsed, expand").
+     */
+    fun isPipWindow(w: AccessibilityWindowInfo?): Boolean {
+        if (w == null) return false
+        return try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && w.isInPictureInPictureMode) return true
+            val title = (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) w.title?.toString() else null)?.lowercase() ?: ""
+            if (title.contains("pipmenu") || title.contains("pip menu") || title.contains("picture-in-picture") ||
+                title.contains("picture in picture") || title.contains("ピクチャー イン ピクチャー") || title.contains("ピクチャーインピクチャー")) return true
+            if (w.type == AccessibilityWindowInfo.TYPE_SYSTEM) {
+                val root = w.root
+                val pkg = root?.packageName?.toString()?.lowercase() ?: ""
+                val id = root?.viewIdResourceName?.lowercase() ?: ""
+                if (pkg.contains("systemui") && (id.contains("pip_menu") || id.contains("pip_layout") || id.contains(":id/pip"))) return true
+            }
+            false
+        } catch (_: Exception) { false }
+    }
+
+    /** True when the screen reader's focus is inside [w] right now (the user went there themselves). */
+    fun focusIsInWindow(service: SerenaScreenReaderService, w: AccessibilityWindowInfo?): Boolean {
+        if (w == null) return false
+        return try { service.findFocus(AccessibilityNodeInfo.FOCUS_ACCESSIBILITY)?.windowId == w.id } catch (_: Exception) { false }
+    }
+
     fun findTopFloatingAppWindow(service: SerenaScreenReaderService): Pair<AccessibilityWindowInfo, AccessibilityNodeInfo>? {
         return try {
             val wins = service.windows ?: return null
             for (w in wins.sortedByDescending { it.layer }) {
                 if (w.type != AccessibilityWindowInfo.TYPE_APPLICATION) continue
+                if (isPipWindow(w)) continue
                 // 最前面のアプリウィンドウだけを見る（背後の小さい窓を拾わない）
                 if (!isFloatingAppWindow(service, w)) return null
                 val root = w.root ?: return null
@@ -322,7 +352,7 @@ object SystemDialogHelper {
         fallbackSource: AccessibilityNodeInfo? = null
     ): Pair<AccessibilityWindowInfo?, AccessibilityNodeInfo>? {
         try {
-            val wins = service.windows
+            val wins = service.windows?.filterNot { isPipWindow(it) }
             if (!wins.isNullOrEmpty()) {
                 val sortedWins = wins.sortedByDescending { it.layer }
 
@@ -380,7 +410,8 @@ object SystemDialogHelper {
         }
 
         // 5. rootInActiveWindow および fallbackSource（ルート昇格＆リフレッシュ済み）による直接フォールバック捕捉
-        val activeRoot = service.rootInActiveWindow?.also { try { it.refresh() } catch (_: Exception) {} }
+        val activeInPip = try { service.windows?.any { it.isActive && isPipWindow(it) } == true } catch (_: Exception) { false }
+        val activeRoot = if (activeInPip) null else service.rootInActiveWindow?.also { try { it.refresh() } catch (_: Exception) {} }
         val fallbackRoot = getRootAndRefresh(fallbackSource)
         val candidates = listOfNotNull(activeRoot, fallbackRoot)
         for (cand in candidates) {
