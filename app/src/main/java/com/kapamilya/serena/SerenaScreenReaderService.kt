@@ -3262,6 +3262,10 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
             showKokoroChooser(listOf("ja", "en"))
             return
         }
+        if (mode == com.kapamilya.serena.speech.KapamilyaEngineMode.OPEN_JTALK) {
+            showOpenJTalkChooser()
+            return
+        }
         // Style-Bert reads Japanese with its one voice and English with Kokoro: offer Kokoro's English voices.
         if (mode == com.kapamilya.serena.speech.KapamilyaEngineMode.SBV2_TSUKUYOMI) {
             showKokoroChooser(listOf("en"))
@@ -3337,6 +3341,38 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
                 speak(getString(R.string.lai_voice_menu_opened, count), TextToSpeech.QUEUE_FLUSH)
             } catch (e: Exception) {
                 Log.e(TAG, "Kokoro voice chooser failed: ${e.message}")
+            }
+        }
+    }
+
+    /** 5.15.14 (Shinji): in the Open JTalk mode, "Choose a voice" lists Open JTalk's seven voices. */
+    private fun showOpenJTalkChooser() {
+        val j = com.kapamilya.serena.speech.KapamilyaOpenJTalkSynthesizer
+        val all = com.kapamilya.serena.speech.OpenJTalkVoiceModel.entries
+        val current = j.getSelectedVoiceModel(this)
+        val items = all.mapIndexed { i, v ->
+            val gender = getString(if (v.voiceId == "m001") R.string.kokoro_voice_male else R.string.kokoro_voice_female)
+            val style = getString(when {
+                v.voiceId.endsWith("happy") -> R.string.jtalk_style_bright
+                v.voiceId.endsWith("angry") -> R.string.jtalk_style_firm
+                v.voiceId.endsWith("sad") -> R.string.jtalk_style_calm
+                else -> R.string.jtalk_style_normal
+            })
+            val title = getString(R.string.jtalk_voice_item_fmt, i + 1, gender, style) +
+                (if (v == current) "、" + getString(R.string.lai_voice_current) else "")
+            serenaMenuItem("🗣️", title) {
+                j.setSelectedVoiceModel(this, v)
+                speak(getString(R.string.jtalk_voice_set_fmt, i + 1, gender, style), TextToSpeech.QUEUE_FLUSH)
+            }
+        }
+        android.os.Handler(android.os.Looper.getMainLooper()).post {
+            try {
+                val dialog = serenaMenuDialog(this, false, items)
+                activeMenuDialog = dialog
+                dialog.show()
+                speak(getString(R.string.lai_voice_menu_opened, all.size), TextToSpeech.QUEUE_FLUSH)
+            } catch (e: Exception) {
+                Log.e(TAG, "Open JTalk voice chooser failed: ${e.message}")
             }
         }
     }
