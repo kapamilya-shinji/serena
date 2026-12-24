@@ -1646,4 +1646,20 @@ Ang pagbabahagi sa log nga kini sa developer nga si Shinji kay makakatulong aron
     <string name="label_distance_feet">Isulti ang gilay-on sa piye imbes nga sentimetro</string>
     <string name="distance_feet_on">Isulti ang gilay-on sa piye.</string>
     <string name="distance_feet_off">Isulti ang gilay-on sa sentimetro.</string>
+    <string name="lai_purchase_button">ang button sa pagpalit</string>
+    <string name="lai_purchase_stop">Ang \"%1$s\" mao ang katapusang button sa pagpalit o pagbayad, busa dili nako kini pindoton. Kung padayonon nimo, palihug doble-tap kini mismo.</string>
+    <string name="lai_purchase_stop_price">Ang \"%1$s\" mao ang katapusang button sa pagpalit o pagbayad, busa dili nako kini pindoton. Ang kantidad kay %2$s. Kung padayonon nimo, palihug doble-tap kini mismo.</string>
+    <string name="lai_send_to">Para kang: %1$s.</string>
+    <string name="lai_send_cc">Cc: %1$s.</string>
+    <string name="lai_send_bcc">Bcc: %1$s.</string>
+    <string name="lai_send_subject">Hilisgutan: %1$s.</string>
+    <string name="lai_send_body">Mensahe: %1$s.</string>
+    <string name="lai_send_body_cut">Taas ang mensahe, busa ang sinugdanan ra ang akong gibasa.</string>
+    <string name="lai_send_attach">Mga gilakip: %1$s.</string>
+    <string name="lai_send_unknown">(dili mabasa)</string>
+    <string name="lai_send_ask">Mahimo na ba nako kining ipadala? Palihug tubaga og oo o dili.</string>
+    <string name="lai_send_done">Napadala na.</string>
+    <string name="lai_send_unreadable">Wala nako mabasa kung kang kinsa kini ipadala o unsa ang sulod, busa wala nako kini ipadala. Palihug susiha ug ikaw na ang mopadala.</string>
+    <string name="lai_send_others">Madawat usab kini sa %1$d pa ka laing tawo.</string>
+    <string name="lai_report_handed">Naabli na ang report sa imong mail app. Pindota didto ang Ipadala aron mapadala kini.</string>
 </resources>

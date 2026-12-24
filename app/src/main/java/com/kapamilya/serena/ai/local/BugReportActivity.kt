@@ -102,6 +102,11 @@ class BugReportActivity : Activity() {
         }
         try {
             startActivity(mail)
+            // 5.15.9: the mail app takes over from here, and Serena can't see whether the mail was really sent,
+            // so it only says what is sure (the mail app was opened) and closes this screen, so it isn't left
+            // behind when the user comes back. If no mail app opens, the screen stays with what was written.
+            Toast.makeText(applicationContext, getString(R.string.lai_report_handed), Toast.LENGTH_LONG).show()
+            finish()
         } catch (_: Exception) {
             Toast.makeText(this, getString(R.string.lai_report_no_mail_app), Toast.LENGTH_LONG).show()
         }

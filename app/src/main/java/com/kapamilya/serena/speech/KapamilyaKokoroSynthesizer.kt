@@ -172,6 +172,9 @@ object KapamilyaKokoroSynthesizer {
     /** One loaded model speaks every language; only the voice (sid) and the input differ. */
     @Volatile private var engine: OfflineTts? = null
 
+    /** The English words the model's word list has; see [KokoroEnglish]. Loaded together with the engine. */
+    @Volatile private var lexicon: KokoroEnglish.Lexicon? = null
+
     /** Set when Open JTalk can't be used on this phone, so Japanese goes to Google without waiting. */
     @Volatile private var japaneseUnavailable = false
     @Volatile private var japaneseFailureAnnounced = false
@@ -286,7 +289,7 @@ object KapamilyaKokoroSynthesizer {
             announceJapaneseFailureOnce(context)
             return
         }
-        generatePhonemes(tts, chunks, 1.0f) { true }
+        generatePhonemes(tts, chunks, "ja", 1.0f) { true }
     }
 
     /** Phonemes of one sentence; empty when it has nothing to say aloud, null when Open JTalk failed. */
@@ -295,10 +298,10 @@ object KapamilyaKokoroSynthesizer {
         return KokoroJapanese.phonemeChunks(analysed.words, first)
     }
 
-    private fun generatePhonemes(tts: OfflineTts, chunks: List<String>, speed: Float, onSamples: (FloatArray) -> Boolean) {
+    private fun generatePhonemes(tts: OfflineTts, chunks: List<String>, langKey: String, speed: Float, onSamples: (FloatArray) -> Boolean) {
         val config = GenerationConfig(
             speed = speed,
-            sid = LANGS.getValue("ja").sid,
+            sid = LANGS.getValue(langKey).sid,
             phonemeCodepoints = KokoroJapanese.codepoints(chunks)
         )
         tts.generateWithConfigAndCallback("", config, SherpaSamplesCallback(onSamples))
@@ -318,9 +321,37 @@ object KapamilyaKokoroSynthesizer {
             val chunks = japaneseChunks(context, sentence, first) ?: return false
             if (chunks.isEmpty()) continue
             first = false
-            generatePhonemes(tts, chunks, speed) { samples -> onSamples(samples).also { goOn = it } }
+            generatePhonemes(tts, chunks, "ja", speed) { samples -> onSamples(samples).also { goOn = it } }
         }
         return true
+    }
+
+    /** Reads the word list from the downloaded model (memory-mapped) or from the APK. */
+    private fun loadLexicon(context: Context) {
+        if (lexicon != null) return
+        try {
+            val file = File(downloadedModelDir(context), "lexicon-us-en.txt")
+            val data = if (assetsBundled(context)) {
+                java.nio.ByteBuffer.wrap(context.assets.open("$ASSET_DIR/lexicon-us-en.txt").use { it.readBytes() })
+            } else {
+                java.io.RandomAccessFile(file, "r").use { it.channel.map(java.nio.channels.FileChannel.MapMode.READ_ONLY, 0, file.length()) }
+            }
+            lexicon = KokoroEnglish.Lexicon(data)
+        } catch (t: Throwable) {
+            // Without it English is read as before, only without a check for missing words.
+            SerenaDiagnostics.record(context, "Kokoro word list", t)
+        }
+    }
+
+    /**
+     * Which parts of a text Kokoro reads and which need another voice, in order. One Kokoro part with
+     * the whole text while the model isn't loaded.
+     */
+    fun plan(text: String, langKey: String): List<KokoroEnglish.Part> {
+        if (engine == null) return listOf(KokoroEnglish.Part(text, true))
+        if (langKey == "ja") return KokoroJapanese.plan(text)
+        val words = lexicon ?: return listOf(KokoroEnglish.Part(text, true))
+        return KokoroJapanese.splitEmoji(text).flatMap { if (it.byKokoro) KokoroEnglish.plan(it.text, words) else listOf(it) }
     }
 
     /** Says once that Japanese is read by Google's voice because Kokoro could not make it. */
@@ -347,6 +378,7 @@ object KapamilyaKokoroSynthesizer {
 
     private fun getOrCreateEngineLocked(context: Context, langKey: String): OfflineTts? {
         engine?.let { return it }
+        loadLexicon(context)
         val spec = LANGS[langKey] ?: return null
         if (!assetsBundled(context)) {
             if (isModelDownloaded(context)) return createEngineFromDownload(context, langKey, spec)
@@ -450,10 +482,14 @@ object KapamilyaKokoroSynthesizer {
                 val parts = ArrayList<FloatArray>()
                 val ok = generateJapanese(context, tts, text, speedMultiplier.coerceIn(0.5f, 2.0f)) { parts.add(it); true }
                 if (!ok || parts.isEmpty()) return null
-                val all = FloatArray(parts.sumOf { it.size })
-                var at = 0
-                for (part in parts) { part.copyInto(all, at); at += part.size }
-                return KapamilyaPcmResult(floatToPcm16(all), tts.sampleRate())
+                return KapamilyaPcmResult(floatToPcm16(join(parts)), tts.sampleRate())
+            }
+            // Nobody else reads this text, so English words Kokoro lacks are spelled out here.
+            val phonemes = lexicon?.takeIf { langKey == "en" }?.let { KokoroEnglish.phonemesWithSpelling(text, it) }
+            if (phonemes != null) {
+                val parts = ArrayList<FloatArray>()
+                generatePhonemes(tts, phonemes, "en", speedMultiplier.coerceIn(0.5f, 2.0f)) { parts.add(it); true }
+                return KapamilyaPcmResult(floatToPcm16(join(parts)), tts.sampleRate())
             }
             val audio = tts.generate(text, spec.sid, speedMultiplier.coerceIn(0.5f, 2.0f))
             KapamilyaPcmResult(floatToPcm16(audio.samples), tts.sampleRate())
@@ -461,6 +497,13 @@ object KapamilyaKokoroSynthesizer {
             Log.w(TAG, "Kokoro PCM synthesis failed for $langKey: ${e.message}")
             null
         }
+    }
+
+    private fun join(parts: List<FloatArray>): FloatArray {
+        val all = FloatArray(parts.sumOf { it.size })
+        var at = 0
+        for (part in parts) { part.copyInto(all, at); at += part.size }
+        return all
     }
 
     internal fun floatToPcm16(samples: FloatArray): ByteArray {
@@ -504,6 +547,11 @@ object KapamilyaKokoroSynthesizer {
         if (langKey == "ja" && japaneseUnavailable) return false
         // 5.15.1: never load the 330 MB model while a sentence waits; another voice reads this one.
         val tts = engine ?: run { preloadAsync(context); return false }
+        // The voice bridge has already given what Kokoro can't say to the other voice. Should such text
+        // still get here, the other voice reads all of it instead of losing the word.
+        val plan = plan(text, langKey)
+        if (plan.any { !it.byKokoro }) return false
+        val phonemes = plan.singleOrNull()?.phonemes
         if (flush) stopAudioTrack()
         val myGeneration = playbackGeneration
         val gaveUp = java.util.concurrent.atomic.AtomicBoolean(false)
@@ -523,6 +571,8 @@ object KapamilyaKokoroSynthesizer {
                 if (!wanted()) return@execute
                 if (langKey == "ja") {
                     if (!generateJapanese(context, tts, text, speed) { hand(it) }) failed.set(true)
+                } else if (phonemes != null) {
+                    generatePhonemes(tts, phonemes, langKey, speed) { hand(it) }
                 } else {
                     // 5.15.3: a real callback class; a plain lambda made sherpa-onnx's native code stop Serena.
                     tts.generateWithCallback(text, spec.sid, speed, SherpaSamplesCallback { hand(it) })
