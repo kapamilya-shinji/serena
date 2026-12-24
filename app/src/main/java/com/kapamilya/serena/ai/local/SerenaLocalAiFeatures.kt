@@ -452,6 +452,31 @@ class SerenaLocalAiFeatures(private val service: SerenaScreenReaderService) {
                     continue
                 }
             }
+            // 5.15.11: before a delete, say what will be deleted (the selected items, the count the screen shows,
+            // or the item that is open) and ask; if that can't be read, nothing is deleted.
+            if (action == "click" && item != null) {
+                val nodeText = try { service.getNodeText(item.node) } catch (_: Exception) { "" }
+                if (AgentShield.isDeleteButton(label) || AgentShield.isDeleteButton(nodeText)) {
+                    val target = deleteTargetDescription(items, item)
+                    if (target == null) {
+                        assistantLog("stopped before delete: could not tell what would be deleted")
+                        speak(service.getString(R.string.lai_delete_unknown)); return
+                    }
+                    assistantLog("asking before delete")
+                    speak(service.getString(R.string.lai_delete_confirm, target))
+                    waitUntilQuiet(30000L)
+                    val answer = VoiceInput.listenOnce(ctx)
+                    if (!VoiceInput.isYes(answer)) {
+                        assistantLog("delete declined or no clear yes")
+                        speak(service.getString(R.string.lai_agent_declined)); return
+                    }
+                    assistantLog("deleting after yes")
+                    val ok = perform(action, item, json)
+                    history.add("delete${if (!ok) " (failed)" else ""}")
+                    delay(1500)
+                    continue
+                }
+            }
             assistantLog("step $step: $action")
             val risky = json.optBoolean("risky", false) || AgentShield.isRiskyLabel(label) ||
                 (action == "click" && AgentShield.needsConfirmationForPackage(pkg))
@@ -561,6 +586,25 @@ class SerenaLocalAiFeatures(private val service: SerenaScreenReaderService) {
             else append(service.getString(R.string.lai_send_body, b))
             if (attach.isNotEmpty()) { append(" "); append(service.getString(R.string.lai_send_attach, attach.distinct().joinToString(", "))) }
         }
+    }
+
+    /** What a delete would remove, as the screen shows it; null when it can't be told. */
+    private fun deleteTargetDescription(items: List<ScreenItem>, button: ScreenItem): String? {
+        val selected = items.filter { it !== button && (try { it.node.isSelected || (it.node.isCheckable && it.node.isChecked) } catch (_: Exception) { false }) }
+            .map { it.label }.filter { it.isNotBlank() }
+        val count = AgentShield.selectionText(items.joinToString(" ") { it.label })
+        if (selected.isNotEmpty()) {
+            val names = selected.take(3).joinToString(", ")
+            return if (selected.size > 3) service.getString(R.string.lai_delete_more, names, selected.size - 3) else names
+        }
+        if (count != null) return count
+        // Nothing selected: the item that is open (the screen's title), as with an open mail or photo.
+        val heading = items.firstOrNull { android.os.Build.VERSION.SDK_INT >= 28 && (try { it.node.isHeading } catch (_: Exception) { false }) }?.label
+        val title = try {
+            val w = service.windows?.firstOrNull { it.isActive }
+            if (android.os.Build.VERSION.SDK_INT >= 24) w?.title?.toString() else null
+        } catch (_: Exception) { null }
+        return heading?.takeIf { it.isNotBlank() } ?: title?.takeIf { it.isNotBlank() }
     }
 
     /** Only what the user wrote: cut at the quoted earlier mail ("On ... wrote:", "…が書きました:", lines starting with ">"). */

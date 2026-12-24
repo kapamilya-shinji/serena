@@ -1657,4 +1657,6 @@ Ang pagbabahagi ng log na ito sa developer na si Shinji ay makakatulong upang ma
     <string name="lai_send_unreadable">Hindi ko mabasa kung kanino ito ipapadala o ano ang laman, kaya hindi ko ito ipinadala. Pakitingnan at ikaw na ang magpadala.</string>
     <string name="lai_send_others">Matatanggap din ito ng %1$d pang ibang tao.</string>
     <string name="lai_report_handed">Nakabukas na ang ulat sa iyong mail app. Pindutin doon ang Ipadala para maipadala ito.</string>
+    <string name="lai_delete_more">%1$s, at %2$d pa</string>
+    <string name="lai_delete_unknown">Hindi ko matiyak kung ano ang mabubura, kaya wala akong binura. Pakitingnan ang screen at ikaw na ang gumawa nito.</string>
 </resources>

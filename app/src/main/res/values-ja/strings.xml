@@ -1679,4 +1679,6 @@
     <string name="lai_send_unreadable">宛先と本文を読み取れなかったので、送りませんでした。ご自分で確かめて送ってください。</string>
     <string name="lai_send_others">ほかに %1$d 人にも届きます。</string>
     <string name="lai_report_handed">不具合の報告をメールのアプリで開きました。そちらで送信を押して送ってください。</string>
+    <string name="lai_delete_more">%1$s、ほか %2$d 件</string>
+    <string name="lai_delete_unknown">何を消すのか読み取れなかったので、消しませんでした。画面を確かめて、ご自分で操作してください。</string>
 </resources>

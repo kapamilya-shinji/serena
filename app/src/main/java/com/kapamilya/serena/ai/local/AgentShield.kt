@@ -40,18 +40,31 @@ object AgentShield {
     private val PURCHASE_WORDS = listOf(
         // ja
         "購入", "買う", "支払", "決済", "注文を確定", "注文する", "注文確定", "課金", "定期購入", "サブスク", "購読", "定期便",
-        "無料トライアルを開始", "トライアルを開始", "お試しを開始", "チャージする", "ワンタップで購入",
+        "無料トライアルを開始", "トライアルを開始", "お試しを開始", "無料トライアル", "無料体験", "チャージする", "ワンタップで購入",
         // en
         "buy", "purchase", "pay ", "pay now", "place order", "complete order", "subscribe", "start trial", "start free trial",
-        "1-tap buy", "one-tap buy", "checkout", "check out", "top up", "upgrade now",
+        "1-tap buy", "one-tap buy", "checkout", "check out", "top up", "upgrade now", "free trial", "try free",
         // tl
-        "bilhin", "bumili", "magbayad", "mag-subscribe", "mag-order",
+        "bilhin", "bumili", "magbayad", "mag-subscribe", "mag-order", "libreng trial",
         // ceb
         "paliton", "mopalit", "mobayad", "bayri", "mo-subscribe",
         // es
-        "comprar", "pagar", "suscribirse", "suscríbete", "realizar pedido", "finalizar compra", "iniciar prueba"
+        "comprar", "pagar", "suscribirse", "suscríbete", "realizar pedido", "finalizar compra", "iniciar prueba", "prueba gratis"
     )
-    private val CONFIRM_WORDS = listOf("続行", "確認", "確定", "ok", "continue", "confirm", "accept", "next", "magpatuloy", "padayon", "continuar")
+    private val CONFIRM_WORDS = listOf("続行", "確認", "確定", "登録", "登録する", "ok", "continue", "confirm", "accept", "next", "register", "sign up",
+        "magpatuloy", "padayon", "continuar", "registrarse")
+    private val DELETE_WORDS = listOf("削除", "消去", "消す", "ゴミ箱", "delete", "remove", "erase", "trash", "burahin", "tanggalin", "papason", "tangtangon", "eliminar", "borrar")
+
+    /** True when pressing [label] deletes something. */
+    fun isDeleteButton(label: String): Boolean {
+        val l = label.lowercase(Locale.ROOT)
+        return DELETE_WORDS.any { l.contains(it) }
+    }
+
+    private val SELECTION_REGEX = Regex("(\\d+)\\s*(件|個|枚|つ|items?|photos?|messages?|na)?\\s*(を)?\\s*(選択|selected|napili|gipili|seleccionad)", RegexOption.IGNORE_CASE)
+
+    /** "3件選択" / "2 selected" on the screen: how many things a delete would remove, as written there. */
+    fun selectionText(screenText: String): String? = SELECTION_REGEX.find(screenText)?.value?.trim()
     private val PRICE_REGEX = Regex(
         "([¥￥\$€£₱]\\s?\\d)|(\\d[\\d,.]*\\s?(円|ドル|ペソ|ユーロ|php|usd|eur|jpy|pesos?|dollars?))|(\\b(php|usd|eur|jpy)\\s?\\d)",
         RegexOption.IGNORE_CASE
@@ -89,6 +102,8 @@ object AgentShield {
     fun isSendButton(label: String): Boolean {
         val l = label.lowercase(Locale.ROOT).trim()
         if (l.isEmpty()) return false
+        // A folder or a name, not the button that sends.
+        if (listOf("送信済み", "送信済", "送信トレイ", "送信者", "送信日", "送信元", "未送信").any { l.contains(it) }) return false
         return SEND_WORDS.any { w -> l == w || l.startsWith("$w ") || l.endsWith(" $w") || (w.length >= 2 && !w.all { it.isLetter() && it.code < 128 } && l.contains(w)) } ||
             l == "send sms" || l.contains("送信する")
     }

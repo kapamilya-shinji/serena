@@ -1690,4 +1690,6 @@ Compartir este registro con el desarrollador Shinji ayuda a diagnosticar y soluc
     <string name="lai_send_unreadable">No pude leer a quién va ni qué dice, así que no lo envié. Revísalo y envíalo tú mismo.</string>
     <string name="lai_send_others">También les llegará a otras %1$d personas.</string>
     <string name="lai_report_handed">El informe está abierto en tu app de correo. Pulsa Enviar allí para enviarlo.</string>
+    <string name="lai_delete_more">%1$s y %2$d más</string>
+    <string name="lai_delete_unknown">No pude saber qué se eliminaría, así que no eliminé nada. Revisa la pantalla y hazlo tú mismo.</string>
 </resources>

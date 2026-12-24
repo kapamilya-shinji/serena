@@ -1556,4 +1556,6 @@ Sharing this log with developer Shinji helps diagnose and fix the issue quickly.
     <string name="lai_send_unreadable">I couldn\'t read who it goes to or what it says, so I didn\'t send it. Please check it and send it yourself.</string>
     <string name="lai_send_others">It also goes to %1$d other people.</string>
     <string name="lai_report_handed">The report is open in your mail app. Press Send there to send it.</string>
+    <string name="lai_delete_more">%1$s and %2$d more</string>
+    <string name="lai_delete_unknown">I couldn\'t tell what would be deleted, so I didn\'t delete anything. Please check the screen and do it yourself.</string>
 </resources>
