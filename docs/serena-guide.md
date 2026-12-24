@@ -98,7 +98,31 @@ Heat: from a battery of 42 °C, or a thermal status of "moderate", the eyes look
 
 On photos that were not used for training, with the settings the app uses. Things that take up at least 1 % of the picture, traffic lights at least 3 % of its height. "Missed" = it was there and was not named. "Wrong" = named, and not there. **Nothing here was measured on a phone or while walking.**
 
-<!-- numbers -->
+Fast detector, 1,499 pictures of COCO val2017. Scene model, 556 of them, marked (s).
+
+| | Times there | Missed | Wrong |
+|---|---|---|---|
+| Person | 1823 | 3 % | 3 % |
+| Car, bus, lorry | 455 | 6 % | 9 % |
+| Motorcycle | 96 | 7 % | 3 % |
+| Bicycle | 162 | 18 % | 10 % |
+| Train | 79 | 11 % | 11 % |
+| Traffic light | 462 | 29 % | 18 % |
+| Chair | 248 | 34 % | 20 % |
+| Table | 130 | 26 % | 42 % |
+| Bench | 93 | 37 % | 26 % |
+| Dog | 69 | 15 % | 14 % |
+| Stairs (s) | | 50 % | 18 % |
+| Door (s) | | 43 % | 27 % |
+| Road (s) | | 15 % | 21 % |
+| Pavement (s) | | 30 % | 20 % |
+| Station platform (s) | | 71 % | 35 % |
+| Railway track (s) | | 14 % | 9 % |
+| Water (s) | | 25 % | 11 % |
+
+One look on one photo. While walking the guide looks again and again, which should find more, but that is not measured. "Wrong" also counts things that the photos' own notes forgot.
+
+On a desktop processor with two threads: detector about 0.15 s, scene 0.65 s, writing 0.1 to 0.3 s. On the phone, "How is it running" in the app reads out the real times and the battery temperature.
 
 ### Finger reading
 
