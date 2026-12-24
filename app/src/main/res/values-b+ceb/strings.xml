@@ -1678,4 +1678,11 @@ Ang pagbabahagi sa log nga kini sa developer nga si Shinji kay makakatulong aron
     <string name="transit_braille_center">Dunay dalag sa atubangan. Basin tactile paving kini.</string>
     <string name="transit_braille_slight_right">Dunay dalag gamay sa tuo. Basin tactile paving kini.</string>
     <string name="transit_braille_far_right">Dunay dalag sa may tuo. Basin tactile paving kini.</string>
+    <string name="lai_agent_progress">Mao kini ang nahimo na nako: %1$s.</string>
+    <string name="lai_step_press">Pindoton ang %1$s</string>
+    <string name="lai_step_type">Mag-type</string>
+    <string name="lai_step_scroll">Mag-scroll</string>
+    <string name="lai_step_back">Mobalik</string>
+    <string name="lai_step_home">Moadto sa home screen</string>
+    <string name="lai_step_open">Ablihan ang %1$s</string>
 </resources>

@@ -1694,4 +1694,11 @@ Sharing this log with developer Shinji helps diagnose and fix the issue quickly.
     <string name="transit_braille_center">Something yellow ahead. It may be tactile paving.</string>
     <string name="transit_braille_slight_right">Something yellow a little to the right. It may be tactile paving.</string>
     <string name="transit_braille_far_right">Something yellow on the far right. It may be tactile paving.</string>
+    <string name="lai_agent_progress">So far I have: %1$s.</string>
+    <string name="lai_step_press">Pressing %1$s</string>
+    <string name="lai_step_type">Typing</string>
+    <string name="lai_step_scroll">Scrolling</string>
+    <string name="lai_step_back">Going back</string>
+    <string name="lai_step_home">Going to the home screen</string>
+    <string name="lai_step_open">Opening %1$s</string>
 </resources>

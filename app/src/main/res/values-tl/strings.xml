@@ -1673,4 +1673,11 @@ Ang pagbabahagi ng log na ito sa developer na si Shinji ay makakatulong upang ma
     <string name="transit_braille_center">May dilaw sa harap. Baka tactile paving ito.</string>
     <string name="transit_braille_slight_right">May dilaw nang kaunti sa kanan. Baka tactile paving ito.</string>
     <string name="transit_braille_far_right">May dilaw sa bandang kanan. Baka tactile paving ito.</string>
+    <string name="lai_agent_progress">Ito ang nagawa ko na: %1$s.</string>
+    <string name="lai_step_press">Pipindutin ang %1$s</string>
+    <string name="lai_step_type">Magta-type</string>
+    <string name="lai_step_scroll">Mag-i-scroll</string>
+    <string name="lai_step_back">Babalik</string>
+    <string name="lai_step_home">Pupunta sa home screen</string>
+    <string name="lai_step_open">Bubuksan ang %1$s</string>
 </resources>

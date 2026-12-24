@@ -1706,4 +1706,11 @@ Compartir este registro con el desarrollador Shinji ayuda a diagnosticar y soluc
     <string name="transit_braille_center">Hay algo amarillo al frente. Puede ser pavimento podotáctil.</string>
     <string name="transit_braille_slight_right">Hay algo amarillo un poco a la derecha. Puede ser pavimento podotáctil.</string>
     <string name="transit_braille_far_right">Hay algo amarillo a la derecha. Puede ser pavimento podotáctil.</string>
+    <string name="lai_agent_progress">Hasta ahora he hecho: %1$s.</string>
+    <string name="lai_step_press">Pulsando %1$s</string>
+    <string name="lai_step_type">Escribiendo</string>
+    <string name="lai_step_scroll">Desplazando</string>
+    <string name="lai_step_back">Volviendo atrás</string>
+    <string name="lai_step_home">Yendo a la pantalla de inicio</string>
+    <string name="lai_step_open">Abriendo %1$s</string>
 </resources>

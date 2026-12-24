@@ -1695,4 +1695,11 @@
     <string name="transit_braille_center">正面に黄色いものが見えます。点字ブロックかもしれません。</string>
     <string name="transit_braille_slight_right">少し右に黄色いものが見えます。点字ブロックかもしれません。</string>
     <string name="transit_braille_far_right">右のほうに黄色いものが見えます。点字ブロックかもしれません。</string>
+    <string name="lai_agent_progress">ここまでにしたこと：%1$s。</string>
+    <string name="lai_step_press">「%1$s」を押します</string>
+    <string name="lai_step_type">文字を入れます</string>
+    <string name="lai_step_scroll">スクロールします</string>
+    <string name="lai_step_back">戻ります</string>
+    <string name="lai_step_home">ホームに戻ります</string>
+    <string name="lai_step_open">%1$sを開きます</string>
 </resources>
