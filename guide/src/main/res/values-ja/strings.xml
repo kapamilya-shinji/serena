@@ -21,7 +21,6 @@
     <string name="set_front_camera">自撮り側のカメラも使って、後ろも見る</string>
     <string name="set_ticking">静かなときも、動いている合図の音を鳴らす</string>
     <string name="set_vibrate">近いものがあるときに振動する</string>
-    <string name="set_feet">距離をフィートで言う</string>
     <string name="more_heading">その他</string>
     <string name="note_again">使う前の注意を、もう一度読む</string>
     <string name="health">動きぐあいを聞く</string>
@@ -32,5 +31,5 @@
     <string name="ok">分かりました</string>
     <string name="cancel">やめる</string>
     <string name="permission_settings">カメラの許可がないので始められません。スマホの設定で、このアプリのカメラを許可してください。</string>
-    <string name="about">物の見分け: D-FINE（Apache 2.0）をOpen ImagesとCOCOの写真で鍛えたもの。部屋と道: EoMT（MIT）。文字: PP-OCRv6（Apache 2.0）。手: MediaPipe（Apache 2.0）。動かす部品: ONNX Runtime（MIT）。</string>
+    <string name="about">物の見分け: D-FINE（Apache 2.0）。部屋と道: EoMT（MIT）。文字: PP-OCRv6（Apache 2.0）。手: MediaPipe（Apache 2.0）。動かす部品: ONNX Runtime（MIT）。</string>
 </resources>
