@@ -68,30 +68,62 @@ object GemmaOnDevice {
         engine?.let { if (loadedPath == path) return it }
         releaseEngine()
         // GPU first (faster, less RAM on most phones), CPU as the fallback.
-        val attempts = listOf<() -> Backend>({ Backend.GPU() }, { Backend.CPU() })
-        for (makeBackend in attempts) {
+        // 5.15.4: every failure is written to the diagnostics log (so the bug report says why), and when
+        // both fail, LiteRT-LM's own cache folder is cleared and the CPU is tried once more, then once
+        // without the image part (text answers still work then).
+        val cache = java.io.File(ctx.cacheDir, "litertlm").apply { mkdirs() }
+        data class Attempt(val label: String, val backend: () -> Backend, val vision: (() -> Backend)?, val clearCache: Boolean = false)
+        val attempts = listOf(
+            Attempt("GPU", { Backend.GPU() }, { Backend.GPU() }),
+            Attempt("CPU", { Backend.CPU() }, { Backend.CPU() }),
+            Attempt("CPU, fresh cache", { Backend.CPU() }, { Backend.CPU() }, clearCache = true),
+            Attempt("CPU, text only", { Backend.CPU() }, null)
+        )
+        for (a in attempts) {
             try {
-                val backend = makeBackend()
+                if (a.clearCache) { cache.deleteRecursively(); cache.mkdirs() }
+                val backend = a.backend()
                 val config = EngineConfig(
                     modelPath = path,
                     backend = backend,
-                    visionBackend = makeBackend(),
+                    visionBackend = a.vision?.invoke(),
                     maxNumTokens = 4096,
-                    cacheDir = ctx.cacheDir.absolutePath
+                    cacheDir = cache.absolutePath
                 )
                 val e = Engine(config)
                 e.initialize()
                 engine = e
                 loadedPath = path
+                visionAvailable = a.vision != null
                 lastError = null
-                Log.i(TAG, "Loaded ${model.displayName} on ${backend.name}")
+                Log.i(TAG, "Loaded ${model.displayName} on ${a.label}")
                 return e
             } catch (t: Throwable) {
-                lastError = t.message ?: t.javaClass.simpleName
-                Log.w(TAG, "Engine init failed: $lastError")
+                lastError = "${a.label}: ${t.javaClass.simpleName}: ${t.message ?: ""}".take(300)
+                Log.w(TAG, "Engine init failed ($lastError)", t)
+                com.kapamilya.serena.speech.SerenaDiagnostics.record(ctx, "Gemma ${model.displayName} load (${a.label})", t)
+                generateSequence(t.cause) { it.cause }.take(2).forEach {
+                    com.kapamilya.serena.speech.SerenaDiagnostics.record(ctx, "Gemma load, caused by", it)
+                }
+                if (t is OutOfMemoryError) System.gc()
             }
         }
         return null
+    }
+
+    /** False when the model could only be loaded without its image part. */
+    @Volatile var visionAvailable: Boolean = true
+        private set
+
+    /** A short, spoken reason for the last failure (5.15.4), in the user's language. */
+    fun failureMessage(ctx: Context): String {
+        val err = (lastError ?: "").lowercase(java.util.Locale.ROOT)
+        val res = ctx.resources
+        return when {
+            err == "not_installed" -> res.getString(com.kapamilya.serena.R.string.lai_not_installed, selectedModelName(ctx))
+            "memory" in err || "alloc" in err || "oom" in err -> res.getString(com.kapamilya.serena.R.string.lai_failed_memory)
+            else -> res.getString(com.kapamilya.serena.R.string.lai_failed_report)
+        }
     }
 
     private fun scheduleIdleRelease() {
@@ -134,13 +166,15 @@ object GemmaOnDevice {
     ): String? = withContext(Dispatchers.Default) {
         mutex.withLock {
             val e = ensureEngine(ctx.applicationContext) ?: return@withLock null
+            // Never answer a question about a picture without the picture.
+            if (image != null && !visionAvailable) { lastError = "no_vision"; return@withLock null }
             try {
                 val cfg = ConversationConfig(
                     systemInstruction = Contents.of(systemInstruction ?: defaultSystemInstruction()),
                     samplerConfig = SamplerConfig(topK = 40, topP = 0.95, temperature = temperature)
                 )
                 e.createConversation(cfg).use { conv ->
-                    val contents = if (image != null) {
+                    val contents = if (image != null && visionAvailable) {
                         Contents.of(Content.ImageBytes(toJpeg(image)), Content.Text(prompt))
                     } else {
                         Contents.of(Content.Text(prompt))
@@ -153,8 +187,9 @@ object GemmaOnDevice {
                         .ifEmpty { null }
                 }
             } catch (t: Throwable) {
-                lastError = t.message ?: t.javaClass.simpleName
-                Log.w(TAG, "generate failed: $lastError")
+                lastError = "generate: ${t.javaClass.simpleName}: ${t.message ?: ""}".take(300)
+                Log.w(TAG, "generate failed: $lastError", t)
+                com.kapamilya.serena.speech.SerenaDiagnostics.record(ctx, "Gemma generate${if (image != null) " (with image)" else ""}", t)
                 null
             } finally {
                 scheduleIdleRelease()

@@ -208,6 +208,7 @@ class LiveVisionActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
 
     @Volatile private var gemmaBusy = false
     private var lastGemmaTime = 0L
+    private var gemmaFailSpoken = false
     private var gemmaNotInstalledSpoken = false
 
     /** What Gemma 4 is asked to look for in each camera mode. */
@@ -322,10 +323,17 @@ class LiveVisionActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
                     frame.recycle()
                     gemmaBusy = false
                     if (!answer.isNullOrBlank() && answer != lastSpokenText) {
+                        gemmaFailSpoken = false
                         lastSpokenText = answer
                         lastSpokenTime = System.currentTimeMillis()
                         tvStatus.text = answer
                         speak(answer, TextToSpeech.QUEUE_ADD)
+                    } else if (answer == null && !gemmaFailSpoken) {
+                        // 5.15.4: say once that the AI could not answer, and why, instead of staying silent.
+                        gemmaFailSpoken = true
+                        val msg = com.kapamilya.serena.ai.local.GemmaOnDevice.failureMessage(this@LiveVisionActivity)
+                        tvStatus.text = msg
+                        speak(msg, TextToSpeech.QUEUE_ADD)
                     }
                 }
                 return

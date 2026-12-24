@@ -1637,4 +1637,6 @@
     <string name="sbv2_load_failed_memory">メモリが足りず、Style-Bert-VITS2 を読み込めませんでした。今は Google の声で読みます。ほかのアプリを閉じてから、もう一度モードを選ぶと読み込めることがあります。</string>
     <string name="sbv2_files_broken">Style-Bert-VITS2 のファイルが一部欠けていたので、もう一度ダウンロードします。</string>
     <string name="sbv2_load_failed_report">Style-Bert-VITS2 の声を読み込めませんでした。今は Google の声で読みます。セレナから不具合を送ると、理由も一緒に届きます。</string>
+    <string name="lai_failed_memory">メモリが足りず、AIが動きませんでした。ほかのアプリを閉じてから、もう一度試すと動くことがあります。</string>
+    <string name="lai_failed_report">AIがうまく動きませんでした。セレナから不具合を送ると、理由も一緒に届きます。</string>
 </resources>

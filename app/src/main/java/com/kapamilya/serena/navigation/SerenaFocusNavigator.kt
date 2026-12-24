@@ -160,8 +160,23 @@ class SerenaFocusNavigator(
             }
         }
 
+        // 5.15.4: when the focus is in the status bar (for example on the clock, reached by touch),
+        // its window takes part in swiping too, so a swipe goes on to the next status bar item
+        // (notifications, silent mode, signal, battery), as with TalkBack. Before, the status bar was
+        // left out and the swipe jumped to the home screen or the app behind.
+        try {
+            val wid = focusWindowHint
+            if (wid != null && list.none { it.windowId == wid }) {
+                service.windows?.firstOrNull { it.id == wid && it.type == AccessibilityWindowInfo.TYPE_SYSTEM }
+                    ?.root?.let { list.add(it) }
+            }
+        } catch (_: Exception) {}
+
         return list
     }
+
+    /** Window of the node that has the focus when a swipe starts (set by navigateLinearFocus). */
+    @Volatile private var focusWindowHint: Int? = null
 
     private fun getWindowPriority(w: AccessibilityWindowInfo): Int {
         // 最前面オーバーレイ（Serena UI等）
@@ -193,7 +208,10 @@ class SerenaFocusNavigator(
         // 5.15.3: while a drawer (like Gmail's navigation drawer) or a bottom sheet is open on top of the
         // screen, swiping stays inside it, as with TalkBack. Before, the swipe left the drawer and went on
         // to the mails behind it. Such panes name themselves with a pane title; full-screen panes are ignored.
-        val overlayPane = if (root == null && !service.isKeyguardLocked()) findOpenOverlayPane(roots) else null
+        val focusInSystemWindow = focusWindowHint?.let { wid ->
+            try { service.windows?.any { it.id == wid && it.type == AccessibilityWindowInfo.TYPE_SYSTEM } == true } catch (_: Exception) { false }
+        } == true
+        val overlayPane = if (root == null && !service.isKeyguardLocked() && !focusInSystemWindow) findOpenOverlayPane(roots) else null
         if (overlayPane != null) {
             traverseTree(overlayPane, list)
         }
@@ -491,7 +509,8 @@ class SerenaFocusNavigator(
 
     fun navigateLinearFocus(forward: Boolean) {
         val currentFocus = service.getAccessibilityFocusedNode()
-        val nodes = collectAccessibleNodes()
+        focusWindowHint = currentFocus?.windowId?.takeIf { it != -1 }
+        val nodes = try { collectAccessibleNodes() } finally { focusWindowHint = null }
 
         Log.i(TAG, "navigateLinearFocus: forward=$forward, totalNodes=${nodes.size}")
         if (nodes.isEmpty()) {

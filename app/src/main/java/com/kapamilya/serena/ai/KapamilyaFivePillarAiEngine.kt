@@ -567,7 +567,7 @@ class KapamilyaFivePillarAiEngine(private val service: SerenaScreenReaderService
                     com.kapamilya.serena.ai.local.LocalAiSettings.answerLanguageInstruction()
                 val report = com.kapamilya.serena.ai.local.GemmaOnDevice.describeImage(service, shot, prompt)
                 shot.recycle()
-                val text = report ?: service.getString(R.string.lai_failed)
+                val text = report ?: com.kapamilya.serena.ai.local.GemmaOnDevice.failureMessage(service)
                 service.speak(text, TextToSpeech.QUEUE_ADD)
                 if (report != null) sendOverBayanihanLinkIfActive("PANINDA", report)
                 return@launch
@@ -636,7 +636,7 @@ class KapamilyaFivePillarAiEngine(private val service: SerenaScreenReaderService
                 com.kapamilya.serena.ai.local.LocalAiSettings.answerLanguageInstruction()
             val answer = com.kapamilya.serena.ai.local.GemmaOnDevice.describeImage(service, shot, prompt)
             shot.recycle()
-            service.speak(answer ?: service.getString(R.string.lai_failed), TextToSpeech.QUEUE_ADD)
+            service.speak(answer ?: com.kapamilya.serena.ai.local.GemmaOnDevice.failureMessage(service), TextToSpeech.QUEUE_ADD)
         }
 
         val root = try { service.rootInActiveWindow } catch (_: Exception) { null }

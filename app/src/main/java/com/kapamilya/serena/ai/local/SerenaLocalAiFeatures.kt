@@ -148,7 +148,7 @@ class SerenaLocalAiFeatures(private val service: SerenaScreenReaderService) {
             val answer = GemmaOnDevice.describeImage(ctx, crop, prompt)
             crop.recycle()
             when {
-                answer == null -> speak(service.getString(R.string.lai_failed))
+                answer == null -> speak(com.kapamilya.serena.ai.local.GemmaOnDevice.failureMessage(service))
                 mode == LocalAiSettings.ImageDescMode.TEXT_ONLY && answer.trim().uppercase(Locale.ROOT).startsWith("NONE") ->
                     speak(service.getString(R.string.lai_icon_no_text))
                 mode == LocalAiSettings.ImageDescMode.TEXT_ONLY -> speak(service.getString(R.string.lai_icon_text, answer))
@@ -275,7 +275,7 @@ class SerenaLocalAiFeatures(private val service: SerenaScreenReaderService) {
             }
             val raw = GemmaOnDevice.generate(ctx, prompt, screenshot, temperature = 0.1)
             screenshot?.recycle()
-            if (raw == null) { speak(service.getString(R.string.lai_failed)); return }
+            if (raw == null) { speak(com.kapamilya.serena.ai.local.GemmaOnDevice.failureMessage(service)); return }
             val json = parseJson(raw)
             if (json == null) { speak(raw.take(400)); return }
             val action = json.optString("action")

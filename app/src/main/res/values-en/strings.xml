@@ -1514,4 +1514,6 @@ Sharing this log with developer Shinji helps diagnose and fix the issue quickly.
     <string name="sbv2_load_failed_memory">There wasn\'t enough free memory to load Style-Bert-VITS2, so Serena reads with Google\'s voice for now. Closing other apps and choosing the mode again may help.</string>
     <string name="sbv2_files_broken">Some Style-Bert-VITS2 files were incomplete, so Serena is downloading them again.</string>
     <string name="sbv2_load_failed_report">Could not load the Style-Bert-VITS2 voice, so Serena reads with Google\'s voice for now. If you send a bug report from Serena, the reason is included.</string>
+    <string name="lai_failed_memory">The AI could not run because the phone ran out of free memory. Closing other apps and trying again may help.</string>
+    <string name="lai_failed_report">The AI did not work. If you send a bug report from Serena, the reason is included.</string>
 </resources>
