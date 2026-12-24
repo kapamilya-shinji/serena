@@ -25,6 +25,7 @@ import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import java.io.File
 import java.io.FileNotFoundException
@@ -75,6 +76,8 @@ class PickedFolderTest {
 
     @Before fun setUp() {
         top = tmp.newFolder("usb"); FakeDocuments.top = top; FakeDocuments.canMove = true
+        // Stands in for "the person picked this folder", which only the system can grant.
+        shadowOf(RuntimeEnvironment.getApplication()).grantPermissions(android.Manifest.permission.MANAGE_DOCUMENTS)
         Robolectric.buildContentProvider(FakeDocuments::class.java).create(ProviderInfo().apply {
             authority = "test.docs"; exported = true; grantUriPermissions = true
             readPermission = android.Manifest.permission.MANAGE_DOCUMENTS; writePermission = android.Manifest.permission.MANAGE_DOCUMENTS
