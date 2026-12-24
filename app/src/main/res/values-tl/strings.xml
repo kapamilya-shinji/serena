@@ -678,13 +678,6 @@
     <string name="sonar_dist_cm_ahead">%1$d cm sa unahan</string>
     <string name="sonar_dist_m_ahead">%1$s metro sa unahan</string>
     <string name="sonar_guide_fmt">%3$s %1$s, %2$s</string>
-    <string name="transit_green_light">🟢 Berdeng ilaw! Ligtas tumawid.</string>
-    <string name="transit_red_light">🔴 Pulang ilaw! Huminto muna.</string>
-    <string name="transit_braille_far_left">🟨 Ang tactile paving ay nasa kaliwa.</string>
-    <string name="transit_braille_slight_left">Bahagyang pakaliwa ang tactile paving.</string>
-    <string name="transit_braille_center">🟨 Tactile paving sa tapat mo. Magpatuloy nang diretso.</string>
-    <string name="transit_braille_slight_right">Bahagyang pakanan ang tactile paving.</string>
-    <string name="transit_braille_far_right">🟨 Ang tactile paving ay nasa kanan.</string>
     <string name="transit_pedestrian_detected">🚶 May taong naglalakad %1$s, %2$s</string>
     <string name="transit_pedestrian_close_warning">⚠️ Mag-ingat, may taong napakalapit %1$s</string>
     <string name="loc_acquiring">Lokasyon: Kinukuha</string>
@@ -1675,4 +1668,9 @@ Ang pagbabahagi ng log na ito sa developer na si Shinji ay makakatulong upang ma
     <string name="lai_call_calling">Tumatawag na.</string>
     <string name="lai_call_press_call">Inilagay ko ang numero sa phone app. Pindutin ang call button para tumawag.</string>
     <string name="walk_no_traffic_light">Hindi ko pa matukoy ang kulay ng traffic light sa ngayon.</string>
+    <string name="transit_braille_far_left">May dilaw sa bandang kaliwa. Baka tactile paving ito.</string>
+    <string name="transit_braille_slight_left">May dilaw nang kaunti sa kaliwa. Baka tactile paving ito.</string>
+    <string name="transit_braille_center">May dilaw sa harap. Baka tactile paving ito.</string>
+    <string name="transit_braille_slight_right">May dilaw nang kaunti sa kanan. Baka tactile paving ito.</string>
+    <string name="transit_braille_far_right">May dilaw sa bandang kanan. Baka tactile paving ito.</string>
 </resources>

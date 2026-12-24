@@ -694,13 +694,6 @@
     <string name="sonar_dist_cm_ahead">%1$dセンチ先</string>
     <string name="sonar_dist_m_ahead">%1$sメートル先</string>
     <string name="sonar_guide_fmt">%1$s %2$sに %3$s</string>
-    <string name="transit_green_light">🟢 青信号です！安全を確認して横断できます。</string>
-    <string name="transit_red_light">🔴 赤信号です！立ち止まってください。</string>
-    <string name="transit_braille_far_left">🟨 点字ブロックは左側にあります。</string>
-    <string name="transit_braille_slight_left">🟨 点字ブロックはやや左です。</string>
-    <string name="transit_braille_center">🟨 正面に点字ブロックがあります。このまま直進してください。</string>
-    <string name="transit_braille_slight_right">🟨 点字ブロックはやや右です。</string>
-    <string name="transit_braille_far_right">🟨 点字ブロックは右側にあります。</string>
     <string name="transit_pedestrian_detected">🚶 %1$s %2$sに歩行者</string>
     <string name="transit_pedestrian_close_warning">⚠️ 注意、%1$s 至近距離に歩行者がいます</string>
     <string name="loc_acquiring">位置情報: 取得中</string>
@@ -1697,4 +1690,9 @@
     <string name="lai_call_calling">かけています。</string>
     <string name="lai_call_press_call">電話のアプリに番号を入れました。発信ボタンを押してかけてください。</string>
     <string name="walk_no_traffic_light">信号の色は、今は案内できません。</string>
+    <string name="transit_braille_far_left">左のほうに黄色いものが見えます。点字ブロックかもしれません。</string>
+    <string name="transit_braille_slight_left">少し左に黄色いものが見えます。点字ブロックかもしれません。</string>
+    <string name="transit_braille_center">正面に黄色いものが見えます。点字ブロックかもしれません。</string>
+    <string name="transit_braille_slight_right">少し右に黄色いものが見えます。点字ブロックかもしれません。</string>
+    <string name="transit_braille_far_right">右のほうに黄色いものが見えます。点字ブロックかもしれません。</string>
 </resources>

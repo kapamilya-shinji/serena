@@ -694,13 +694,6 @@
     <string name="sonar_dist_cm_ahead">%1$d cm ahead</string>
     <string name="sonar_dist_m_ahead">%1$s meters ahead</string>
     <string name="sonar_guide_fmt">%3$s %1$s, %2$s</string>
-    <string name="transit_green_light">🟢 Green light! Cross when safe.</string>
-    <string name="transit_red_light">🔴 Red light! Please stop.</string>
-    <string name="transit_braille_far_left">🟨 Tactile paving is on your far left.</string>
-    <string name="transit_braille_slight_left">🟨 Tactile paving is slightly left.</string>
-    <string name="transit_braille_center">🟨 Tactile paving is directly ahead. Continue straight.</string>
-    <string name="transit_braille_slight_right">🟨 Tactile paving is slightly right.</string>
-    <string name="transit_braille_far_right">🟨 Tactile paving is on your far right.</string>
     <string name="transit_pedestrian_detected">🚶 Pedestrian %1$s, %2$s</string>
     <string name="transit_pedestrian_close_warning">⚠️ Caution, pedestrian very close %1$s</string>
     <string name="loc_acquiring">Location: Acquiring</string>
@@ -1574,4 +1567,9 @@ Sharing this log with developer Shinji helps diagnose and fix the issue quickly.
     <string name="lai_call_calling">Calling.</string>
     <string name="lai_call_press_call">I\'ve put the number in the phone app. Press the call button to call.</string>
     <string name="walk_no_traffic_light">I can\'t tell the colour of traffic lights for now.</string>
+    <string name="transit_braille_far_left">Something yellow on the far left. It may be tactile paving.</string>
+    <string name="transit_braille_slight_left">Something yellow a little to the left. It may be tactile paving.</string>
+    <string name="transit_braille_center">Something yellow ahead. It may be tactile paving.</string>
+    <string name="transit_braille_slight_right">Something yellow a little to the right. It may be tactile paving.</string>
+    <string name="transit_braille_far_right">Something yellow on the far right. It may be tactile paving.</string>
 </resources>
