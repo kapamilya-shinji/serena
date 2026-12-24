@@ -30,7 +30,7 @@ class AppActions(
     }
 
     fun list(app: AppEntry, inFavorites: Boolean): List<RowAction> {
-        val s = activity::getString
+        val s: (Int) -> String = { activity.getString(it) }
         val out = ArrayList<RowAction>()
         if (favorites.contains(app)) {
             if (inFavorites) {
