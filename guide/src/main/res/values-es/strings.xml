@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Written by tools/serena-guide/make_strings.py; change the table there. -->
+<resources>
+    <string name="app_name">Kapamilya Serena Guide</string>
+    <string name="start">Iniciar la guía</string>
+    <string name="stop">Detener la guía</string>
+    <string name="ask_heading">Preguntar qué hay alrededor</string>
+    <string name="all_sides">Todos los lados: delante, derecha, detrás, izquierda</string>
+    <string name="side_front">Delante</string>
+    <string name="side_right">Derecha</string>
+    <string name="side_behind">Detrás</string>
+    <string name="side_left">Izquierda</string>
+    <string name="read_writing">Leer el texto que ve la cámara</string>
+    <string name="repeat">Repetir</string>
+    <string name="level_heading">Cuánto leer</string>
+    <string name="settings_heading">Ajustes</string>
+    <string name="set_front_camera">Usar también la cámara frontal para ver detrás</string>
+    <string name="set_ticking">Pitido suave cuando no hay nada que decir</string>
+    <string name="set_vibrate">Vibrar cuando hay algo cerca</string>
+    <string name="set_feet">Decir las distancias en pies</string>
+    <string name="more_heading">Más</string>
+    <string name="note_again">Leer otra vez el aviso de seguridad</string>
+    <string name="health">Cómo está funcionando</string>
+    <string name="delete_data">Borrar los datos de reconocimiento</string>
+    <string name="delete_done">Datos borrados. Se descargarán de nuevo la próxima vez.</string>
+    <string name="last_said_heading">Lo último que dijo</string>
+    <string name="nothing_said">Todavía no ha dicho nada.</string>
+    <string name="ok">Aceptar</string>
+    <string name="cancel">Cancelar</string>
+    <string name="permission_settings">No puede empezar sin permiso de cámara. Permite la cámara para esta aplicación en los ajustes del teléfono.</string>
+    <string name="about">Objetos: D-FINE (Apache 2.0), entrenado además con imágenes de Open Images y COCO. Habitaciones y calles: EoMT (MIT). Texto: PP-OCRv6 (Apache 2.0). Motor: ONNX Runtime (MIT).</string>
+</resources>

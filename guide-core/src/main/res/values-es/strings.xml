@@ -1,0 +1,178 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Written by tools/serena-guide/make_strings.py; change the table there. -->
+<resources>
+    <string name="guide_name">Kapamilya Serena Guide</string>
+    <string name="guide_item">%3$s, %2$s, %1$s</string>
+    <string name="guide_item_no_distance">%2$s, %1$s</string>
+    <string name="guide_item_no_direction">%2$s, %1$s</string>
+    <string name="guide_between">; </string>
+    <string name="guide_and">, </string>
+    <string name="guide_people">%1$d personas</string>
+    <string name="guide_several">%1$s, hay %2$d</string>
+    <string name="guide_lots">muchos: %1$s</string>
+    <string name="guide_looks_like">lo que parece: %1$s</string>
+    <string name="guide_writing">texto: «%1$s»</string>
+    <string name="guide_watch_out">Cuidado: %1$s</string>
+    <string name="guide_coming">Se acerca: %1$s</string>
+    <string name="guide_background">De fondo: %1$s</string>
+    <string name="guide_metres">%1$s metros</string>
+    <string name="guide_feet">%1$s pies</string>
+    <string name="guide_side_list">%1$s: %2$s.</string>
+    <string name="guide_side_unseen">%1$s: no está a la vista.</string>
+    <string name="guide_side_nothing_found">%1$s: nada reconocido. Puede haber cosas sin detectar.</string>
+    <string name="guide_side_nothing_found_before">%1$s: nada reconocido la última vez. Ahora no está a la vista.</string>
+    <string name="guide_side_partly">Solo se vio una parte de este lado.</string>
+    <string name="guide_seen_ago">Parte de esto se vio hace %1$d segundos.</string>
+    <string name="guide_more">%1$d más.</string>
+    <string name="guide_reading">Leyendo el texto.</string>
+    <string name="guide_reading_failed">No se pudo leer el texto.</string>
+    <string name="guide_no_writing">No se encontró texto legible.</string>
+    <string name="guide_stopped">Guía detenida.</string>
+    <string name="guide_stopped_screen">La pantalla se apagó o se abrió otra, así que la guía se detuvo.</string>
+    <string name="guide_not_running">La guía no está en marcha. Iníciala primero.</string>
+    <string name="guide_health">Mira %1$s veces por segundo. Objetos %2$d ms, habitaciones y calles %3$d ms, texto %4$d ms. Batería a %5$s grados Celsius.</string>
+    <string name="guide_health_rear_camera">Detrás se ve con la cámara frontal.</string>
+    <string name="guide_health_rear_memory">Lo de detrás se recuerda de cuando giraste.</string>
+    <string name="guide_health_no_rear">Este teléfono no puede saber qué hay detrás.</string>
+    <string name="guide_safety_title">Escucha esto antes de usarla</string>
+    <string name="guide_safety_note">Serena Guide solo ayuda a saber qué hay alrededor.\n\n• Puede pasar por alto bordillos, escaleras, agujeros, coches, bicicletas y postes, y puede confundir una cosa con otra.\n• Que no diga nada no significa que no haya nada.\n• Se le escapan sobre todo las cosas a la altura de la cabeza y el cristal.\n• Cerca y lejos son estimaciones aproximadas.\n• No dice el color de los semáforos.\n• Al caminar, úsala siempre junto con tu bastón blanco o tu perro guía. Decide con tus oídos, tus manos y tus pies.\n• Las imágenes se analizan solo en este teléfono. No se guardan ni se envían.</string>
+    <string name="guide_safety_accept">Lo he escuchado. Usarla</string>
+    <string name="guide_download_title">Datos de reconocimiento</string>
+    <string name="guide_download_ask">Los datos para reconocer cosas y texto se descargan una sola vez. Ocupan unos %1$d megabytes. ¿Empezar?</string>
+    <string name="guide_download_metered">Estás con datos móviles o una conexión limitada. Se recomienda Wi-Fi.</string>
+    <string name="guide_download_start">Descargar</string>
+    <string name="guide_download_later">Más tarde</string>
+    <string name="guide_download_progress">Descargando, %1$d por ciento</string>
+    <string name="guide_download_done">Descarga terminada.</string>
+    <string name="guide_download_failed">No se pudo descargar. Revisa la conexión e inténtalo de nuevo.</string>
+    <string name="guide_download_no_space">No hay espacio suficiente. Libera unos %1$d megabytes.</string>
+    <string name="guide_permission_why">La cámara se usa para reconocer lo que hay a tu alrededor. Las imágenes se analizan solo en este teléfono; no se guardan ni se envían. Elige Permitir en la siguiente pantalla.</string>
+    <string name="guide_thing_person">persona</string>
+    <string name="guide_thing_bicycle">bicicleta</string>
+    <string name="guide_thing_motorcycle">motocicleta</string>
+    <string name="guide_thing_car">coche</string>
+    <string name="guide_thing_bus">autobús</string>
+    <string name="guide_thing_truck">camión</string>
+    <string name="guide_thing_train">tren</string>
+    <string name="guide_thing_wheelchair">silla de ruedas</string>
+    <string name="guide_thing_dog">perro</string>
+    <string name="guide_thing_cat">gato</string>
+    <string name="guide_thing_bird">pájaro</string>
+    <string name="guide_thing_animal">animal</string>
+    <string name="guide_thing_stairs">escaleras</string>
+    <string name="guide_thing_platform">andén</string>
+    <string name="guide_thing_railway">vías del tren</string>
+    <string name="guide_thing_water">agua</string>
+    <string name="guide_thing_road">calzada</string>
+    <string name="guide_thing_door">puerta</string>
+    <string name="guide_thing_pole">poste o farola</string>
+    <string name="guide_thing_bin">cubo de basura</string>
+    <string name="guide_thing_ladder">escalera de mano</string>
+    <string name="guide_thing_fire_hydrant">boca de incendios</string>
+    <string name="guide_thing_parking_meter">parquímetro</string>
+    <string name="guide_thing_bench">banco</string>
+    <string name="guide_thing_chair">silla</string>
+    <string name="guide_thing_sofa">sofá</string>
+    <string name="guide_thing_bed">cama</string>
+    <string name="guide_thing_table">mesa</string>
+    <string name="guide_thing_plant">planta</string>
+    <string name="guide_thing_refrigerator">nevera</string>
+    <string name="guide_thing_toilet">inodoro</string>
+    <string name="guide_thing_suitcase">maleta</string>
+    <string name="guide_thing_fence">valla o barandilla</string>
+    <string name="guide_thing_wall">pared</string>
+    <string name="guide_thing_tree">árbol</string>
+    <string name="guide_thing_pavement">acera</string>
+    <string name="guide_thing_window">ventana</string>
+    <string name="guide_thing_shelf">estantería</string>
+    <string name="guide_thing_counter">mostrador</string>
+    <string name="guide_thing_cabinet">armario</string>
+    <string name="guide_thing_curtain">cortina</string>
+    <string name="guide_thing_mirror">espejo</string>
+    <string name="guide_thing_light">lámpara</string>
+    <string name="guide_thing_building">edificio</string>
+    <string name="guide_thing_bridge">puente</string>
+    <string name="guide_thing_tent">tienda de campaña</string>
+    <string name="guide_thing_grass">césped</string>
+    <string name="guide_thing_sand">arena</string>
+    <string name="guide_thing_snow">nieve</string>
+    <string name="guide_thing_gravel">grava</string>
+    <string name="guide_thing_traffic_light">semáforo</string>
+    <string name="guide_thing_stop_sign">señal de stop</string>
+    <string name="guide_thing_boat">barco</string>
+    <string name="guide_thing_airplane">avión</string>
+    <string name="guide_thing_backpack">mochila</string>
+    <string name="guide_thing_bag">bolso</string>
+    <string name="guide_thing_umbrella">paraguas</string>
+    <string name="guide_thing_ball">pelota</string>
+    <string name="guide_thing_sports_goods">artículo deportivo</string>
+    <string name="guide_thing_bottle">botella</string>
+    <string name="guide_thing_cup">vaso o taza</string>
+    <string name="guide_thing_cutlery">cubierto</string>
+    <string name="guide_thing_bowl">cuenco</string>
+    <string name="guide_thing_food">comida</string>
+    <string name="guide_thing_tv">televisor o pantalla</string>
+    <string name="guide_thing_laptop">portátil</string>
+    <string name="guide_thing_mouse">ratón de ordenador</string>
+    <string name="guide_thing_remote">mando a distancia</string>
+    <string name="guide_thing_keyboard">teclado</string>
+    <string name="guide_thing_phone">teléfono móvil</string>
+    <string name="guide_thing_microwave">microondas</string>
+    <string name="guide_thing_oven">horno</string>
+    <string name="guide_thing_toaster">tostadora</string>
+    <string name="guide_thing_sink">lavabo</string>
+    <string name="guide_thing_book">libro</string>
+    <string name="guide_thing_clock">reloj</string>
+    <string name="guide_thing_vase">jarrón</string>
+    <string name="guide_thing_toy">juguete</string>
+    <string name="guide_thing_scissors">tijeras</string>
+    <string name="guide_thing_hair_dryer">secador de pelo</string>
+    <string name="guide_thing_toothbrush">cepillo de dientes</string>
+    <string name="guide_thing_text">texto</string>
+    <string-array name="guide_directions">
+        <item>delante</item>
+        <item>delante a la derecha</item>
+        <item>a la derecha</item>
+        <item>detrás a la derecha</item>
+        <item>detrás</item>
+        <item>detrás a la izquierda</item>
+        <item>a la izquierda</item>
+        <item>delante a la izquierda</item>
+    </string-array>
+    <string-array name="guide_nearness">
+        <item>muy cerca</item>
+        <item>cerca</item>
+        <item>un poco lejos</item>
+        <item>lejos</item>
+    </string-array>
+    <string-array name="guide_sides">
+        <item>Delante</item>
+        <item>Derecha</item>
+        <item>Detrás</item>
+        <item>Izquierda</item>
+    </string-array>
+    <string-array name="guide_levels">
+        <item>Solo personas</item>
+        <item>Personas y una palabra sobre el fondo</item>
+        <item>Solo lo importante</item>
+        <item>Todo</item>
+    </string-array>
+    <string-array name="guide_notices">
+        <item>Guía iniciada. Mira con la cámara trasera.</item>
+        <item>Guía iniciada. Mira con las dos cámaras. Lo que tapa tu cuerpo detrás de ti no se ve.</item>
+        <item>No hay permiso para usar la cámara.</item>
+        <item>Otra aplicación empezó a usar la cámara y la guía se detuvo.</item>
+        <item>La cámara no funciona. La guía se detuvo.</item>
+        <item>No llegan imágenes de la cámara. Ahora mismo no se ve nada.</item>
+        <item>Volvieron las imágenes de la cámara.</item>
+        <item>Está demasiado oscuro para ver bien.</item>
+        <item>Parece que la cámara está tapada. Ahora mismo no se ve nada.</item>
+        <item>La cámara apunta hacia abajo. Pon el teléfono en vertical.</item>
+        <item>La cámara apunta hacia arriba. Pon el teléfono en vertical.</item>
+        <item>El teléfono se está calentando; la guía mirará menos a menudo.</item>
+        <item>El teléfono está caliente. La guía va mucho más lenta. Detenla y déjalo descansar.</item>
+        <item>El teléfono se enfrió. Vuelve la velocidad normal.</item>
+        <item>Los datos de reconocimiento aún no están en este teléfono.</item>
+        <item>Los datos de reconocimiento parecen dañados. Descárgalos otra vez.</item>
+    </string-array>
+</resources>

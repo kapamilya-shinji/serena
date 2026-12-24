@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Written by tools/serena-guide/make_strings.py; change the table there. -->
+<resources>
+    <string name="app_name">Kapamilya Serena Guide</string>
+    <string name="start">Start the guide</string>
+    <string name="stop">Stop the guide</string>
+    <string name="ask_heading">Ask what is around now</string>
+    <string name="all_sides">All sides: ahead, right, behind, left</string>
+    <string name="side_front">Ahead</string>
+    <string name="side_right">Right</string>
+    <string name="side_behind">Behind</string>
+    <string name="side_left">Left</string>
+    <string name="read_writing">Read the writing in view</string>
+    <string name="repeat">Say it again</string>
+    <string name="level_heading">How much to read</string>
+    <string name="settings_heading">Settings</string>
+    <string name="set_front_camera">Use the selfie camera too, to see behind</string>
+    <string name="set_ticking">Soft beep while there is nothing to say</string>
+    <string name="set_vibrate">Vibrate when something is close</string>
+    <string name="set_feet">Say distances in feet</string>
+    <string name="more_heading">More</string>
+    <string name="note_again">Read the safety note again</string>
+    <string name="health">How is it running</string>
+    <string name="delete_data">Delete the recognition data</string>
+    <string name="delete_done">The data was deleted. It will be downloaded again next time.</string>
+    <string name="last_said_heading">Last thing said</string>
+    <string name="nothing_said">Nothing said yet.</string>
+    <string name="ok">OK</string>
+    <string name="cancel">Cancel</string>
+    <string name="permission_settings">It cannot start without the camera permission. Allow the camera for this app in the phone settings.</string>
+    <string name="about">Objects: D-FINE (Apache 2.0), trained further on Open Images and COCO pictures. Rooms and roads: EoMT (MIT). Writing: PP-OCRv6 (Apache 2.0). Runtime: ONNX Runtime (MIT).</string>
+</resources>

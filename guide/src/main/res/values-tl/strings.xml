@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Written by tools/serena-guide/make_strings.py; change the table there. -->
+<resources>
+    <string name="app_name">Kapamilya Serena Guide</string>
+    <string name="start">Simulan ang gabay</string>
+    <string name="stop">Itigil ang gabay</string>
+    <string name="ask_heading">Itanong kung ano ang nasa paligid</string>
+    <string name="all_sides">Lahat ng panig: harap, kanan, likod, kaliwa</string>
+    <string name="side_front">Harap</string>
+    <string name="side_right">Kanan</string>
+    <string name="side_behind">Likod</string>
+    <string name="side_left">Kaliwa</string>
+    <string name="read_writing">Basahin ang sulat na nakikita ng kamera</string>
+    <string name="repeat">Ulitin</string>
+    <string name="level_heading">Gaano karami ang babasahin</string>
+    <string name="settings_heading">Mga setting</string>
+    <string name="set_front_camera">Gamitin din ang selfie camera para makita ang likuran</string>
+    <string name="set_ticking">Mahinang tunog kapag walang sinasabi</string>
+    <string name="set_vibrate">Mag-vibrate kapag may malapit</string>
+    <string name="set_feet">Sabihin ang layo sa talampakan</string>
+    <string name="more_heading">Iba pa</string>
+    <string name="note_again">Basahin muli ang paalala sa kaligtasan</string>
+    <string name="health">Kumusta ang takbo nito</string>
+    <string name="delete_data">Burahin ang data sa pagkilala</string>
+    <string name="delete_done">Nabura na ang data. Ida-download muli sa susunod.</string>
+    <string name="last_said_heading">Huling sinabi</string>
+    <string name="nothing_said">Wala pang sinasabi.</string>
+    <string name="ok">OK</string>
+    <string name="cancel">Kanselahin</string>
+    <string name="permission_settings">Hindi makapagsimula nang walang pahintulot sa kamera. Payagan ang kamera para sa app na ito sa settings ng telepono.</string>
+    <string name="about">Mga bagay: D-FINE (Apache 2.0), sinanay pa sa mga larawan ng Open Images at COCO. Silid at daan: EoMT (MIT). Sulat: PP-OCRv6 (Apache 2.0). Nagpapatakbo: ONNX Runtime (MIT).</string>
+</resources>
