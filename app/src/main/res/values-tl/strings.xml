@@ -1706,4 +1706,6 @@ Ang pagbabahagi ng log na ito sa developer na si Shinji ay makakatulong upang ma
     <string name="jtalk_voice_item_fmt">Open JTalk na boses %1$d, %2$s, %3$s</string>
     <string name="jtalk_voice_set_fmt">Mula ngayon, Open JTalk na boses %1$d, %2$s, %3$s.</string>
     <string name="sbv2_speak_failed_report">Hindi nakagawa ng boses ang Style-Bert-VITS2, kaya ibang boses ang nagbabasa. Pakipadala ng ulat ng problema mula sa Serena.</string>
+    <string name="label_typing_sounds">Tunog ng keyboard kapag nagta-type</string>
+    <string name="label_lock_sounds">Tunog ng susi kapag nagla-lock at nag-a-unlock ang screen</string>
 </resources>

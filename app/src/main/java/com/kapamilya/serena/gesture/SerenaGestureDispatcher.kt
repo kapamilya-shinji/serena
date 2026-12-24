@@ -182,6 +182,15 @@ class SerenaGestureDispatcher(
                 service.performGlobalAction(AccessibilityService.GLOBAL_ACTION_HOME)
                 return true
             }
+            // 5.15.14 (Shinji): left then up opens Recent apps, as in TalkBack. It was only in the old handler,
+            // which this dispatcher stands in front of, so the gesture did nothing.
+            AccessibilityService.GESTURE_SWIPE_LEFT_AND_UP -> {
+                service.dismissActiveMenu()
+                service.soundHelper?.playClick()
+                service.speak(service.getString(R.string.gesture_recents), TextToSpeech.QUEUE_FLUSH)
+                service.performGlobalAction(AccessibilityService.GLOBAL_ACTION_RECENTS)
+                return true
+            }
             AccessibilityService.GESTURE_SWIPE_DOWN_AND_LEFT -> {
                 if (service.dismissActiveMenu()) {
                     return true
