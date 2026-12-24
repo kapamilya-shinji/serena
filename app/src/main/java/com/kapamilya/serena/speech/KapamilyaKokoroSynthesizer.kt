@@ -580,6 +580,7 @@ object KapamilyaKokoroSynthesizer {
                 SerenaDiagnostics.record(context, "Kokoro play ($langKey)", e)
             }
         } finally {
+            gaveUp.set(true) // whatever is still being made has no listener any more
             val t = track
             if (t != null && currentTrack === t) {
                 currentTrack = null
