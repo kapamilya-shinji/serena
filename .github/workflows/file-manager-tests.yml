@@ -45,8 +45,7 @@ jobs:
           if lint: print('::warning::'+'%0A'.join(x.replace('%','%25').replace('\n',' ') for x in lint[:45]))
           P
           python3 r.py
-          if [ $code = 124 ]; then for l in $(ls -t st-*.txt | sed -n '2p;4p;9p'); do echo "::notice::STACK $(tr '
-' '<' < $l | cut -c1-7000)"; done; fi
+          if [ $code = 124 ]; then for l in $(ls -t st-*.txt | sed -n '2p;4p;9p'); do echo "::notice::STACK $(tr '\n' '<' < $l | cut -c1-7000)"; done; fi
           apk=filemanager/build/outputs/apk/debug/filemanager-debug.apk
           if [ -f $apk ]; then a=$(ls $ANDROID_HOME/build-tools/*/aapt2 | sort -V | tail -1); echo "::notice::APK $(stat -c %s $apk) bytes $($a dump badging $apk | grep -E '^(package|uses-permission|targetSdk|sdkVersion|locales|application-label)' | tr '\n' ' ')"; fi
           exit $code
