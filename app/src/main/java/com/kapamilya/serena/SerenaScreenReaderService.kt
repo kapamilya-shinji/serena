@@ -3256,6 +3256,12 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
             showVoicevoxChooser()
             return
         }
+        val mode = kapamilyaVoiceBridge?.engineMode
+        if (mode == com.kapamilya.serena.speech.KapamilyaEngineMode.KOKORO_EMBEDDED ||
+            mode == com.kapamilya.serena.speech.KapamilyaEngineMode.KOKORO_STUDIO) {
+            showKokoroChooser()
+            return
+        }
         val engineTts = tts ?: return
         val locale = engineTts.voice?.locale ?: Locale.getDefault()
         val voices = com.kapamilya.serena.speech.SerenaVoicePicker.voicesFor(engineTts, locale)
@@ -3289,6 +3295,44 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
                 speak(getString(R.string.lai_voice_menu_opened, voices.size), TextToSpeech.QUEUE_FLUSH)
             } catch (e: Exception) {
                 Log.e(TAG, "voice chooser failed: ${e.message}")
+            }
+        }
+    }
+
+    /**
+     * 5.15.14: in the Kokoro modes, "Choose a voice" lists Kokoro's own voices (before, it listed the Google
+     * voices, so Shinji couldn't pick a Japanese Kokoro voice). Japanese first, then English.
+     */
+    private fun showKokoroChooser() {
+        val k = com.kapamilya.serena.speech.KapamilyaKokoroSynthesizer
+        val count = k.VOICES.values.sumOf { it.size }
+        val items = mutableListOf<android.view.View>()
+        for ((lang, list) in listOf("ja" to k.VOICES.getValue("ja"), "en" to k.VOICES.getValue("en"))) {
+            val current = k.chosenVoice(this, lang).takeIf { s -> list.any { it.sid == s } } ?: list.first().sid
+            val langName = getString(if (lang == "ja") R.string.kokoro_voice_lang_ja else R.string.kokoro_voice_lang_en)
+            list.forEachIndexed { i, v ->
+                val gender = getString(if (v.female) R.string.kokoro_voice_female else R.string.kokoro_voice_male)
+                val title = getString(R.string.kokoro_voice_item_fmt, langName, i + 1, gender) +
+                    (if (v.sid == current) "、" + getString(R.string.lai_voice_current) else "")
+                items.add(serenaMenuItem("🗣️", title) {
+                    k.setChosenVoice(this, lang, v.sid)
+                    speak(getString(R.string.kokoro_voice_set_fmt, langName, i + 1, gender), TextToSpeech.QUEUE_FLUSH)
+                })
+            }
+        }
+        items.add(serenaMenuItem("↩️", getString(R.string.lai_voice_auto)) {
+            k.setChosenVoice(this, "ja", -1)
+            k.setChosenVoice(this, "en", -1)
+            speak(getString(R.string.kokoro_voice_default_done), TextToSpeech.QUEUE_FLUSH)
+        })
+        android.os.Handler(android.os.Looper.getMainLooper()).post {
+            try {
+                val dialog = serenaMenuDialog(this, false, items)
+                activeMenuDialog = dialog
+                dialog.show()
+                speak(getString(R.string.lai_voice_menu_opened, count), TextToSpeech.QUEUE_FLUSH)
+            } catch (e: Exception) {
+                Log.e(TAG, "Kokoro voice chooser failed: ${e.message}")
             }
         }
     }
