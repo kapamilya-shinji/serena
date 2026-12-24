@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.KapamilyaFileManager" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/screen</item>
+        <item name="android:colorBackground">@color/screen</item>
+        <item name="android:statusBarColor">@color/screen</item>
+        <item name="android:navigationBarColor">@color/screen</item>
+        <item name="android:colorAccent">#FFDE73</item>
+        <item name="android:alertDialogTheme">@style/Dialog.KapamilyaFileManager</item>
+    </style>
+    <style name="Dialog.KapamilyaFileManager" parent="android:Theme.Material.Dialog.Alert">
+        <item name="android:colorAccent">#FFDE73</item>
+    </style>
+</resources>

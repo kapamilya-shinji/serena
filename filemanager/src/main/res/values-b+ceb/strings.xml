@@ -1,0 +1,247 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Kapamilya Serena File Manager</string>
+
+    <!-- Buttons and menu -->
+    <string name="up">Folder sa ibabaw</string>
+    <string name="back">Balik</string>
+    <string name="search">Pangita</string>
+    <string name="choose">Pili</string>
+    <string name="menu">Menu</string>
+    <string name="close">Sirad-i</string>
+    <string name="cancel">Kanselaha</string>
+    <string name="not_now">Dili lang sa karon</string>
+    <string name="stop">Hunonga</string>
+    <string name="separator">", "</string>
+    <string name="quoted">“%1$s”</string>
+    <string name="loading">Nag-load pa</string>
+
+    <!-- Places -->
+    <string name="home">Mga dapit</string>
+    <string name="phone_storage">Storage sa telepono</string>
+    <string name="sd_card">SD card</string>
+    <string name="place_downloads">Mga na-download nga file</string>
+    <string name="place_camera">Mga hulagway ug video sa camera</string>
+    <string name="place_pictures">Mga hulagway</string>
+    <string name="place_movies">Mga video</string>
+    <string name="place_music">Musika</string>
+    <string name="place_recordings">Mga rekording</string>
+    <string name="place_documents">Mga dokumento</string>
+    <string name="free_space">%1$s ang bakante</string>
+    <string name="needs_access">kinahanglan una sa imong pagtugot</string>
+    <string name="picked_folder">folder nga imong gidugang</string>
+    <string name="pick_folder">Pagdugang og folder o USB drive</string>
+    <string name="pick_folder_detail">pilion nimo sa screen sa Android</string>
+    <string name="place_added">Nadugang na ang folder.</string>
+    <string name="forget_place">Kuhaa kining dapita sa listahan</string>
+    <string name="forget_why">Kuhaon lang sa listahan ang “%1$s”. Magpabilin ang mga file nga naa sa sulod niini.</string>
+    <string name="forget_yes">Kuhaa sa listahan</string>
+    <string name="place_forgotten">Wala na sa listahan ang “%1$s”.</string>
+
+    <!-- Permission -->
+    <string name="access_title">Pagtugot aron makita ang imong mga file</string>
+    <string name="access_why">Aron malista, makopya, mabalhin ug mapapas ang mga file niining telepono, gipangayo sa Android nga i-on nimo ang pagtugot sa pagdumala sa tanang file alang niining app. Gamiton lang kini sa imong gibuhat dinhi. Walay pagtugot sa internet kining app, busa walay file nga mogawas sa telepono gawas kon imo kining ipaambit.\n\nAdunay usa ka switch sa sunod nga screen. I-on kini, unya balik dinhi.\n\nKon dili ka gusto, mahimo usab nga usa lang ka folder ang imong tugotan.</string>
+    <string name="access_why_old">Aron malista, makopya, mabalhin ug mapapas ang mga file niining telepono, kinahanglan sa app ang pagtugot sa storage. Gamiton lang kini sa imong gibuhat dinhi. Walay pagtugot sa internet kining app, busa walay file nga mogawas sa telepono gawas kon imo kining ipaambit.\n\nKon dili ka gusto, mahimo usab nga usa lang ka folder ang imong tugotan.</string>
+    <string name="access_yes">Adto sa pagtugot</string>
+    <string name="access_one_folder">Usa lang ka folder</string>
+    <string name="allow_access">Tugoti ang tanang file</string>
+    <string name="access_refused">Wala pa ma-on ang pagtugot. Magamit gihapon nimo ang mga folder nga imong idugang.</string>
+    <string name="no_settings_screen">Dili maablihan ang screen sa settings.</string>
+
+    <!-- Rows -->
+    <string name="kind_folder">folder</string>
+    <string name="kind_file">file</string>
+    <string name="kind_image">hulagway</string>
+    <string name="kind_video">video</string>
+    <string name="kind_audio">audio</string>
+    <string name="kind_pdf">PDF</string>
+    <string name="kind_text">teksto</string>
+    <string name="kind_document">dokumento</string>
+    <string name="kind_sheet">spreadsheet</string>
+    <string name="kind_slides">mga slide</string>
+    <string name="kind_archive">gi-compress nga file</string>
+    <string name="kind_app">Android app</string>
+    <string name="folder_empty">walay sulod</string>
+    <string name="found_in">naa sa %1$s</string>
+    <string name="path_is">Lokasyon: %1$s</string>
+    <string name="at_least">labing menos %1$s</string>
+
+    <!-- Actions -->
+    <string name="open">Ablihi</string>
+    <string name="open_with">Ablihi gamit ang laing app</string>
+    <string name="share">Ipaambit</string>
+    <string name="share_title">Ipaambit ang %1$s</string>
+    <string name="copy">Kopyaha</string>
+    <string name="move">Ibalhin</string>
+    <string name="rename">Usba ang ngalan</string>
+    <string name="put_in_trash">Ibutang sa basurahan</string>
+    <string name="details">Mga detalye</string>
+    <string name="open_its_folder">Ablihi ang folder nga nahimutangan niini</string>
+    <string name="choose_from_here">Pilia kini ug ang uban pa</string>
+    <string name="no_app">Walay app niining telepono nga makaabli niini.</string>
+    <string name="choose_action">Pilia ang buhaton</string>
+
+    <!-- Choosing -->
+    <string name="choosing_started">Nagpili na. I-double tap ang matag usa nga imong gusto.</string>
+    <string name="choosing_stopped">Nahuman na ang pagpili.</string>
+    <string name="stop_choosing">Hunonga ang pagpili</string>
+    <string name="choose_all">Pilia tanan</string>
+    <string name="do_with_chosen">Unsay buhaton sa mga napili</string>
+    <string name="chosen_count">%1$s ang napili na</string>
+    <string name="now_chosen">Napili na. %1$s tanan.</string>
+    <string name="now_not_chosen">Gikuha sa napili. %1$s tanan.</string>
+    <string name="nothing_chosen">Wala ka pay napili.</string>
+
+    <!-- Copy and move -->
+    <string name="carrying_copy">Kopyahon ang %1$s. Ablihi ang folder nga butangan, unya pindota ang button nga “Kopyaha dinhi” sa taas.</string>
+    <string name="carrying_move">Ibalhin ang %1$s. Ablihi ang folder nga balhinan, unya pindota ang button nga “Ibalhin dinhi” sa taas.</string>
+    <string name="copy_here">Kopyaha dinhi: %1$s</string>
+    <string name="move_here">Ibalhin dinhi: %1$s</string>
+    <string name="cancel_copy">Kanselaha ang pagkopya</string>
+    <string name="cancel_move">Kanselaha ang pagbalhin</string>
+    <string name="carrying_stopped">Gikansela. Walay nausab.</string>
+    <string name="open_target_first">Ablihi una ang folder nga butangan.</string>
+    <string name="clash_title">Aduna nay parehas nga ngalan dinhi: %1$s</string>
+    <string name="clash_both">Ipabilin ang duha, butangan og numero ang bag-ong ngalan</string>
+    <string name="clash_skip">Laktawi ang mga parehas og ngalan</string>
+    <string name="clash_replace">Ilisan. Adto sa basurahan ang daan</string>
+    <string name="still_working">Nagdagan pa ang naunang buluhaton. Hulata una nga mahuman.</string>
+
+    <!-- Work and results -->
+    <string name="channel_work">Pagkopya ug pagbalhin</string>
+    <string name="working_copy">Gikopya ang %1$s</string>
+    <string name="working_move">Gibalhin ang %1$s</string>
+    <string name="working_trash">Gibutang sa basurahan ang %1$s</string>
+    <string name="working_restore">Gibalik ang %1$s</string>
+    <string name="working_purge">Gipapas na gyud ang %1$s</string>
+    <string name="percent">%1$d porsyento</string>
+    <string name="item_of">ika-%1$d sa %2$d ka butang</string>
+    <string name="stopping">Gihunong na</string>
+    <string name="done_copy">Nakopya na ang %1$s ngadto sa %2$s.</string>
+    <string name="done_move">Nabalhin na ang %1$s ngadto sa %2$s.</string>
+    <string name="done_trash">Nabutang na sa basurahan ang %1$s.</string>
+    <string name="done_restore">Nabalik na ang %1$s.</string>
+    <string name="done_restore_to">Nabalik na ang %1$s ngadto sa %2$s.</string>
+    <string name="done_purge">Napapas na gyud ang %1$s.</string>
+    <string name="done_skipped">Gilaktawan ang %1$s kay adunay parehas nga ngalan.</string>
+    <string name="done_stopped">Gihunong sa wala pa mahuman.</string>
+    <string name="done_failed">Wala mahimo alang sa %1$s.</string>
+    <string name="failure_line">%1$s: %2$s</string>
+    <string name="new_name_is">“%1$s” ang bag-ong ngalan kay gigamit na ang daan nga ngalan.</string>
+    <string name="some_renamed">Gihatagan og bag-ong ngalan ang %1$s kay gigamit na ang daan nga ngalan.</string>
+    <string name="not_done">Wala kini mahimo. %1$s</string>
+    <string name="cannot_open">Dili kini maablihan. %1$s</string>
+    <string name="why_denied">Wala tugoti sa Android kining app nianang dapita.</string>
+    <string name="why_gone">Wala na kini didto.</string>
+    <string name="why_exists">Aduna nay parehas nga ngalan didto.</string>
+    <string name="why_no_space">Kulang ang bakanteng espasyo.</string>
+    <string name="why_into_itself">Dili mabutang ang folder sa sulod sa iyang kaugalingon.</string>
+    <string name="why_already_there">Naa na kana niining folder.</string>
+    <string name="why_not_removed">Kompleto ang kopya, apan wala makuha sa hingpit ang orihinal.</string>
+    <string name="why_incomplete">Bahin lang ang nabasa, busa walay kopya nga gitipigan. Wala mausab ang orihinal.</string>
+    <string name="why_protected">Giprotektahan kining folder.</string>
+    <string name="why_other">Nagkaproblema samtang nagbasa o nagsulat.</string>
+
+    <!-- Trash -->
+    <string name="trash">Basurahan</string>
+    <string name="trash_is_empty">walay sulod</string>
+    <string name="trash_from">gikan sa %1$s</string>
+    <string name="trash_date">gilabay niadtong %1$s</string>
+    <string name="trash_question">Ibutang ba sa basurahan ang %1$s?</string>
+    <string name="trash_can_restore">Mabalik pa nimo kini gikan sa basurahan.</string>
+    <string name="standard_folder_warning">Usa kini sa mga standard nga folder sa telepono. Basin dili na makit-an sa mga app sama sa camera ang ilang mga file.</string>
+    <string name="restore">Iuli</string>
+    <string name="purge">Papason na gyud</string>
+    <string name="purge_question">Papason na ba gyud ang %1$s?</string>
+    <string name="purge_warning">Dili na kini mabalik.</string>
+    <string name="empty_trash">Haw-asi ang basurahan</string>
+    <string name="empty_trash_question">Haw-asan ba ang basurahan ug papason na gyud ang %1$s?</string>
+    <string name="and_more">ug %1$s pa</string>
+
+    <!-- Names -->
+    <string name="new_folder">Bag-ong folder</string>
+    <string name="new_folder_name">Ngalan sa folder</string>
+    <string name="make_folder">Himoa</string>
+    <string name="folder_made">Nahimo na ang folder.</string>
+    <string name="rename_title">Bag-ong ngalan alang sa “%1$s”</string>
+    <string name="new_name">Bag-ong ngalan</string>
+    <string name="rename_yes">Usba</string>
+    <string name="renamed">Giusab ang ngalan sa “%1$s” ngadto sa “%2$s”.</string>
+    <string name="renamed_is_hidden">Tago sa listahan ang ngalan nga nagsugod sa tulbok.</string>
+    <string name="name_unchanged">Wala mausab ang ngalan.</string>
+    <string name="name_empty">Pag-type og ngalan.</string>
+    <string name="name_dots">Dili mahimo kining ngalana.</string>
+    <string name="name_too_long">Taas ra kaayo ang ngalan.</string>
+    <string name="name_bad_character">Dili mahimo sa ngalan kini: %1$s.</string>
+    <string name="char_slash">slash</string>
+    <string name="char_backslash">backslash</string>
+    <string name="char_colon">colon</string>
+    <string name="char_asterisk">asterisk</string>
+    <string name="char_question">timaan sa pangutana</string>
+    <string name="char_quote">kinutlo nga timaan</string>
+    <string name="char_less">simbolo nga mas gamay</string>
+    <string name="char_greater">simbolo nga mas dako</string>
+    <string name="char_bar">tindog nga linya</string>
+    <string name="char_control">karakter nga dili makita</string>
+    <string name="extension_title">Mausab ang tumoy sa ngalan</string>
+    <string name="extension_why">Gikan sa %1$s, mahimong %2$s. Basin dili na kini maablihan sa hustong app.</string>
+    <string name="extension_none">wala</string>
+
+    <!-- Search -->
+    <string name="search_in">Pangita sa %1$s</string>
+    <string name="search_hint">Bahin sa ngalan</string>
+    <string name="search_empty">Pag-type og bahin sa ngalan.</string>
+    <string name="search_started">Nagsugod na ang pagpangita.</string>
+    <string name="searching">nangita pa</string>
+    <string name="search_goes_on">Nangita pa. %1$s sa pagkakaron.</string>
+    <string name="stop_search">Hunonga ang pagpangita</string>
+    <string name="search_results">Pagpangita sa “%1$s”</string>
+    <string name="search_place">Gipangita sa %1$s</string>
+    <string name="nothing_found">walay nakit-an</string>
+    <string name="first_found">unang %1$s, aduna pay uban</string>
+
+    <!-- List order -->
+    <string name="sort">Han-ay sa listahan</string>
+    <string name="sort_name">Sumala sa ngalan</string>
+    <string name="sort_newest">Pinakabag-o una</string>
+    <string name="sort_largest">Pinakadako una</string>
+    <string name="sorted_by">Han-ay: %1$s.</string>
+    <string name="jump">Lukso sa listahan</string>
+    <string name="jump_first">Sa sinugdanan</string>
+    <string name="jump_last">Sa katapusan</string>
+    <string name="jump_first_file">Sa unang file nga makita</string>
+    <string name="jump_digits">mga numero</string>
+    <string name="jump_kanji">mga karakter nga Insek</string>
+    <string name="jump_other">mga simbolo</string>
+    <string name="show_hidden">Ipakita ang mga natago nga file</string>
+    <string name="hide_hidden">Ayaw ipakita ang mga natago nga file</string>
+    <string name="hidden_shown">Gipakita na ang mga natago nga file.</string>
+    <string name="hidden_not_shown">Wala ipakita ang mga natago nga file.</string>
+    <string name="folder_details">Mga detalye niining folder</string>
+    <string name="open_trash">Ablihi ang basurahan</string>
+    <string name="read_again">Basaha pag-usab ang listahan</string>
+    <string name="was_read_again">Bag-o na ang listahan.</string>
+    <string name="go_home">Sa listahan sa mga dapit</string>
+
+    <!-- Details -->
+    <string name="detail_kind">Klase: %1$s</string>
+    <string name="detail_size">Gidak-on: %1$s</string>
+    <string name="detail_changed">Kataposang giusab: %1$s</string>
+    <string name="detail_place">Lokasyon: %1$s</string>
+    <string name="detail_inside">Sulod: %1$s</string>
+    <string name="counting">Nag-ihap</string>
+    <string name="help">Unsaon paggamit</string>
+    <string name="help_text">I-double tap ang folder o file aron maablihan.\n\nAron adunay buhaton sa usa ka butang, gamita ang mga action sa imong screen reader, o pindota kini og dugay. Kon mga button lang ang gamiton: pindota ang “Pili” sa taas, i-double tap ang mga butang, unya pindota ang “Unsay buhaton sa mga napili”.\n\nPagkopya ug pagbalhin: pilia ang Kopyaha o Ibalhin, ablihi ang folder nga butangan, unya pindota ang button nga “Kopyaha dinhi” o “Ibalhin dinhi” sa taas. Kon adunay parehas nga ngalan, pangutan-on ka una.\n\nBasurahan: magpabilin sa basurahan ang imong gilabay hangtod nga imo na gyud kining papason, ug mogamit gihapon kini og espasyo.\n\nTaas nga listahan: sa menu, dad-on ka sa “Lukso sa listahan” ngadto sa unang letra o bulan.</string>
+    <plurals name="items">
+        <item quantity="one">%d ka butang</item>
+        <item quantity="other">%d ka butang</item>
+    </plurals>
+    <plurals name="folders">
+        <item quantity="one">%d ka folder</item>
+        <item quantity="other">%d ka folder</item>
+    </plurals>
+    <plurals name="files">
+        <item quantity="one">%d ka file</item>
+        <item quantity="other">%d ka file</item>
+    </plurals>
+</resources>

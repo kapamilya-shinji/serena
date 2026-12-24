@@ -102,6 +102,8 @@ jobs:
           cp recorder/build/outputs/apk/release/recorder-release.apk dist/app-kapamilya-serena-recorder-release.apk
           cp phone/build/outputs/apk/release/phone-release.apk       dist/app-kapamilya-serena-phone-release.apk
           cp shield/build/outputs/apk/release/shield-release.apk     dist/app-kapamilya-serena-shield-release.apk
+          bash ./gradlew --console=plain :filemanager:assembleRelease
+          cp filemanager/build/outputs/apk/release/filemanager-release.apk dist/app-kapamilya-serena-file-manager-release.apk
 
       - name: Build debug test APKs (no signing key available)
         if: env.HAS_SIGNING_KEY != 'true'
@@ -114,6 +116,8 @@ jobs:
           cp recorder/build/outputs/apk/debug/recorder-debug.apk dist/app-kapamilya-serena-recorder-debug.apk
           cp phone/build/outputs/apk/debug/phone-debug.apk       dist/app-kapamilya-serena-phone-debug.apk
           cp shield/build/outputs/apk/debug/shield-debug.apk     dist/app-kapamilya-serena-shield-debug.apk
+          bash ./gradlew --console=plain :filemanager:assembleDebug
+          cp filemanager/build/outputs/apk/debug/filemanager-debug.apk dist/app-kapamilya-serena-file-manager-debug.apk
 
       - name: Check the APK for native-code mistakes (5.15.3)
         run: |

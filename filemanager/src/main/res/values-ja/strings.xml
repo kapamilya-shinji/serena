@@ -1,0 +1,244 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Kapamilya Serena ファイルマネージャー</string>
+
+    <!-- Buttons and menu -->
+    <string name="up">上のフォルダへ</string>
+    <string name="back">戻る</string>
+    <string name="search">検索</string>
+    <string name="choose">選ぶ</string>
+    <string name="menu">メニュー</string>
+    <string name="close">閉じる</string>
+    <string name="cancel">やめる</string>
+    <string name="not_now">今はやめておく</string>
+    <string name="stop">中止する</string>
+    <string name="separator">、</string>
+    <string name="quoted">「%1$s」</string>
+    <string name="loading">読み込んでいます</string>
+
+    <!-- Places -->
+    <string name="home">場所の一覧</string>
+    <string name="phone_storage">スマホの中</string>
+    <string name="sd_card">SDカード</string>
+    <string name="place_downloads">ダウンロード</string>
+    <string name="place_camera">カメラの写真と動画</string>
+    <string name="place_pictures">画像</string>
+    <string name="place_movies">動画</string>
+    <string name="place_music">音楽</string>
+    <string name="place_recordings">録音</string>
+    <string name="place_documents">書類</string>
+    <string name="free_space">空き %1$s</string>
+    <string name="needs_access">開くには先に許可が必要です</string>
+    <string name="picked_folder">自分で追加したフォルダ</string>
+    <string name="pick_folder">フォルダやUSBメモリを追加する</string>
+    <string name="pick_folder_detail">Androidの画面で選びます</string>
+    <string name="place_added">フォルダを追加しました。</string>
+    <string name="forget_place">この場所を一覧から外す</string>
+    <string name="forget_why">「%1$s」を一覧から外すだけです。中のファイルはそのまま残ります。</string>
+    <string name="forget_yes">一覧から外す</string>
+    <string name="place_forgotten">「%1$s」を一覧から外しました。</string>
+
+    <!-- Permission -->
+    <string name="access_title">ファイルを見るための許可</string>
+    <string name="access_why">スマホの中のファイルを一覧に出したり、コピー、移動、削除をしたりするには、このアプリに「すべてのファイルの管理を許可」をオンにしてもらう必要があります。使うのは、ここであなたが操作したことだけです。このアプリはインターネットにつなぐ権限を持っていないので、あなたが共有しないかぎり、ファイルが外に出ることはありません。\n\n次の画面に切り替えスイッチが1つあります。オンにしてから、戻る操作で戻ってください。\n\n許可したくないときは、フォルダを1つだけ選んで使うこともできます。</string>
+    <string name="access_why_old">スマホの中のファイルを一覧に出したり、コピー、移動、削除をしたりするには、ストレージの許可が必要です。使うのは、ここであなたが操作したことだけです。このアプリはインターネットにつなぐ権限を持っていないので、あなたが共有しないかぎり、ファイルが外に出ることはありません。\n\n許可したくないときは、フォルダを1つだけ選んで使うこともできます。</string>
+    <string name="access_yes">許可の画面へ進む</string>
+    <string name="access_one_folder">フォルダを1つだけ選ぶ</string>
+    <string name="allow_access">すべてのファイルを許可する</string>
+    <string name="access_refused">許可はまだオンになっていません。自分で追加したフォルダは、このままでも使えます。</string>
+    <string name="no_settings_screen">設定の画面を開けませんでした。</string>
+
+    <!-- Rows -->
+    <string name="kind_folder">フォルダ</string>
+    <string name="kind_file">ファイル</string>
+    <string name="kind_image">画像</string>
+    <string name="kind_video">動画</string>
+    <string name="kind_audio">音声</string>
+    <string name="kind_pdf">PDF</string>
+    <string name="kind_text">テキスト</string>
+    <string name="kind_document">文書</string>
+    <string name="kind_sheet">表</string>
+    <string name="kind_slides">スライド</string>
+    <string name="kind_archive">圧縮ファイル</string>
+    <string name="kind_app">Androidアプリ</string>
+    <string name="folder_empty">空です</string>
+    <string name="found_in">場所 %1$s</string>
+    <string name="path_is">今の場所: %1$s</string>
+    <string name="at_least">少なくとも %1$s</string>
+
+    <!-- Actions -->
+    <string name="open">開く</string>
+    <string name="open_with">別のアプリで開く</string>
+    <string name="share">共有</string>
+    <string name="share_title">%1$sを共有</string>
+    <string name="copy">コピー</string>
+    <string name="move">移動</string>
+    <string name="rename">名前を変える</string>
+    <string name="put_in_trash">ゴミ箱に入れる</string>
+    <string name="details">詳しい情報</string>
+    <string name="open_its_folder">入っているフォルダを開く</string>
+    <string name="choose_from_here">これを選んで、ほかも選ぶ</string>
+    <string name="no_app">これを開けるアプリが見つかりませんでした。</string>
+    <string name="choose_action">することを選ぶ</string>
+
+    <!-- Choosing -->
+    <string name="choosing_started">選ぶモードです。選びたい物をダブルタップしてください。</string>
+    <string name="choosing_stopped">選ぶモードを終わりました。</string>
+    <string name="stop_choosing">選ぶのをやめる</string>
+    <string name="choose_all">すべて選ぶ</string>
+    <string name="do_with_chosen">選んだ物をどうするか</string>
+    <string name="chosen_count">%1$sを選択中</string>
+    <string name="now_chosen">選びました。合計%1$s。</string>
+    <string name="now_not_chosen">外しました。合計%1$s。</string>
+    <string name="nothing_chosen">まだ何も選んでいません。</string>
+
+    <!-- Copy and move -->
+    <string name="carrying_copy">%1$sをコピーします。入れたいフォルダを開いて、上のほうにある「ここにコピー」のボタンを押してください。</string>
+    <string name="carrying_move">%1$sを移動します。入れたいフォルダを開いて、上のほうにある「ここに移動」のボタンを押してください。</string>
+    <string name="copy_here">ここにコピー: %1$s</string>
+    <string name="move_here">ここに移動: %1$s</string>
+    <string name="cancel_copy">コピーをやめる</string>
+    <string name="cancel_move">移動をやめる</string>
+    <string name="carrying_stopped">やめました。何も変わっていません。</string>
+    <string name="open_target_first">先に、入れたいフォルダを開いてください。</string>
+    <string name="clash_title">同じ名前がもうここにあります: %1$s</string>
+    <string name="clash_both">両方残す。新しいほうの名前に番号を付ける</string>
+    <string name="clash_skip">同じ名前の物は飛ばす</string>
+    <string name="clash_replace">置き換える。前からある物はゴミ箱へ入れる</string>
+    <string name="still_working">前の作業がまだ続いています。終わるまで待ってください。</string>
+
+    <!-- Work and results -->
+    <string name="channel_work">コピーや移動の進み具合</string>
+    <string name="working_copy">%1$sをコピーしています</string>
+    <string name="working_move">%1$sを移動しています</string>
+    <string name="working_trash">%1$sをゴミ箱に入れています</string>
+    <string name="working_restore">%1$sを元に戻しています</string>
+    <string name="working_purge">%1$sを完全に削除しています</string>
+    <string name="percent">%1$dパーセント</string>
+    <string name="item_of">%2$d個中%1$d個目</string>
+    <string name="stopping">中止しています</string>
+    <string name="done_copy">%1$sを%2$sにコピーしました。</string>
+    <string name="done_move">%1$sを%2$sに移動しました。</string>
+    <string name="done_trash">%1$sをゴミ箱に入れました。</string>
+    <string name="done_restore">%1$sを元に戻しました。</string>
+    <string name="done_restore_to">%1$sを%2$sに戻しました。</string>
+    <string name="done_purge">%1$sを完全に削除しました。</string>
+    <string name="done_skipped">同じ名前があったので、%1$sは飛ばしました。</string>
+    <string name="done_stopped">途中で中止しました。</string>
+    <string name="done_failed">%1$sはできませんでした。</string>
+    <string name="failure_line">%1$s: %2$s</string>
+    <string name="new_name_is">同じ名前があったので、新しい名前は「%1$s」です。</string>
+    <string name="some_renamed">同じ名前があったので、%1$sは名前に番号を付けました。</string>
+    <string name="not_done">できませんでした。%1$s</string>
+    <string name="cannot_open">開けませんでした。%1$s</string>
+    <string name="why_denied">Androidの決まりで、このアプリからは使えない場所です。</string>
+    <string name="why_gone">もうそこにありません。</string>
+    <string name="why_exists">同じ名前がもうあります。</string>
+    <string name="why_no_space">空き容量が足りません。</string>
+    <string name="why_into_itself">フォルダを、そのフォルダ自身の中には入れられません。</string>
+    <string name="why_already_there">もうこのフォルダに入っています。</string>
+    <string name="why_not_removed">コピーは終わりましたが、元の物を消しきれませんでした。</string>
+    <string name="why_incomplete">途中までしか読めなかったので、コピーは残していません。元の物はそのままです。</string>
+    <string name="why_protected">守られているフォルダです。</string>
+    <string name="why_other">読み書きの途中で問題が起きました。</string>
+
+    <!-- Trash -->
+    <string name="trash">ゴミ箱</string>
+    <string name="trash_is_empty">空です</string>
+    <string name="trash_from">元の場所 %1$s</string>
+    <string name="trash_date">捨てた日時 %1$s</string>
+    <string name="trash_question">%1$sをゴミ箱に入れますか？</string>
+    <string name="trash_can_restore">あとでゴミ箱から元に戻せます。</string>
+    <string name="standard_folder_warning">スマホが普段使っている標準のフォルダです。カメラなどのアプリが、ファイルを見つけられなくなることがあります。</string>
+    <string name="restore">元に戻す</string>
+    <string name="purge">完全に削除する</string>
+    <string name="purge_question">%1$sを完全に削除しますか？</string>
+    <string name="purge_warning">これは元に戻せません。</string>
+    <string name="empty_trash">ゴミ箱を空にする</string>
+    <string name="empty_trash_question">ゴミ箱を空にして、%1$sを完全に削除しますか？</string>
+    <string name="and_more">ほかに%1$s</string>
+
+    <!-- Names -->
+    <string name="new_folder">新しいフォルダ</string>
+    <string name="new_folder_name">フォルダの名前</string>
+    <string name="make_folder">作る</string>
+    <string name="folder_made">フォルダを作りました。</string>
+    <string name="rename_title">「%1$s」の新しい名前</string>
+    <string name="new_name">新しい名前</string>
+    <string name="rename_yes">名前を変える</string>
+    <string name="renamed">「%1$s」の名前を「%2$s」に変えました。</string>
+    <string name="renamed_is_hidden">点で始まる名前は隠しファイルになるので、一覧に出なくなります。</string>
+    <string name="name_unchanged">名前は変わっていません。</string>
+    <string name="name_empty">名前を入れてください。</string>
+    <string name="name_dots">この名前は使えません。</string>
+    <string name="name_too_long">名前が長すぎます。</string>
+    <string name="name_bad_character">名前に使えない文字があります: %1$s。</string>
+    <string name="char_slash">スラッシュ</string>
+    <string name="char_backslash">バックスラッシュ、または円記号</string>
+    <string name="char_colon">コロン</string>
+    <string name="char_asterisk">アスタリスク</string>
+    <string name="char_question">半角のはてなマーク</string>
+    <string name="char_quote">半角のダブルクォート</string>
+    <string name="char_less">小なり記号</string>
+    <string name="char_greater">大なり記号</string>
+    <string name="char_bar">縦棒</string>
+    <string name="char_control">目に見えない制御文字</string>
+    <string name="extension_title">名前の終わりの拡張子が変わります</string>
+    <string name="extension_why">%1$sから%2$sに変わります。このファイルが、合うアプリで開けなくなることがあります。</string>
+    <string name="extension_none">拡張子なし</string>
+
+    <!-- Search -->
+    <string name="search_in">%1$sの中を検索</string>
+    <string name="search_hint">名前の一部</string>
+    <string name="search_empty">名前の一部を入れてください。</string>
+    <string name="search_started">検索を始めました。</string>
+    <string name="searching">検索しています</string>
+    <string name="search_goes_on">まだ検索しています。今のところ%1$s。</string>
+    <string name="stop_search">検索を止める</string>
+    <string name="search_results">「%1$s」の検索</string>
+    <string name="search_place">探した場所: %1$s</string>
+    <string name="nothing_found">見つかりませんでした</string>
+    <string name="first_found">最初の%1$sだけです。ほかにもあります</string>
+
+    <!-- List order -->
+    <string name="sort">並べ方</string>
+    <string name="sort_name">名前の順</string>
+    <string name="sort_newest">新しい順</string>
+    <string name="sort_largest">大きい順</string>
+    <string name="sorted_by">並べ方: %1$s。</string>
+    <string name="jump">一覧の中を飛ぶ</string>
+    <string name="jump_first">一番上へ</string>
+    <string name="jump_last">一番下へ</string>
+    <string name="jump_first_file">最初のファイルへ</string>
+    <string name="jump_digits">数字</string>
+    <string name="jump_kanji">漢字</string>
+    <string name="jump_other">記号</string>
+    <string name="show_hidden">隠しファイルも出す</string>
+    <string name="hide_hidden">隠しファイルを出さない</string>
+    <string name="hidden_shown">隠しファイルも出しています。</string>
+    <string name="hidden_not_shown">隠しファイルは出していません。</string>
+    <string name="folder_details">このフォルダの詳しい情報</string>
+    <string name="open_trash">ゴミ箱を開く</string>
+    <string name="read_again">一覧を読み直す</string>
+    <string name="was_read_again">一覧を読み直しました。</string>
+    <string name="go_home">場所の一覧へ</string>
+
+    <!-- Details -->
+    <string name="detail_kind">種類: %1$s</string>
+    <string name="detail_size">大きさ: %1$s</string>
+    <string name="detail_changed">最後に変わった日時: %1$s</string>
+    <string name="detail_place">場所: %1$s</string>
+    <string name="detail_inside">中身: %1$s</string>
+    <string name="counting">数えています</string>
+    <string name="help">使い方</string>
+    <string name="help_text">フォルダやファイルは、ダブルタップで開きます。\n\n1つの物をコピーしたり消したりするには、スクリーンリーダーの操作メニュー（アクション）か、長押しを使います。ボタンだけでもできます。上の「選ぶ」を押して、選びたい物をダブルタップし、「選んだ物をどうするか」を押してください。\n\nコピーと移動: 「コピー」か「移動」を選んで、入れたいフォルダを開き、上の「ここにコピー」か「ここに移動」のボタンを押します。同じ名前があるときは、先に聞きます。\n\nゴミ箱: 捨てた物は、完全に削除するまでゴミ箱に残ります。その間は、スマホの容量も使います。\n\n長い一覧: メニューの「一覧の中を飛ぶ」で、頭文字や月を選んで飛べます。</string>
+    <plurals name="items">
+        <item quantity="other">%d個</item>
+    </plurals>
+    <plurals name="folders">
+        <item quantity="other">フォルダ%d個</item>
+    </plurals>
+    <plurals name="files">
+        <item quantity="other">ファイル%d個</item>
+    </plurals>
+</resources>
