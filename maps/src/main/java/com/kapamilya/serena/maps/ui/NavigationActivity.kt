@@ -33,6 +33,7 @@ class NavigationActivity : BaseActivity() {
         running.add(button(getString(R.string.nav_repeat), primary = true) { NavService.send(this, NavService.ACTION_REPEAT) })
         running.add(button(getString(R.string.nav_next)) { NavService.send(this, NavService.ACTION_NEXT) })
         running.add(button(getString(R.string.nav_status)) { NavService.send(this, NavService.ACTION_STATUS) })
+        running.add(button(getString(R.string.eye_title)) { startActivity(Intent(this, SignalCameraActivity::class.java)) })
         stop = button(getString(R.string.nav_stop)) {
             if (NavSession.running) NavService.send(this, NavService.ACTION_STOP) else goHome()
         }

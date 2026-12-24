@@ -1713,4 +1713,8 @@ Ang pagbabahagi sa log nga kini sa developer nga si Shinji kay makakatulong aron
     <string name="sbv2_speak_failed_report">Wala makahimo og tingog ang Style-Bert-VITS2, mao nga laing tingog ang mobasa. Palihug ipadala ang report sa problema gikan sa Serena.</string>
     <string name="label_typing_sounds">Tingog sa keyboard kon mag-type</string>
     <string name="label_lock_sounds">Tingog sa yawe kon ma-lock ug ma-unlock ang screen</string>
+    <string name="credits_title">Mga kredito sa tingog ug bahin</string>
+    <string name="sel_8_serena_guide">8. Serena Guide: basahon sa camera ang naa sa imong palibot ug ang button ilawom sa imong tudlo</string>
+    <string name="sg_title_in_serena">Serena Guide</string>
+    <string name="sg_level_shared">Parehas kini sa setting kung pila ka daghan ang basahon sa live nga komentaryo.</string>
 </resources>

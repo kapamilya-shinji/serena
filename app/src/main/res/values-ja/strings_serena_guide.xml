@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 5.15.18: Serena Guide inside Serena, copied from guide/ with the prefix sg_. -->
+<resources>
+    <string name="sg_app_name">Kapamilya Serena Guide</string>
+    <string name="sg_start">案内を始める</string>
+    <string name="sg_stop">案内を止める</string>
+    <string name="sg_ask_heading">今のまわりを聞く</string>
+    <string name="sg_all_sides">前、右、後ろ、左をまとめて聞く</string>
+    <string name="sg_side_front">前を聞く</string>
+    <string name="sg_side_right">右を聞く</string>
+    <string name="sg_side_behind">後ろを聞く</string>
+    <string name="sg_side_left">左を聞く</string>
+    <string name="sg_read_writing">カメラに映っている文字を読む</string>
+    <string name="sg_repeat">もう一度聞く</string>
+    <string name="sg_panel_heading">つるつるのパネルを指で読む</string>
+    <string name="sg_panel_start">指先読みを始める</string>
+    <string name="sg_panel_stop">指先読みを止める</string>
+    <string name="sg_panel_labels">覚えた文字を全部聞く</string>
+    <string name="sg_level_heading">どれだけ読むか</string>
+    <string name="sg_settings_heading">設定</string>
+    <string name="sg_set_front_camera">自撮り側のカメラも使って、後ろも見る</string>
+    <string name="sg_set_ticking">静かなときも、動いている合図の音を鳴らす</string>
+    <string name="sg_set_vibrate">近いものがあるときに振動する</string>
+    <string name="sg_more_heading">その他</string>
+    <string name="sg_note_again">使う前の注意を、もう一度読む</string>
+    <string name="sg_health">動きぐあいを聞く</string>
+    <string name="sg_delete_data">見分けるためのデータを消す</string>
+    <string name="sg_delete_done">データを消しました。次に始めるときに、もう一度ダウンロードします。</string>
+    <string name="sg_last_said_heading">最後に言ったこと</string>
+    <string name="sg_nothing_said">まだ何も言っていません。</string>
+    <string name="sg_ok">分かりました</string>
+    <string name="sg_cancel">やめる</string>
+    <string name="sg_permission_settings">カメラの許可がないので始められません。スマホの設定で、このアプリのカメラを許可してください。</string>
+    <string name="sg_about">物の見分け: D-FINE（Apache 2.0）。部屋と道: EoMT（MIT）。文字: PP-OCRv6（Apache 2.0）。手: MediaPipe（Apache 2.0）。動かす部品: ONNX Runtime（MIT）。</string>
+</resources>

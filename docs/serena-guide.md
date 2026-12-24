@@ -113,13 +113,15 @@ Fast detector, 1,499 pictures of COCO val2017. Scene model, 556 of them, marked 
 | Table | 130 | 26 % | 42 % |
 | Bench | 93 | 37 % | 26 % |
 | Dog | 69 | 15 % | 14 % |
-| Stairs (s) | | 50 % | 18 % |
-| Door (s) | | 43 % | 27 % |
+| Stairs (s) | 174 | 22 % | 19 % |
+| Door (s) | 225 | 21 % | 34 % |
+| Station platform (s) | 91 | 31 % | 36 % |
 | Road (s) | | 15 % | 21 % |
 | Pavement (s) | | 30 % | 20 % |
-| Station platform (s) | | 71 % | 35 % |
 | Railway track (s) | | 14 % | 9 % |
 | Water (s) | | 25 % | 11 % |
+
+Stairs, doors and platforms are named already when the model is in doubt (limits 0.10, 0.20 and 0.10 instead of 0.50), because missing them is worse than naming them once too often. Before that, with the same photos, stairs were missed 55 % of the time (wrong 8 %), doors 43 % (16 %), platforms 68 % (19 %). They come with a low `confidence`, the words say "looks like", and the guide looks a second time before it says so. Stairs were named on 3 % of the pictures without stairs, doors on 6 % of those without doors, platforms on 5 % of those without one. These rows are from COCO val2017 (437 pictures for stairs and doors, 641 for platforms) and Open Images (207).
 
 One look on one photo. While walking the guide looks again and again, which should find more, but that is not measured. "Wrong" also counts things that the photos' own notes forgot.
 
@@ -142,6 +144,8 @@ On a desktop processor with two threads: detector about 0.15 s, scene 0.65 s, wr
 ### Not covered
 
 Single steps, kerbs, holes, wet floors, glass, overhanging branches and signs at head height are not looked for. Poles and lamp posts are not named by the current models.
+
+Tried and left out: training the fast detector further on 14,400 pictures with stairs, doors, lamp posts, bins, wheelchairs and ladders. The new kinds stayed weak (at a usable limit, half or more missed) and some old ones got a little worse.
 
 ## Licences
 

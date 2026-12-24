@@ -133,6 +133,10 @@
             android:exported="false" />
 
         <activity
+            android:name=".CreditsActivity"
+            android:exported="false"
+            android:label="@string/credits_title" />
+        <activity
             android:name=".MainActivity"
             android:exported="true">
             <intent-filter>
@@ -144,6 +148,13 @@
         <activity
             android:name=".LiveVisionActivity"
             android:exported="true"
+            android:screenOrientation="portrait"
+            android:theme="@style/Theme.Serena" />
+
+        <!-- 5.15.18: Serena Guide inside Serena -->
+        <activity
+            android:name=".SerenaGuideActivity"
+            android:exported="false"
             android:screenOrientation="portrait"
             android:theme="@style/Theme.Serena" />
 

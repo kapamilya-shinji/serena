@@ -21,6 +21,9 @@ object NavSession {
     /** The last thing said, so it can be repeated and read on the screen. */
     var lastText: String = ""
 
+    /** The voice of the running guidance, for other screens that have to speak in turn with it. */
+    var voice: Speaker? = null
+
     var onChange: (() -> Unit)? = null
 
     fun changed() {
