@@ -116,18 +116,20 @@ class LiveVisionActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
             "BARCODE_DOC" -> getString(R.string.eyes_mode_barcode_doc)
             "FASHION" -> getString(R.string.eyes_mode_fashion)
             "SONAR" -> getString(R.string.eyes_mode_sonar)
+            "SURROUNDINGS" -> getString(R.string.surroundings_title)
             else -> getString(R.string.eyes_mode_live)
         }
         tvStatus.text = getString(R.string.eyes_starting_status_fmt, modeTitle)
         val startAnnounce = when (mode) {
             "INDOOR" -> getString(R.string.eyes_start_indoor)
             "FOOD_EXPIRATION" -> getString(R.string.eyes_start_food)
-            "WALK_TRANSIT" -> getString(R.string.eyes_start_walk)
+            "WALK_TRANSIT" -> getString(R.string.eyes_start_walk) + " " + getString(R.string.walk_no_traffic_light)
             "BARCODE_DOC" -> getString(R.string.eyes_start_barcode_doc)
             "FASHION" -> getString(R.string.eyes_start_fashion)
             "SONAR" -> getString(R.string.eyes_start_sonar)
             "OCR" -> getString(R.string.eyes_start_ocr)
             "FACE" -> getString(R.string.eyes_start_face)
+            "SURROUNDINGS" -> getString(R.string.surroundings_start)
             else -> com.kapamilya.serena.ai.KapamilyaFivePillarAiEngine.GREETING_LIVE_ON
         }
         if (!intent.getBooleanExtra("ALREADY_SPOKEN_TAGALOG", false)) {
@@ -244,13 +246,20 @@ class LiveVisionActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
             "with a rough distance in $unitWord as an estimate (for example 'move the phone about 30 centimeters back to fit the whole face', " +
             "'turn the phone a little to the left'). Left and right are from the point of view of the person holding the phone. " +
             "If the picture is fine, give no tip."
-        val rules = " Say only what can be seen in the picture. Never name or identify anyone, and never guess ethnicity, religion, " +
+        val rules = " Never say what colour a traffic light or pedestrian signal shows, and never say it is safe to cross, go or walk on;" +
+            " if asked, say that the camera can't tell that reliably and suggest listening for the crossing sound or asking someone nearby." +
+            " Say only what can be seen in the picture. Never name or identify anyone, and never guess ethnicity, religion, " +
             "health or disability. Keep it short, most important first. " +
             com.kapamilya.serena.ai.local.LocalAiSettings.answerLanguageInstruction()
         return when (mode) {
             "FACE" -> "Describe the people in front of the camera for a blind person." + people + framing + rules
             "FOOD_EXPIRATION" -> "Identify the food or product in front of the camera, read the expiry or best-before date exactly as printed, and mention allergens if they are visible. Say if the date cannot be read." + rules
             "INDOOR" -> "For a blind person walking indoors, list the obstacles, doors, steps, furniture and people in front of the camera, each with a clock direction such as 12 o'clock or 2 o'clock. Mention anything at foot level first." + rules
+            "SURROUNDINGS" -> "A blind person is standing still and wants to know what is around them. Say what is in front, " +
+                "to the left and to the right, nearest first, each in a few words with a rough distance (as an estimate). " +
+                "Mention steps, edges, poles, doors, vehicles and people when you see them. Never say that a way is clear, open or safe, " +
+                "and never tell the user to go, walk on, step or avoid something. If you can't see anything clearly, say that you couldn't " +
+                "find anything, never that there is nothing. Left and right are from the point of view of the person holding the phone." + rules
             "FASHION" -> "Describe the clothing or item in front of the camera: colors, pattern, material as it looks, and whether the colors go well together." + rules
             else -> "Describe what is in front of the camera for a blind person." + people +
                 " Then the main other things and where they are (left, center, right), any readable text, and any hazard, in one or two short sentences." + framing + rules

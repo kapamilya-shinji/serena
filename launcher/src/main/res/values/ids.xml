@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <item name="action_add_favorite" type="id" />
+    <item name="action_app_info" type="id" />
+    <item name="action_move_down" type="id" />
+    <item name="action_move_top" type="id" />
+    <item name="action_move_up" type="id" />
+    <item name="action_remove_favorite" type="id" />
+    <item name="action_uninstall" type="id" />
+    <item name="app_list" type="id" />
+    <item name="button_choose" type="id" />
+    <item name="button_close" type="id" />
+    <item name="button_favorites" type="id" />
+    <item name="button_normal" type="id" />
+    <item name="button_notifications" type="id" />
+    <item name="button_original_home" type="id" />
+    <item name="button_search" type="id" />
+    <item name="button_settings" type="id" />
+    <item name="button_try" type="id" />
+    <item name="search_field" type="id" />
+    <item name="status_battery" type="id" />
+    <item name="status_notifications" type="id" />
+    <item name="status_time" type="id" />
+</resources>

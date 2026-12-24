@@ -4212,7 +4212,9 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
 
             AccessibilityEvent.TYPE_TOUCH_INTERACTION_START -> {
                 // 画面に触れたら、音声アシスタントの操作はすぐに止める
-                if (localAiFeatures?.isAgentRunning() == true) localAiFeatures?.stopAgent()
+                // 5.15.12: touching stops the assistant's own operation of the phone, but a conversation goes on
+                // (it listens again once the hand rests), so moving to the home screen no longer ends it.
+                localAiFeatures?.onUserTouch()
                 lastKeyboardHoverNode = null
                 lastKeyboardHoverExitTimeMs = 0L
                 fingerprintGuidanceHelper?.onTouchStart()
