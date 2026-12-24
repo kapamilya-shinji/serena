@@ -1,5 +1,6 @@
 package com.kapamilya.serena.speech
 
+import com.kapamilya.serena.getSafeSharedPreferences
 import android.content.Context
 import android.media.AudioAttributes
 import android.media.AudioFormat
@@ -169,6 +170,60 @@ object KapamilyaKokoroSynthesizer {
         "es" to KokoroLang("es", 28)     // ef_dora
     )
 
+    /**
+     * 5.15.14 (Shinji couldn't pick a Japanese voice in the Kokoro mode): the Kokoro voices Serena offers in
+     * "Choose a voice". Speaker ids are the order of kokoro-multi-lang-v1_0's voices (jf_alpha 37 and ef_dora 28
+     * match the ones above). Japanese has four women and one man; English lists the women first.
+     */
+    data class KokoroVoice(val sid: Int, val name: String, val female: Boolean)
+
+    val VOICES: Map<String, List<KokoroVoice>> = mapOf(
+        "ja" to listOf(
+            KokoroVoice(37, "jf_alpha", true), KokoroVoice(38, "jf_gongitsune", true),
+            KokoroVoice(39, "jf_nezumi", true), KokoroVoice(40, "jf_tebukuro", true),
+            KokoroVoice(41, "jm_kumo", false)
+        ),
+        "en" to listOf(
+            KokoroVoice(3, "af_heart", true), KokoroVoice(2, "af_bella", true), KokoroVoice(6, "af_nicole", true),
+            KokoroVoice(9, "af_sarah", true), KokoroVoice(10, "af_sky", true), KokoroVoice(7, "af_nova", true),
+            KokoroVoice(21, "bf_emma", true), KokoroVoice(22, "bf_isabella", true),
+            KokoroVoice(16, "am_michael", false), KokoroVoice(26, "bm_george", false)
+        )
+    )
+
+    private const val VOICE_PREFS = "kokoro_voice_choice"
+    @Volatile private var chosenSid: Map<String, Int> = emptyMap()
+    @Volatile private var chosenLoaded = false
+
+    private fun loadChosen(context: Context) {
+        if (chosenLoaded) return
+        chosenSid = try {
+            val p = context.getSafeSharedPreferences(VOICE_PREFS)
+            VOICES.keys.mapNotNull { k -> p.getInt(k, -1).takeIf { it >= 0 }?.let { k to it } }.toMap()
+        } catch (_: Throwable) { emptyMap() }
+        chosenLoaded = true
+    }
+
+    /** The voice picked for [langKey] in "Choose a voice", or -1 for Serena's default. */
+    fun chosenVoice(context: Context, langKey: String): Int { loadChosen(context); return chosenSid[langKey] ?: -1 }
+
+    /** Keeps the picked voice; -1 goes back to the default. Takes effect from the next sentence. */
+    fun setChosenVoice(context: Context, langKey: String, sid: Int) {
+        try {
+            val e = context.getSafeSharedPreferences(VOICE_PREFS).edit()
+            if (sid < 0) e.remove(langKey) else e.putInt(langKey, sid)
+            e.apply()
+        } catch (_: Throwable) {}
+        chosenSid = if (sid < 0) chosenSid - langKey else chosenSid + (langKey to sid)
+        chosenLoaded = true
+    }
+
+    private fun sidFor(langKey: String): Int {
+        val picked = chosenSid[langKey]
+        if (picked != null && VOICES[langKey]?.any { it.sid == picked } == true) return picked
+        return LANGS.getValue(langKey).sid
+    }
+
     /** One loaded model speaks every language; only the voice (sid) and the input differ. */
     @Volatile private var engine: OfflineTts? = null
 
@@ -294,14 +349,40 @@ object KapamilyaKokoroSynthesizer {
 
     /** Phonemes of one sentence; empty when it has nothing to say aloud, null when Open JTalk failed. */
     private fun japaneseChunks(context: Context, sentence: String, first: Boolean): List<String>? {
-        val analysed = SbvJTalkFrontend.analyze(context, sentence) ?: return null
-        return KokoroJapanese.phonemeChunks(analysed.words, first)
+        // 5.15.14 (Shinji: Discord was read D-I-S-C-O-R-D, ColombianCupid letter by letter): English words in
+        // Japanese text get Kokoro's English phonemes, said by the same Japanese voice, instead of going
+        // through Open JTalk, which spells them. The Japanese around them is read as before.
+        val lex = lexicon
+        if (lex == null || LATIN_RUN.find(sentence) == null) {
+            val analysed = SbvJTalkFrontend.analyze(context, sentence) ?: return null
+            return KokoroJapanese.phonemeChunks(analysed.words, first)
+        }
+        val out = ArrayList<String>()
+        var from = 0
+        fun japanese(part: String): Boolean {
+            if (part.none { it.isLetterOrDigit() }) return true
+            val analysed = SbvJTalkFrontend.analyze(context, part) ?: return false
+            out.addAll(KokoroJapanese.phonemeChunks(analysed.words, first && out.isEmpty()))
+            return true
+        }
+        for (m in LATIN_RUN.findAll(sentence)) {
+            if (!japanese(sentence.substring(from, m.range.first))) return null
+            val english = KokoroEnglish.wordsInJapanese(m.value, lex)
+            if (english != null) out.addAll(english)
+            else if (!japanese(m.value)) return null
+            from = m.range.last + 1
+        }
+        if (!japanese(sentence.substring(from))) return null
+        return out
     }
+
+    /** English words, with the dots, apostrophes and joins inside them (Dating.com, Wi-Fi, don't). */
+    private val LATIN_RUN = Regex("[A-Za-z](?:[A-Za-z0-9'’&+\\-]|\\.(?=[A-Za-z]))*(?:\\s+[A-Za-z](?:[A-Za-z0-9'’&+\\-]|\\.(?=[A-Za-z]))*)*")
 
     private fun generatePhonemes(tts: OfflineTts, chunks: List<String>, langKey: String, speed: Float, onSamples: (FloatArray) -> Boolean) {
         val config = GenerationConfig(
             speed = speed,
-            sid = LANGS.getValue(langKey).sid,
+            sid = sidFor(langKey),
             phonemeCodepoints = KokoroJapanese.codepoints(chunks)
         )
         tts.generateWithConfigAndCallback("", config, SherpaSamplesCallback(onSamples))
@@ -473,6 +554,7 @@ object KapamilyaKokoroSynthesizer {
         speedMultiplier: Float = 1.0f
     ): KapamilyaPcmResult? {
         val spec = LANGS[langKey] ?: return null
+        loadChosen(context)
         if (text.isBlank()) return KapamilyaPcmResult(ByteArray(0), 24000)
         // 5.15.1: never load the model while the speech service waits; load it on its own thread.
         val tts = engine ?: run { preloadAsync(context); return null }
@@ -491,7 +573,7 @@ object KapamilyaKokoroSynthesizer {
                 generatePhonemes(tts, phonemes, "en", speedMultiplier.coerceIn(0.5f, 2.0f)) { parts.add(it); true }
                 return KapamilyaPcmResult(floatToPcm16(join(parts)), tts.sampleRate())
             }
-            val audio = tts.generate(text, spec.sid, speedMultiplier.coerceIn(0.5f, 2.0f))
+            val audio = tts.generate(text, sidFor(langKey), speedMultiplier.coerceIn(0.5f, 2.0f))
             KapamilyaPcmResult(floatToPcm16(audio.samples), tts.sampleRate())
         } catch (e: Throwable) {
             Log.w(TAG, "Kokoro PCM synthesis failed for $langKey: ${e.message}")
@@ -544,6 +626,7 @@ object KapamilyaKokoroSynthesizer {
     ): Boolean {
         if (text.isBlank() || isStale()) return true
         val spec = LANGS[langKey] ?: return false
+        loadChosen(context)
         if (langKey == "ja" && japaneseUnavailable) return false
         // 5.15.1: never load the 330 MB model while a sentence waits; another voice reads this one.
         val tts = engine ?: run { preloadAsync(context); return false }
@@ -575,7 +658,7 @@ object KapamilyaKokoroSynthesizer {
                     generatePhonemes(tts, phonemes, langKey, speed) { hand(it) }
                 } else {
                     // 5.15.3: a real callback class; a plain lambda made sherpa-onnx's native code stop Serena.
-                    tts.generateWithCallback(text, spec.sid, speed, SherpaSamplesCallback { hand(it) })
+                    tts.generateWithCallback(text, sidFor(langKey), speed, SherpaSamplesCallback { hand(it) })
                 }
             } catch (t: Throwable) {
                 failed.set(true)

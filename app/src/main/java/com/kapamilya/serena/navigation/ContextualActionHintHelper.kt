@@ -254,14 +254,14 @@ class ContextualActionHintHelper(private val context: Context) {
             }
 
             // 6. アプリ起動判定（ホーム画面・ランチャー）
-            if (isLauncherApp(lowPkg, className, lowViewId, lowRole, roleWidget, text, isClickable, isKnownLauncher)) {
+            if (isLauncherApp(lowPkg, className, lowViewId, lowRole, roleWidget, text.ifBlank { contentDesc }, isClickable, isKnownLauncher, isLongClickable)) {
                 return ActionHintType.LAUNCH_APP
             }
 
-            val combinedTarget = (
-                "$lowText $lowDesc $lowViewId ${className.lowercase()} " +
-                actionLabels.joinToString(" ") { it.lowercase() }
-            ).trim()
+            // 5.15.14 (Shinji: home screen icons said "double-tap to delete" though a double tap opens them):
+            // the names of the other actions on a control (delete, uninstall, archive…) are not what a double
+            // tap does, so they no longer decide the hint. Only the click's own label, the text and the id do.
+            val combinedTarget = "$lowText $lowDesc $lowViewId ${className.lowercase()}".trim()
 
             // 7. シャットダウン / 電源OFF判定
             if (isShutdownText(combinedTarget)) {
@@ -324,13 +324,7 @@ class ContextualActionHintHelper(private val context: Context) {
                 return ActionHintType.OPEN_LINK
             }
 
-            // 18. その他のカスタムアクションラベル
-            if (actionLabels.isNotEmpty()) {
-                val candidate = actionLabels.firstOrNull { it.isNotBlank() }
-                if (candidate != null) {
-                    return ActionHintType.CUSTOM
-                }
-            }
+            // 18. 5.15.14: ほかの操作（長押しメニューなど）の名前は、ダブルタップの案内には使わない。
 
             // 19. 長押しのみ可能なコントロール
             if (!isClickable && !hasClickAction && isLongClickable) {
@@ -349,7 +343,8 @@ class ContextualActionHintHelper(private val context: Context) {
             roleWidget: String,
             text: String,
             isClickable: Boolean,
-            isKnownLauncher: Boolean?
+            isKnownLauncher: Boolean?,
+            isLongClickable: Boolean = false
         ): Boolean {
             val isLauncher = isKnownLauncher ?: (
                 pkg in KNOWN_LAUNCHER_PACKAGES ||
@@ -361,13 +356,18 @@ class ContextualActionHintHelper(private val context: Context) {
             if (!isLauncher) return false
 
             if (roleWidget.isNotEmpty() && role.contains(roleWidget, ignoreCase = true)) return false
-            if (viewId.contains("widget") || className.contains("Widget", ignoreCase = true)) return false
+            // 5.15.14: look at the class's own name only. "android.widget.TextView" and "android.widget.Button"
+            // have "widget" in their package, which kept every plain home screen icon from counting as an app.
+            if (viewId.contains("widget") || className.substringAfterLast('.').contains("Widget", ignoreCase = true)) return false
             if (viewId.contains("qsb") || viewId.contains("search")) return false
 
             // ランチャー内のアクションボタン（Overviewのすべてクリア、スクリーンショット、設定等）はアプリ起動アイコンではない
-            if (className.equals("android.widget.Button", ignoreCase = true) ||
+            // 5.15.14: some home screens (Discord was read as "DISCORD ボタン") give app icons the button
+            // class. An icon can be held and dragged; Overview's buttons can't. The text checks below still
+            // keep "Clear all", "Screenshot" and the like out.
+            val isButtonClass = className.equals("android.widget.Button", ignoreCase = true) ||
                 className.equals("android.widget.ImageButton", ignoreCase = true)
-            ) {
+            if (isButtonClass && (!isLongClickable || text.isBlank())) {
                 return false
             }
 
@@ -420,7 +420,9 @@ class ContextualActionHintHelper(private val context: Context) {
             if (isAppIconClass || isAppViewId) return true
 
             // ランチャー内のクリック可能なTextView（アイコン＋ラベル構成）
-            return isClickable && text.isNotBlank() && (className.contains("TextView", ignoreCase = true) || className.isEmpty())
+            // 5.15.14: or a button that can be held and dragged, which is how some home screens make their icons.
+            return isClickable && text.isNotBlank() &&
+                (className.contains("TextView", ignoreCase = true) || className.isEmpty() || (isButtonClass && isLongClickable))
         }
 
         private fun isShutdownText(target: String): Boolean {

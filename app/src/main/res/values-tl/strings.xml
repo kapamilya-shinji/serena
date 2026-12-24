@@ -1683,4 +1683,27 @@ Ang pagbabahagi ng log na ito sa developer na si Shinji ay makakatulong upang ma
     <string name="surroundings_title">Basahin ang paligid</string>
     <string name="surroundings_start">Babasahin ko ang paligid gamit ang camera. Pakitigil muna habang ginagamit ito. Maaari itong may hindi mapansin.</string>
     <string name="surroundings_not_seeing">Wala akong nakikita ngayon.</string>
+    <string name="commentary_level_people">Tao lamang</string>
+    <string name="commentary_level_people_bg">Tao at isang salita tungkol sa likuran</string>
+    <string name="commentary_level_important">Ang mahalaga lamang sa malapit</string>
+    <string name="commentary_level_all">Lahat</string>
+    <string name="commentary_level_title">Gaano karami ang sinasabi ng live na paglalarawan</string>
+    <string name="commentary_level_setting">Binabasa ng live na paglalarawan: %1$s</string>
+    <string name="commentary_level_button">Dami: %1$s</string>
+    <string name="commentary_level_button_desc">Gaano karami ang binabasa: %1$s. I-double tap para palitan.</string>
+    <string name="commentary_level_now">Mula ngayon: %1$s.</string>
+    <string name="kokoro_voice_lang_ja">Hapon</string>
+    <string name="kokoro_voice_lang_en">Ingles</string>
+    <string name="kokoro_voice_female">babae</string>
+    <string name="kokoro_voice_male">lalaki</string>
+    <string name="kokoro_voice_item_fmt">Kokoro %1$s na boses %2$d, %3$s</string>
+    <string name="kokoro_voice_set_fmt">Mula ngayon, Kokoro %1$s na boses %2$d, %3$s.</string>
+    <string name="kokoro_voice_default_done">Ibinalik sa karaniwang boses ng Kokoro.</string>
+    <string name="jtalk_style_normal">karaniwan</string>
+    <string name="jtalk_style_bright">masigla</string>
+    <string name="jtalk_style_firm">matatag</string>
+    <string name="jtalk_style_calm">mahinahon</string>
+    <string name="jtalk_voice_item_fmt">Open JTalk na boses %1$d, %2$s, %3$s</string>
+    <string name="jtalk_voice_set_fmt">Mula ngayon, Open JTalk na boses %1$d, %2$s, %3$s.</string>
+    <string name="sbv2_speak_failed_report">Hindi nakagawa ng boses ang Style-Bert-VITS2, kaya ibang boses ang nagbabasa. Pakipadala ng ulat ng problema mula sa Serena.</string>
 </resources>

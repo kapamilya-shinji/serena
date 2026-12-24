@@ -107,6 +107,25 @@ class LiveVisionActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
             finish()
         }
 
+        // 5.15.14: change how much the live commentary says while it runs; the next description uses it.
+        val btnLevel = findViewById<Button>(R.id.btnCommentaryLevel)
+        if (mode == "LIVE") {
+            fun showLevel() {
+                val name = SerenaScreenReaderService.commentaryLevelName(this, SerenaScreenReaderService.commentaryLevel(this))
+                btnLevel.text = getString(R.string.commentary_level_button, name)
+                btnLevel.contentDescription = getString(R.string.commentary_level_button_desc, name)
+            }
+            showLevel()
+            btnLevel.setOnClickListener {
+                val next = (SerenaScreenReaderService.commentaryLevel(this) + 1) % 4
+                SerenaScreenReaderService.setCommentaryLevel(this, next)
+                showLevel()
+                speak(getString(R.string.commentary_level_now, SerenaScreenReaderService.commentaryLevelName(this, next)))
+            }
+        } else {
+            btnLevel.visibility = android.view.View.GONE
+        }
+
         val modeTitle = when (mode) {
             "OCR" -> getString(R.string.eyes_mode_ocr)
             "FACE" -> getString(R.string.eyes_mode_face)
@@ -261,8 +280,31 @@ class LiveVisionActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
                 "and never tell the user to go, walk on, step or avoid something. If you can't see anything clearly, say that you couldn't " +
                 "find anything, never that there is nothing. Left and right are from the point of view of the person holding the phone." + rules
             "FASHION" -> "Describe the clothing or item in front of the camera: colors, pattern, material as it looks, and whether the colors go well together." + rules
+            "LIVE" -> livePrompt(SerenaScreenReaderService.commentaryLevel(this), people, framing, rules)
             else -> "Describe what is in front of the camera for a blind person." + people +
                 " Then the main other things and where they are (left, center, right), any readable text, and any hazard, in one or two short sentences." + framing + rules
+        }
+    }
+
+    /** 5.15.14 (Shinji): the user picks how much the live commentary says, everything included. Whatever the
+     *  level, it never says a way is clear or safe and never tells the user to go. */
+    private fun livePrompt(level: Int, people: String, framing: String, rules: String): String {
+        val noGo = " Never say that a way is clear, open or safe, and never tell the user to go, walk on, step or avoid something."
+        return when (level) {
+            0 -> "Describe only the people in front of the camera for a blind person." +
+                people.replace(" If no one is visible, don't talk about people.", "") +
+                " If no one is visible, say only that you don't see anyone. Don't describe anything else." + framing + rules
+            2 -> "Describe what is in front of the camera for a blind person walking or moving around." + people +
+                " Then mention only the things that matter for getting around: things close to the camera, steps, edges, " +
+                "poles, doors, vehicles and things in the way, each with where it is (left, center, right) and a rough distance as an estimate. " +
+                "Skip decoration and the far background. If you see none of these, don't make any up." + noGo + rules
+            3 -> "Describe everything in front of the camera for a blind person." + people +
+                " Then every other thing you can see, nearest first, each with where it is (left, center, right) and a rough distance " +
+                "as an estimate, then the background and the place, any readable text, and the colors and light if they stand out." +
+                noGo + framing + rules
+            else -> "Describe what is in front of the camera for a blind person." + people +
+                " Then add only ONE short phrase about the background or the place (for example 'a desk behind them' or " +
+                "'looks like a kitchen'), and mention a hazard only if it is very close." + noGo + framing + rules
         }
     }
     private val embeddingGemma2 by lazy { com.kapamilya.serena.ai.EmbeddingGemma2Engine.getInstance(this) }
