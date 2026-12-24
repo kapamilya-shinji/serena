@@ -1692,4 +1692,19 @@ Compartir este registro con el desarrollador Shinji ayuda a diagnosticar y soluc
     <string name="lai_report_handed">El informe está abierto en tu app de correo. Pulsa Enviar allí para enviarlo.</string>
     <string name="lai_delete_more">%1$s y %2$d más</string>
     <string name="lai_delete_unknown">No pude saber qué se eliminaría, así que no eliminé nada. Revisa la pantalla y hazlo tú mismo.</string>
+    <string name="lai_convo_mic_busy">El micrófono se está usando en otra parte, así que terminé la conversación.</string>
+    <string name="lai_convo_end_idle">Terminé la conversación. Llámame de nuevo cuando quieras.</string>
+    <string name="lai_convo_end_quiet">No escuché nada, así que terminé la conversación.</string>
+    <string name="lai_convo_end">De acuerdo, hasta luego.</string>
+    <string name="lai_call_contacts_reason">Para encontrar a quién llamar, necesito permiso para leer tus contactos. Android te lo preguntará ahora.</string>
+    <string name="lai_call_no_contacts_permission">Sin permiso para leer los contactos no puedo encontrar el número, así que abrí la app de teléfono.</string>
+    <string name="lai_call_not_found">No encontré a %1$s en tus contactos.</string>
+    <string name="lai_call_option">Número %1$d, %2$s, %3$s.</string>
+    <string name="lai_call_which">¿A cuál llamo? %1$s Di el número.</string>
+    <string name="lai_call_emergency">Es un número de emergencia. Puse %1$s en la app de teléfono. Pulsa el botón de llamar.</string>
+    <string name="lai_call_who">%1$s, %2$s, </string>
+    <string name="lai_call_paid">Llamar a este número puede costar más.</string>
+    <string name="lai_call_confirm">Llamaré a %1$s%2$s. ¿Está bien? Responde sí o no.</string>
+    <string name="lai_call_calling">Llamando.</string>
+    <string name="lai_call_press_call">Puse el número en la app de teléfono. Pulsa el botón de llamar.</string>
 </resources>

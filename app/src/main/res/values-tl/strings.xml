@@ -1659,4 +1659,19 @@ Ang pagbabahagi ng log na ito sa developer na si Shinji ay makakatulong upang ma
     <string name="lai_report_handed">Nakabukas na ang ulat sa iyong mail app. Pindutin doon ang Ipadala para maipadala ito.</string>
     <string name="lai_delete_more">%1$s, at %2$d pa</string>
     <string name="lai_delete_unknown">Hindi ko matiyak kung ano ang mabubura, kaya wala akong binura. Pakitingnan ang screen at ikaw na ang gumawa nito.</string>
+    <string name="lai_convo_mic_busy">Ginagamit sa iba ang mikropono, kaya tinapos ko na ang usapan natin.</string>
+    <string name="lai_convo_end_idle">Tinapos ko na ang usapan. Tawagin mo lang ulit ako anumang oras.</string>
+    <string name="lai_convo_end_quiet">Wala akong narinig, kaya tinapos ko na ang usapan.</string>
+    <string name="lai_convo_end">Sige, hanggang sa susunod.</string>
+    <string name="lai_call_contacts_reason">Para mahanap kung sino ang tatawagan, kailangan ko ng pahintulot na basahin ang iyong mga contact. Magtatanong na ngayon ang Android.</string>
+    <string name="lai_call_no_contacts_permission">Walang pahintulot na basahin ang mga contact, kaya hindi ko mahanap ang numero. Binuksan ko ang phone app.</string>
+    <string name="lai_call_not_found">Hindi ko nahanap si %1$s sa iyong mga contact.</string>
+    <string name="lai_call_option">Numero %1$d, %2$s, %3$s.</string>
+    <string name="lai_call_which">Alin ang tatawagan ko? %1$s Pakisabi ang numero.</string>
+    <string name="lai_call_emergency">Emergency number ito. Inilagay ko ang %1$s sa phone app. Pindutin ang call button para tumawag.</string>
+    <string name="lai_call_who">%1$s, %2$s, </string>
+    <string name="lai_call_paid">Maaaring may dagdag na bayad ang pagtawag sa numerong ito.</string>
+    <string name="lai_call_confirm">Tatawagan ko ang %1$s%2$s. Okay lang ba? Pakisagot ng oo o hindi.</string>
+    <string name="lai_call_calling">Tumatawag na.</string>
+    <string name="lai_call_press_call">Inilagay ko ang numero sa phone app. Pindutin ang call button para tumawag.</string>
 </resources>

@@ -1681,4 +1681,19 @@
     <string name="lai_report_handed">不具合の報告をメールのアプリで開きました。そちらで送信を押して送ってください。</string>
     <string name="lai_delete_more">%1$s、ほか %2$d 件</string>
     <string name="lai_delete_unknown">何を消すのか読み取れなかったので、消しませんでした。画面を確かめて、ご自分で操作してください。</string>
+    <string name="lai_convo_mic_busy">マイクがほかで使われているので、会話を終わります。</string>
+    <string name="lai_convo_end_idle">会話を終わります。また、いつでも呼んでください。</string>
+    <string name="lai_convo_end_quiet">何も聞こえなかったので、会話を終わります。</string>
+    <string name="lai_convo_end">わかりました。会話を終わります。</string>
+    <string name="lai_call_contacts_reason">電話をかける相手を探すために、連絡先を見る許可が必要です。これから Android が確認します。</string>
+    <string name="lai_call_no_contacts_permission">連絡先を見る許可が無いので番号を探せません。電話のアプリを開きました。</string>
+    <string name="lai_call_not_found">連絡先に「%1$s」が見つかりませんでした。</string>
+    <string name="lai_call_option">%1$d番、%2$s、%3$s。</string>
+    <string name="lai_call_which">どれにかけますか？　%1$s　番号で答えてください。</string>
+    <string name="lai_call_emergency">緊急の番号です。電話のアプリに %1$s を入れました。発信ボタンを押してかけてください。</string>
+    <string name="lai_call_who">%1$sさんの%2$s、</string>
+    <string name="lai_call_paid">この番号は通話料が高くなることがあります。</string>
+    <string name="lai_call_confirm">%1$s%2$s にかけます。いいですか？　はい、か、いいえ、で答えてください。</string>
+    <string name="lai_call_calling">かけています。</string>
+    <string name="lai_call_press_call">電話のアプリに番号を入れました。発信ボタンを押してかけてください。</string>
 </resources>
