@@ -40,7 +40,7 @@ jobs:
           set +e
           mkdir -p res
           echo "not finished" > res/exit.txt
-          bash ./gradlew --console=plain :maps:assembleDebug :maps:testDebugUnitTest :maps:lintDebug --continue > res/out.txt 2>&1
+          bash ./gradlew --console=plain :maps:assembleDebug :maps:testDebugUnitTest :maps:lintVitalRelease :guide:lintVitalRelease --continue > res/out.txt 2>&1
           code=$?
           cp maps/build/reports/maps/*.txt res/ 2>/dev/null
           cp maps/build/reports/lint-results-debug.txt res/ 2>/dev/null
