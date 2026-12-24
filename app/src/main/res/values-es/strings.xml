@@ -1745,4 +1745,17 @@ Compartir este registro con el desarrollador Shinji ayuda a diagnosticar y soluc
     <string name="sel_8_serena_guide">8. Serena Guide: la cámara lee lo que te rodea y el botón bajo tu dedo</string>
     <string name="sg_title_in_serena">Serena Guide</string>
     <string name="sg_level_shared">Es el mismo ajuste que cuánto lee la narración en vivo.</string>
+    <string name="menu_genre_reading">Lectura y control</string>
+    <string name="menu_genre_voice">Voz y sonido</string>
+    <string name="menu_genre_ai">IA y asistente</string>
+    <string name="menu_genre_camera">Cámara</string>
+    <string name="menu_genre_walk">Caminar y lugares</string>
+    <string name="menu_genre_info">Notificaciones e información</string>
+    <string name="menu_genre_help">Ayuda y soporte</string>
+    <string name="menu_genre_entry">%1$s (%2$d elementos)</string>
+    <string name="menu_genre_opened">%1$s, %2$d elementos. Primero, %3$s</string>
+    <string name="menu_fav_change">Cambiar los cinco favoritos</string>
+    <string name="menu_fav_slot">Favorito %1$d: %2$s</string>
+    <string name="menu_fav_set">El favorito %1$d ahora es %2$s</string>
+    <string name="menu_back">Volver al principio del menú</string>
 </resources>

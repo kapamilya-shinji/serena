@@ -1533,4 +1533,17 @@ Het delen van dit logboek met ontwikkelaar Shinji helpt het probleem snel op te 
     <string name="sel_8_serena_guide">8. Serena Gids: de camera leest wat er om je heen is en de knop onder je vinger</string>
     <string name="sg_title_in_serena">Serena Gids</string>
     <string name="sg_level_shared">Dezelfde instelling als hoeveel het live commentaar voorleest.</string>
+    <string name="menu_genre_reading">Voorlezen en bediening</string>
+    <string name="menu_genre_voice">Stem en geluid</string>
+    <string name="menu_genre_ai">AI en assistent</string>
+    <string name="menu_genre_camera">Camera</string>
+    <string name="menu_genre_walk">Lopen en plaatsen</string>
+    <string name="menu_genre_info">Meldingen en informatie</string>
+    <string name="menu_genre_help">Hulp en ondersteuning</string>
+    <string name="menu_genre_entry">%1$s (%2$d onderdelen)</string>
+    <string name="menu_genre_opened">%1$s, %2$d onderdelen. Eerste, %3$s</string>
+    <string name="menu_fav_change">De vijf favorieten wijzigen</string>
+    <string name="menu_fav_slot">Favoriet %1$d: %2$s</string>
+    <string name="menu_fav_set">Favoriet %1$d is nu %2$s</string>
+    <string name="menu_back">Terug naar het begin van het menu</string>
 </resources>

@@ -2347,7 +2347,7 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
         val filterName = notificationFilterHelper?.detailLevel?.getDisplayName(this) ?: getString(R.string.notification_level_full)
         val onText = getString(R.string.state_on)
         val offText = getString(R.string.state_off)
-        val items = listOf(
+        val allItems = listOf(
             serenaMenuItem("💡", getString(R.string.menu_item_smart_summary)) {
                 speak(getString(R.string.gemma4_analyzing), TextToSpeech.QUEUE_FLUSH)
                 serviceScope.launch {
@@ -2605,6 +2605,8 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
                 showHelp()
             }
         )
+        // 5.15.19: five favorites and the genres on top; every item is still inside its genre.
+        val items = com.kapamilya.serena.menu.MenuGenres.build(this, allItems)
         val totalCount = items.size
         val firstTitle = items.firstOrNull()?.title?.replace(Regex("[\\p{So}\\p{Cn}\\p{Cs}\\p{Extended_Pictographic}\uD83C-\uDBFF\uDC00-\uDFFF\u2600-\u26FF\u2700-\u27BF]"), "")?.replace(Regex("\\s+"), " ")?.trim() ?: ""
         soundHelper?.playMenuOpen()
