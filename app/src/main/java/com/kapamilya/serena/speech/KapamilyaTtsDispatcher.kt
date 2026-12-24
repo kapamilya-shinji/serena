@@ -160,6 +160,8 @@ object KapamilyaTtsDispatcher {
         for (seg in segments) {
             val key = KapamilyaKokoroSynthesizer.langKeyForSegment(seg.langCode) ?: return null
             val part = KapamilyaKokoroSynthesizer.synthesizePcm(context, seg.text, key, speed) ?: return null
+            // Kokoro makes no sound for English words it doesn't know (Gmail); don't leave them out silently.
+            if (part.pcm.isEmpty() && seg.text.any { it.isLetterOrDigit() }) return null
             rate = part.sampleRate
             pcm.write(part.pcm)
         }
