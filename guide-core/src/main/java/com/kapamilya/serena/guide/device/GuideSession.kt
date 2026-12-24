@@ -29,6 +29,7 @@ class GuideSession(
 ) {
     interface Listener {
         fun onRunning(running: Boolean) {}
+        fun onPanelRunning(running: Boolean) {}
         /** Every sentence as it is spoken, to show on screen or on a braille display. */
         fun onSaid(text: String) {}
         fun onNotice(notice: GuideNotice) {}
@@ -39,6 +40,12 @@ class GuideSession(
     /** For hosts that want to do their own talking. */
     val engine = GuideEngine(app, models)
     val phrases = GuidePhrases(context) { settings.feet }
+    /** 指先読み: the names of keys on flat panels, under the finger. Starting it stops the guide, and the other way round. */
+    val panel = PanelSession(app, speaker, phrases, models).also { p ->
+        p.onSaid = { t -> lastSaid = t; listener?.onSaid(t) }
+        p.onRunning = { listener?.onPanelRunning(it) }
+    }
+    fun startPanel() { stop(say = false); panel.start() }
     private val narrator = Narrator()
     private var tone: ToneGenerator? = null
     var listener: Listener? = null
@@ -56,6 +63,7 @@ class GuideSession(
 
     fun start() {
         if (running) return
+        panel.stop(say = false)
         engine.level = settings.level; narrator.level = settings.level; narrator.reset()
         engine.useFrontCamera = settings.frontCamera
         engine.onNotice = ::notice
@@ -81,7 +89,7 @@ class GuideSession(
     }
 
     /** Ends for good, together with the voice. */
-    fun close() { stop(say = false); speaker.close(); listener = null }
+    fun close() { panel.stop(say = false); stop(say = false); speaker.close(); listener = null }
 
     // ---- questions ----
 

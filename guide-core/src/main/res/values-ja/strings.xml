@@ -46,6 +46,16 @@
     <string name="guide_download_done">ダウンロードが終わりました。</string>
     <string name="guide_download_failed">ダウンロードできませんでした。通信を確かめて、もう一度ためしてください。</string>
     <string name="guide_download_no_space">スマホの空きが足りません。約%1$dメガバイト空けてください。</string>
+    <string name="guide_panel_started">指先読みを始めました。パネル全体が映るように、スマホを向けてください。</string>
+    <string name="guide_panel_stopped">指先読みを止めました。</string>
+    <string name="guide_panel_learned">文字を%1$d個覚えました。指をパネルに置いてください。</string>
+    <string name="guide_panel_maybe">たぶん、%1$s</string>
+    <string name="guide_panel_between">%1$sと%2$sの間</string>
+    <string name="guide_panel_no_writing">近くに読める文字がありません。</string>
+    <string name="guide_panel_lost">パネルが見えません。手を少しどけて、パネルを映してください。</string>
+    <string name="guide_panel_labels">覚えた文字は、%1$s</string>
+    <string name="guide_panel_nothing_yet">まだ、文字を覚えていません。</string>
+    <string name="guide_panel_note">指先読みは、パネルに書いてある文字と、指の位置を、カメラで見て当てています。違う名前を言うことがあります。\n\n・火や熱を使う機械、薬に関わる機械、工具や大きな機械では、これだけを頼りに押さないでください。\n・触るだけで動くパネルもあります。指を置くと動くものは、先に電源やロックを確かめてください。\n・「たぶん」と言ったときは、確かではありません。</string>
     <string name="guide_permission_why">まわりの物を見分けるために、カメラを使います。映像はこのスマホの中だけで調べ、保存も送信もしません。次に出る画面で、許可を選んでください。</string>
     <string name="guide_thing_person">人</string>
     <string name="guide_thing_bicycle">自転車</string>
@@ -156,6 +166,16 @@
         <item>人と背景ひとこと</item>
         <item>大事なものだけ</item>
         <item>全部</item>
+    </string-array>
+    <string-array name="guide_framing">
+        <item>パネル全体が映っています。</item>
+        <item>文字が見つかりません。パネルにカメラを向けて、20センチから30センチほど離してください。</item>
+        <item>文字が小さすぎます。もう少し近づけてください。</item>
+        <item>もう少し左へ動かしてください。</item>
+        <item>もう少し右へ動かしてください。</item>
+        <item>もう少し上へ動かしてください。</item>
+        <item>もう少し下へ動かしてください。</item>
+        <item>もう少し離してください。</item>
     </string-array>
     <string-array name="guide_notices">
         <item>案内を始めました。前のカメラで見ています。</item>

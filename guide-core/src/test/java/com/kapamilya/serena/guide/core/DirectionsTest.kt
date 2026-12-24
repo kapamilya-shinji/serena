@@ -62,6 +62,17 @@ class DirectionsTest {
         assertEquals(2, p.rotated(Turn.CW90).width)
     }
 
+    @Test fun cameraPictureColoursAndTurns() {
+        // 4x2: left half red, right half blue; rows padded to 6, chroma interleaved (step 2) like most phones.
+        val y = java.nio.ByteBuffer.wrap(byteArrayOf(76, 76, 29, 29, 0, 0, 76, 76, 29, 29, 0, 0))
+        val uv = byteArrayOf(85, -1, -1, 107)
+        val u = java.nio.ByteBuffer.wrap(uv); val v = (java.nio.ByteBuffer.wrap(uv).position(1) as java.nio.ByteBuffer).slice()
+        val p = Picture.fromYuv(y, 6, u, v, 4, 2, 4, 2, Turn.NONE)
+        fun near(c: Int, r: Int, g: Int, b: Int) = abs((c shr 16 and 255) - r) < 6 && abs((c shr 8 and 255) - g) < 6 && abs((c and 255) - b) < 6
+        assertTrue(near(p.argb[0], 255, 0, 0) && near(p.argb[1], 255, 0, 0) && near(p.argb[7], 0, 0, 255))
+        for (t in Turn.values()) assertArrayEquals(p.rotated(t).argb, Picture.fromYuv(y, 6, u, v, 4, 2, 4, 2, t).argb)
+    }
+
     @Test fun directionWords() {
         assertEquals(Direction.FRONT, Direction.of(10f)); assertEquals(Direction.FRONT_LEFT, Direction.of(-30f))
         assertEquals(Direction.RIGHT, Direction.of(90f)); assertEquals(Direction.BEHIND, Direction.of(-179f))

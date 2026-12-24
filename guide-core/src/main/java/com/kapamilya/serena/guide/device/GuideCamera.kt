@@ -29,7 +29,6 @@ import com.kapamilya.serena.guide.core.CameraView
 import com.kapamilya.serena.guide.core.Facing
 import com.kapamilya.serena.guide.core.Picture
 import com.kapamilya.serena.guide.core.Turn
-import java.nio.ByteOrder
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 
@@ -42,7 +41,8 @@ internal class GuideCamera(
     /** Asked before a picture is copied, so pictures nobody needs cost nothing. */
     private val wanted: (Facing) -> Boolean,
     private val onPicture: (Picture, CameraView, Long) -> Unit,
-    private val onProblem: (Problem) -> Unit
+    private val onProblem: (Problem) -> Unit,
+    private val wide: Boolean = true
 ) : LifecycleOwner {
     enum class Problem { TAKEN_BY_OTHER_APP, NOT_ALLOWED, FAILED }
 
@@ -97,7 +97,7 @@ internal class GuideCamera(
         // The wide lens shows more of the left, the right and the ground in front of the feet.
         try {
             val min = cam.cameraInfo.zoomState.value?.minZoomRatio ?: 1f
-            if (min < 1f) cam.cameraControl.setZoomRatio(maxOf(min, WIDE))
+            if (wide && min < 1f) cam.cameraControl.setZoomRatio(maxOf(min, WIDE))
         } catch (e: Exception) { Log.w(TAG, "zoom", e) }
     }
 
@@ -135,7 +135,6 @@ internal class GuideCamera(
             .setResolutionStrategy(ResolutionStrategy(size, ResolutionStrategy.FALLBACK_RULE_CLOSEST_LOWER_THEN_HIGHER))
             .build())
         .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
-        .setOutputImageFormat(ImageAnalysis.OUTPUT_IMAGE_FORMAT_RGBA_8888)
         .setTargetRotation(Surface.ROTATION_0)
         .build()
 
@@ -183,23 +182,9 @@ internal class GuideCamera(
     }
 
     private fun picture(image: ImageProxy): Picture {
-        val w = image.width; val h = image.height
-        val plane = image.planes[0]
-        val buf = plane.buffer.duplicate().order(ByteOrder.BIG_ENDIAN)
-        val row = IntArray(w); val stride = plane.rowStride
         val turn = when (image.imageInfo.rotationDegrees) { 90 -> Turn.CW90; 180 -> Turn.HALF; 270 -> Turn.CW270; else -> Turn.NONE }
-        val out = IntArray(w * h)
-        for (y in 0 until h) {
-            buf.position(y * stride)
-            buf.slice().order(ByteOrder.BIG_ENDIAN).asIntBuffer().get(row, 0, w)
-            when (turn) {
-                Turn.NONE -> for (x in 0 until w) out[y * w + x] = row[x] ushr 8
-                Turn.CW90 -> for (x in 0 until w) out[x * h + (h - 1 - y)] = row[x] ushr 8
-                Turn.HALF -> for (x in 0 until w) out[(h - 1 - y) * w + (w - 1 - x)] = row[x] ushr 8
-                Turn.CW270 -> for (x in 0 until w) out[(w - 1 - x) * h + y] = row[x] ushr 8
-            }
-        }
-        return if (turn == Turn.CW90 || turn == Turn.CW270) Picture(h, w, out) else Picture(w, h, out)
+        val (y, u, v) = image.planes
+        return Picture.fromYuv(y.buffer, y.rowStride, u.buffer, v.buffer, u.rowStride, u.pixelStride, image.width, image.height, turn)
     }
 
     private companion object {

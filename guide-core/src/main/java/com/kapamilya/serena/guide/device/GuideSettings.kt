@@ -30,6 +30,11 @@ class GuideSettings(context: Context) {
         get() = bool("note_heard", false)
         set(v) = put { putBoolean("note_heard", v) }
 
+    /** The note about finger reading was heard. */
+    var panelNoteHeard: Boolean
+        get() = bool("panel_note_heard", false)
+        set(v) = put { putBoolean("panel_note_heard", v) }
+
     private fun int(k: String, d: Int) = try { p?.getInt(k, d) ?: d } catch (_: Exception) { d }
     private fun bool(k: String, d: Boolean) = try { p?.getBoolean(k, d) ?: d } catch (_: Exception) { d }
     private fun put(f: SharedPreferences.Editor.() -> Unit) { try { p?.edit()?.apply { f(); apply() } } catch (_: Exception) {} }

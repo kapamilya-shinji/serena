@@ -12,6 +12,10 @@
     <string name="side_left">Izquierda</string>
     <string name="read_writing">Leer el texto que ve la cámara</string>
     <string name="repeat">Repetir</string>
+    <string name="panel_heading">Leer un panel liso con el dedo</string>
+    <string name="panel_start">Iniciar lectura con el dedo</string>
+    <string name="panel_stop">Detener lectura con el dedo</string>
+    <string name="panel_labels">Oír todos los textos</string>
     <string name="level_heading">Cuánto leer</string>
     <string name="settings_heading">Ajustes</string>
     <string name="set_front_camera">Usar también la cámara frontal para ver detrás</string>
@@ -28,5 +32,5 @@
     <string name="ok">Aceptar</string>
     <string name="cancel">Cancelar</string>
     <string name="permission_settings">No puede empezar sin permiso de cámara. Permite la cámara para esta aplicación en los ajustes del teléfono.</string>
-    <string name="about">Objetos: D-FINE (Apache 2.0), entrenado además con imágenes de Open Images y COCO. Habitaciones y calles: EoMT (MIT). Texto: PP-OCRv6 (Apache 2.0). Motor: ONNX Runtime (MIT).</string>
+    <string name="about">Objetos: D-FINE (Apache 2.0), entrenado además con imágenes de Open Images y COCO. Habitaciones y calles: EoMT (MIT). Texto: PP-OCRv6 (Apache 2.0). Mano: MediaPipe (Apache 2.0). Motor: ONNX Runtime (MIT).</string>
 </resources>
