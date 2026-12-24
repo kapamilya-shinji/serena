@@ -107,6 +107,8 @@ class KapamilyaVoiceBridge(
     companion object {
         private const val TAG = "KapamilyaVoiceBridge"
         const val KEY_ENGINE_MODE = "kapamilya_engine_mode"
+        private const val KEY_INSTALL_MARK = "kapamilya_engine_install_mark"
+        private const val KEY_MODE_RESET_VERSION = "kapamilya_engine_mode_reset_version"
         const val KEY_UNICODE_ROUTER = "kapamilya_unicode_router"
         const val KEY_ENGLISH_DIALECT = "kapamilya_english_dialect"
 
@@ -591,8 +593,39 @@ class KapamilyaVoiceBridge(
     private val speechGeneration = java.util.concurrent.atomic.AtomicInteger(0)
 
     init {
+        // 5.15.3: start from the standard voice mode (Shinji's rule):
+        // - a new install always starts on "standard", even when Android's backup brings old settings back;
+        // - a test build goes back to "standard" once, on the first start after each update;
+        // - a signed release keeps the mode the user chose across updates.
+        // Only the speech engine mode is touched. Runs before anything speaks, also on the lock screen
+        // after a restart (these settings live in device-protected storage).
+        try { resetEngineModeWhenInstalledOrTestUpdated() } catch (_: Throwable) {}
         // 5.14.2: if the last run died inside an offline engine, switch to Google before anything speaks.
         try { EngineCrashGuard.recoverAtStartup(context, prefs) } catch (_: Throwable) {}
+    }
+
+    private fun resetEngineModeWhenInstalledOrTestUpdated() {
+        val pi = context.packageManager.getPackageInfo(context.packageName, 0)
+        val version = if (Build.VERSION.SDK_INT >= 28) pi.longVersionCode else @Suppress("DEPRECATION") pi.versionCode.toLong()
+        val installMark = prefs.getLong(KEY_INSTALL_MARK, -1L)
+        val versionMark = prefs.getLong(KEY_MODE_RESET_VERSION, -1L)
+        val freshInstall = pi.firstInstallTime == pi.lastUpdateTime
+        // A mark from another install means the settings came back from a backup.
+        val restored = installMark != -1L && installMark != pi.firstInstallTime
+        val newInstall = installMark != pi.firstInstallTime && (freshInstall || restored)
+        val testUpdate = com.kapamilya.serena.BuildConfig.DEBUG && versionMark != version
+        val edit = prefs.edit()
+        if (newInstall || testUpdate) {
+            Log.i(TAG, "Engine mode reset to standard (newInstall=$newInstall, testUpdate=$testUpdate)")
+            edit.putString(KEY_ENGINE_MODE, KapamilyaEngineMode.SYSTEM_DEFAULT.id)
+            // The speech service (KapamilyaTtsDispatcher) keeps its own copy of the mode.
+            try {
+                com.kapamilya.serena.SafeContextUtils.getSafeContext(context)
+                    .getSharedPreferences("kapamilya_voice_prefs", Context.MODE_PRIVATE)
+                    .edit().putString(KEY_ENGINE_MODE, KapamilyaEngineMode.SYSTEM_DEFAULT.id).commit()
+            } catch (_: Throwable) {}
+        }
+        edit.putLong(KEY_INSTALL_MARK, pi.firstInstallTime).putLong(KEY_MODE_RESET_VERSION, version).commit()
     }
 
     init {

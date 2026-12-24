@@ -68,6 +68,8 @@ object SbvEngine {
     /** Called when the mode is chosen: checks the phone, then starts the one-time download. */
     fun ensureReadyAsync(context: Context) {
         val ctx = context.applicationContext ?: context
+        loadGaveUp = false
+        failureAnnounced = false
         if (!enoughMemory(ctx)) { say(ctx, R.string.sbv2_not_enough_memory); return }
         if (!SbvJTalkFrontend.available) { SerenaDiagnostics.record(ctx, "Style-Bert-VITS2", null, "Open JTalk front end not available"); say(ctx, R.string.sbv2_load_failed_report); return }
         if (isDownloaded(ctx)) return
@@ -85,9 +87,14 @@ object SbvEngine {
         })
     }
 
+    /** 5.15.3: set after a load failed for a reason that a retry can't fix; cleared when the mode is chosen again. */
+    @Volatile private var loadGaveUp = false
+
     @Synchronized
     private fun load(ctx: Context): Boolean {
         if (vits != null) return true
+        // 5.15.3: don't try again for every sentence (it failed about once a second before).
+        if (loadGaveUp) return false
         return try {
             val d = dir(ctx)
             val e = OrtEnvironment.getEnvironment()
@@ -125,6 +132,9 @@ object SbvEngine {
             vits = null
             System.gc()
             SerenaDiagnostics.record(ctx, "Style-Bert-VITS2 load", t)
+            // Also note the first cause (a NoClassDefFoundError hides the real first failure).
+            generateSequence(t.cause) { it.cause }.take(3).forEach { SerenaDiagnostics.record(ctx, "Style-Bert-VITS2 load, caused by", it) }
+            if (!SerenaDiagnostics.isMemory(t) && !(SerenaDiagnostics.isBrokenFile(t) && !redownloaded)) loadGaveUp = true
             // 5.15.1: say why. A damaged file is removed and downloaded again.
             when {
                 SerenaDiagnostics.isMemory(t) -> {

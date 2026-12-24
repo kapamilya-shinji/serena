@@ -76,6 +76,9 @@ jobs:
       - name: Fetch VOICEVOX CORE for Android (official releases)
         run: bash scripts/fetch_voicevox.sh
 
+      - name: Fetch ONNX Runtime for Android for Style-Bert-VITS2 (Maven Central, renamed to avoid clashing with sherpa-onnx)
+        run: bash scripts/fetch_ort_java.sh
+
       - name: Restore release keystore from secrets
         if: env.HAS_SIGNING_KEY == 'true'
         env:

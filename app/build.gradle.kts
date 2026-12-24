@@ -23,8 +23,8 @@ android {
         applicationId = "com.kapamilya.serena"
         minSdk = 26
         targetSdk = 36
-        versionCode = 97
-        versionName = "5.15.2"
+        versionCode = 98
+        versionName = "5.15.3"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -116,6 +116,7 @@ android {
     // VOICEVOX engine: included only when scripts/fetch_voicevox.sh has fetched VOICEVOX CORE.
     // Serena reaches it by reflection (VoicevoxNative), so the app builds without it too.
     if (voicevoxAvailable) sourceSets["main"].jniLibs.srcDir("${rootDir}/third_party/voicevox-jni")
+    sourceSets["main"].jniLibs.srcDir("${rootDir}/third_party/ort-java-jni")
 
     packaging {
         jniLibs {
@@ -154,8 +155,10 @@ configurations.all {
 }
 
 dependencies {
-    // ONNX Runtime's Java API for Style-Bert-VITS2 (MIT). Same version as the ONNX Runtime inside sherpa-onnx 2.0.1 (1.28.x; both use ONNX Runtime API version 28), so whichever copy of libonnxruntime.so is packaged, both work.
-    implementation("com.microsoft.onnxruntime:onnxruntime-android:1.28.0")
+    // ONNX Runtime's Java API for Style-Bert-VITS2 (MIT), fetched by scripts/fetch_ort_java.sh.
+    // 5.15.3: its native runtime is renamed to libonnxrtjava4.so, because sherpa-onnx ships its own
+    // libonnxruntime.so with another symbol version and the two could not share one file name.
+    implementation(files("${rootDir}/third_party/ort-java/onnxruntime-android-1.28.0-classes.jar"))
     if (voicevoxAvailable) implementation("jp.hiroshiba.voicevoxcore:voicevoxcore-android:0.17.1")
     // AndroidX & Jetpack Core Latest (Preview / Bleeding-Edge Alpha/Beta Phase)
     implementation("androidx.core:core-ktx:1.19.1")

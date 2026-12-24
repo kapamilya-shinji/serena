@@ -168,14 +168,15 @@ object KapamilyaMmsSynthesizer {
         return try {
             track.play()
             val speed = speedMultiplier.coerceIn(0.5f, 2.0f)
-            tts.generateWithCallback(text, 0, speed) { samples ->
+            // 5.15.3: a real callback class; a plain lambda made sherpa-onnx's native code stop Serena.
+            tts.generateWithCallback(text, 0, speed, SherpaSamplesCallback { samples ->
                 if (myGeneration != playbackGeneration) {
-                    0 // stopped or flushed: abort synthesis
+                    false // stopped or flushed: abort synthesis
                 } else {
                     writeAll(track, samples)
-                    1
+                    true
                 }
-            }
+            })
             // Wait until the buffered audio has actually been played out.
             while (myGeneration == playbackGeneration && isPlaying()) {
                 Thread.sleep(30)
