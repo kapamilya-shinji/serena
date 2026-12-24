@@ -165,6 +165,7 @@ object KapamilyaMmsSynthesizer {
             return false
         }
         currentTrack = track
+        var framesWritten = 0
         return try {
             track.play()
             val speed = speedMultiplier.coerceIn(0.5f, 2.0f)
@@ -174,12 +175,25 @@ object KapamilyaMmsSynthesizer {
                     false // stopped or flushed: abort synthesis
                 } else {
                     writeAll(track, samples)
+                    framesWritten += samples.size
                     true
                 }
             })
-            // Wait until the buffered audio has actually been played out.
-            while (myGeneration == playbackGeneration && isPlaying()) {
-                Thread.sleep(30)
+            // 5.15.10: wait until the end has been heard. A streaming track never leaves the "playing" state
+            // by itself, so waiting for that kept Serena waiting after MMS had finished reading (the same
+            // hole Kokoro had). Now wait for the play position to reach what was written, with a time limit.
+            if (myGeneration == playbackGeneration && framesWritten > 0) {
+                // A track starts only once its buffer has been filled; very short speech needs the rest filled up.
+                val bufFrames = try { track.bufferSizeInFrames } catch (_: Exception) { 0 }
+                if (framesWritten < bufFrames) {
+                    writeAll(track, FloatArray(bufFrames - framesWritten))
+                }
+                val left = (framesWritten - track.playbackHeadPosition).coerceAtLeast(0) * 1000L / sampleRate
+                val deadline = android.os.SystemClock.elapsedRealtime() + left + 1000L
+                while (myGeneration == playbackGeneration && track.playbackHeadPosition < framesWritten &&
+                    android.os.SystemClock.elapsedRealtime() < deadline) {
+                    Thread.sleep(10)
+                }
             }
             true
         } catch (e: Throwable) {
