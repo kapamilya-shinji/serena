@@ -115,6 +115,11 @@ jobs:
           cp phone/build/outputs/apk/debug/phone-debug.apk       dist/app-kapamilya-serena-phone-debug.apk
           cp shield/build/outputs/apk/debug/shield-debug.apk     dist/app-kapamilya-serena-shield-debug.apk
 
+      - name: Check the APK for native-code mistakes (5.15.3)
+        run: |
+          apk=$(ls dist/app-kapamilya-serena-debug.apk dist/app-kapamilya-serena-release.apk 2>/dev/null | head -1)
+          bash scripts/verify_apk.sh "$apk"
+
       - name: Record the app version for the in-app updater
         run: |
           vc=$(grep -oP 'versionCode\s*=\s*\K[0-9]+' app/build.gradle.kts | head -1)
