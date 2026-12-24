@@ -43,6 +43,9 @@ object Prefs {
     fun phoneGeocoder(c: Context) = p(c).getBoolean("phone_geocoder", true)
     fun setPhoneGeocoder(c: Context, v: Boolean) = put(c, "phone_geocoder", v)
 
+    fun eyeNoteHeard(c: Context) = p(c).getBoolean("eye_note", false)
+    fun setEyeNoteHeard(c: Context) = put(c, "eye_note", true)
+
     fun noticeSeen(c: Context) = p(c).getInt("notice", 0) >= NOTICE_VERSION
     fun setNoticeSeen(c: Context) = p(c).edit().putInt("notice", NOTICE_VERSION).apply()
     private const val NOTICE_VERSION = 1

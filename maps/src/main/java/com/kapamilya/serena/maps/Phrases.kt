@@ -2,10 +2,12 @@ package com.kapamilya.serena.maps
 
 import android.content.Context
 import com.kapamilya.serena.maps.core.Cardinal
+import com.kapamilya.serena.maps.core.EyeSighting
 import com.kapamilya.serena.maps.core.Hazard
 import com.kapamilya.serena.maps.core.HazardKind
 import com.kapamilya.serena.maps.core.Maneuver
 import com.kapamilya.serena.maps.core.ManeuverKind
+import com.kapamilya.serena.maps.core.MappedLight
 import com.kapamilya.serena.maps.core.NavEvent
 import com.kapamilya.serena.maps.core.Place
 import com.kapamilya.serena.maps.core.RelativeDirection
@@ -204,6 +206,22 @@ class Phrases(private val context: Context) {
             }
         }
         return if (p.isEmpty()) lead else lead + s(R.string.sentence_gap) + sentence(p.joinToString(s(R.string.list_comma)))
+    }
+
+    /** What the camera found. "Maybe" stays in unless the map has traffic lights there too. */
+    fun eye(e: EyeSighting): String {
+        val p = arrayListOf(s(if (e.sure) R.string.eye_sure else R.string.eye_maybe))
+        e.directions.forEach { p.add(direction(it)) }
+        e.mapDistance?.let { p.add(s(R.string.eye_map_distance, distance(it))) }
+        return sentence(p.joinToString(s(R.string.list_comma)))
+    }
+
+    /** [near] are the closest traffic lights on the map, if any. */
+    fun eyeNothing(near: MappedLight?): String {
+        val none = s(R.string.eye_nothing)
+        if (near == null) return none
+        val where = near.relativeDeg?.let { s(R.string.list_comma) + direction(RelativeDirection.of(it)) } ?: ""
+        return none + s(R.string.sentence_gap) + sentence(s(R.string.eye_nothing_map, distance(near.distance)) + where)
     }
 
     private fun withThen(text: String, then: Maneuver?, thenIn: Double): String =
