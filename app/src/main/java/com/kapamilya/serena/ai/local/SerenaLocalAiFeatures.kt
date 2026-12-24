@@ -235,7 +235,7 @@ class SerenaLocalAiFeatures(private val service: SerenaScreenReaderService) {
     fun runGoal(goal: String) {
         if (!GemmaOnDevice.isModelInstalled(ctx)) { sayNotInstalled(); return }
         stopAgent(announce = false)
-        agentJob = scope.launch { runAssistant(goal, answerOnly = false) }
+        agentJob = scope.launch { runAssistant(goal, answerOnlyAsked = false) }
     }
 
     /**

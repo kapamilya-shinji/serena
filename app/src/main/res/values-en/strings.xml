@@ -1527,4 +1527,10 @@ Sharing this log with developer Shinji helps diagnose and fix the issue quickly.
     <string name="label_status_weather">Say the weather when reading the status bar</string>
     <string name="status_weather_on">The status bar will include the weather.</string>
     <string name="status_weather_off">The status bar will no longer say the weather.</string>
+    <string name="live_faces_none">No face found.</string>
+    <string name="live_faces_fmt">%1$d face(s): %2$s.</string>
+    <string name="live_pos_left">left</string>
+    <string name="live_pos_center">center</string>
+    <string name="live_pos_right">right</string>
+    <string name="live_face_smiling_fmt">%1$s, smiling</string>
 </resources>

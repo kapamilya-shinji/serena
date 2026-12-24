@@ -1633,4 +1633,10 @@ Ang pagbabahagi sa log nga kini sa developer nga si Shinji kay makakatulong aron
     <string name="label_status_weather">Isulti ang panahon kung basahon ang status bar</string>
     <string name="status_weather_on">Iapil ang panahon sa status bar.</string>
     <string name="status_weather_off">Dili na isulti sa status bar ang panahon.</string>
+    <string name="live_faces_none">Walay nawong nga nakit-an.</string>
+    <string name="live_faces_fmt">%1$d ka nawong: %2$s.</string>
+    <string name="live_pos_left">wala</string>
+    <string name="live_pos_center">tunga</string>
+    <string name="live_pos_right">tuo</string>
+    <string name="live_face_smiling_fmt">%1$s, nagpahiyom</string>
 </resources>

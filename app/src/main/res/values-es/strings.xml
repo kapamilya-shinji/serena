@@ -1661,4 +1661,10 @@ Compartir este registro con el desarrollador Shinji ayuda a diagnosticar y soluc
     <string name="label_status_weather">Decir el tiempo al leer la barra de estado</string>
     <string name="status_weather_on">La barra de estado incluirá el tiempo.</string>
     <string name="status_weather_off">La barra de estado ya no dirá el tiempo.</string>
+    <string name="live_faces_none">No se encontró ninguna cara.</string>
+    <string name="live_faces_fmt">%1$d cara(s): %2$s.</string>
+    <string name="live_pos_left">izquierda</string>
+    <string name="live_pos_center">centro</string>
+    <string name="live_pos_right">derecha</string>
+    <string name="live_face_smiling_fmt">%1$s, sonriendo</string>
 </resources>

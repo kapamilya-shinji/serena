@@ -1650,4 +1650,10 @@
     <string name="label_status_weather">ステータスバーを読むときに天気も読む</string>
     <string name="status_weather_on">ステータスバーで天気も読みます。</string>
     <string name="status_weather_off">ステータスバーで天気は読みません。</string>
+    <string name="live_faces_none">顔は見つかりません。</string>
+    <string name="live_faces_fmt">顔が%1$d人。%2$s。</string>
+    <string name="live_pos_left">左</string>
+    <string name="live_pos_center">真ん中</string>
+    <string name="live_pos_right">右</string>
+    <string name="live_face_smiling_fmt">%1$sの人は笑顔</string>
 </resources>

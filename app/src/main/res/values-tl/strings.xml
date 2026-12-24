@@ -1628,4 +1628,10 @@ Ang pagbabahagi ng log na ito sa developer na si Shinji ay makakatulong upang ma
     <string name="label_status_weather">Sabihin ang lagay ng panahon kapag binabasa ang status bar</string>
     <string name="status_weather_on">Isasama ang lagay ng panahon sa status bar.</string>
     <string name="status_weather_off">Hindi na sasabihin ng status bar ang lagay ng panahon.</string>
+    <string name="live_faces_none">Walang mukhang nakita.</string>
+    <string name="live_faces_fmt">%1$d mukha: %2$s.</string>
+    <string name="live_pos_left">kaliwa</string>
+    <string name="live_pos_center">gitna</string>
+    <string name="live_pos_right">kanan</string>
+    <string name="live_face_smiling_fmt">%1$s, nakangiti</string>
 </resources>
