@@ -699,6 +699,8 @@ class MainActivity : AppCompatActivity() {
         binding.switchLockSounds.setOnCheckedChangeListener { _, on ->
             prefs.edit().putBoolean(SerenaScreenReaderService.KEY_LOCK_SOUNDS, on).apply()
         }
+        // 5.15.16: the voices' and components' credits and licences.
+        binding.btnCredits.setOnClickListener { startActivity(android.content.Intent(this, CreditsActivity::class.java)) }
         // 5.15.14: how much the camera's live commentary says.
         fun showCommentaryLevel() {
             val name = SerenaScreenReaderService.commentaryLevelName(this, SerenaScreenReaderService.commentaryLevel(this))
