@@ -21,7 +21,6 @@
     <string name="set_front_camera">Gamita usab ang selfie camera aron makita ang luyo</string>
     <string name="set_ticking">Hinay nga tingog kon walay isulti</string>
     <string name="set_vibrate">Mag-vibrate kon adunay duol</string>
-    <string name="set_feet">Isulti ang gilay-on sa piye</string>
     <string name="more_heading">Uban pa</string>
     <string name="note_again">Basaha pag-usab ang pahinumdom sa kaluwasan</string>
     <string name="health">Kumusta ang dagan niini</string>
@@ -32,5 +31,5 @@
     <string name="ok">OK</string>
     <string name="cancel">Kanselahon</string>
     <string name="permission_settings">Dili kini makasugod kon walay pagtugot sa kamera. Tugoti ang kamera alang niini nga app sa settings sa telepono.</string>
-    <string name="about">Mga butang: D-FINE (Apache 2.0), gibansay pa sa mga hulagway sa Open Images ug COCO. Kwarto ug dalan: EoMT (MIT). Sinulat: PP-OCRv6 (Apache 2.0). Kamot: MediaPipe (Apache 2.0). Nagpadagan: ONNX Runtime (MIT).</string>
+    <string name="about">Mga butang: D-FINE (Apache 2.0). Kwarto ug dalan: EoMT (MIT). Sinulat: PP-OCRv6 (Apache 2.0). Kamot: MediaPipe (Apache 2.0). Nagpadagan: ONNX Runtime (MIT).</string>
 </resources>

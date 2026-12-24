@@ -11,8 +11,10 @@ import java.security.MessageDigest
 /**
  * The recognition models. They are not inside the app: the host tells the user the size, asks, and then calls
  * [download] (off the main thread). Nothing is ever uploaded.
+ *
+ * @param parts what this host needs. [DETECTOR_ONLY] is enough for a [GuideEngine] with `detectorOnly = true`.
  */
-class GuideModels(context: Context) {
+class GuideModels(context: Context, private val parts: Set<Part> = Part.values().toSet()) {
     enum class Part(val file: String, val bytes: Long, val sha256: String) {
         DETECTOR("guide-detector.onnx", ModelFiles.DETECTOR_BYTES, ModelFiles.DETECTOR_SHA),
         SCENE("guide-scene.onnx", ModelFiles.SCENE_BYTES, ModelFiles.SCENE_SHA),
@@ -28,12 +30,13 @@ class GuideModels(context: Context) {
 
     @Volatile var cancelled = false
 
-    fun file(p: Part): File = File(dir, p.file)
+    /** The name carries the checksum, so files of an older version are never taken for the new ones. */
+    fun file(p: Part): File = File(dir, p.sha256.take(8) + "-" + p.file)
 
-    fun ready(): Boolean = try { Part.values().all { file(it).length() == it.bytes } } catch (_: Exception) { false }
+    fun ready(): Boolean = try { parts.all { file(it).length() == it.bytes } } catch (_: Exception) { false }
 
     /** What is still to be fetched, in bytes. Say this to the user before downloading. */
-    fun missingBytes(): Long = Part.values().filter { file(it).length() != it.bytes }.sumOf { it.bytes }
+    fun missingBytes(): Long = parts.filter { file(it).length() != it.bytes }.sumOf { it.bytes }
 
     /** True on mobile data and other metered connections (and when it cannot be told): ask first. */
     fun metered(): Boolean = try {
@@ -47,7 +50,9 @@ class GuideModels(context: Context) {
     @Throws(IOException::class)
     fun download(onProgress: (Int) -> Unit) {
         cancelled = false
-        val todo = Part.values().filter { file(it).length() != it.bytes }
+        val current = Part.values().map { file(it).name }.toSet()
+        dir.listFiles()?.forEach { if (it.name !in current) it.delete() }
+        val todo = parts.filter { file(it).length() != it.bytes }
         val total = todo.sumOf { it.bytes }.coerceAtLeast(1)
         if (dir.usableSpace < total + 30_000_000L) throw NoSpace(total)
         var done = 0L; var shown = -1
@@ -97,4 +102,6 @@ class GuideModels(context: Context) {
     }
 
     class NoSpace(val needed: Long) : IOException("no space")
+
+    companion object { val DETECTOR_ONLY: Set<Part> = setOf(Part.DETECTOR) }
 }

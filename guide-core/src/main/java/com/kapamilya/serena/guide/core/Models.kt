@@ -44,7 +44,7 @@ open class OnnxModel(path: String, threads: Int) : Closeable {
     override fun close() { session.close() }
 }
 
-/** The fast detector (D-FINE nano, trained further for the guide): people, vehicles, furniture, stairs, doors, poles... */
+/** The fast detector (D-FINE nano): people, vehicles, furniture ... */
 class ThingDetector(path: String, threads: Int = 2) : OnnxModel(path, threads) {
     private val size = 640
     private val input = floats(3 * size * size)

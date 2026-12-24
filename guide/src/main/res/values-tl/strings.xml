@@ -21,7 +21,6 @@
     <string name="set_front_camera">Gamitin din ang selfie camera para makita ang likuran</string>
     <string name="set_ticking">Mahinang tunog kapag walang sinasabi</string>
     <string name="set_vibrate">Mag-vibrate kapag may malapit</string>
-    <string name="set_feet">Sabihin ang layo sa talampakan</string>
     <string name="more_heading">Iba pa</string>
     <string name="note_again">Basahin muli ang paalala sa kaligtasan</string>
     <string name="health">Kumusta ang takbo nito</string>
@@ -32,5 +31,5 @@
     <string name="ok">OK</string>
     <string name="cancel">Kanselahin</string>
     <string name="permission_settings">Hindi makapagsimula nang walang pahintulot sa kamera. Payagan ang kamera para sa app na ito sa settings ng telepono.</string>
-    <string name="about">Mga bagay: D-FINE (Apache 2.0), sinanay pa sa mga larawan ng Open Images at COCO. Silid at daan: EoMT (MIT). Sulat: PP-OCRv6 (Apache 2.0). Kamay: MediaPipe (Apache 2.0). Nagpapatakbo: ONNX Runtime (MIT).</string>
+    <string name="about">Mga bagay: D-FINE (Apache 2.0). Silid at daan: EoMT (MIT). Sulat: PP-OCRv6 (Apache 2.0). Kamay: MediaPipe (Apache 2.0). Nagpapatakbo: ONNX Runtime (MIT).</string>
 </resources>

@@ -127,7 +127,6 @@ class GuideActivity : AppCompatActivity() {
         switch(R.string.set_front_camera, s.frontCamera) { s.frontCamera = it }
         switch(R.string.set_ticking, s.ticking) { s.ticking = it }
         switch(R.string.set_vibrate, s.vibrate) { s.vibrate = it }
-        switch(R.string.set_feet, s.feet) { s.feet = it }
 
         heading(getString(R.string.more_heading))
         button(getString(R.string.health)) { guide.tellHealth() }
