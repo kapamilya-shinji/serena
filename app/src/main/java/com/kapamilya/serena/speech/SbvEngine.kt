@@ -41,6 +41,7 @@ object SbvEngine {
     @Volatile private var env: OrtEnvironment? = null
     @Volatile private var bert: OrtSession? = null
     @Volatile private var vits: OrtSession? = null
+    @Volatile private var speakFailureAnnounced = false
     @Volatile private var styleVector: FloatArray? = null
     @Volatile private var vocab: Map<String, Long>? = null
     @Volatile private var unkId: Long = 1
@@ -207,11 +208,19 @@ object SbvEngine {
                 "language" to OnnxTensor.createTensor(e, LongBuffer.wrap(parsed.langIds), longArrayOf(1, nPh.toLong())),
                 "bert" to OnnxTensor.createTensor(e, FloatBuffer.wrap(feat), longArrayOf(1, hidden.toLong(), nPh.toLong())),
                 "style_vec" to OnnxTensor.createTensor(e, FloatBuffer.wrap(sv), longArrayOf(1, sv.size.toLong())),
-                "sdp_ratio" to OnnxTensor.createTensor(e, FloatBuffer.wrap(floatArrayOf(0f)), longArrayOf(1)),
-                "length_scale" to OnnxTensor.createTensor(e, FloatBuffer.wrap(floatArrayOf((1f / rate.coerceIn(0.5f, 2f)))), longArrayOf(1)),
-                "noise_scale" to OnnxTensor.createTensor(e, FloatBuffer.wrap(floatArrayOf(0.677f)), longArrayOf(1)),
-                "noise_scale_w" to OnnxTensor.createTensor(e, FloatBuffer.wrap(floatArrayOf(0.8f)), longArrayOf(1))
+                // 5.15.14: these two are scalars in model_tsukuyomi.onnx (shape []).
+                "sdp_ratio" to OnnxTensor.createTensor(e, FloatBuffer.wrap(floatArrayOf(0f)), longArrayOf()),
+                "length_scale" to OnnxTensor.createTensor(e, FloatBuffer.wrap(floatArrayOf((1f / rate.coerceIn(0.5f, 2f)))), longArrayOf())
             )
+            // 5.15.14 (Shinji's bug report: "Unexpected number of inputs, expected [1,9) found 11"): the Tsukuyomi
+            // model takes nine inputs and has no noise_scale or noise_scale_w, so hand it only the ones it names.
+            val wanted = vits!!.inputNames
+            inputs.keys.filter { it !in wanted }.forEach { k -> try { inputs.remove(k)?.close() } catch (_: Throwable) {} }
+            val missing = wanted.filter { it !in inputs.keys }
+            if (missing.isNotEmpty()) {
+                inputs.values.forEach { try { it.close() } catch (_: Throwable) {} }
+                throw IllegalStateException("Style-Bert-VITS2 model wants inputs Serena doesn't make: $missing")
+            }
             try {
                 vits!!.run(inputs).use { r ->
                     val t = r.get(0) as OnnxTensor
@@ -230,6 +239,8 @@ object SbvEngine {
         } catch (t: Throwable) {
             Log.w(TAG, "Style-Bert-VITS2 could not speak: ${t.message}", t)
             SerenaDiagnostics.record(ctx, "Style-Bert-VITS2 speak", t)
+            // 5.15.14: say once that another voice is reading, so Style-Bert doesn't fail without a word.
+            if (!speakFailureAnnounced) { speakFailureAnnounced = true; say(ctx, R.string.sbv2_speak_failed_report) }
             return false
         }
         return KapamilyaPiperSynthesizer.playPcm16(pcm, SAMPLE_RATE)

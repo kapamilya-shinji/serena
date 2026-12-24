@@ -114,4 +114,22 @@ class KokoroEnglishTest {
         assertTrue(pieces.all { it.length <= KokoroJapanese.HARD_LIMIT + 2 })
         assertFalse(pieces.any { it.isBlank() })
     }
+
+    @Test
+    fun joinedNamesAreCutIntoWords() {
+        assertEquals("Colombian Cupid", KokoroEnglish.splitJoined("ColombianCupid"))
+        assertEquals("Discord", KokoroEnglish.splitJoined("Discord"))
+        assertEquals("DISCORD", KokoroEnglish.splitJoined("DISCORD"))
+        assertEquals("Open Settings", KokoroEnglish.splitJoined("OpenSettings"))
+        assertEquals("Dating.com", KokoroEnglish.splitJoined("Dating.com"))
+    }
+
+    @Test
+    fun englishInJapaneseIsSaidAsWords() {
+        // "OpenSettings" must come out as the two words, not letter by letter.
+        val ph = KokoroEnglish.wordsInJapanese("OpenSettings", lexicon)!!.joinToString(" ")
+        assertTrue(ph, ph.contains("ˈOpᵊn") && ph.contains("sˈɛɾɪŋz"))
+        val caps = KokoroEnglish.wordsInJapanese("MENU", lexicon)!!.joinToString(" ")
+        assertTrue(caps, caps.contains("mˈɛnjˌu"))
+    }
 }

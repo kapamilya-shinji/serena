@@ -71,6 +71,23 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
         const val KEY_SPEAK_USAGE_HINTS = "speak_usage_hints"
         const val KEY_STATUS_WEATHER = "status_bar_read_weather"
         const val KEY_DISTANCE_FEET = "distance_unit_feet"
+        /** 5.15.15: keyboard sounds while typing, and the lock and unlock sounds; both on at first. */
+        const val KEY_TYPING_SOUNDS = "typing_sounds"
+        const val KEY_LOCK_SOUNDS = "lock_unlock_sounds"
+        /** 5.15.14: how much the camera's live commentary says: 0 people only, 1 people and one word on the
+         *  background (default), 2 people and what matters nearby, 3 everything. */
+        const val KEY_COMMENTARY_LEVEL = "live_commentary_level"
+        fun commentaryLevel(ctx: Context): Int =
+            ctx.getSafeSharedPreferences(PREFS_NAME).getInt(KEY_COMMENTARY_LEVEL, 1).coerceIn(0, 3)
+        fun setCommentaryLevel(ctx: Context, level: Int) {
+            ctx.getSafeSharedPreferences(PREFS_NAME).edit().putInt(KEY_COMMENTARY_LEVEL, level.coerceIn(0, 3)).apply()
+        }
+        fun commentaryLevelName(ctx: Context, level: Int): String = ctx.getString(when (level.coerceIn(0, 3)) {
+            0 -> R.string.commentary_level_people
+            2 -> R.string.commentary_level_important
+            3 -> R.string.commentary_level_all
+            else -> R.string.commentary_level_people_bg
+        })
         /** 5.15.8: say distances in feet (and inches) instead of centimeters; the first value follows the phone's region. */
         fun distanceInFeet(ctx: Context): Boolean {
             val p = ctx.getSafeSharedPreferences(PREFS_NAME)
@@ -3242,6 +3259,21 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
             showVoicevoxChooser()
             return
         }
+        val mode = kapamilyaVoiceBridge?.engineMode
+        if (mode == com.kapamilya.serena.speech.KapamilyaEngineMode.KOKORO_EMBEDDED ||
+            mode == com.kapamilya.serena.speech.KapamilyaEngineMode.KOKORO_STUDIO) {
+            showKokoroChooser(listOf("ja", "en"))
+            return
+        }
+        if (mode == com.kapamilya.serena.speech.KapamilyaEngineMode.OPEN_JTALK) {
+            showOpenJTalkChooser()
+            return
+        }
+        // Style-Bert reads Japanese with its one voice and English with Kokoro: offer Kokoro's English voices.
+        if (mode == com.kapamilya.serena.speech.KapamilyaEngineMode.SBV2_TSUKUYOMI) {
+            showKokoroChooser(listOf("en"))
+            return
+        }
         val engineTts = tts ?: return
         val locale = engineTts.voice?.locale ?: Locale.getDefault()
         val voices = com.kapamilya.serena.speech.SerenaVoicePicker.voicesFor(engineTts, locale)
@@ -3275,6 +3307,75 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
                 speak(getString(R.string.lai_voice_menu_opened, voices.size), TextToSpeech.QUEUE_FLUSH)
             } catch (e: Exception) {
                 Log.e(TAG, "voice chooser failed: ${e.message}")
+            }
+        }
+    }
+
+    /**
+     * 5.15.14: in the Kokoro modes, "Choose a voice" lists Kokoro's own voices (before, it listed the Google
+     * voices, so Shinji couldn't pick a Japanese Kokoro voice). Japanese first, then English.
+     */
+    private fun showKokoroChooser(langs: List<String>) {
+        val k = com.kapamilya.serena.speech.KapamilyaKokoroSynthesizer
+        val count = langs.sumOf { k.VOICES.getValue(it).size }
+        val items = mutableListOf<serenaMenuItem>()
+        for ((lang, list) in langs.map { it to k.VOICES.getValue(it) }) {
+            val current = k.chosenVoice(this, lang).takeIf { s -> list.any { it.sid == s } } ?: list.first().sid
+            val langName = getString(if (lang == "ja") R.string.kokoro_voice_lang_ja else R.string.kokoro_voice_lang_en)
+            list.forEachIndexed { i, v ->
+                val gender = getString(if (v.female) R.string.kokoro_voice_female else R.string.kokoro_voice_male)
+                val title = getString(R.string.kokoro_voice_item_fmt, langName, i + 1, gender) +
+                    (if (v.sid == current) "、" + getString(R.string.lai_voice_current) else "")
+                items.add(serenaMenuItem("🗣️", title) {
+                    k.setChosenVoice(this, lang, v.sid)
+                    speak(getString(R.string.kokoro_voice_set_fmt, langName, i + 1, gender), TextToSpeech.QUEUE_FLUSH)
+                })
+            }
+        }
+        items.add(serenaMenuItem("↩️", getString(R.string.lai_voice_auto)) {
+            langs.forEach { k.setChosenVoice(this, it, -1) }
+            speak(getString(R.string.kokoro_voice_default_done), TextToSpeech.QUEUE_FLUSH)
+        })
+        android.os.Handler(android.os.Looper.getMainLooper()).post {
+            try {
+                val dialog = serenaMenuDialog(this, false, items)
+                activeMenuDialog = dialog
+                dialog.show()
+                speak(getString(R.string.lai_voice_menu_opened, count), TextToSpeech.QUEUE_FLUSH)
+            } catch (e: Exception) {
+                Log.e(TAG, "Kokoro voice chooser failed: ${e.message}")
+            }
+        }
+    }
+
+    /** 5.15.14 (Shinji): in the Open JTalk mode, "Choose a voice" lists Open JTalk's seven voices. */
+    private fun showOpenJTalkChooser() {
+        val j = com.kapamilya.serena.speech.KapamilyaOpenJTalkSynthesizer
+        val all = com.kapamilya.serena.speech.OpenJTalkVoiceModel.entries
+        val current = j.getSelectedVoiceModel(this)
+        val items = all.mapIndexed { i, v ->
+            val gender = getString(if (v.voiceId == "m001") R.string.kokoro_voice_male else R.string.kokoro_voice_female)
+            val style = getString(when {
+                v.voiceId.endsWith("happy") -> R.string.jtalk_style_bright
+                v.voiceId.endsWith("angry") -> R.string.jtalk_style_firm
+                v.voiceId.endsWith("sad") -> R.string.jtalk_style_calm
+                else -> R.string.jtalk_style_normal
+            })
+            val title = getString(R.string.jtalk_voice_item_fmt, i + 1, gender, style) +
+                (if (v == current) "、" + getString(R.string.lai_voice_current) else "")
+            serenaMenuItem("🗣️", title) {
+                j.setSelectedVoiceModel(this, v)
+                speak(getString(R.string.jtalk_voice_set_fmt, i + 1, gender, style), TextToSpeech.QUEUE_FLUSH)
+            }
+        }
+        android.os.Handler(android.os.Looper.getMainLooper()).post {
+            try {
+                val dialog = serenaMenuDialog(this, false, items)
+                activeMenuDialog = dialog
+                dialog.show()
+                speak(getString(R.string.lai_voice_menu_opened, all.size), TextToSpeech.QUEUE_FLUSH)
+            } catch (e: Exception) {
+                Log.e(TAG, "Open JTalk voice chooser failed: ${e.message}")
             }
         }
     }
@@ -3324,8 +3425,39 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
         startActivity(Intent(this, com.kapamilya.serena.ai.local.BugReportActivity::class.java)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             .putExtra(com.kapamilya.serena.ai.local.BugReportActivity.EXTRA_SCREEN_TEXT, text)
-            .putExtra(com.kapamilya.serena.ai.local.BugReportActivity.EXTRA_PACKAGE, pkg ?: ""))
+            .putExtra(com.kapamilya.serena.ai.local.BugReportActivity.EXTRA_PACKAGE, pkg ?: "")
+            .putExtra(com.kapamilya.serena.ai.local.BugReportActivity.EXTRA_FOCUS_SHAPE, focusShapeForReport()))
     }
+
+    /**
+     * 5.15.15: the shape of the item Serena is on, its parent and what is inside it, for the bug report, so
+     * problems like a missing "unread" or a drawer that lets the swipe out can be fixed from facts. Only class
+     * names, id names and yes/no marks; no words that are on the screen (no sender, subject or body).
+     */
+    private fun focusShapeForReport(): String = try {
+        val focus = rootInActiveWindow?.findFocus(AccessibilityNodeInfo.FOCUS_ACCESSIBILITY)
+        if (focus == null) "no item in focus" else buildString {
+            fun mark(n: AccessibilityNodeInfo): String {
+                val st = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) n.stateDescription else null
+                val pane = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) n.paneTitle else null
+                val words = listOfNotNull(n.contentDescription?.toString(), st?.toString(), n.text?.toString()).joinToString(" ").lowercase(Locale.ROOT)
+                val unreadAt = when {
+                    unreadWords.any { n.contentDescription?.toString()?.lowercase(Locale.ROOT)?.contains(it) == true } -> "desc"
+                    unreadWords.any { st?.toString()?.lowercase(Locale.ROOT)?.contains(it) == true } -> "state"
+                    unreadWords.any { words.contains(it) } -> "text"
+                    else -> "-"
+                }
+                return "${n.className?.toString()?.substringAfterLast('.')} id=${n.viewIdResourceName?.substringAfter('/') ?: "-"} " +
+                    "desc=${!n.contentDescription.isNullOrBlank()} state=${!st.isNullOrBlank()} text=${!n.text.isNullOrBlank()} " +
+                    "click=${n.isClickable} focusable=${n.isFocusable} children=${n.childCount} " +
+                    "listItem=${n.collectionItemInfo != null} list=${n.collectionInfo != null} pane=${!pane.isNullOrBlank()} unread=$unreadAt"
+            }
+            appendLine("item: " + mark(focus))
+            focus.parent?.let { appendLine("parent: " + mark(it)) }
+            for (i in 0 until focus.childCount.coerceAtMost(12)) focus.getChild(i)?.let { appendLine("  child $i: " + mark(it)) }
+            appendLine("voice mode: ${kapamilyaVoiceBridge?.engineMode?.id ?: "-"}")
+        }
+    } catch (e: Exception) { "focus shape unavailable: ${e.javaClass.simpleName}" }
 
     fun launchAiAssistant() {
         soundHelper?.playActionDone()
@@ -4456,10 +4588,15 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
                         viewId.contains("password") ||
                         viewId.contains("keyguard")
 
+                // 5.15.15: a keyboard sound for every field, before the speech.
+                val typingSounds = prefs.getBoolean(KEY_TYPING_SOUNDS, true)
+                if (typingSounds && (addedCount > 0 || removedCount > 0)) {
+                    com.kapamilya.serena.sound.TypingSounds.play(isDelete = addedCount == 0)
+                }
                 if (isTtsReady) {
                     if (isPasswordField) {
                         if (addedCount > 0) {
-                            com.kapamilya.serena.security.SecureFieldGuard.playKeySound()
+                            if (!typingSounds) com.kapamilya.serena.security.SecureFieldGuard.playKeySound()
                             val bulletText = if (addedCount == 1) {
                                 getString(R.string.service_pin_bullet_single)
                             } else {
@@ -4467,7 +4604,7 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
                             }
                             speak(bulletText, TextToSpeech.QUEUE_FLUSH)
                         } else if (removedCount > 0) {
-                            soundHelper?.playActionDone()
+                            if (!typingSounds) soundHelper?.playActionDone()
                             val delText = if (removedCount == 1) {
                                 getString(R.string.service_pin_del_single)
                             } else {
@@ -4952,6 +5089,7 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
         } catch (_: Exception) {}
     }
 
+    private val rowEvaluator by lazy { com.kapamilya.serena.navigation.AccessibilityNodeEvaluator() }
     private val unreadWords = setOf("未読", "unread", "no leído", "no leída", "hindi pa nababasa", "wala pa mabasa")
 
     private fun containsUnreadToken(s: String?): Boolean =
@@ -4989,6 +5127,23 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
         if (itemState.isEmpty() && (node.collectionItemInfo != null || node.parent?.collectionInfo != null) &&
             !containsUnreadToken(text)) {
             findUnreadMarkInRow(node, 0)?.let { itemState = it }
+        }
+        // 5.15.15: a row with buttons inside: read its own words without the buttons' (they get their own turn),
+        // and the labels that only icons inside it carry, as TalkBack does. A label about unread mail or replies
+        // comes first. Only icons' labels count for that, never the subject or body text, so a read item is
+        // never called unread.
+        if (node.isClickable && node.contentDescription.isNullOrBlank() && rowEvaluator.hasInteractiveChild(node)) {
+            val own = rowEvaluator.rowTextWithoutControls(node)
+            if (own.isNotEmpty()) text = own.joinToString(" ")
+        }
+        if (node.childCount > 0) {
+            val icons = rowEvaluator.iconLabelsInRow(node)
+            if (itemState.isEmpty()) {
+                icons.firstOrNull { l -> unreadWords.any { l.lowercase(Locale.ROOT).contains(it) } }?.let { itemState = it }
+            }
+            val extra = icons.filter { it != itemState && !text.contains(it) && !state.contains(it) }
+            if (extra.isNotEmpty() && node.contentDescription.isNullOrBlank()) text = (listOf(text) + extra).filter { it.isNotBlank() }.joinToString(" ")
+            if (itemState.isNotEmpty()) text = text.replace(itemState, "").replace(Regex("\\s{2,}"), " ").trim()
         }
         if (itemState.isNotEmpty()) state = state.replace(itemState, "").replace(Regex("\\s{2,}"), " ").trim()
         val pkg = node.packageName?.toString() ?: ""
@@ -5885,9 +6040,13 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
                 when (intent?.action) {
                     Intent.ACTION_TIME_TICK -> checkHourlyChime()
                     Intent.ACTION_SCREEN_OFF -> {
-                        soundHelper?.playScreenLockChime()
                         val lockTagalog = "Naka-lock na ang screen, aking Kapamilya. Magpahinga ka muna, bantay lang ako rito!"
-                        speak("$lockTagalog ${getString(R.string.screen_locked)}", TextToSpeech.QUEUE_FLUSH)
+                        val words = "$lockTagalog ${getString(R.string.screen_locked)}"
+                        // 5.15.15 (Shinji): a key locking first, then the words, so they don't cover each other.
+                        if (prefs.getBoolean(KEY_LOCK_SOUNDS, true)) {
+                            com.kapamilya.serena.sound.LockSounds.playLock()
+                            android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({ speak(words, TextToSpeech.QUEUE_FLUSH) }, 650)
+                        } else speak(words, TextToSpeech.QUEUE_FLUSH)
                     }
                     Intent.ACTION_SCREEN_ON -> {
                         if (isKeyguardLocked()) {
@@ -5899,9 +6058,16 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
                         }
                     }
                     Intent.ACTION_USER_PRESENT -> {
-                        soundHelper?.playActionDone()
                         val unlockTagalog = "Na-unlock na ang screen, aking Kapamilya! Maligayang pagbabalik, nandito lang ako para sa iyo!"
-                        speak("$unlockTagalog ${getString(R.string.screen_unlocked)}", TextToSpeech.QUEUE_FLUSH)
+                        val words = "$unlockTagalog ${getString(R.string.screen_unlocked)}"
+                        // 5.15.15 (Shinji): a key unlocking, only on a real unlock (not when the lock screen just lights up), then the words.
+                        if (prefs.getBoolean(KEY_LOCK_SOUNDS, true)) {
+                            com.kapamilya.serena.sound.LockSounds.playUnlock()
+                            android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({ speak(words, TextToSpeech.QUEUE_FLUSH) }, 550)
+                        } else {
+                            soundHelper?.playActionDone()
+                            speak(words, TextToSpeech.QUEUE_FLUSH)
+                        }
                     }
                     Intent.ACTION_USER_UNLOCKED -> {
                         Log.i(TAG, "Device unlocked from Direct Boot. Reloading storage, Kanji dictionary & preferred TTS.")

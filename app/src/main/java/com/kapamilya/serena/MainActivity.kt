@@ -690,6 +690,33 @@ class MainActivity : AppCompatActivity() {
             prefs.edit().putBoolean(SerenaScreenReaderService.KEY_DISTANCE_FEET, isChecked).apply()
             Toast.makeText(this, getString(if (isChecked) R.string.distance_feet_on else R.string.distance_feet_off), Toast.LENGTH_SHORT).show()
         }
+        // 5.15.15: keyboard sounds and lock/unlock sounds.
+        binding.switchTypingSounds.isChecked = prefs.getBoolean(SerenaScreenReaderService.KEY_TYPING_SOUNDS, true)
+        binding.switchTypingSounds.setOnCheckedChangeListener { _, on ->
+            prefs.edit().putBoolean(SerenaScreenReaderService.KEY_TYPING_SOUNDS, on).apply()
+        }
+        binding.switchLockSounds.isChecked = prefs.getBoolean(SerenaScreenReaderService.KEY_LOCK_SOUNDS, true)
+        binding.switchLockSounds.setOnCheckedChangeListener { _, on ->
+            prefs.edit().putBoolean(SerenaScreenReaderService.KEY_LOCK_SOUNDS, on).apply()
+        }
+        // 5.15.14: how much the camera's live commentary says.
+        fun showCommentaryLevel() {
+            val name = SerenaScreenReaderService.commentaryLevelName(this, SerenaScreenReaderService.commentaryLevel(this))
+            binding.btnCommentaryLevel.text = getString(R.string.commentary_level_setting, name)
+        }
+        showCommentaryLevel()
+        binding.btnCommentaryLevel.setOnClickListener {
+            val names = (0..3).map { SerenaScreenReaderService.commentaryLevelName(this, it) }.toTypedArray()
+            androidx.appcompat.app.AlertDialog.Builder(this)
+                .setTitle(R.string.commentary_level_title)
+                .setSingleChoiceItems(names, SerenaScreenReaderService.commentaryLevel(this)) { d, which ->
+                    SerenaScreenReaderService.setCommentaryLevel(this, which)
+                    showCommentaryLevel()
+                    d.dismiss()
+                }
+                .setNegativeButton(android.R.string.cancel, null)
+                .show()
+        }
     }
 
     private fun setupShakeSensitivitySection() {

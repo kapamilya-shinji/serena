@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Written by tools/serena-guide/make_strings.py; change the table there. -->
+<resources>
+    <string name="app_name">Kapamilya Serena Guide</string>
+    <string name="start">Sugdi ang giya</string>
+    <string name="stop">Hunonga ang giya</string>
+    <string name="ask_heading">Pangutan-a kon unsay naa sa palibot</string>
+    <string name="all_sides">Tanang kilid: atubangan, tuo, luyo, wala</string>
+    <string name="side_front">Atubangan</string>
+    <string name="side_right">Tuo</string>
+    <string name="side_behind">Luyo</string>
+    <string name="side_left">Wala</string>
+    <string name="read_writing">Basaha ang sinulat nga makita sa kamera</string>
+    <string name="repeat">Usba pagsulti</string>
+    <string name="panel_heading">Basaha ang hapsay nga panel gamit ang tudlo</string>
+    <string name="panel_start">Sugdi ang pagbasa sa tumoy sa tudlo</string>
+    <string name="panel_stop">Hunonga ang pagbasa sa tumoy sa tudlo</string>
+    <string name="panel_labels">Paminawa ang tanang sinulat</string>
+    <string name="level_heading">Unsa kadaghan ang basahon</string>
+    <string name="settings_heading">Mga setting</string>
+    <string name="set_front_camera">Gamita usab ang selfie camera aron makita ang luyo</string>
+    <string name="set_ticking">Hinay nga tingog kon walay isulti</string>
+    <string name="set_vibrate">Mag-vibrate kon adunay duol</string>
+    <string name="more_heading">Uban pa</string>
+    <string name="note_again">Basaha pag-usab ang pahinumdom sa kaluwasan</string>
+    <string name="health">Kumusta ang dagan niini</string>
+    <string name="delete_data">Papasa ang datos sa pag-ila</string>
+    <string name="delete_done">Napapas na ang datos. I-download pag-usab sa sunod.</string>
+    <string name="last_said_heading">Kataposang gisulti</string>
+    <string name="nothing_said">Wala pay gisulti.</string>
+    <string name="ok">OK</string>
+    <string name="cancel">Kanselahon</string>
+    <string name="permission_settings">Dili kini makasugod kon walay pagtugot sa kamera. Tugoti ang kamera alang niini nga app sa settings sa telepono.</string>
+    <string name="about">Mga butang: D-FINE (Apache 2.0). Kwarto ug dalan: EoMT (MIT). Sinulat: PP-OCRv6 (Apache 2.0). Kamot: MediaPipe (Apache 2.0). Nagpadagan: ONNX Runtime (MIT).</string>
+</resources>
