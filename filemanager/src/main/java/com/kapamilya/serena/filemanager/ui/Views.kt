@@ -137,6 +137,11 @@ class RowView(c: Context) : LinearLayout(c), Opens {
         }
     }
 
+    companion object { var trace = "" }
+    override fun sendAccessibilityEvent(eventType: Int) {
+        if (eventType == 65536) trace += " TRACE " + Throwable().stackTrace.take(24).joinToString(" < ") { it.className.substringAfterLast('.') + "." + it.methodName + ":" + it.lineNumber }
+        super.sendAccessibilityEvent(eventType)
+    }
     private fun setBackgroundColorKeepingRipple(color: Int) {
         ((background as? RippleDrawable)?.getDrawable(0) as? ColorDrawable)?.color = color
     }

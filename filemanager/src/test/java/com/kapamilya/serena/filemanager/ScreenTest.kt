@@ -159,7 +159,7 @@ class ScreenTest {
         val ok = v.performAccessibilityAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS, null)
         log.append(" manual=$ok now=${v.isAccessibilityFocused} attached=${v.isAttachedToWindow}")
         shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(20)); log.append(" later=${v.isAccessibilityFocused} focused=${focused()}")
-        fail(log.toString())
+        fail(log.toString() + com.kapamilya.serena.filemanager.ui.RowView.trace)
     }
 
     @Test fun homeListsThePlacesByNameAndEverythingHasOne() {
@@ -233,7 +233,8 @@ class ScreenTest {
         assertEquals("同じ名前がもうここにあります: 「りんご.txt」", shadowOf(dialog()).title.toString())
         assertEquals("old", File(top, "Download/旅行/りんご.txt").readText())
         choose("置き換える。前からある物はゴミ箱へ入れる")
-        until("replaced") { File(top, "Download/旅行/りんご.txt").readText() == "ringo" && OperationRunner.job == null }
+        until("replaced") { OperationRunner.job == null && "「りんご.txt」を旅行にコピーしました。" in status() }
+        assertEquals("ringo", File(top, "Download/旅行/りんご.txt").readText())
         assertEquals("old", File(top, FileWork.TRASH).walkTopDown().first { it.name == "りんご.txt" }.readText())
     }
 

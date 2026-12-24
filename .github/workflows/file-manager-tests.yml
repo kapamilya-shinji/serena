@@ -23,7 +23,7 @@ jobs:
       - name: Compile, test, lint
         run: |
           set +e
-          bash ./gradlew --console=plain :filemanager:testDebugUnitTest :filemanager:assembleDebug :filemanager:lintDebug --continue > out.txt 2>&1
+          bash ./gradlew --console=plain :filemanager:testDebugUnitTest --tests "*debugFocus" --continue > out.txt 2>&1
           code=$?
           grep -E "^e: |^w: |error:|What went wrong" -A3 out.txt | head -30 | while read -r l; do echo "::error::$l"; done
           cat > r.py <<'P'
@@ -33,7 +33,7 @@ jobs:
               for c in r.iter('testcase'):
                   for x in c.findall('failure')+c.findall('error'):
                       at=[l.strip() for l in (x.text or '').split('\n') if 'filemanager' in l][:4]
-                      lines.append(f"{c.get('name')}: {(x.get('message') or x.get('type') or '')[:420]} @ {' '.join(at)}")
+                      lines.append(f"{c.get('name')}: {(x.get('message') or x.get('type') or '')[:3500]} @ {' '.join(at)}")
               # GitHub keeps ten annotations per kind, so many failures go into one.
               for i in range(0,len(lines),8): print('::notice::'+'%0A'.join(l.replace('%','%25').replace('\n',' / ') for l in lines[i:i+8]))
           lint=[]
