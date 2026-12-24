@@ -96,10 +96,6 @@ class ScreenTest {
 
     private fun start() {
         control.setup().windowFocusChanged(true)
-        // On a phone the system tells the window that it can be seen. Here nobody does, and Android takes the
-        // screen reader's focus away from a window that cannot be seen.
-        val root = screen.window.decorView.parent
-        root.javaClass.getDeclaredMethod("handleAppVisibility", Boolean::class.javaPrimitiveType).apply { isAccessible = true }.invoke(root, true)
         until("home") { rows().isNotEmpty() }
     }
 
@@ -139,7 +135,16 @@ class ScreenTest {
     private fun yes() { dialog().getButton(AlertDialog.BUTTON_POSITIVE).performClick(); shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(100)) }
     private fun open(vararg names: String) = names.forEach { n -> tap(n); until("folder $n") { rowOpened(n) } }
     private fun rowOpened(n: String) = heading()?.startsWith(if (n == "ダウンロード") "Download" else n) == true
-    private fun focused(): View? = (all(RowView::class.java) + all(HeadingView::class.java)).firstOrNull { it.isAccessibilityFocused }
+    /**
+     * Where the screen reader's focus was sent last, from the event that a screen reader gets. (The view itself
+     * forgets the focus here at once, because this window is never really on a display.)
+     */
+    private fun focused(): View? {
+        val e = shadowOf(app.getSystemService(AccessibilityManager::class.java)).sentAccessibilityEvents
+            .lastOrNull { it.eventType == AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUSED } ?: return null
+        val said = e.contentDescription?.toString() ?: return all(HeadingView::class.java).firstOrNull()
+        return rowViews().firstOrNull { it.contentDescription.toString() == said }
+    }
     private fun announced(): List<String> = shadowOf(app.getSystemService(AccessibilityManager::class.java)).sentAccessibilityEvents
         .filter { it.eventType == AccessibilityEvent.TYPE_ANNOUNCEMENT }.map { it.text.joinToString("") }
     /** Everything that can be pressed must have a name. */
