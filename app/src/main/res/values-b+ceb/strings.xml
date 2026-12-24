@@ -1622,4 +1622,5 @@ Ang pagbabahagi sa log nga kini sa developer nga si Shinji kay makakatulong aron
     <string name="sbv2_load_failed_report">Dili ma-load ang tingog sa Style-Bert-VITS2, busa tingog sa Google una ang mobasa. Kung magpadala ka og report sa problema gikan kang Serena, apil didto ang hinungdan.</string>
     <string name="lai_failed_memory">Wala mogana ang AI kay nahurot ang bakante nga memorya sa telepono. Basin makatabang ang pagsira sa ubang app ug pagsulay pag-usab.</string>
     <string name="lai_failed_report">Wala mogana og maayo ang AI. Kung magpadala ka og report sa problema gikan kang Serena, apil didto ang hinungdan.</string>
+    <string name="engine_missing_back_to_standard">Wala na o gipalong ang voice engine nga imong gipili, busa mibalik si Serena sa naandan nga tingog.</string>
 </resources>

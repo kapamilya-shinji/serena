@@ -99,7 +99,7 @@ object GemmaOnDevice {
                 Log.i(TAG, "Loaded ${model.displayName} on ${a.label}")
                 return e
             } catch (t: Throwable) {
-                lastError = "${a.label}: ${t.javaClass.simpleName}: ${t.message ?: ""}".take(300)
+                lastError = "${a.label}: ${t.javaClass.simpleName}: ${(t.message ?: "").let { m -> if (m.length > 1500) m.take(400) + " … " + m.takeLast(1100) else m }}"
                 Log.w(TAG, "Engine init failed ($lastError)", t)
                 com.kapamilya.serena.speech.SerenaDiagnostics.record(ctx, "Gemma ${model.displayName} load (${a.label})", t)
                 generateSequence(t.cause) { it.cause }.take(2).forEach {
@@ -187,7 +187,7 @@ object GemmaOnDevice {
                         .ifEmpty { null }
                 }
             } catch (t: Throwable) {
-                lastError = "generate: ${t.javaClass.simpleName}: ${t.message ?: ""}".take(300)
+                lastError = "generate: ${t.javaClass.simpleName}: ${(t.message ?: "").let { m -> if (m.length > 1500) m.take(400) + " … " + m.takeLast(1100) else m }}"
                 Log.w(TAG, "generate failed: $lastError", t)
                 com.kapamilya.serena.speech.SerenaDiagnostics.record(ctx, "Gemma generate${if (image != null) " (with image)" else ""}", t)
                 null

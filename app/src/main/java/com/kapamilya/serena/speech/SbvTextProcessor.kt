@@ -235,7 +235,7 @@ class SbvTextProcessor(context: Context) {
         val PUNCTUATIONS = listOf("!", "?", "…", ",", ".", "'", "-")
         val VOWELS = setOf("a", "i", "u", "e", "o", "N")
         private val KATAKANA = Regex("[\\u30A0-\\u30FF]")
-        private val LONG = Regex("(?U)(\\w)(ー*)")
+        private val LONG = Regex("(\\w)(ー*)") // Android (ICU): \\w already covers kana and kanji; (?U) is not accepted there
         private val P3 = Regex("-(.*?)\\+")
         private val A1 = Regex("/A:([0-9\\-]+)\\+")
         private val A2 = Regex("\\+(\\d+)\\+")

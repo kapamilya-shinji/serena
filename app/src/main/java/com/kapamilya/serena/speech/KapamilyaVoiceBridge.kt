@@ -47,7 +47,7 @@ enum class KapamilyaEngineMode(val id: String, val labelJa: String, val enginePa
     ESPEAK_EN("espeak_en", "ユーザー指定の標準TTS (日本語) ＋ eSpeak-NG (英語・中国語・多言語共存)", "com.reecedunn.espeak"),
     ESPEAK("espeak", "eSpeak-NG (日本語＋中国語＋英語・多言語共存)", "com.reecedunn.espeak"),
     SAMSUNG("samsung", "Samsung TTS (日本語 ＋ 英語・多言語)", "com.samsung.SMT"),
-    SBV2_TSUKUYOMI("sbv2_tsukuyomi", "Style-Bert-VITS2（お試し。日本語だけ。声はつくよみちゃん（CV.夢前黎）。初めて選んだときに約1.6GBダウンロード。メモリ6GB以上のスマホ向けで、しゃべり出しに時間がかかる）", null),
+    SBV2_TSUKUYOMI("sbv2_tsukuyomi", "Style-Bert-VITS2（お試し。日本語はつくよみちゃん、英語は Kokoro、ほかの言葉は Google。つくよみちゃんは CV.夢前黎。初めて選んだときに約1.6GBと、英語の Kokoro の約330MBをダウンロード。メモリ6GB以上のスマホ向けで、しゃべり出しに時間がかかる）", null),
     VOICEVOX_NEMO("voicevox_nemo", "VOICEVOX Nemo 女声（日本語だけ。「声を選ぶ」で女声1〜6。初めて選んだときに声と辞書をダウンロード。クレジット: VOICEVOX Nemo）", null),
         CHIBI_TTS("chibi_tts", "chibi-tts（日本語だけの小さな声、声は mio。初めて選んだときに約10MBダウンロード。日本語以外は標準の声）", null);
 
@@ -701,9 +701,46 @@ class KapamilyaVoiceBridge(
         g != null && g.isLanguageAvailable(Locale.forLanguageTag("fil-PH")) >= TextToSpeech.LANG_AVAILABLE
     } catch (_: Throwable) { false }
 
+    /**
+     * 5.15.5: a mode that runs another app's speech engine (Google, Samsung, eSpeak) is offered only
+     * when that engine is installed and turned on on this phone. Decided by what the phone has,
+     * never by the maker's name: a Galaxy without Samsung's engine doesn't get it, a Pixel with it does.
+     * Modes whose voices Serena downloads itself are always offered.
+     */
+    fun isEngineModeAvailable(mode: KapamilyaEngineMode): Boolean {
+        val pkg = mode.enginePackage ?: return true
+        return try {
+            val pm = context.packageManager
+            val services = pm.queryIntentServices(android.content.Intent(TextToSpeech.Engine.INTENT_ACTION_TTS_SERVICE), 0)
+            services.any { it.serviceInfo?.packageName == pkg && it.serviceInfo?.enabled != false && it.serviceInfo?.applicationInfo?.enabled != false }
+        } catch (_: Throwable) { true }
+    }
+
+    fun availableEngineModes(): List<KapamilyaEngineMode> =
+        KapamilyaEngineMode.entries.filter { isEngineModeAvailable(it) }
+
+    /**
+     * 5.15.5: if the chosen engine was uninstalled or turned off, go back to "standard".
+     * Returns true once, when the mode was changed, so the caller can say so.
+     */
+    fun dropUnavailableEngineMode(): Boolean = try {
+        val mode = engineMode
+        if (!isEngineModeAvailable(mode)) {
+            Log.i(TAG, "Engine ${mode.id} is not installed or is turned off; back to standard")
+            engineMode = KapamilyaEngineMode.SYSTEM_DEFAULT
+            try {
+                com.kapamilya.serena.SafeContextUtils.getSafeContext(context)
+                    .getSharedPreferences("kapamilya_voice_prefs", Context.MODE_PRIVATE)
+                    .edit().putString(KEY_ENGINE_MODE, KapamilyaEngineMode.SYSTEM_DEFAULT.id).apply()
+            } catch (_: Throwable) {}
+            true
+        } else false
+    } catch (_: Throwable) { false }
+
     fun cycleEngineMode(): KapamilyaEngineMode {
-        val all = KapamilyaEngineMode.entries
-        val next = all[(all.indexOf(engineMode) + 1) % all.size]
+        val all = availableEngineModes().ifEmpty { listOf(KapamilyaEngineMode.SYSTEM_DEFAULT) }
+        val cur = all.indexOf(engineMode)
+        val next = all[(cur + 1) % all.size]
         engineMode = next
         EngineCrashGuard.clearDisabled(context)
         // 5.14.2: picking a Kokoro mode starts the one-time Kokoro download right away
@@ -713,6 +750,8 @@ class KapamilyaVoiceBridge(
         }
         if (next == KapamilyaEngineMode.SBV2_TSUKUYOMI) {
             try { SbvEngine.ensureReadyAsync(context) } catch (_: Throwable) {}
+            // English in this mode is read by Kokoro, so its voices are fetched too (Shinji: fetch what can be fetched).
+            try { KapamilyaKokoroSynthesizer.ensureModelAsync(context) } catch (_: Throwable) {}
         }
         if (next == KapamilyaEngineMode.VOICEVOX_NEMO) {
             try { VoicevoxEngine.ensureReadyAsync(context) } catch (_: Throwable) {}
@@ -881,6 +920,11 @@ class KapamilyaVoiceBridge(
             activeEngine == KapamilyaEngineMode.CHIBI_TTS && !isNonJp -> "chibi_tts"
             activeEngine == KapamilyaEngineMode.VOICEVOX_NEMO && !isNonJp -> "voicevox"
             activeEngine == KapamilyaEngineMode.SBV2_TSUKUYOMI && !isNonJp -> "sbv2"
+            // 5.15.5 (Shinji's three-step rule): in the Style-Bert-VITS2 mode English goes to Kokoro
+            // once its voices are on the phone; until then, and for every other language, the normal route (Google).
+            activeEngine == KapamilyaEngineMode.SBV2_TSUKUYOMI &&
+                segLang.lowercase(Locale.ROOT).startsWith("en") &&
+                KapamilyaKokoroSynthesizer.isAvailable(context) -> "kokoro_embedded"
             activeEngine == KapamilyaEngineMode.KOKORO_EMBEDDED -> "kokoro_embedded"
             activeEngine == KapamilyaEngineMode.PIPER_FEMALE -> "piper_female"
             isNonJp && activeRouter == KapamilyaUnicodeRouterMode.PIPER_FEMALE -> "piper_female"

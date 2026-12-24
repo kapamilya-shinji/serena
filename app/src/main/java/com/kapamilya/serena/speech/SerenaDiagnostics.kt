@@ -29,9 +29,9 @@ object SerenaDiagnostics {
         try {
             val time = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US).format(Date())
             val what = buildString {
-                append(time).append(' ').append(engine).append(": ")
+                append(time).append(" [").append(appVersion(ctx)).append("] ").append(engine).append(": ")
                 if (note != null) append(note).append(' ')
-                if (t != null) append(t.javaClass.simpleName).append(": ").append((t.message ?: "").take(300).replace('\n', ' '))
+                if (t != null) append(t.javaClass.simpleName).append(": ").append(shorten((t.message ?: "").replace('\n', ' ')))
             }
             Log.w(TAG, what)
             val f = file(ctx)
@@ -39,6 +39,19 @@ object SerenaDiagnostics {
             f.writeText(lines.takeLast(MAX_LINES).joinToString("\n") + "\n")
         } catch (_: Throwable) {}
     }
+
+    /**
+     * 5.15.5: long native errors (LiteRT-LM nests the real reason at the very end) keep their start
+     * and their end, so the innermost reason is never cut off.
+     */
+    private fun shorten(m: String): String =
+        if (m.length <= 1500) m else m.take(400) + " … " + m.takeLast(1100)
+
+    private var versionCache: String? = null
+    private fun appVersion(ctx: Context): String = versionCache ?: try {
+        val pi = ctx.packageManager.getPackageInfo(ctx.packageName, 0)
+        (pi.versionName ?: "?").also { versionCache = it }
+    } catch (_: Throwable) { "?" }
 
     fun recent(ctx: Context): String = try {
         file(ctx).takeIf { it.isFile }?.readText()?.trim().orEmpty()

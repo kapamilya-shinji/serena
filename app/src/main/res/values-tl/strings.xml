@@ -1617,4 +1617,5 @@ Ang pagbabahagi ng log na ito sa developer na si Shinji ay makakatulong upang ma
     <string name="sbv2_load_failed_report">Hindi ma-load ang boses ng Style-Bert-VITS2, kaya boses ng Google muna ang babasa. Kapag nagpadala ka ng ulat ng problema mula kay Serena, kasama roon ang dahilan.</string>
     <string name="lai_failed_memory">Hindi gumana ang AI dahil naubos ang bakanteng memorya ng telepono. Maaaring makatulong ang pagsara sa ibang app at muling pagsubok.</string>
     <string name="lai_failed_report">Hindi gumana nang maayos ang AI. Kapag nagpadala ka ng ulat ng problema mula kay Serena, kasama roon ang dahilan.</string>
+    <string name="engine_missing_back_to_standard">Wala na o naka-off ang voice engine na pinili mo, kaya bumalik si Serena sa karaniwang boses.</string>
 </resources>

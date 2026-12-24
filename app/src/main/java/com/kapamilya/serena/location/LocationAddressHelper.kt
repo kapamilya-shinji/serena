@@ -266,7 +266,7 @@ class LocationAddressHelper(private val context: Context) {
                     var stripped = cleanedLine
                     // 1. 「〇〇丁目」の後の番地数字（1-2-3や12番地など）をカット
                     if (stripped.contains(Regex("[\\d\\uFF10-\\uFF19]+丁目"))) {
-                        stripped = stripped.replace(Regex("(?<=[\\d\\uFF10-\\uFF19]+丁目)[\\s\\d\\uFF10-\\uFF19\\-ー番地号]+.*$"), "").trim()
+                        stripped = stripped.replace(Regex("(?<=[\\d\\uFF10-\\uFF19]丁目)[\\s\\d\\uFF10-\\uFF19\\-ー番地号]+.*$"), "").trim()
                     } else if (stripped.contains(Regex("(?<=[^\\d\\s])(町|村|大字|字|通|条|番街)"))) {
                         // 2. 「〇〇町」などの直後の番地数字（1-2-3や123番地など）をカット
                         stripped = stripped.replace(Regex("(?<=(?:町|村|大字|字|通|条|番街))[\\s\\d\\uFF10-\\uFF19\\-ー番地号]+.*$"), "").trim()

@@ -1650,4 +1650,5 @@ Compartir este registro con el desarrollador Shinji ayuda a diagnosticar y soluc
     <string name="sbv2_load_failed_report">No se pudo cargar la voz de Style-Bert-VITS2, así que por ahora Serena lee con la voz de Google. Si envías un informe de error desde Serena, se incluye el motivo.</string>
     <string name="lai_failed_memory">La IA no pudo funcionar porque el teléfono se quedó sin memoria libre. Puede ayudar cerrar otras apps y volver a intentarlo.</string>
     <string name="lai_failed_report">La IA no funcionó. Si envías un informe de error desde Serena, se incluye el motivo.</string>
+    <string name="engine_missing_back_to_standard">El motor de voz que elegiste ya no está instalado o está desactivado, así que Serena volvió a la voz estándar.</string>
 </resources>

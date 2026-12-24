@@ -438,6 +438,10 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
                 com.kapamilya.serena.speech.EngineCrashGuard.consumeNotice(this)?.let { e ->
                     speak(getString(R.string.lai_engine_fallback, engineDisplayName(e)), TextToSpeech.QUEUE_ADD)
                 }
+                // 5.15.5: the chosen engine app was uninstalled or turned off: back to standard, said once.
+                if (kapamilyaVoiceBridge?.dropUnavailableEngineMode() == true) {
+                    speak(getString(R.string.engine_missing_back_to_standard), TextToSpeech.QUEUE_ADD)
+                }
             } catch (e: Exception) {
                 Log.e(TAG, "onInit configuration error: ${e.message}")
                 isTtsReady = true

@@ -23,8 +23,8 @@ android {
         applicationId = "com.kapamilya.serena"
         minSdk = 26
         targetSdk = 36
-        versionCode = 99
-        versionName = "5.15.4"
+        versionCode = 100
+        versionName = "5.15.5"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -224,7 +224,7 @@ dependencies {
     // Google AI Edge / Gemma 4 / LiteRT-LM / LocalAgents / AICore Experimental / MediaPipe Tasks Latest
     implementation("com.google.ai.client.generativeai:generativeai:0.9.0")
     implementation("com.google.ai.edge.aicore:aicore:0.0.1-exp02")
-    implementation("com.google.ai.edge.litertlm:litertlm-android:0.18.1")
+    implementation("com.google.ai.edge.litertlm:litertlm-android:0.21.0")
     implementation("com.google.ai.edge.localagents:localagents-fc:0.1.0")
     implementation("com.google.ai.edge.localagents:localagents-rag:0.3.0")
     implementation("com.google.mediapipe:tasks-core:1.1.1")

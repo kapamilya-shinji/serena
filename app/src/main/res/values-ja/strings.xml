@@ -1639,4 +1639,5 @@
     <string name="sbv2_load_failed_report">Style-Bert-VITS2 の声を読み込めませんでした。今は Google の声で読みます。セレナから不具合を送ると、理由も一緒に届きます。</string>
     <string name="lai_failed_memory">メモリが足りず、AIが動きませんでした。ほかのアプリを閉じてから、もう一度試すと動くことがあります。</string>
     <string name="lai_failed_report">AIがうまく動きませんでした。セレナから不具合を送ると、理由も一緒に届きます。</string>
+    <string name="engine_missing_back_to_standard">選んでいた音声エンジンが入っていないか無効になっていたので、標準の声に戻しました。</string>
 </resources>
