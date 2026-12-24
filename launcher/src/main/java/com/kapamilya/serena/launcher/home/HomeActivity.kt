@@ -1,5 +1,6 @@
 package com.kapamilya.serena.launcher.home
 
+import android.annotation.SuppressLint
 import android.app.Activity
 import android.app.AlertDialog
 import android.content.BroadcastReceiver
@@ -232,12 +233,17 @@ open class HomeActivity : Activity() {
 
     // ---- Time, battery, notifications ----
 
+    /** Leaves an unchanged line alone, so screen readers are not told about changes that are none. */
+    private fun TextView.showIfNew(new: String) {
+        if (text?.toString() != new) text = new
+    }
+
     private fun showTime() {
         quietly {
-            timeLine?.text = DateUtils.formatDateTime(
+            timeLine?.showIfNew(DateUtils.formatDateTime(
                 this, System.currentTimeMillis(),
                 DateUtils.FORMAT_SHOW_TIME or DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_SHOW_WEEKDAY
-            )
+            ))
         }
     }
 
@@ -249,15 +255,15 @@ open class HomeActivity : Activity() {
             val status = i?.getIntExtra(BatteryManager.EXTRA_STATUS, -1) ?: -1
             val line = batteryLine ?: return@quietly
             if (level < 0 || scale <= 0) {
-                line.text = getString(R.string.battery_unknown)
+                line.showIfNew(getString(R.string.battery_unknown))
                 return@quietly
             }
             val percent = level * 100 / scale
-            line.text = when (status) {
+            line.showIfNew(when (status) {
                 BatteryManager.BATTERY_STATUS_FULL -> getString(R.string.battery_full, percent)
                 BatteryManager.BATTERY_STATUS_CHARGING -> getString(R.string.battery_charging, percent)
                 else -> getString(R.string.battery, percent)
-            }
+            })
         }
     }
 
@@ -265,12 +271,12 @@ open class HomeActivity : Activity() {
         quietly {
             val line = notificationLine ?: return@quietly
             line.visibility = if (prefs.showNotifications) View.VISIBLE else View.GONE
-            line.text = when {
+            line.showIfNew(when {
                 !NotificationCounts.isAllowed(this) -> getString(R.string.notifications_not_allowed)
                 NotificationCounts.perApp == null -> getString(R.string.notifications_unknown)
                 NotificationCounts.total == 0 -> getString(R.string.notifications_none)
                 else -> getString(R.string.notifications_count, NotificationCounts.total)
-            }
+            })
         }
     }
 
@@ -388,6 +394,8 @@ open class HomeActivity : Activity() {
         }
     }
 
+    /** Android 12 and older; from 13 on, watchBack() does this. */
+    @SuppressLint("GestureBackNavigation")
     @Suppress("OVERRIDE_DEPRECATION", "DEPRECATION")
     override fun onBackPressed() {
         if (isPreview) super.onBackPressed() else quietly { list?.setSelection(0) }

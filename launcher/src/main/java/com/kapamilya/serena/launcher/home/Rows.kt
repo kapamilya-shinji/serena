@@ -21,6 +21,8 @@ import com.kapamilya.serena.launcher.AppRepository
 import com.kapamilya.serena.launcher.R
 import com.kapamilya.serena.launcher.core.AppEntry
 import com.kapamilya.serena.launcher.quietly
+import java.util.Collections
+import java.util.WeakHashMap
 
 /** One extra action of a row. TalkBack and Serena offer it by name; no dragging or holding needed. */
 class RowAction(val id: Int, val label: String, val run: () -> Unit)
@@ -69,13 +71,16 @@ class RowView(context: Context) : TextView(context) {
         typeface = if (heading) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
         setTextSize(TypedValue.COMPLEX_UNIT_SP, if (heading) 22f else 20f)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) isAccessibilityHeading = heading
-        val click: (() -> Unit)? = when (new) {
-            is Row.App -> new.open
-            is Row.Command -> new.run
-            else -> null
-        }
-        if (click != null) {
-            setOnClickListener { quietly { click() } }
+        if (new is Row.App || new is Row.Command) {
+            setOnClickListener {
+                quietly {
+                    when (val now = row) {
+                        is Row.App -> now.open()
+                        is Row.Command -> now.run()
+                        else -> Unit
+                    }
+                }
+            }
             isFocusable = true
             setBackgroundResource(selectable())
         } else {
@@ -85,7 +90,7 @@ class RowView(context: Context) : TextView(context) {
             background = null
         }
         if (new is Row.App) {
-            setOnLongClickListener { quietly { new.menu() }; true }
+            setOnLongClickListener { quietly { (row as? Row.App)?.menu?.invoke() }; true }
         } else {
             setOnLongClickListener(null)
             isLongClickable = false
@@ -154,8 +159,22 @@ class RowAdapter(private val context: Context, private val repo: AppRepository) 
         private set
     private var ids = HashMap<String, Long>()
 
+    /** Row views made so far, so that a changed count can be shown without rebuilding the list. */
+    private val views = Collections.newSetFromMap(WeakHashMap<RowView, Boolean>())
+
+    /** The list itself is touched only when rows came, went or moved: screen-reader focus then stays put. */
     fun setRows(new: List<Row>) {
+        val old = rows
         rows = new
+        if (old.size == new.size && old.indices.all { old[it].key == new[it].key }) {
+            val byKey = new.associateBy { it.key }
+            for (view in views.toList()) {
+                val shown = view.row ?: continue
+                val now = byKey[shown.key] ?: continue
+                if (now.text != shown.text) bind(view, now) else view.row = now
+            }
+            return
+        }
         for (r in new) ids.getOrPut(r.key) { ids.size + 1L }
         notifyDataSetChanged()
     }
@@ -171,8 +190,12 @@ class RowAdapter(private val context: Context, private val repo: AppRepository) 
     override fun isEnabled(position: Int): Boolean = true
 
     override fun getView(position: Int, convertView: View?, parent: ViewGroup?): View {
-        val view = convertView as? RowView ?: RowView(context)
-        val row = rows.getOrNull(position) ?: return view
+        val view = convertView as? RowView ?: RowView(context).also { views.add(it) }
+        rows.getOrNull(position)?.let { bind(view, it) }
+        return view
+    }
+
+    private fun bind(view: RowView, row: Row) {
         view.show(row)
         if (row is Row.App) {
             val cached = repo.cachedIcon(row.app)
@@ -185,6 +208,5 @@ class RowAdapter(private val context: Context, private val repo: AppRepository) 
                 }
             }
         }
-        return view
     }
 }

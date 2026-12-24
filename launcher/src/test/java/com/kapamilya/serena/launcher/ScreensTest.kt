@@ -172,6 +172,49 @@ class ScreensTest {
         assertTrue(shadowOf(d).items.map { it.toString() }.contains("アプリの情報"))
     }
 
+    @Test fun notificationCountsAppearWithoutRebuildingTheList() {
+        val a = openHome()
+        val list = a.findViewById<ListView>(R.id.app_list)
+        settle()
+        val before = (0 until list.childCount).map { list.getChildAt(it) as RowView }
+        val gmail = before.first { (it.row as? Row.App)?.app?.label == "Gmail" }
+        var rebuilt = false
+        list.adapter.registerDataSetObserver(object : android.database.DataSetObserver() {
+            override fun onChanged() { rebuilt = true }
+        })
+        NotificationCounts.update(mapOf("com.gmail" to 3))
+        settle()
+        assertFalse(rebuilt)
+        assertEquals("Gmail、通知 3件", gmail.text.toString())
+        NotificationCounts.update(emptyMap())
+        settle()
+        assertEquals("Gmail", gmail.text.toString())
+        gmail.performClick()
+    }
+
+    @Test fun aNewlyInstalledAppAppears() {
+        val a = openHome()
+        install("com.maps", "マップ")
+        AppRepository.get(app).refresh()
+        settle { rows(a).any { it.text == "マップ" } }
+    }
+
+    @Test fun decliningAndroidsQuestionLeavesThePhoneAsItWas() {
+        installOriginalHome()
+        val a = Robolectric.buildActivity(SettingsActivity::class.java).setup().get()
+        a.findViewById<Button>(R.id.button_original_home).performClick()
+        settle()
+        ShadowAlertDialog.getLatestAlertDialog().getButton(AlertDialog.BUTTON_POSITIVE).performClick()
+        settle()
+        val asked = shadowOf(a).nextStartedActivityForResult
+        if (android.os.Build.VERSION.SDK_INT >= 29 && asked != null) {
+            shadowOf(a).receiveResult(asked.intent, Activity.RESULT_CANCELED, null)
+            settle()
+            assertFalse(HomeSwitcher.isEnabled(app))
+            assertEquals("com.original", Prefs(app).originalHome)
+        }
+    }
+
     @Test fun twoCrashesGiveTheSimpleScreen() {
         installOriginalHome()
         HomeSwitcher.setEnabled(app, true)
@@ -256,9 +299,10 @@ class ScreensTest {
         settle()
         assertTrue(HomeSwitcher.isEnabled(app))
         assertNotNull(shadowOf(a).nextStartedActivity)
-        // The user comes back without choosing this app.
-        shadowOf(a).nextStartedActivityForResult?.let { a.isFinishing }
+        // Android's own list of homes, left without choosing this app.
+        a.findViewById<View>(R.id.button_choose).performClick()
         c.pause().resume()
+        assertFalse(HomeSwitcher.isEnabled(app))
     }
 
     @Test fun goingBackIsAskedOnceAndOpensTheOriginalHome() {
