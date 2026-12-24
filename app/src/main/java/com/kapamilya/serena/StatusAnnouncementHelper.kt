@@ -150,7 +150,7 @@ class StatusAnnouncementHelper(private val context: Context) {
         }
     }
 
-    fun buildFullStatusAnnouncement(callback: ((String) -> Unit)? = null): String {
+    fun buildFullStatusAnnouncement(callback: ((String) -> Unit)? = null, includeWeather: Boolean = true): String {
         val parts = mutableListOf<String>()
 
         // 0. Serena Warm Tagalog Greeting
@@ -192,7 +192,7 @@ class StatusAnnouncementHelper(private val context: Context) {
                     val msg = svc?.getString(R.string.status_location_format, locStr) ?: "Location: $locStr"
                     svc?.speak(msg, android.speech.tts.TextToSpeech.QUEUE_ADD)
                     // 5.15.6: the weather can be turned off in Serena's settings.
-                    if (svc?.getSafeSharedPreferences(SerenaScreenReaderService.PREFS_NAME)?.getBoolean(SerenaScreenReaderService.KEY_STATUS_WEATHER, true) != false) {
+                    if (includeWeather) {
                         svc?.dailyLifeHub?.getShortWeatherForStatus { weatherStr -> if (weatherStr.isNotEmpty()) svc.speak(weatherStr, android.speech.tts.TextToSpeech.QUEUE_ADD) }
                     }
                 }

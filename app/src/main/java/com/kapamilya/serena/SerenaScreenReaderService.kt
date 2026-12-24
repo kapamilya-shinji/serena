@@ -2782,13 +2782,18 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
         speak(getString(R.string.notification_speech_level_fmt, level?.displayName ?: ""), TextToSpeech.QUEUE_FLUSH)
     }
 
-    fun announceFullStatus() {
+    /**
+     * @param fromStatusBar true when the status bar was touched: then the weather follows the
+     * "say the weather with the status bar" switch (5.15.6). Shaking and the menu always include it.
+     */
+    fun announceFullStatus(fromStatusBar: Boolean = false) {
         soundHelper?.playActionDone()
         val helper = statusHelper
         if (helper != null) {
-            helper.buildFullStatusAnnouncement { fullText ->
+            val withWeather = !fromStatusBar || prefs.getBoolean(KEY_STATUS_WEATHER, true)
+            helper.buildFullStatusAnnouncement({ fullText ->
                 speak(fullText, TextToSpeech.QUEUE_FLUSH)
-            }
+            }, includeWeather = withWeather)
         } else {
             speak(getString(R.string.action_status_unavailable), TextToSpeech.QUEUE_FLUSH)
         }
@@ -4169,7 +4174,7 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
                     if (now - lastStatusAnnounceTimeMs > 1200) {
                         lastStatusAnnounceTimeMs = now
                         soundHelper?.playFocusMove()
-                        announceFullStatus()
+                        announceFullStatus(fromStatusBar = true)
                     }
                     return
                 }
@@ -4180,7 +4185,7 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
                     if (now - lastStatusAnnounceTimeMs > 1200) {
                         lastStatusAnnounceTimeMs = now
                         soundHelper?.playFocusMove()
-                        announceFullStatus()
+                        announceFullStatus(fromStatusBar = true)
                     }
                     return
                 }

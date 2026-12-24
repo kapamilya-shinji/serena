@@ -1113,7 +1113,6 @@ class KapamilyaVoiceBridge(
             } catch (_: Exception) {}
         }
 
-        val myGen = speechGeneration.incrementAndGet()
         val normalizedText = splitCamelCaseIdentifiers(rawText)
         val segments = if (forcedLocale != null) {
             listOf(MultilingualSegment(forcedLocale.toLanguageTag().lowercase(Locale.ROOT), normalizedText))
@@ -1122,6 +1121,43 @@ class KapamilyaVoiceBridge(
                 listOf(MultilingualSegment("ja", normalizedText))
             }
         }
+
+        // 5.15.6: speech added to the queue (QUEUE_ADD) waits for what is already being said instead of
+        // cancelling it. Before, every new text started a new "generation", which dropped the parts of a
+        // text in several languages that had not been spoken yet: the shake status (a Tagalog greeting,
+        // then time, battery, Wi-Fi, carrier...) lost everything after the greeting once the location and
+        // weather lines were added, so only the weather was heard. Only QUEUE_FLUSH cancels now.
+        if (queueMode != TextToSpeech.QUEUE_FLUSH) {
+            val joinGen = speechGeneration.get()
+            bgExecutor.execute {
+                for (seg in segments) {
+                    if (speechGeneration.get() != joinGen) return@execute
+                    var waitedMs = 0
+                    while (waitedMs < 15000 && speechGeneration.get() == joinGen && isAnyTtsSpeaking(primaryTts)) {
+                        try { Thread.sleep(45) } catch (_: Exception) {}
+                        waitedMs += 45
+                    }
+                    if (speechGeneration.get() != joinGen) return@execute
+                    dispatchSingleSegment(
+                        seg = seg,
+                        segQueueMode = TextToSpeech.QUEUE_ADD,
+                        primaryTts = primaryTts,
+                        activeEngine = activeEngine,
+                        activeRouter = activeRouter,
+                        activeDialect = activeDialect,
+                        rate = rate,
+                        pitch = pitch,
+                        params = params,
+                        forcedLocale = forcedLocale,
+                        runDirectAudioSync = true
+                    )
+                    try { Thread.sleep(85) } catch (_: Exception) {}
+                }
+            }
+            return true
+        }
+
+        val myGen = speechGeneration.incrementAndGet()
 
         dispatchSingleSegment(
             seg = segments[0],
