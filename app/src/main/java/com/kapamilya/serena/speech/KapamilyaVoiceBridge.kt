@@ -818,13 +818,17 @@ class KapamilyaVoiceBridge(
         }
     }
 
+    /** True when the part before was played to its end by Serena itself (Kokoro), false when only handed over. */
+    @Volatile private var previousPartHeard = false
+
     /**
      * 5.15.8: wait until what was just handed to the speech engine has finished. A network voice can
      * take a moment to start, so first wait up to [startWaitMs] for it to start; before, the next part of
      * a mixed-language text was sent too early with QUEUE_FLUSH and cut off the part before it.
      */
     private fun waitForPreviousSpeech(primaryTts: TextToSpeech?, gen: Int, startWaitMs: Int) {
-        var waited = 0
+        // Kokoro returns only when its part has been heard, so there is no start to wait for.
+        var waited = if (previousPartHeard) startWaitMs else 0
         while (waited < startWaitMs && speechGeneration.get() == gen && !isAnyTtsSpeaking(primaryTts)) {
             try { Thread.sleep(40) } catch (_: Exception) {}
             waited += 40
@@ -906,6 +910,7 @@ class KapamilyaVoiceBridge(
         forcedLocale: Locale?,
         runDirectAudioSync: Boolean
     ) {
+        previousPartHeard = false
         val segLang = seg.langCode
         val isNonJp = !segLang.startsWith("ja")
         val isUnicodeForeign = isNonJp && segLang != "en"
@@ -1068,6 +1073,7 @@ class KapamilyaVoiceBridge(
                     flush = (segQueueMode == TextToSpeech.QUEUE_FLUSH),
                     isStale = { speechGeneration.get() != myGen }
                 )
+                previousPartHeard = handled
                 if (!handled) {
                     if (kokoroLang != null) {
                         // Model not in this build: fetch it once for next time.
