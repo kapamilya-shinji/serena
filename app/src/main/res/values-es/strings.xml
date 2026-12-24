@@ -1673,4 +1673,19 @@ Compartir este registro con el desarrollador Shinji ayuda a diagnosticar y soluc
     <string name="label_distance_feet">Decir las distancias en pies en lugar de centímetros</string>
     <string name="distance_feet_on">Las distancias se dirán en pies.</string>
     <string name="distance_feet_off">Las distancias se dirán en centímetros.</string>
+    <string name="lai_purchase_button">el botón de compra</string>
+    <string name="lai_purchase_stop">\"%1$s\" es el último botón de una compra o un pago, así que no lo pulsaré. Si quieres continuar, tócalo dos veces tú mismo.</string>
+    <string name="lai_purchase_stop_price">\"%1$s\" es el último botón de una compra o un pago, así que no lo pulsaré. El importe es %2$s. Si quieres continuar, tócalo dos veces tú mismo.</string>
+    <string name="lai_send_to">Para: %1$s.</string>
+    <string name="lai_send_cc">Cc: %1$s.</string>
+    <string name="lai_send_bcc">Cco: %1$s.</string>
+    <string name="lai_send_subject">Asunto: %1$s.</string>
+    <string name="lai_send_body">Mensaje: %1$s.</string>
+    <string name="lai_send_body_cut">El mensaje es largo, así que solo leí el principio.</string>
+    <string name="lai_send_attach">Adjuntos: %1$s.</string>
+    <string name="lai_send_unknown">(no se pudo leer)</string>
+    <string name="lai_send_ask">¿Puedo enviarlo así? Responde sí o no.</string>
+    <string name="lai_send_done">Enviado.</string>
+    <string name="lai_send_unreadable">No pude leer a quién va ni qué dice, así que no lo envié. Revísalo y envíalo tú mismo.</string>
+    <string name="lai_send_others">También les llegará a otras %1$d personas.</string>
 </resources>

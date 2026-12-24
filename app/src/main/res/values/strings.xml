@@ -1661,4 +1661,19 @@ Sharing this log with developer Shinji helps diagnose and fix the issue quickly.
     <string name="label_distance_feet">Say distances in feet instead of centimeters</string>
     <string name="distance_feet_on">Distances will be said in feet.</string>
     <string name="distance_feet_off">Distances will be said in centimeters.</string>
+    <string name="lai_purchase_button">the purchase button</string>
+    <string name="lai_purchase_stop">\"%1$s\" is the last button of a purchase or payment, so I won\'t press it. If you want to go ahead, please double-tap it yourself.</string>
+    <string name="lai_purchase_stop_price">\"%1$s\" is the last button of a purchase or payment, so I won\'t press it. The amount is %2$s. If you want to go ahead, please double-tap it yourself.</string>
+    <string name="lai_send_to">To: %1$s.</string>
+    <string name="lai_send_cc">Cc: %1$s.</string>
+    <string name="lai_send_bcc">Bcc: %1$s.</string>
+    <string name="lai_send_subject">Subject: %1$s.</string>
+    <string name="lai_send_body">Message: %1$s.</string>
+    <string name="lai_send_body_cut">The message is long, so I read only the beginning.</string>
+    <string name="lai_send_attach">Attachments: %1$s.</string>
+    <string name="lai_send_unknown">(could not be read)</string>
+    <string name="lai_send_ask">May I send this? Please answer yes or no.</string>
+    <string name="lai_send_done">Sent.</string>
+    <string name="lai_send_unreadable">I couldn\'t read who it goes to or what it says, so I didn\'t send it. Please check it and send it yourself.</string>
+    <string name="lai_send_others">It also goes to %1$d other people.</string>
 </resources>
