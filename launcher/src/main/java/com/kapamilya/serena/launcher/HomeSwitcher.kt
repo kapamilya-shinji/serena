@@ -35,7 +35,7 @@ object HomeSwitcher {
         if (!isEnabled(context)) return false
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             val held = quietly { context.getSystemService(RoleManager::class.java)?.isRoleHeld(RoleManager.ROLE_HOME) }
-            if (held == true) return true
+            if (held != null) return held // Android's own answer; the next check is for older versions.
         }
         return currentHomePackage(context) == context.packageName
     }

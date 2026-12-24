@@ -68,6 +68,8 @@ class ScreensTest {
         s.addOrUpdateActivity(info)
         s.addIntentFilterForActivity(c, IntentFilter(Intent.ACTION_MAIN).apply {
             addCategory(category)
+            // The test phone has no default home; this makes it resolve to the original one, as a real phone does.
+            if (category == Intent.CATEGORY_HOME) priority = 1
             addCategory(Intent.CATEGORY_DEFAULT)
         })
     }
@@ -207,7 +209,8 @@ class ScreensTest {
         ShadowAlertDialog.getLatestAlertDialog().getButton(AlertDialog.BUTTON_POSITIVE).performClick()
         settle()
         val asked = shadowOf(a).nextStartedActivityForResult
-        if (android.os.Build.VERSION.SDK_INT >= 29 && asked != null) {
+        if (android.os.Build.VERSION.SDK_INT >= 29) {
+            assertNotNull("Android's own question is shown", asked)
             shadowOf(a).receiveResult(asked.intent, Activity.RESULT_CANCELED, null)
             settle()
             assertFalse(HomeSwitcher.isEnabled(app))
