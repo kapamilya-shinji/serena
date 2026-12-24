@@ -690,6 +690,15 @@ class MainActivity : AppCompatActivity() {
             prefs.edit().putBoolean(SerenaScreenReaderService.KEY_DISTANCE_FEET, isChecked).apply()
             Toast.makeText(this, getString(if (isChecked) R.string.distance_feet_on else R.string.distance_feet_off), Toast.LENGTH_SHORT).show()
         }
+        // 5.15.15: keyboard sounds and lock/unlock sounds.
+        binding.switchTypingSounds.isChecked = prefs.getBoolean(SerenaScreenReaderService.KEY_TYPING_SOUNDS, true)
+        binding.switchTypingSounds.setOnCheckedChangeListener { _, on ->
+            prefs.edit().putBoolean(SerenaScreenReaderService.KEY_TYPING_SOUNDS, on).apply()
+        }
+        binding.switchLockSounds.isChecked = prefs.getBoolean(SerenaScreenReaderService.KEY_LOCK_SOUNDS, true)
+        binding.switchLockSounds.setOnCheckedChangeListener { _, on ->
+            prefs.edit().putBoolean(SerenaScreenReaderService.KEY_LOCK_SOUNDS, on).apply()
+        }
         // 5.15.14: how much the camera's live commentary says.
         fun showCommentaryLevel() {
             val name = SerenaScreenReaderService.commentaryLevelName(this, SerenaScreenReaderService.commentaryLevel(this))

@@ -126,6 +126,16 @@ class SoundAndHapticHelper(private val context: Context) {
     /**
      * 3. 画面オフ・スリープ・ロック時の専用ロック音（鞘に収めるクリス納刀音）
      */
+    /** 5.15.15: the unlock sound, the kris drawn, a little quicker than the start-up sound. */
+    fun playScreenUnlockChime() {
+        val played = if (soundKrisDrawId != 0 && soundPool != null) {
+            soundPool?.play(soundKrisDrawId, 0.85f, 0.85f, 2, 0, 1.15f) ?: 0
+        } else 0
+        if (played == 0) {
+            try { KapamilyaKrisSoundEngine.playKrisDrawClick() } catch (_: Throwable) {}
+        }
+    }
+
     fun playScreenLockChime() {
         val played = if (soundKrisSheatheId != 0 && soundPool != null) {
             soundPool?.play(soundKrisSheatheId, 0.90f, 0.90f, 2, 0, 1.05f) ?: 0

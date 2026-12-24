@@ -75,6 +75,7 @@ There is no colour in it, and there must be no "you can cross" in the words arou
 ### Good to know
 
 - One camera, one user: when another app takes the camera, the engine stops and gives `CAMERA_TAKEN`. It does not take the camera back by itself.
+- Seeing behind with the selfie camera needs CameraX to itself. Set `engine.onlyCameraUser = true` when no other part of the host has CameraX bound at that moment (the engine then calls `unbindAll()` first). Without it, the engine uses the back camera alone after any earlier one-camera use.
 - `start()` and `stop()` never throw. Problems come as `GuideNotice`.
 - Android gives the camera only to an app in front, or to a foreground service of type `camera` that was started from the front. `:guide` therefore stops, and says so, when it leaves the screen. A host that wants to go on needs such a service.
 - CameraX's own colour conversion is not used, because `:app` leaves its native library out. `Picture.fromYuv` does it.

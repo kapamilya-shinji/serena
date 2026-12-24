@@ -51,6 +51,8 @@ class GuideEngine(context: Context, private val models: GuideModels = GuideModel
     @Volatile var useFrontCamera: Boolean = true
     /** True: only the fast detector runs (people, vehicles, traffic lights ...). Saves battery for hosts that need no more. */
     @Volatile var detectorOnly: Boolean = false
+    /** True when no other part of the host has CameraX bound: needed to see behind again after a one-camera use. */
+    @Volatile var onlyCameraUser: Boolean = false
     /** Called on the main thread. */
     @Volatile var onNotice: (GuideNotice) -> Unit = {}
 
@@ -97,7 +99,7 @@ class GuideEngine(context: Context, private val models: GuideModels = GuideModel
         private val back = AtomicReference<Shot?>(); private val front = AtomicReference<Shot?>()
         /** Kept for the slow models, which take the newest one when they are ready. */
         private val lastBack = AtomicReference<Shot?>()
-        private val camera = GuideCamera(app, ::wants, ::take, ::cameraProblem)
+        private val camera = GuideCamera(app, ::wants, ::take, ::cameraProblem, onlyUser = onlyCameraUser, onRearLost = ::rearLost)
 
         private var detector: ThingDetector? = null
         private var scene: SceneReader? = null
@@ -320,6 +322,9 @@ class GuideEngine(context: Context, private val models: GuideModels = GuideModel
                 GuideCamera.Problem.FAILED -> GuideNotice.CAMERA_FAILED
             })
         }
+
+        /** Tells again, now without the rear, what is looking. */
+        private fun rearLost() { if (alive && firstLookMs != 0L) onNotice(GuideNotice.WORKING) }
 
         private fun notice(n: GuideNotice) { main.post { if (alive) onNotice(n) } }
 
