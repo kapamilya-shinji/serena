@@ -71,13 +71,16 @@ class PanelMemory {
         val back = pose?.inverse()
         if (back == null || !known) return UnderFinger.PanelLost
         val (x, y) = back.map(tip.x, tip.y)
-        val sure = marks.filter { it.seen >= 2 }
-        val near = sure.map { it to distance(it, x, y) }.sortedBy { it.second }
+        // A mark read only once still counts as "something else is written here", so its neighbour is not named instead.
+        val near = marks.map { it to distance(it, x, y) }.sortedBy { it.second }
         val (m, d) = near.firstOrNull() ?: return UnderFinger.PanelLost
         if (d > REACH) return UnderFinger.NoWriting
         val second = near.getOrNull(1)
-        if (second != null && second.second <= REACH && second.second - d < 0.35f && d > 0.15f) return UnderFinger.Between(m.text, second.first.text)
-        return UnderFinger.Label(m.text, d <= 0.9f && m.score >= 0.85f && poseAge == 0)
+        if (second != null && second.second <= REACH && second.second - d < 0.35f && d > ON_LABEL) return UnderFinger.Between(m.text, second.first.text)
+        // Only a finger on the writing itself, on writing that was read the same way several times, is said without "maybe":
+        // beside it there may be a key whose own writing was never readable.
+        val agreed = m.votes.values.sum().let { it > 0f && m.votes.getValue(m.text) >= it * 0.6f }
+        return UnderFinger.Label(m.text, d <= ON_LABEL && m.seen >= 2 && agreed && m.score >= 0.85f && poseAge == 0)
     }
 
     /** From a point to a label, in label heights; 0 on the label. The key is usually a little larger than its writing. */
@@ -174,7 +177,11 @@ class PanelMemory {
         }
     }
 
-    private companion object { const val REACH = 1.8f }
+    private companion object {
+        /** In label heights: farther than this, the writing does not belong to what the finger is on. */
+        const val REACH = 1.0f
+        const val ON_LABEL = 0.15f
+    }
 }
 
 /** Tells how to move the phone until the whole panel is in view. */

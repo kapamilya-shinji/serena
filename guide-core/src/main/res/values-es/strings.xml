@@ -55,7 +55,7 @@
     <string name="guide_panel_lost">El panel no se ve. Aparta un poco la mano y muestra el panel.</string>
     <string name="guide_panel_labels">Textos: %1$s</string>
     <string name="guide_panel_nothing_yet">Todavía no hay textos memorizados.</string>
-    <string name="guide_panel_note">La lectura con el dedo mira el texto del panel y tu dedo, y deduce qué hay debajo. Puede decir un nombre equivocado.\n\n• No te fíes solo de ella para nada con fuego o calor, aparatos médicos, herramientas o máquinas grandes.\n• Algunos paneles reaccionan a un toque leve. Comprueba antes la corriente o el bloqueo.\n• Cuando dice quizá, no es seguro.</string>
+    <string name="guide_panel_note">La lectura con el dedo mira el texto del panel y tu dedo, y deduce qué hay debajo. Puede decir un nombre equivocado.\n\n• No te fíes solo de ella para nada con fuego o calor, aparatos médicos, herramientas o máquinas grandes.\n• Algunos paneles reaccionan a un toque leve. Comprueba antes la corriente o el bloqueo.\n• Cuando dice quizá, no hay certeza.</string>
     <string name="guide_permission_why">La cámara se usa para reconocer lo que hay a tu alrededor. Las imágenes se analizan solo en este teléfono; no se guardan ni se envían. Elige Permitir en la siguiente pantalla.</string>
     <string name="guide_thing_person">persona</string>
     <string name="guide_thing_bicycle">bicicleta</string>
