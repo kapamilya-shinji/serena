@@ -154,7 +154,7 @@ class StatusAnnouncementHelper(private val context: Context) {
         val parts = mutableListOf<String>()
 
         // 0. Serena Warm Tagalog Greeting
-        parts.add(getGreetingPrefix())
+        // 5.15.8: no greeting before the status (Shinji is fine without it; it used to be cut off anyway).
 
         // 1. 現在時刻 (ロケール・24時間設定に応じたスマート表記)
         val timeStr = getCurrentTimeText()

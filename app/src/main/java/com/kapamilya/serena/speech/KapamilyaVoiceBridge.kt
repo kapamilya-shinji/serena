@@ -818,6 +818,24 @@ class KapamilyaVoiceBridge(
         }
     }
 
+    /**
+     * 5.15.8: wait until what was just handed to the speech engine has finished. A network voice can
+     * take a moment to start, so first wait up to [startWaitMs] for it to start; before, the next part of
+     * a mixed-language text was sent too early with QUEUE_FLUSH and cut off the part before it.
+     */
+    private fun waitForPreviousSpeech(primaryTts: TextToSpeech?, gen: Int, startWaitMs: Int) {
+        var waited = 0
+        while (waited < startWaitMs && speechGeneration.get() == gen && !isAnyTtsSpeaking(primaryTts)) {
+            try { Thread.sleep(40) } catch (_: Exception) {}
+            waited += 40
+        }
+        var waitedMs = 0
+        while (waitedMs < 15000 && speechGeneration.get() == gen && isAnyTtsSpeaking(primaryTts)) {
+            try { Thread.sleep(45) } catch (_: Exception) {}
+            waitedMs += 45
+        }
+    }
+
     private fun isAnyTtsSpeaking(primaryTts: TextToSpeech?): Boolean {
         try {
             if (KapamilyaOpenJTalkSynthesizer.isPlaying()) return true
@@ -1133,13 +1151,9 @@ class KapamilyaVoiceBridge(
         if (queueMode != TextToSpeech.QUEUE_FLUSH) {
             val joinGen = speechGeneration.get()
             bgExecutor.execute {
-                for (seg in segments) {
+                for ((idx, seg) in segments.withIndex()) {
                     if (speechGeneration.get() != joinGen) return@execute
-                    var waitedMs = 0
-                    while (waitedMs < 15000 && speechGeneration.get() == joinGen && isAnyTtsSpeaking(primaryTts)) {
-                        try { Thread.sleep(45) } catch (_: Exception) {}
-                        waitedMs += 45
-                    }
+                    waitForPreviousSpeech(primaryTts, joinGen, startWaitMs = if (idx == 0) 0 else 1200)
                     if (speechGeneration.get() != joinGen) return@execute
                     dispatchSingleSegment(
                         seg = seg,
@@ -1154,7 +1168,6 @@ class KapamilyaVoiceBridge(
                         forcedLocale = forcedLocale,
                         runDirectAudioSync = true
                     )
-                    try { Thread.sleep(85) } catch (_: Exception) {}
                 }
             }
             return true
@@ -1180,16 +1193,11 @@ class KapamilyaVoiceBridge(
             bgExecutor.execute {
                 for (i in 1 until segments.size) {
                     if (speechGeneration.get() != myGen) return@execute
-                    try { Thread.sleep(85) } catch (_: Exception) {}
-                    var waitedMs = 0
-                    while (waitedMs < 15000 && speechGeneration.get() == myGen && isAnyTtsSpeaking(primaryTts)) {
-                        try { Thread.sleep(45) } catch (_: Exception) {}
-                        waitedMs += 45
-                    }
+                    waitForPreviousSpeech(primaryTts, myGen, startWaitMs = 1200)
                     if (speechGeneration.get() != myGen) return@execute
                     dispatchSingleSegment(
                         seg = segments[i],
-                        segQueueMode = TextToSpeech.QUEUE_FLUSH,
+                        segQueueMode = TextToSpeech.QUEUE_ADD,
                         primaryTts = primaryTts,
                         activeEngine = activeEngine,
                         activeRouter = activeRouter,

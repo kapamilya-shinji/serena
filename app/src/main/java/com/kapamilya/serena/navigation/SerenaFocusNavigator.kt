@@ -81,7 +81,16 @@ class SerenaFocusNavigator(
             }
         } catch (_: Exception) {}
 
-        val activeRoot = service.rootInActiveWindow
+        val activeWin = try { service.windows?.firstOrNull { it.isActive } } catch (_: Exception) { null }
+        val activeIsPip = SystemDialogHelper.isPipWindow(activeWin) && !SystemDialogHelper.focusIsInWindow(service, activeWin)
+        // When the small video window is the active one but the user is elsewhere, the screen behind it
+        // (the biggest app window, such as the home screen) stands in for the active window.
+        val activeRoot = if (!activeIsPip) service.rootInActiveWindow else try {
+            service.windows
+                ?.filter { it.type == AccessibilityWindowInfo.TYPE_APPLICATION && !SystemDialogHelper.isPipWindow(it) }
+                ?.maxByOrNull { w -> val r = android.graphics.Rect(); w.getBoundsInScreen(r); r.width().toLong() * r.height() }
+                ?.root
+        } catch (_: Exception) { null }
         if (activeRoot != null) {
             val activePkg = activeRoot.packageName?.toString() ?: ""
             if (SystemDialogHelper.isPurePermissionPackage(activePkg) ||
@@ -102,7 +111,10 @@ class SerenaFocusNavigator(
                 val isSystemUiActive = activePkg.contains("systemui") || wins.any { it.type == AccessibilityWindowInfo.TYPE_SYSTEM && (it.isActive || it.isFocused) }
 
                 // Googleアカウント選択ポップアップ / アカウント設定 (com.google.android.gms) やダイアログウィンドウを最優先捕捉
+                // 5.15.8: a picture-in-picture video window is never the "top modal"; the user reaches it by touch.
+                val pipWins = wins.filter { SystemDialogHelper.isPipWindow(it) }
                 val modalWins = wins.filter { w ->
+                    if (pipWins.any { it.id == w.id }) return@filter false
                     val r = w.root
                     val pkg = r?.packageName?.toString()?.lowercase() ?: ""
                     val isAccountPicker = pkg.contains("com.google.android.gms") && (w.type == AccessibilityWindowInfo.TYPE_APPLICATION || w.layer > 0)
@@ -132,7 +144,10 @@ class SerenaFocusNavigator(
                         AccessibilityWindowInfo.TYPE_ACCESSIBILITY_OVERLAY -> true
                         AccessibilityWindowInfo.TYPE_INPUT_METHOD -> true
                         AccessibilityWindowInfo.TYPE_APPLICATION -> {
-                            if (topModalWin != null) {
+                            if (pipWins.any { it.id == w.id }) {
+                                // Only stay in the small video window when focus is already there.
+                                SystemDialogHelper.focusIsInWindow(service, w)
+                            } else if (topModalWin != null) {
                                 w.id == topModalWin.id
                             } else {
                                 val r = w.root ?: return@filter false
@@ -140,7 +155,9 @@ class SerenaFocusNavigator(
                                 (activePkg.isNotEmpty() && pkg == activePkg) || w.isActive || w.isFocused
                             }
                         }
-                        AccessibilityWindowInfo.TYPE_SYSTEM -> isSystemUiActive || w.isActive || w.isFocused
+                        AccessibilityWindowInfo.TYPE_SYSTEM ->
+                            if (pipWins.any { it.id == w.id }) SystemDialogHelper.focusIsInWindow(service, w)
+                            else isSystemUiActive || w.isActive || w.isFocused
                         else -> false
                     }
                 }.sortedBy { getWindowPriority(it) }

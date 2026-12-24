@@ -1642,4 +1642,8 @@ Ang pagbabahagi sa log nga kini sa developer nga si Shinji kay makakatulong aron
     <string name="live_face_smiling_fmt">%1$s, nagpahiyom</string>
     <string name="long_press_no_item">Walay naka-focus nga pugson og dugay.</string>
     <string name="long_press_not_available">Dili mapugos og dugay kini nga item.</string>
+    <string name="lai_too_slow">Dugay kaayo ang AI sa pagtubag, busa gihunong nako. Palihug sulayi pag-usab.</string>
+    <string name="label_distance_feet">Isulti ang gilay-on sa piye imbes nga sentimetro</string>
+    <string name="distance_feet_on">Isulti ang gilay-on sa piye.</string>
+    <string name="distance_feet_off">Isulti ang gilay-on sa sentimetro.</string>
 </resources>

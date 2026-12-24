@@ -229,21 +229,31 @@ class LiveVisionActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         // 5.15.6 (Shinji): people are described from what the picture shows: how many, where, their
         // expression, roughly how old and which gender they look (said as an impression), hair, face and
         // clothes. Never who they are, and never ethnicity, religion or health.
-        val people = " If people are visible, say how many there are first, then for each: where they are (left, center, right), " +
+        // 5.15.8: people come first (Shinji heard the face's color but not how many or how old), and a short
+        // tip on how to move the phone when the picture could be better, in the distance unit from settings.
+        val feet = SerenaScreenReaderService.distanceInFeet(this)
+        val unitWord = if (feet) "feet or inches" else "centimeters"
+        val people = " If any person is visible, START with them: first how many people there are, then for each person: " +
+            "roughly how old they look and which gender they appear to be (always as an impression, for example " +
+            "'looks like a man in his thirties'; if it can't be told, say so), " +
             "their facial expression (choose the closest of: happy, enjoying themselves, smiling, angry, sad, surprised, afraid, disgusted, " +
             "troubled, neutral; say 'smiling' when happy and enjoying can't be told apart, and say the expression is unclear when it is), " +
-            "roughly how old they look and which gender they appear to be (always as an impression, for example " +
-            "'looks like a man in his thirties'), their hair, and what they are wearing and doing. If no one is visible, don't talk about people. " +
-            "If the picture is dark or blurred, say so instead of guessing."
+            "where they are (left, center, right), their hair, and what they are wearing and doing. If no one is visible, don't talk about people."
+        val framing = " Then, only if the picture could be better, add ONE short tip for a blind user on how to move the phone: " +
+            "if the main subject is cut off, too close, too far, too dark, blurred or near an edge, say which way to move or turn the phone, " +
+            "with a rough distance in $unitWord as an estimate (for example 'move the phone about 30 centimeters back to fit the whole face', " +
+            "'turn the phone a little to the left'). Left and right are from the point of view of the person holding the phone. " +
+            "If the picture is fine, give no tip."
         val rules = " Say only what can be seen in the picture. Never name or identify anyone, and never guess ethnicity, religion, " +
-            "health or disability. Do not estimate distances in meters. Keep it short, most important first. " +
+            "health or disability. Keep it short, most important first. " +
             com.kapamilya.serena.ai.local.LocalAiSettings.answerLanguageInstruction()
         return when (mode) {
-            "FACE" -> "Describe the people in front of the camera for a blind person." + people + rules
+            "FACE" -> "Describe the people in front of the camera for a blind person." + people + framing + rules
             "FOOD_EXPIRATION" -> "Identify the food or product in front of the camera, read the expiry or best-before date exactly as printed, and mention allergens if they are visible. Say if the date cannot be read." + rules
             "INDOOR" -> "For a blind person walking indoors, list the obstacles, doors, steps, furniture and people in front of the camera, each with a clock direction such as 12 o'clock or 2 o'clock. Mention anything at foot level first." + rules
             "FASHION" -> "Describe the clothing or item in front of the camera: colors, pattern, material as it looks, and whether the colors go well together." + rules
-            else -> "Describe what is in front of the camera for a blind person in two or three short sentences: the main things and where they are (left, center, right), any readable text, and any hazard." + people + rules
+            else -> "Describe what is in front of the camera for a blind person." + people +
+                " Then the main other things and where they are (left, center, right), any readable text, and any hazard, in one or two short sentences." + framing + rules
         }
     }
     private val embeddingGemma2 by lazy { com.kapamilya.serena.ai.EmbeddingGemma2Engine.getInstance(this) }

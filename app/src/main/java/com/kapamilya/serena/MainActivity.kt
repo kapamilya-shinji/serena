@@ -683,6 +683,13 @@ class MainActivity : AppCompatActivity() {
             prefs.edit().putBoolean(SerenaScreenReaderService.KEY_STATUS_WEATHER, isChecked).apply()
             Toast.makeText(this, getString(if (isChecked) R.string.status_weather_on else R.string.status_weather_off), Toast.LENGTH_SHORT).show()
         }
+
+        // 5.15.8: centimeters or feet for the camera's distance tips.
+        binding.switchDistanceFeet.isChecked = SerenaScreenReaderService.distanceInFeet(this)
+        binding.switchDistanceFeet.setOnCheckedChangeListener { _, isChecked ->
+            prefs.edit().putBoolean(SerenaScreenReaderService.KEY_DISTANCE_FEET, isChecked).apply()
+            Toast.makeText(this, getString(if (isChecked) R.string.distance_feet_on else R.string.distance_feet_off), Toast.LENGTH_SHORT).show()
+        }
     }
 
     private fun setupShakeSensitivitySection() {
