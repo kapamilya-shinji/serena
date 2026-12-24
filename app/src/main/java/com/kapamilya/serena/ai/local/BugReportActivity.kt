@@ -76,6 +76,17 @@ class BugReportActivity : Activity() {
         appendLine("Device: ${Build.MANUFACTURER} ${Build.MODEL}")
         intent.getStringExtra(EXTRA_PACKAGE)?.takeIf { it.isNotBlank() }?.let { appendLine("App on screen: $it") }
         appendLine("AI model: ${LocalAiSettings.selectedChatModel(this@BugReportActivity).displayName}, installed=${GemmaOnDevice.isModelInstalled(this@BugReportActivity)}")
+        // 5.15.1: why a voice engine could not load, and how Serena's last processes ended.
+        // Only engine names, error messages and times; nothing that was read aloud.
+        com.kapamilya.serena.speech.SerenaDiagnostics.recent(this@BugReportActivity).takeIf { it.isNotEmpty() }?.let {
+            appendLine().appendLine("Voice engine errors:").appendLine(it.lines().takeLast(10).joinToString("\n"))
+        }
+        com.kapamilya.serena.speech.SerenaDiagnostics.lastExits(this@BugReportActivity).takeIf { it.isNotEmpty() }?.let {
+            appendLine().appendLine("How Serena last closed:").appendLine(it)
+        }
+        com.kapamilya.serena.SerenaApp.getLastCrashReport(this@BugReportActivity)?.let {
+            appendLine().appendLine("Last crash:").appendLine(it.take(3000))
+        }
         if (includeScreen.isChecked) {
             intent.getStringExtra(EXTRA_SCREEN_TEXT)?.let { appendLine().appendLine("Screen text:").appendLine(it.take(4000)) }
         }

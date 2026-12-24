@@ -67,6 +67,10 @@ class SerenaApp : Application() {
         val defaultHandler = Thread.getDefaultUncaughtExceptionHandler()
 
         Thread.setDefaultUncaughtExceptionHandler { thread, throwable ->
+            // 5.15.1: decided inside the try below. Before, the hand-off to Android's handler sat in a
+            // finally block, so it ran even for the worker-thread errors meant to be survived, and
+            // Serena closed anyway.
+            var survive = false
             try {
                 val sw = StringWriter()
                 val pw = PrintWriter(sw)
@@ -108,6 +112,7 @@ class SerenaApp : Application() {
 
                 if (isSecurity || isConcurrent || isDeadObject || isNonMainThread) {
                     Log.w(TAG, "Critical Service Shield: Prevented fatal process death for ${throwable.javaClass.simpleName} on thread ${thread.name}. Serena accessibility service remains fully alive.")
+                    survive = true
                     return@setDefaultUncaughtExceptionHandler
                 }
 
@@ -119,7 +124,7 @@ class SerenaApp : Application() {
                 Log.e(TAG, "Error handling crash log: ${e.message}")
             } finally {
                 // デフォルトのハンドラーへ委譲（真に回避不能なメインスレッド例外のみ）
-                defaultHandler?.uncaughtException(thread, throwable)
+                if (!survive) defaultHandler?.uncaughtException(thread, throwable)
             }
         }
     }

@@ -1,0 +1,23 @@
+## Bag-o na ang Serena (bersyon 5.14.0)
+Una sa tanan, aduna koy pangayoon nga pasaylo.
+Hangtod karon, daghang feature ang Serena nga adunay "AI" sa ngalan. Apan sa tinuod lang, kadaghanan niini ngalan ra. Ang uban nagsulti lang sa kasagarang kolor sa screen, ug ang uban nagdugtong lang sa mga pirmeng tudling-pulong. Walay tinuod nga AI nga nagdagan.
+Kinasingkasing kong mangayo og pasaylo sa pagtawag og "AI" sa butang nga dili man, ug sa paghatod niini kaninyo sa ingon. Ang hinungdan mao ang akong kaugalingong kakulang sa kasinatian isip developer. Gibutangan nako og ngalan ang mga butang sa wala pa nako maayong susiha ang sulod.
+Sugod niini nga bersyon, gitukod pag-usab ang mga feature nga adunay "AI" aron modagan sa tinuod nga AI.
+- AI nga modagan sulod sa imong telepono: Gamiton sa Serena ang Gemma 4 sa Google. Dili ipadala bisan asa ang imong screen ug mga litrato; ang tanan iproseso sulod sa telepono.
+- Duha ka gidak-on nga mapilian: ang gaan ug paspas nga E2B (mga 2.6 GB, kini ang una) ug ang mas detalyado nga E4B (mga 3.7 GB). Mahimo nimo kining ilisan bisan kanus-a sa settings. I-download lang ang model kung imo kining pilion, human isulti ang gidak-on niini.
+- AI nga nagtandi sa kahulogan: Gigamit na sa Serena ang EmbeddingGemma 2, nga nagtandi kung unsa ka duol ang kahulogan sa mga teksto, dili ang ilang hitsura.
+- AI audio description ug mga feature sa camera: Tinuod na nilang tan-awon ang screen o litrato ug ihulagway kini.
+## Mga bag-ong feature
+- Sa mga button nga walay ngalan, tan-awon sa AI ang icon ug hatagan kini og ngalan. Sukad niadto, kana na ang basahon sa Serena. Mahimo usab nimong pangutan-on kung unsa ang hitsura sa icon.
+- Mahimo kang mangutana bahin sa screen. Pangutan-a ang "Unsay naa niini nga screen?" o "Asa man ang send button?" ug motubag ang Serena.
+- Kung mausab ang screen, isulti sa AI ang mga nausab lang gikan sa miaging screen.
+- Usa ka voice assistant nga imong makaestorya. Pangutana bahin sa screen ug motubag kini; paghangyo sama sa "Ablihi ang akong mail ug basaha ang pinakabag-o" ug kini ang mopadagan sa telepono para nimo. Kanunay kini mangutana kanimo una pa mopislit sa bisan unsang magpadala, mopapas o mobayad. Mahimo nimo kining hunongon bisan kanus-a.
+- Makapadala na ka og report sa problema pinaagi sa email gikan sulod sa app. Sa dili pa ipadala, basahon kini ni Serena og kusog ug mangutana una kanimo. Ikaw ang mopili kung iapil ang teksto sa screen.
+## Uban pang naayo
+- Naayo ang mga screen sa pagtugot ug mga dialog nga usahay dili mabasa.
+- Mas sayon na makuha ang subtitle sa video.
+- Naayo ang dili pag-download sa mga tingog nga Kokoro, Piper ug Meta MMS.
+- Gihimo pag-usab ang "Pag-sign in gamit ang Google" sa Serena Mail. Gamiton lang ang app password kung ikaw mismo ang mopili niini.
+- Ang detalyado nga pagpasabot sa kanji ug ang sugyot sa pag-type nagdagan gamit ang built-in nga diksyonaryo, dili AI, mao nga gikuha na ang "AI" sa ilang ngalan.
+Test version pa lang kini, ug wala pa kini masusi sa tinuod nga telepono. Kung adunay dili maayo nga modagan, palihug sultihi ko. Sukad karon, motubag ko pinaagi sa sulod, dili sa ngalan.
+Developer, Shinji Sakiyama

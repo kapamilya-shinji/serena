@@ -46,6 +46,7 @@ object SbvEngine {
     @Volatile private var unkId: Long = 1
     @Volatile private var text: SbvTextProcessor? = null
     @Volatile private var failureAnnounced = false
+    @Volatile private var redownloaded = false
 
     private fun dir(ctx: Context) = File(KapamilyaVoiceDownloader.storageContext(ctx).filesDir, "sbv2")
 
@@ -68,7 +69,7 @@ object SbvEngine {
     fun ensureReadyAsync(context: Context) {
         val ctx = context.applicationContext ?: context
         if (!enoughMemory(ctx)) { say(ctx, R.string.sbv2_not_enough_memory); return }
-        if (!SbvJTalkFrontend.available) { say(ctx, R.string.sbv2_load_failed); return }
+        if (!SbvJTalkFrontend.available) { SerenaDiagnostics.record(ctx, "Style-Bert-VITS2", null, "Open JTalk front end not available"); say(ctx, R.string.sbv2_load_failed_report); return }
         if (isDownloaded(ctx)) return
         val d = dir(ctx).apply { mkdirs() }
         val free = try { StatFs(d.absolutePath).availableBytes } catch (_: Throwable) { Long.MAX_VALUE }
@@ -90,9 +91,14 @@ object SbvEngine {
         return try {
             val d = dir(ctx)
             val e = OrtEnvironment.getEnvironment()
+            // 5.15.1: keep the memory peak low while the 1.3 GB BERT model loads: no memory arena,
+            // no memory patterns and no graph rewrites (those make extra copies of the weights).
             val opts = OrtSession.SessionOptions().apply {
                 setIntraOpNumThreads(4)
-                setOptimizationLevel(OrtSession.SessionOptions.OptLevel.BASIC_OPT)
+                setOptimizationLevel(OrtSession.SessionOptions.OptLevel.NO_OPT)
+                setCPUArenaAllocator(false)
+                setMemoryPatternOptimization(false)
+                try { addConfigEntry("session.use_device_allocator_for_initializers", "1") } catch (_: Throwable) {}
             }
             val tok = JSONObject(File(d, "tokenizer.json").readText()).getJSONObject("model")
             val vocabJson = tok.get("vocab")
@@ -112,10 +118,31 @@ object SbvEngine {
             env = e
             true
         } catch (t: Throwable) {
-            Log.w(TAG, "Style-Bert-VITS2 could not be loaded: ${t.message}")
+            Log.w(TAG, "Style-Bert-VITS2 could not be loaded: ${t.message}", t)
             try { bert?.close() } catch (_: Throwable) {}
+            try { vits?.close() } catch (_: Throwable) {}
             bert = null
-            if (!failureAnnounced) { failureAnnounced = true; say(ctx, R.string.sbv2_load_failed) }
+            vits = null
+            System.gc()
+            SerenaDiagnostics.record(ctx, "Style-Bert-VITS2 load", t)
+            // 5.15.1: say why. A damaged file is removed and downloaded again.
+            when {
+                SerenaDiagnostics.isMemory(t) -> {
+                    if (!failureAnnounced) { failureAnnounced = true; say(ctx, R.string.sbv2_load_failed_memory) }
+                }
+                SerenaDiagnostics.isBrokenFile(t) && !redownloaded -> {
+                    redownloaded = true
+                    val d = dir(ctx)
+                    val msg = t.message ?: ""
+                    val bad = FILES.filter { it in msg }.ifEmpty { FILES }
+                    bad.forEach { File(d, it).delete() }
+                    say(ctx, R.string.sbv2_files_broken)
+                    ensureReadyAsync(ctx)
+                }
+                else -> {
+                    if (!failureAnnounced) { failureAnnounced = true; say(ctx, R.string.sbv2_load_failed_report) }
+                }
+            }
             false
         }
     }
@@ -191,7 +218,8 @@ object SbvEngine {
                 inputs.values.forEach { try { it.close() } catch (_: Throwable) {} }
             }
         } catch (t: Throwable) {
-            Log.w(TAG, "Style-Bert-VITS2 could not speak: ${t.message}")
+            Log.w(TAG, "Style-Bert-VITS2 could not speak: ${t.message}", t)
+            SerenaDiagnostics.record(ctx, "Style-Bert-VITS2 speak", t)
             return false
         }
         return KapamilyaPiperSynthesizer.playPcm16(pcm, SAMPLE_RATE)

@@ -1617,4 +1617,7 @@ Ang pagbabahagi sa log nga kini sa developer nga si Shinji kay makakatulong aron
     <string name="sbv2_not_enough_space">Kulang ang libre nga espasyo para sa Style-Bert-VITS2. Kinahanglan og mga 2.2 GB nga libre.</string>
     <string name="sbv2_not_enough_memory">Kulang ang memorya niining telepono para sa Style-Bert-VITS2, busa laing tingog ang gamiton.</string>
     <string name="sbv2_load_failed">Dili ma-load ang tingog sa Style-Bert-VITS2, busa tingog sa Google una ang gamiton ni Serena.</string>
+    <string name="sbv2_load_failed_memory">Kulang ang bakante nga memorya aron ma-load ang Style-Bert-VITS2, busa tingog sa Google una ang mobasa. Basin makatabang ang pagsira sa ubang app ug pagpili pag-usab sa mode.</string>
+    <string name="sbv2_files_broken">Adunay pipila ka file sa Style-Bert-VITS2 nga kulang, busa i-download kini pag-usab ni Serena.</string>
+    <string name="sbv2_load_failed_report">Dili ma-load ang tingog sa Style-Bert-VITS2, busa tingog sa Google una ang mobasa. Kung magpadala ka og report sa problema gikan kang Serena, apil didto ang hinungdan.</string>
 </resources>

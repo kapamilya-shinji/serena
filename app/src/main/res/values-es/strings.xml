@@ -1645,4 +1645,7 @@ Compartir este registro con el desarrollador Shinji ayuda a diagnosticar y soluc
     <string name="sbv2_not_enough_space">No hay suficiente espacio libre para Style-Bert-VITS2. Se necesitan unos 2,2 GB libres.</string>
     <string name="sbv2_not_enough_memory">Este teléfono no tiene memoria suficiente para Style-Bert-VITS2, así que Serena sigue con otra voz.</string>
     <string name="sbv2_load_failed">No se pudo cargar la voz de Style-Bert-VITS2, así que Serena lee con la voz de Google por ahora.</string>
+    <string name="sbv2_load_failed_memory">No había suficiente memoria libre para cargar Style-Bert-VITS2, así que por ahora Serena lee con la voz de Google. Puede ayudar cerrar otras apps y volver a elegir el modo.</string>
+    <string name="sbv2_files_broken">Faltaban partes de algunos archivos de Style-Bert-VITS2, así que Serena los está descargando de nuevo.</string>
+    <string name="sbv2_load_failed_report">No se pudo cargar la voz de Style-Bert-VITS2, así que por ahora Serena lee con la voz de Google. Si envías un informe de error desde Serena, se incluye el motivo.</string>
 </resources>

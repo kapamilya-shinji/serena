@@ -1,0 +1,23 @@
+## What's new in Serena (version 5.14.0)
+First, I owe you an apology.
+Until now, Serena had many features with "AI" in their names. To be honest, most of them were AI in name only. Some only announced the average color of the screen, and others only combined fixed sentences. No real AI was running.
+I sincerely apologize for calling something "AI" that was not, and delivering it to you that way. The cause was my own inexperience as the developer. I gave things names before properly checking what was inside.
+From this version, the features labeled "AI" have been rebuilt to run on real AI.
+- AI that runs on your phone: Serena uses Google's Gemma 4. Your screen and photos are never sent anywhere; everything is processed on your phone.
+- Two sizes to choose from: the light and fast E2B (about 2.6 GB, used first) and the more detailed E4B (about 3.7 GB). You can switch between them at any time in settings. A model is downloaded only when you choose it, after Serena tells you its size.
+- AI that compares meaning: Serena now uses EmbeddingGemma 2, which compares how close texts are in meaning, not how they look.
+- AI audio description and camera features: they now actually look at the screen or photo and describe it.
+## New features
+- For buttons without a name, the AI looks at the icon and gives them a name. From then on, Serena reads that name. You can also ask what the icon looks like.
+- You can ask about the screen. Ask "What's on this screen?" or "Where is the send button?" and Serena answers.
+- When the screen changes, the AI tells you only what is different from the previous screen.
+- A voice assistant you can talk to. Ask about the screen and it answers; ask something like "Open my mail and read the newest one" and it operates the phone for you. It always asks you before pressing anything that sends, deletes or pays. You can stop it at any time.
+- You can now send a problem report by email from inside the app. Before sending, Serena reads the report aloud and asks you. You choose whether to include the screen text.
+## Other fixes
+- Fixed permission screens and dialogs sometimes not being read.
+- Video captions are easier to pick up.
+- Fixed the Kokoro, Piper and Meta MMS voices failing to download.
+- Rebuilt "Sign in with Google" in Serena Mail. An app password is used only if you choose it yourself.
+- The detailed kanji explanations and typing suggestions run on the built-in dictionary, not AI, so "AI" has been removed from their names.
+This version is still a test version, and it has not yet been checked on real phones. If something does not work well, please let me know. From now on, I will answer with substance, not names.
+Developer, Shinji Sakiyama

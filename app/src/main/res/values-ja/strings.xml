@@ -1634,4 +1634,7 @@
     <string name="sbv2_not_enough_space">Style-Bert-VITS2 に必要な空き容量が足りません。約2.2GBの空きが必要です。</string>
     <string name="sbv2_not_enough_memory">このスマホは Style-Bert-VITS2 に必要なメモリが足りないので、別の声で読みます。</string>
     <string name="sbv2_load_failed">Style-Bert-VITS2 の声を読み込めなかったので、今は Google の声で読みます。</string>
+    <string name="sbv2_load_failed_memory">メモリが足りず、Style-Bert-VITS2 を読み込めませんでした。今は Google の声で読みます。ほかのアプリを閉じてから、もう一度モードを選ぶと読み込めることがあります。</string>
+    <string name="sbv2_files_broken">Style-Bert-VITS2 のファイルが一部欠けていたので、もう一度ダウンロードします。</string>
+    <string name="sbv2_load_failed_report">Style-Bert-VITS2 の声を読み込めませんでした。今は Google の声で読みます。セレナから不具合を送ると、理由も一緒に届きます。</string>
 </resources>

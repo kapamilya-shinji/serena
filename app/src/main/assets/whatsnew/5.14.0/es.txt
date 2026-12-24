@@ -1,0 +1,23 @@
+## Serena se ha renovado (versión 5.14.0)
+Antes que nada, les debo una disculpa.
+Hasta ahora, Serena tenía muchas funciones con "IA" en el nombre. Pero, para ser sincero, la mayoría solo eran IA de nombre. Algunas solo decían el color promedio de la pantalla y otras solo combinaban frases fijas. No funcionaba ninguna IA real.
+Les pido sinceras disculpas por haber llamado "IA" a algo que no lo era y habérselo entregado así. La causa fue mi propia falta de experiencia como desarrollador. Puse los nombres antes de comprobar bien lo que había dentro.
+Desde esta versión, las funciones con "IA" en el nombre se han reconstruido para funcionar con IA real.
+- IA que funciona en tu teléfono: Serena usa Gemma 4 de Google. Tu pantalla y tus fotos nunca se envían a ningún sitio; todo se procesa en el teléfono.
+- Dos tamaños para elegir: E2B, ligero y rápido (unos 2,6 GB, el que se usa primero), y E4B, más detallado (unos 3,7 GB). Puedes cambiar entre ellos cuando quieras en los ajustes. Un modelo solo se descarga cuando lo eliges, después de que Serena te diga su tamaño.
+- IA que compara significados: Serena ahora usa EmbeddingGemma 2, que compara cuánto se parecen los textos en su significado, no en su forma.
+- Audiodescripción con IA y funciones de cámara: ahora miran de verdad la pantalla o la foto y la describen.
+## Funciones nuevas
+- En los botones sin nombre, la IA mira el icono y les pone un nombre. A partir de entonces, Serena lee ese nombre. También puedes preguntar cómo es el icono.
+- Puedes preguntar sobre la pantalla. Pregunta "¿Qué hay en esta pantalla?" o "¿Dónde está el botón de enviar?" y Serena responde.
+- Cuando cambia la pantalla, la IA te dice solo lo que ha cambiado respecto a la pantalla anterior.
+- Un asistente de voz con el que puedes hablar. Pregunta sobre la pantalla y te responde; pídele algo como "Abre mi correo y lee el más reciente" y maneja el teléfono por ti. Siempre te pregunta antes de pulsar cualquier cosa que envíe, borre o pague. Puedes detenerlo en cualquier momento.
+- Ahora puedes enviar un informe de problemas por correo desde la propia app. Antes de enviarlo, Serena lo lee en voz alta y te pregunta. Tú decides si incluir el texto de la pantalla.
+## Otras correcciones
+- Se corrigió que a veces no se leyeran las pantallas de permisos y los cuadros de diálogo.
+- Ahora es más fácil captar los subtítulos de los videos.
+- Se corrigió que las voces Kokoro, Piper y Meta MMS no se descargaran.
+- Se rehízo «Iniciar sesión con Google» en Serena Mail. La contraseña de aplicación solo se usa si tú la eliges.
+- Las explicaciones detalladas de kanji y las sugerencias al escribir funcionan con el diccionario integrado, no con IA, así que se quitó «IA» de sus nombres.
+Esta versión todavía es de prueba y aún no se ha comprobado en teléfonos reales. Si algo no funciona bien, por favor avísame. De ahora en adelante, responderé con hechos, no con nombres.
+Desarrollador, Shinji Sakiyama

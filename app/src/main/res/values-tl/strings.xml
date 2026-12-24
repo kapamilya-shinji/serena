@@ -1612,4 +1612,7 @@ Ang pagbabahagi ng log na ito sa developer na si Shinji ay makakatulong upang ma
     <string name="sbv2_not_enough_space">Kulang ang libreng espasyo para sa Style-Bert-VITS2. Kailangan ng mga 2.2 GB na libre.</string>
     <string name="sbv2_not_enough_memory">Kulang ang memorya ng teleponong ito para sa Style-Bert-VITS2, kaya ibang boses ang gagamitin.</string>
     <string name="sbv2_load_failed">Hindi ma-load ang boses ng Style-Bert-VITS2, kaya boses ng Google muna ang gagamitin ni Serena.</string>
+    <string name="sbv2_load_failed_memory">Kulang ang bakanteng memorya para ma-load ang Style-Bert-VITS2, kaya boses ng Google muna ang babasa. Maaaring makatulong ang pagsara sa ibang app at muling pagpili sa mode.</string>
+    <string name="sbv2_files_broken">May ilang file ng Style-Bert-VITS2 na kulang, kaya ida-download ulit ni Serena ang mga ito.</string>
+    <string name="sbv2_load_failed_report">Hindi ma-load ang boses ng Style-Bert-VITS2, kaya boses ng Google muna ang babasa. Kapag nagpadala ka ng ulat ng problema mula kay Serena, kasama roon ang dahilan.</string>
 </resources>

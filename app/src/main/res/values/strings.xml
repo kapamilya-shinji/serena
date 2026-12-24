@@ -1633,4 +1633,7 @@ Sharing this log with developer Shinji helps diagnose and fix the issue quickly.
     <string name="sbv2_not_enough_space">There is not enough free space for Style-Bert-VITS2. About 2.2 GB of free space is needed.</string>
     <string name="sbv2_not_enough_memory">This phone does not have enough memory for Style-Bert-VITS2, so Serena keeps using another voice.</string>
     <string name="sbv2_load_failed">Could not load the Style-Bert-VITS2 voice, so Serena reads with Google\'s voice for now.</string>
+    <string name="sbv2_load_failed_memory">There wasn\'t enough free memory to load Style-Bert-VITS2, so Serena reads with Google\'s voice for now. Closing other apps and choosing the mode again may help.</string>
+    <string name="sbv2_files_broken">Some Style-Bert-VITS2 files were incomplete, so Serena is downloading them again.</string>
+    <string name="sbv2_load_failed_report">Could not load the Style-Bert-VITS2 voice, so Serena reads with Google\'s voice for now. If you send a bug report from Serena, the reason is included.</string>
 </resources>

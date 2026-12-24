@@ -1,0 +1,23 @@
+## Bago na ang Serena (bersyon 5.14.0)
+Una sa lahat, may hihingin akong paumanhin.
+Hanggang ngayon, maraming feature ang Serena na may "AI" sa pangalan. Pero sa totoo lang, karamihan sa mga iyon ay pangalan lang. May sinasabi lang ang karaniwang kulay ng screen, at may pinagdudugtong lang ang mga nakatakdang pangungusap. Walang totoong AI na gumagana.
+Taos-puso akong humihingi ng paumanhin sa pagtawag na "AI" sa isang bagay na hindi naman, at sa paghahatid nito sa inyo nang ganoon. Ang dahilan ay ang sarili kong kakulangan sa karanasan bilang developer. Nilagyan ko muna ng pangalan ang mga bagay bago ko maayos na sinuri ang laman.
+Mula sa bersyong ito, muling binuo ang mga feature na may "AI" para gumana sa totoong AI.
+- AI na gumagana sa loob ng iyong telepono: Gamit ng Serena ang Gemma 4 ng Google. Hindi ipinapadala kahit saan ang iyong screen at mga larawan; lahat ay pinoproseso sa loob ng telepono.
+- Dalawang laki na mapagpipilian: ang magaan at mabilis na E2B (mga 2.6 GB, ito ang una) at ang mas detalyadong E4B (mga 3.7 GB). Maaari mong palitan anumang oras sa settings. Dina-download lang ang model kapag pinili mo ito, pagkatapos sabihin ang laki nito.
+- AI na naghahambing ng kahulugan: Gumagamit na ang Serena ng EmbeddingGemma 2, na naghahambing kung gaano kalapit ang kahulugan ng mga teksto, hindi ang itsura nila.
+- AI audio description at mga feature ng camera: Talagang tinitingnan na nila ang screen o larawan at inilalarawan ito.
+## Mga bagong feature
+- Sa mga button na walang pangalan, tinitingnan ng AI ang icon at binibigyan ito ng pangalan. Mula noon, iyon na ang babasahin ng Serena. Maaari mo ring itanong kung ano ang itsura ng icon.
+- Maaari kang magtanong tungkol sa screen. Itanong ang "Ano ang nasa screen na ito?" o "Nasaan ang send button?" at sasagot ang Serena.
+- Kapag nagbago ang screen, sasabihin ng AI ang mga nagbago lang mula sa naunang screen.
+- Isang voice assistant na makakausap mo. Magtanong tungkol sa screen at sasagot ito; humiling ng tulad ng "Buksan ang mail ko at basahin ang pinakabago" at ito ang magpapatakbo ng telepono para sa iyo. Lagi itong magtatanong muna sa iyo bago pumindot ng anumang nagpapadala, nagbubura o nagbabayad. Maaari mo itong ihinto anumang oras.
+- Maaari ka nang magpadala ng ulat ng problema sa email mula sa loob ng app. Bago ipadala, babasahin ito ni Serena nang malakas at magtatanong muna sa iyo. Ikaw ang pipili kung isasama ang teksto ng screen.
+## Iba pang naayos
+- Naayos ang mga screen ng pahintulot at mga dialog na minsan ay hindi nababasa.
+- Mas madali nang makuha ang subtitle ng video.
+- Naayos ang hindi pag-download ng mga boses na Kokoro, Piper at Meta MMS.
+- Inayos muli ang "Mag-sign in gamit ang Google" sa Serena Mail. Gagamitin lang ang app password kung ikaw mismo ang pipili nito.
+- Ang detalyadong paliwanag ng kanji at ang mungkahi sa pagta-type ay gumagana gamit ang built-in na diksiyonaryo, hindi AI, kaya tinanggal na ang "AI" sa pangalan nila.
+Test version pa lang ito, at hindi pa nasusuri sa totoong telepono. Kung may hindi gumagana nang maayos, pakisabi sa akin. Mula ngayon, sasagot ako sa pamamagitan ng laman, hindi ng pangalan.
+Developer, Shinji Sakiyama

@@ -84,10 +84,11 @@ object KapamilyaKokoroSynthesizer {
     fun isModelDownloaded(context: Context): Boolean {
         val dir = downloadedModelDir(context)
         val model = File(dir, "model.onnx")
-        return model.isFile && model.length() > 1_000_000L &&
-            File(dir, "voices.bin").isFile &&
-            File(dir, "tokens.txt").isFile &&
-            File(dir, "espeak-ng-data").isDirectory
+        return model.isFile && model.length() > 100_000_000L &&
+            File(dir, "voices.bin").length() > 1_000_000L &&
+            File(dir, "tokens.txt").length() > 100L &&
+            File(dir, "lexicon-us-en.txt").length() > 1000L &&
+            File(dir, "espeak-ng-data/phontab").isFile
     }
 
     /**
@@ -104,15 +105,25 @@ object KapamilyaKokoroSynthesizer {
      */
     fun ensureModelAsync(context: Context, onReady: ((Boolean) -> Unit)? = null) {
         if (isAvailable(context)) {
+            preloadAsync(context)
             onReady?.invoke(true)
             return
         }
+
         val appCtx = context.applicationContext ?: context
         KapamilyaVoiceDownloader.runOnce(
             context = appCtx,
             key = DOWNLOAD_KEY,
             label = "Kokoro",
             task = {
+                // 5.15.1: an incomplete earlier download is removed so it is fetched again cleanly.
+                try {
+                    val dir = downloadedModelDir(appCtx)
+                    if (dir.exists()) {
+                        SerenaDiagnostics.record(appCtx, "Kokoro", null, "model folder incomplete, downloading again")
+                        dir.deleteRecursively()
+                    }
+                } catch (_: Throwable) {}
                 KapamilyaVoiceDownloader.downloadAndExtractTarBz2(
                     DOWNLOAD_URL,
                     downloadedModelDir(appCtx),
@@ -120,7 +131,7 @@ object KapamilyaKokoroSynthesizer {
                 )
                 isModelDownloaded(appCtx)
             },
-            onDone = onReady
+            onDone = { ok -> if (ok) preloadAsync(appCtx); onReady?.invoke(ok) }
         )
     }
 
@@ -210,7 +221,38 @@ object KapamilyaKokoroSynthesizer {
         }
     }
 
-    private fun getOrCreateEngine(context: Context, langKey: String): OfflineTts? {
+    private val engineLock = Any()
+    @Volatile private var preloading = false
+
+    /**
+     * 5.15.1: load Kokoro on its own thread, never while a sentence is waiting to be spoken.
+     * The crash guard is set around the load, so if Kokoro's native code ever brings Serena down
+     * while loading, the next start goes back to Google's voice and says so.
+     */
+    fun preloadAsync(context: Context) {
+        val appCtx = context.applicationContext ?: context
+        if (engines.isNotEmpty() || preloading || !isModelDownloaded(appCtx)) return
+        if (EngineCrashGuard.isDisabled(appCtx, "kokoro_embedded")) return
+        preloading = true
+        Thread({
+            EngineCrashGuard.begin(appCtx, "kokoro_embedded")
+            try { getOrCreateEngine(appCtx, "en") } catch (t: Throwable) {
+                SerenaDiagnostics.record(appCtx, "Kokoro preload", t)
+            } finally {
+                EngineCrashGuard.end(appCtx)
+                preloading = false
+            }
+        }, "kokoro-preload").start()
+    }
+
+    /** True when Kokoro is loaded and can speak right away. */
+    fun isLoaded(): Boolean = engines.isNotEmpty()
+
+    private fun getOrCreateEngine(context: Context, langKey: String): OfflineTts? = synchronized(engineLock) {
+        getOrCreateEngineLocked(context, langKey)
+    }
+
+    private fun getOrCreateEngineLocked(context: Context, langKey: String): OfflineTts? {
         engines[langKey]?.let { return it }
         val spec = LANGS[langKey] ?: return null
         if (!assetsBundled(context)) {
@@ -253,7 +295,8 @@ object KapamilyaKokoroSynthesizer {
     /** Same engine as the asset route, loaded from the downloaded files by absolute path. */
     private fun createEngineFromDownload(context: Context, langKey: String, spec: KokoroLang): OfflineTts? {
         val dir = downloadedModelDir(context)
-        val lexicons = listOf("lexicon-us-en.txt", "lexicon-gb-en.txt", "lexicon-zh.txt")
+        // 5.15.1: the same files sherpa-onnx's own examples use for this model (US English + Chinese).
+        val lexicons = listOf("lexicon-us-en.txt", "lexicon-zh.txt")
             .map { File(dir, it) }
             .filter { it.isFile }
             .joinToString(",") { it.absolutePath }
@@ -266,7 +309,8 @@ object KapamilyaKokoroSynthesizer {
                         tokens = File(dir, "tokens.txt").absolutePath,
                         dataDir = File(dir, "espeak-ng-data").absolutePath,
                         lexicon = lexicons,
-                        lang = spec.lang,
+                        // 5.15.1: leave the language empty, as sherpa-onnx's own examples for this model do.
+                        lang = "",
                         dictDir = "",
                         lengthScale = 1.0f
                     ),
@@ -282,6 +326,7 @@ object KapamilyaKokoroSynthesizer {
             tts
         } catch (e: Throwable) {
             Log.w(TAG, "Kokoro engine init (downloaded model) failed for $langKey: ${e.message}")
+            SerenaDiagnostics.record(context, "Kokoro load", e)
             announceFailureOnce(context, e.message)
             null
         }
@@ -301,7 +346,8 @@ object KapamilyaKokoroSynthesizer {
     ): KapamilyaPcmResult? {
         val spec = LANGS[langKey] ?: return null
         if (text.isBlank()) return KapamilyaPcmResult(ByteArray(0), 24000)
-        val tts = getOrCreateEngine(context, langKey) ?: return null
+        // 5.15.1: never load the model while the speech service waits; load it on its own thread.
+        val tts = engines[langKey] ?: run { preloadAsync(context); return null }
         return try {
             val audio = tts.generate(text, spec.sid, speedMultiplier.coerceIn(0.5f, 2.0f))
             KapamilyaPcmResult(floatToPcm16(audio.samples), tts.sampleRate())
@@ -338,7 +384,9 @@ object KapamilyaKokoroSynthesizer {
     ): Boolean {
         if (text.isBlank()) return true
         val spec = LANGS[langKey] ?: return false
-        val tts = getOrCreateEngine(context, langKey) ?: return false
+        // 5.15.1: never load the 330 MB model while a sentence waits; another voice reads this one.
+        if (engines[langKey] == null) { preloadAsync(context); return false }
+        val tts = engines[langKey] ?: return false
         if (flush) stopAudioTrack()
         val myGeneration = playbackGeneration
         val sampleRate = tts.sampleRate()
