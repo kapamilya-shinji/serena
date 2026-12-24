@@ -22,7 +22,7 @@ jobs:
         run: |
           set -o pipefail
           bash ./gradlew --console=plain :guide-core:testDebugUnitTest :guide:assembleDebug :guide:lintVitalRelease 2>&1 | tee log.out || {
-            grep -vE "^> (Task|Configure|Transform)|^w: |^$" log.out | grep -E "^e: |rror:|FAILED|went wrong|Could not|^> |expected|Exception|^  *>" | cut -c1-500 | head -60 > e.txt
+            { grep -E "FAILED" log.out; grep -A14 "went wrong" log.out; grep -E "^e: |rror:" log.out; tail -5 log.out; } | cut -c1-500 | head -70 > e.txt
             split -l 8 e.txt part.; for p in part.*; do echo "::error::$(sed ':a;N;$!ba;s/\n/%0A/g' $p)"; done; exit 1; }
       - name: What is in the APK
         run: |
