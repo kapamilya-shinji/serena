@@ -142,7 +142,12 @@ class MainActivity : Activity() {
         heading = HeadingView(this)
         root.addView(heading)
         adapter = RowAdapter(this, getString(R.string.separator), R.drawable.ic_checked, R.drawable.ic_unchecked)
-        list = ListView(this).apply {
+        list = (object : ListView(this) {
+            override fun onRequestSendAccessibilityEvent(child: View?, event: android.view.accessibility.AccessibilityEvent?): Boolean {
+                if (event?.eventType == 65536 || event?.eventType == 32768) RowView.trace += " TRACE ${event.eventType} " + Throwable().stackTrace.drop(1).take(26).joinToString(" < ") { it.className.substringAfterLast('.') + "." + it.methodName + ":" + it.lineNumber }
+                return super.onRequestSendAccessibilityEvent(child, event)
+            }
+        }).apply {
             adapter = this@MainActivity.adapter
             divider = ColorDrawable(Look.PANEL)
             dividerHeight = dp(1)
