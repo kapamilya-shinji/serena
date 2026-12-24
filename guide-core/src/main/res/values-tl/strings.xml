@@ -1,0 +1,198 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Written by tools/serena-guide/make_strings.py; change the table there. -->
+<resources>
+    <string name="guide_name">Kapamilya Serena Guide</string>
+    <string name="guide_item">%3$s, %2$s, %1$s</string>
+    <string name="guide_item_no_distance">%2$s, %1$s</string>
+    <string name="guide_item_no_direction">%2$s, %1$s</string>
+    <string name="guide_between">; </string>
+    <string name="guide_and">, </string>
+    <string name="guide_people">%1$d tao</string>
+    <string name="guide_several">%1$s, %2$d piraso</string>
+    <string name="guide_lots">marami: %1$s</string>
+    <string name="guide_looks_like">mukhang %1$s</string>
+    <string name="guide_writing">nakasulat: “%1$s”</string>
+    <string name="guide_watch_out">Ingat: %1$s</string>
+    <string name="guide_coming">Papalapit: %1$s</string>
+    <string name="guide_background">Sa paligid: %1$s</string>
+    <string name="guide_metres">%1$s metro</string>
+    <string name="guide_feet">%1$s talampakan</string>
+    <string name="guide_side_list">%1$s: %2$s.</string>
+    <string name="guide_side_unseen">%1$s: hindi nakikita.</string>
+    <string name="guide_side_nothing_found">%1$s: walang nakilala. Maaaring may hindi napansin.</string>
+    <string name="guide_side_nothing_found_before">%1$s: walang nakilala noong huling tiningnan. Hindi nakikita ngayon.</string>
+    <string name="guide_side_partly">Bahagi lang ng panig na ito ang nakita.</string>
+    <string name="guide_seen_ago">Ang ilan dito ay nakita %1$d segundo na ang nakalipas.</string>
+    <string name="guide_more">%1$d pa.</string>
+    <string name="guide_reading">Binabasa ang nakasulat.</string>
+    <string name="guide_reading_failed">Hindi nabasa ang nakasulat.</string>
+    <string name="guide_no_writing">Walang nakitang mababasang sulat.</string>
+    <string name="guide_stopped">Huminto na ang gabay.</string>
+    <string name="guide_stopped_screen">Namatay ang screen o may ibang screen na bumukas, kaya huminto ang gabay.</string>
+    <string name="guide_not_running">Hindi tumatakbo ang gabay. Simulan muna ito.</string>
+    <string name="guide_health">Tumitingin nang %1$s beses bawat segundo. Mga bagay %2$d ms, silid at daan %3$d ms, sulat %4$d ms. Baterya: %5$s digri Celsius.</string>
+    <string name="guide_health_rear_camera">Nakikita ang likuran gamit ang selfie camera.</string>
+    <string name="guide_health_rear_memory">Ang likuran ay naaalala mula noong umikot ka.</string>
+    <string name="guide_health_no_rear">Hindi malaman ng teleponong ito ang nasa likuran.</string>
+    <string name="guide_safety_title">Pakinggan muna bago gamitin</string>
+    <string name="guide_safety_note">Tulong lang ang Serena Guide para malaman ang nasa paligid.\n\n• Maaari nitong hindi mapansin ang gilid ng bangketa, hagdan, butas, sasakyan, bisikleta at poste, at maaari rin itong magkamali ng pagkilala.\n• Kapag wala itong sinasabi, hindi ibig sabihin na walang naroon.\n• Madalas nitong hindi mapansin ang mga bagay na kasintaas ng ulo at ang salamin.\n• Tantiya lang ang malapit at malayo.\n• Hindi nito sinasabi ang kulay ng ilaw-trapiko.\n• Kapag naglalakad, laging gamitin ito kasama ng puting baston o gabay na aso. Magpasya gamit ang sariling pandinig at pakiramdam.\n• Sa teleponong ito lang sinusuri ang mga larawan. Hindi ito iniimbak at hindi ipinapadala.</string>
+    <string name="guide_safety_accept">Napakinggan ko na. Gamitin</string>
+    <string name="guide_download_title">Data sa pagkilala</string>
+    <string name="guide_download_ask">Minsan lang ida-download ang data sa pagkilala ng mga bagay at sulat. Mga %1$d megabyte ito. Simulan?</string>
+    <string name="guide_download_metered">Naka-mobile data o limitadong koneksyon ka ngayon. Mas mainam ang Wi-Fi.</string>
+    <string name="guide_download_start">I-download</string>
+    <string name="guide_download_later">Mamaya na</string>
+    <string name="guide_download_progress">Nagda-download, %1$d porsiyento</string>
+    <string name="guide_download_done">Tapos na ang pag-download.</string>
+    <string name="guide_download_failed">Hindi na-download. Tingnan ang koneksyon at subukan muli.</string>
+    <string name="guide_download_no_space">Kulang ang libreng espasyo. Magbakante ng mga %1$d megabyte.</string>
+    <string name="guide_panel_started">Nagsimula na ang pagbasa sa dulo ng daliri. Itutok ang telepono para makita ang buong panel.</string>
+    <string name="guide_panel_stopped">Huminto na ang pagbasa sa dulo ng daliri.</string>
+    <string name="guide_panel_learned">%1$d sulat ang natandaan. Ilagay ang daliri sa panel.</string>
+    <string name="guide_panel_maybe">Marahil: %1$s</string>
+    <string name="guide_panel_between">Sa pagitan ng %1$s at %2$s</string>
+    <string name="guide_panel_no_writing">Walang mababasang sulat malapit sa daliri.</string>
+    <string name="guide_panel_lost">Natatakpan ang panel. Itabi nang kaunti ang kamay at ipakita ang panel.</string>
+    <string name="guide_panel_labels">Mga sulat: %1$s</string>
+    <string name="guide_panel_nothing_yet">Wala pang natandaang sulat.</string>
+    <string name="guide_panel_note">Tinitingnan ng pagbasa sa dulo ng daliri ang sulat sa panel at ang iyong daliri para malaman kung ano ang nasa ilalim nito. Maaari itong magkamali ng pangalan.\n\n• Huwag umasa rito lamang para sa anumang may apoy o init, mga gamit na medikal, at mga makina.\n• May mga panel na gumagana sa bahagyang hipo. Tingnan muna ang kuryente o ang lock.\n• Kapag sinabi nitong marahil, hindi ito tiyak.</string>
+    <string name="guide_permission_why">Gagamitin ang kamera para makilala ang nasa paligid. Sa teleponong ito lang sinusuri ang mga larawan, hindi iniimbak o ipinapadala. Piliin ang payagan sa susunod na screen.</string>
+    <string name="guide_thing_person">tao</string>
+    <string name="guide_thing_bicycle">bisikleta</string>
+    <string name="guide_thing_motorcycle">motorsiklo</string>
+    <string name="guide_thing_car">kotse</string>
+    <string name="guide_thing_bus">bus</string>
+    <string name="guide_thing_truck">trak</string>
+    <string name="guide_thing_train">tren</string>
+    <string name="guide_thing_wheelchair">wheelchair</string>
+    <string name="guide_thing_dog">aso</string>
+    <string name="guide_thing_cat">pusa</string>
+    <string name="guide_thing_bird">ibon</string>
+    <string name="guide_thing_animal">hayop</string>
+    <string name="guide_thing_stairs">hagdan</string>
+    <string name="guide_thing_platform">plataporma ng tren</string>
+    <string name="guide_thing_railway">riles ng tren</string>
+    <string name="guide_thing_water">tubig</string>
+    <string name="guide_thing_road">kalsada</string>
+    <string name="guide_thing_door">pinto</string>
+    <string name="guide_thing_pole">poste</string>
+    <string name="guide_thing_bin">basurahan</string>
+    <string name="guide_thing_ladder">hagdang nabubuhat</string>
+    <string name="guide_thing_fire_hydrant">fire hydrant</string>
+    <string name="guide_thing_parking_meter">metro ng paradahan</string>
+    <string name="guide_thing_bench">bangko</string>
+    <string name="guide_thing_chair">upuan</string>
+    <string name="guide_thing_sofa">sopa</string>
+    <string name="guide_thing_bed">kama</string>
+    <string name="guide_thing_table">mesa</string>
+    <string name="guide_thing_plant">halaman</string>
+    <string name="guide_thing_refrigerator">refrigerator</string>
+    <string name="guide_thing_toilet">inidoro</string>
+    <string name="guide_thing_suitcase">maleta</string>
+    <string name="guide_thing_fence">bakod</string>
+    <string name="guide_thing_wall">dingding</string>
+    <string name="guide_thing_tree">puno</string>
+    <string name="guide_thing_pavement">bangketa</string>
+    <string name="guide_thing_window">bintana</string>
+    <string name="guide_thing_shelf">istante</string>
+    <string name="guide_thing_counter">counter</string>
+    <string name="guide_thing_cabinet">kabinet</string>
+    <string name="guide_thing_curtain">kurtina</string>
+    <string name="guide_thing_mirror">salamin</string>
+    <string name="guide_thing_light">ilaw</string>
+    <string name="guide_thing_building">gusali</string>
+    <string name="guide_thing_bridge">tulay</string>
+    <string name="guide_thing_tent">tolda</string>
+    <string name="guide_thing_grass">damuhan</string>
+    <string name="guide_thing_sand">buhangin</string>
+    <string name="guide_thing_snow">niyebe</string>
+    <string name="guide_thing_gravel">graba</string>
+    <string name="guide_thing_traffic_light">ilaw-trapiko</string>
+    <string name="guide_thing_stop_sign">karatulang huminto</string>
+    <string name="guide_thing_boat">bangka</string>
+    <string name="guide_thing_airplane">eroplano</string>
+    <string name="guide_thing_backpack">backpack</string>
+    <string name="guide_thing_bag">bag</string>
+    <string name="guide_thing_umbrella">payong</string>
+    <string name="guide_thing_ball">bola</string>
+    <string name="guide_thing_sports_goods">gamit sa isports</string>
+    <string name="guide_thing_bottle">bote</string>
+    <string name="guide_thing_cup">baso o tasa</string>
+    <string name="guide_thing_cutlery">kubyertos</string>
+    <string name="guide_thing_bowl">mangkok</string>
+    <string name="guide_thing_food">pagkain</string>
+    <string name="guide_thing_tv">TV o screen</string>
+    <string name="guide_thing_laptop">laptop</string>
+    <string name="guide_thing_mouse">mouse ng computer</string>
+    <string name="guide_thing_remote">remote control</string>
+    <string name="guide_thing_keyboard">keyboard</string>
+    <string name="guide_thing_phone">cellphone</string>
+    <string name="guide_thing_microwave">microwave</string>
+    <string name="guide_thing_oven">oven</string>
+    <string name="guide_thing_toaster">toaster</string>
+    <string name="guide_thing_sink">lababo</string>
+    <string name="guide_thing_book">aklat</string>
+    <string name="guide_thing_clock">orasan</string>
+    <string name="guide_thing_vase">plorera</string>
+    <string name="guide_thing_toy">laruan</string>
+    <string name="guide_thing_scissors">gunting</string>
+    <string name="guide_thing_hair_dryer">hair dryer</string>
+    <string name="guide_thing_toothbrush">sipilyo</string>
+    <string name="guide_thing_text">nakasulat</string>
+    <string-array name="guide_directions">
+        <item>sa harap</item>
+        <item>sa harap, pakanan</item>
+        <item>sa kanan</item>
+        <item>sa likod, pakanan</item>
+        <item>sa likod</item>
+        <item>sa likod, pakaliwa</item>
+        <item>sa kaliwa</item>
+        <item>sa harap, pakaliwa</item>
+    </string-array>
+    <string-array name="guide_nearness">
+        <item>napakalapit</item>
+        <item>malapit</item>
+        <item>medyo malayo</item>
+        <item>malayo</item>
+    </string-array>
+    <string-array name="guide_sides">
+        <item>Harap</item>
+        <item>Kanan</item>
+        <item>Likod</item>
+        <item>Kaliwa</item>
+    </string-array>
+    <string-array name="guide_levels">
+        <item>Mga tao lang</item>
+        <item>Mga tao at maikling sabi tungkol sa paligid</item>
+        <item>Mahahalagang bagay lang</item>
+        <item>Lahat</item>
+    </string-array>
+    <string-array name="guide_framing">
+        <item>Nakikita ang buong panel.</item>
+        <item>Walang nakitang sulat. Itutok ang kamera sa panel, mga 20 hanggang 30 sentimetro ang layo.</item>
+        <item>Masyadong maliit ang sulat. Ilapit nang kaunti.</item>
+        <item>Igalaw ang telepono nang kaunti pakaliwa.</item>
+        <item>Igalaw ang telepono nang kaunti pakanan.</item>
+        <item>Itaas nang kaunti ang telepono.</item>
+        <item>Ibaba nang kaunti ang telepono.</item>
+        <item>Ilayo nang kaunti ang telepono.</item>
+    </string-array>
+    <string-array name="guide_notices">
+        <item>Nagsimula na ang gabay. Tumitingin gamit ang kamera sa likod ng telepono.</item>
+        <item>Nagsimula na ang gabay. Tumitingin gamit ang dalawang kamera. Hindi nakikita sa likuran ang natatakpan ng iyong katawan.</item>
+        <item>Walang pahintulot na gamitin ang kamera.</item>
+        <item>May ibang app na gumamit ng kamera, kaya huminto ang gabay.</item>
+        <item>Hindi gumagana ang kamera. Huminto ang gabay.</item>
+        <item>Walang dumarating na larawan mula sa kamera. Wala itong nakikita ngayon.</item>
+        <item>Bumalik na ang larawan ng kamera.</item>
+        <item>Masyadong madilim, hindi makakita nang maayos.</item>
+        <item>Mukhang natatakpan ang kamera. Wala itong nakikita ngayon.</item>
+        <item>Nakaturo pababa ang kamera. Itayo ang telepono.</item>
+        <item>Nakaturo pataas ang kamera. Itayo ang telepono.</item>
+        <item>Umiinit na ang telepono, kaya babawasan ang pagtingin.</item>
+        <item>Mainit ang telepono. Babagal nang husto ang gabay. Itigil muna at ipahinga ito.</item>
+        <item>Lumamig na ang telepono. Balik sa karaniwang bilis.</item>
+        <item>Wala pa sa teleponong ito ang data sa pagkilala.</item>
+        <item>Mukhang sira ang data sa pagkilala. Paki-download muli.</item>
+    </string-array>
+</resources>
