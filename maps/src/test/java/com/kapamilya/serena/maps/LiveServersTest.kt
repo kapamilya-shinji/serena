@@ -56,6 +56,7 @@ class LiveServersTest {
             val r = Osrm.parse(Http.request(c.url + Osrm.path(station, castle, TravelMode.WALK), c.minIntervalMs), TravelMode.WALK, castle)
             p.summary(r) + "\n" + r.steps.joinToString("\n") { p.step(it) }
         }
+        step("signals around") { s.around(station, PlaceCategory.SIGNALS, 300, "ja").take(8).joinToString("\n").ifEmpty { throw IllegalStateException("none") } }
         step("around") { s.around(station, PlaceCategory.CONVENIENCE, 400, "ja").take(8).joinToString("\n") }
         out.close()
     }

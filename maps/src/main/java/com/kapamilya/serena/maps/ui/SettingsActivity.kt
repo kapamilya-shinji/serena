@@ -28,6 +28,7 @@ class SettingsActivity : BaseActivity() {
         switch(getString(R.string.set_feet), Prefs.feet(this)) { Prefs.setFeet(this, it) }
 
         heading(getString(R.string.set_guidance), false)
+        switch(getString(R.string.set_signals), Prefs.signals(this)) { Prefs.setSignals(this, it) }
         switch(getString(R.string.set_crossings), Prefs.crossings(this)) { Prefs.setCrossings(this, it) }
         switch(getString(R.string.set_reassure), Prefs.reassure(this)) { Prefs.setReassure(this, it) }
         switch(getString(R.string.set_vibrate), Prefs.vibrate(this)) { Prefs.setVibrate(this, it) }

@@ -129,9 +129,12 @@ class NavService : Service() {
     }
 
     private fun handle(e: NavEvent, engine: NavEngine) {
-        if (e is NavEvent.HazardAhead && !Prefs.crossings(this) &&
+        val signals = e is NavEvent.HazardAhead && e.hazard.hasSignals && Prefs.signals(this)
+        if (e is NavEvent.HazardAhead && !signals && !Prefs.crossings(this) &&
             (e.hazard.kind == HazardKind.CROSSING_NEAR || e.hazard.kind == HazardKind.JUNCTION)
         ) return
+        // With the signals switched off, a crosswalk beside the way is said once, as before.
+        if (e is NavEvent.HazardAhead && !signals && e.imminent && e.hazard.hasSignals && e.hazard.kind != HazardKind.CROSSING_ON_ROUTE) return
         val heading = NavSession.lastFix?.bearing ?: compass?.heading
         if (e is NavEvent.Started) {
             val first = engine.next ?: return
@@ -144,7 +147,8 @@ class NavService : Service() {
             is NavEvent.HazardAhead -> if (e.imminent) vibrate(longArrayOf(0, 80, 80, 80, 80, 80))
             else -> Unit
         }
-        say(phrases.event(e, engine.route.mode, heading), e is NavEvent.Now || e is NavEvent.OffRoute || e is NavEvent.WrongWay)
+        val text = if (signals) phrases.signals(e as NavEvent.HazardAhead, Prefs.crossings(this)) else phrases.event(e, engine.route.mode, heading)
+        say(text, e is NavEvent.Now || e is NavEvent.OffRoute || e is NavEvent.WrongWay)
         if (e is NavEvent.OffRoute) reroute()
         if (e is NavEvent.Arrived) {
             NavSession.finished = true

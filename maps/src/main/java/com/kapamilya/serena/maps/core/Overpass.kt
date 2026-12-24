@@ -8,7 +8,7 @@ data class OsmElement(val id: String, val tags: Map<String, String>, val geometr
 
 /** Groups offered for "what is around me". */
 enum class PlaceCategory {
-    ALL, CONVENIENCE, STATION, BUS_STOP, RESTAURANT, CAFE, SUPERMARKET, PHARMACY, HOSPITAL, BANK, TOILETS, POST_OFFICE, CROSSING
+    ALL, CONVENIENCE, STATION, BUS_STOP, RESTAURANT, CAFE, SUPERMARKET, PHARMACY, HOSPITAL, BANK, TOILETS, POST_OFFICE, CROSSING, SIGNALS
 }
 
 data class Place(
@@ -35,14 +35,17 @@ object Overpass {
             line = Geo.simplify(route.points, tolerance)
         }
         if (line.size > MAX_LINE_POINTS) return null
-        val around = "(around:${(15 + tolerance).toInt()}," + line.joinToString(",") { "${f(it.lat)},${f(it.lon)}" } + ")"
+        val path = line.joinToString(",") { "${f(it.lat)},${f(it.lon)}" }
+        val around = "(around:${(15 + tolerance).toInt()},$path)"
+        // Signals are often mapped in the middle of a wide street, further from the pavement than its crosswalks.
+        val signals = "(around:${(HazardMatcher.SIGNALS_M + tolerance).toInt()},$path)"
         return "[out:json][timeout:20];(" +
             "node[\"highway\"=\"crossing\"]$around;" +
-            "node[\"highway\"=\"traffic_signals\"]$around;" +
+            "node[\"highway\"=\"traffic_signals\"]$signals;" +
             "node[\"railway\"~\"^(level_crossing|crossing)$\"]$around;" +
             "way[\"footway\"=\"crossing\"]$around;" +
             "way[\"highway\"=\"steps\"]$around;" +
-            ");out tags geom 400;"
+            ");out tags geom 2000;"
     }
 
     fun placesQuery(at: LatLng, category: PlaceCategory, radius: Int): String {
@@ -65,6 +68,8 @@ object Overpass {
             PlaceCategory.TOILETS -> q("[\"amenity\"=\"toilets\"]")
             PlaceCategory.POST_OFFICE -> q("[\"amenity\"=\"post_office\"]")
             PlaceCategory.CROSSING -> "node[\"highway\"=\"crossing\"]$a;node[\"railway\"~\"^(level_crossing|crossing)$\"]$a;"
+            PlaceCategory.SIGNALS -> "node[\"highway\"=\"traffic_signals\"]$a;node[\"highway\"=\"crossing\"][\"crossing\"=\"traffic_signals\"]$a;" +
+                "node[\"highway\"=\"crossing\"][\"crossing:signals\"~\"^(yes|separate|shared)$\"]$a;"
         }
         return "[out:json][timeout:15];($body);out tags center 80;"
     }
@@ -120,6 +125,7 @@ object Overpass {
     }
 
     fun kindOf(tags: Map<String, String>): String {
+        if (tags["highway"] == "crossing" && HazardMatcher.signals(tags) == SignalInfo.SIGNALS) return "highway=crossing_signals"
         for (key in listOf("shop", "amenity", "railway", "highway", "tourism", "leisure", "office")) {
             tags[key]?.let { return "$key=$it" }
         }
@@ -136,6 +142,8 @@ object HazardMatcher {
     /** Crosswalks this close beside the route are worth hearing about; further ones belong to other streets. */
     private const val NEAR_M = 18.0
     private const val JOIN_M = 25.0
+    /** Signals belong to the junction even when they are mapped in the middle of a wide street. */
+    const val SIGNALS_M = 25.0
 
     fun match(route: Route, elements: List<OsmElement>): List<Hazard> {
         val near = ArrayList<Hazard>()
@@ -165,7 +173,7 @@ object HazardMatcher {
                 // Signals of a junction. In Japan the junction's name is often written on them.
                 t["highway"] == "traffic_signals" -> {
                     val p = route.project(e.center) ?: continue
-                    if (p.crossTrack <= NEAR_M) {
+                    if (p.crossTrack <= SIGNALS_M) {
                         junctions.add(Hazard(HazardKind.JUNCTION, p.along, SignalInfo.SIGNALS, name = t["name"] ?: ""))
                         if (t["crossing"] == "traffic_signals") near.add(crossing(HazardKind.CROSSING_NEAR, p.along, t))
                     }
@@ -247,7 +255,7 @@ object HazardMatcher {
         tactilePaving = yesNo(t["tactile_paving"])
     )
 
-    private fun signals(t: Map<String, String>): SignalInfo = when {
+    fun signals(t: Map<String, String>): SignalInfo = when {
         t["crossing:signals"] in setOf("yes", "separate", "shared") -> SignalInfo.SIGNALS
         t["crossing"] == "traffic_signals" -> SignalInfo.SIGNALS
         t["crossing:signals"] == "no" -> SignalInfo.NO_SIGNALS

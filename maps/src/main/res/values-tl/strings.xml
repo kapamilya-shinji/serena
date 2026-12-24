@@ -87,6 +87,8 @@
     <string name="say_arrived">Nasa destinasyon ka na. Maaaring hindi alam ng mapa kung nasaan ang pasukan</string>
     <string name="say_arrived_direction">Nakarating ka na. Ang destinasyon ay %1$s, mga %2$s ang layo. Maaaring hindi alam ng mapa kung nasaan ang pasukan</string>
     <string name="say_no_position_yet">Wala pang posisyon. Maghintay nang kaunti</string>
+    <string name="say_signals">may ilaw-trapiko sa layong humigit-kumulang %1$s. Mag-ingat po.</string>
+    <string name="say_signals_now">malapit na ang ilaw-trapiko</string>
     <string name="hz_crossing_near">may tawiran sa malapit</string>
     <string name="hz_crossings_near">may %1$d tawiran sa malapit</string>
     <string name="hz_crossing_on">dumadaan ang ruta sa tawiran</string>
@@ -113,9 +115,10 @@
     <string name="sum_distance_time">%1$s, %2$s, mga %3$s.</string>
     <string name="sum_stairs">Hagdan: %1$d.</string>
     <string name="sum_rail">Tawiran ng riles: %1$d.</string>
+    <string name="sum_signals">Mga lugar na may ilaw-trapiko sa mapa: %1$d.</string>
     <string name="sum_crossings">Mga tawiran sa malapit: %1$d.</string>
-    <string name="sum_map_gaps">Maaaring may iba pang hindi alam ng mapa.</string>
-    <string name="sum_no_hazard_data">Hindi nakuha ngayon ang datos sa mga tawiran at hagdan, kaya hindi ito iaanunsiyo.</string>
+    <string name="sum_map_gaps">Maaaring may iba pang hindi alam ng mapa. Kahit walang sinabi, maaaring may ilaw-trapiko pa rin.</string>
+    <string name="sum_no_hazard_data">Hindi nakuha ngayon ang datos sa mga ilaw-trapiko, tawiran at hagdan, kaya hindi ito iaanunsiyo.</string>
     <string name="step_line">%1$s, saka magpatuloy nang %2$s</string>
     <string name="home_back_to_nav">Bumalik sa kasalukuyang gabay</string>
     <string name="search_label">Saan mo gustong pumunta?</string>
@@ -194,6 +197,7 @@
     <string name="set_language_title">Wika</string>
     <string name="set_feet">Talampakan at milya ang sukat ng layo</string>
     <string name="set_guidance">Gabay</string>
+    <string name="set_signals">Sabihin kung may ilaw-trapiko sa unahan, hindi ang kulay nito</string>
     <string name="set_crossings">Sabihin ang mga tawiran at sangandaan sa malapit</string>
     <string name="set_reassure">Sa mahabang diretso, sabihin kada dalawang minuto kung gaano pa kalayo</string>
     <string name="set_vibrate">Mag-vibrate sa mga liko: isang mahaba sa kaliwa, dalawang maikli sa kanan</string>
@@ -248,6 +252,7 @@
     <string name="kind_bus_stop">Hintuan ng bus</string>
     <string name="kind_crossing">Tawiran</string>
     <string name="kind_signals">Ilaw-trapiko</string>
+    <string name="kind_crossing_signals">Tawiran na may ilaw-trapiko</string>
     <string name="kind_level_crossing">Tawiran ng riles</string>
     <string name="kind_park">Parke</string>
     <string name="kind_hotel">Hotel</string>

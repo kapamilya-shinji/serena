@@ -30,12 +30,14 @@ class AroundActivity : BaseActivity() {
             PlaceCategory.TOILETS -> R.string.kind_toilets
             PlaceCategory.POST_OFFICE -> R.string.kind_post
             PlaceCategory.CROSSING -> R.string.kind_crossing
+            PlaceCategory.SIGNALS -> R.string.kind_signals
         }
 
         /** Shops are close together, stations are not. */
         fun radius(c: PlaceCategory): Int = when (c) {
             PlaceCategory.ALL -> 150
             PlaceCategory.CROSSING -> 100
+            PlaceCategory.SIGNALS -> 200
             PlaceCategory.BUS_STOP -> 500
             PlaceCategory.STATION, PlaceCategory.HOSPITAL, PlaceCategory.SUPERMARKET -> 3000
             else -> 1200

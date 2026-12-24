@@ -141,6 +141,17 @@ class MapDataTest {
         assertEquals(HazardKind.JUNCTION, h[1].kind)
     }
 
+    @Test fun signalsInTheMiddleOfAWideStreetCount() {
+        val h = HazardMatcher.match(
+            line(400.0), listOf(
+                node(100.0, 22.0, "highway" to "traffic_signals"),
+                node(200.0, 0.0, "highway" to "crossing", "crossing" to "uncontrolled"),
+                node(300.0, 45.0, "highway" to "traffic_signals")
+            )
+        )
+        assertEquals(listOf(true, false), h.map { it.hasSignals })
+    }
+
     @Test fun onlyStairsOnTheRouteCountAndUpDownFollowsTheWalk() {
         val h = HazardMatcher.match(
             line(400.0), listOf(

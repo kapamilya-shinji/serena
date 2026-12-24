@@ -87,6 +87,8 @@
     <string name="say_arrived">Naa na ka sa destinasyon. Mahimong wala mahibalo ang mapa kung asa ang agianan pasulod</string>
     <string name="say_arrived_direction">Niabot na ka. Ang destinasyon anaa %1$s, mga %2$s ang gilay-on. Mahimong wala mahibalo ang mapa kung asa ang agianan pasulod</string>
     <string name="say_no_position_yet">Wala pay posisyon. Paghulat og gamay</string>
+    <string name="say_signals">adunay suga sa trapiko sa gilay-on nga mga %1$s. Palihog pag-amping.</string>
+    <string name="say_signals_now">hapit na ang suga sa trapiko</string>
     <string name="hz_crossing_near">adunay tabokanan sa duol</string>
     <string name="hz_crossings_near">adunay %1$d ka tabokanan sa duol</string>
     <string name="hz_crossing_on">moagi ang ruta sa tabokanan</string>
@@ -113,9 +115,10 @@
     <string name="sum_distance_time">%1$s, %2$s, mga %3$s.</string>
     <string name="sum_stairs">Hagdanan: %1$d.</string>
     <string name="sum_rail">Tabokanan sa riles: %1$d.</string>
+    <string name="sum_signals">Mga dapit nga adunay suga sa trapiko sa mapa: %1$d.</string>
     <string name="sum_crossings">Mga tabokanan sa duol: %1$d.</string>
-    <string name="sum_map_gaps">Mahimong aduna pay uban nga wala mahibaloi sa mapa.</string>
-    <string name="sum_no_hazard_data">Wala makuha karon ang datos sa mga tabokanan ug hagdanan, busa dili kini isulti.</string>
+    <string name="sum_map_gaps">Mahimong aduna pay uban nga wala mahibaloi sa mapa. Bisan kung walay gisulti, mahimong aduna gihapoy suga sa trapiko.</string>
+    <string name="sum_no_hazard_data">Wala makuha karon ang datos sa mga suga sa trapiko, tabokanan ug hagdanan, busa dili kini isulti.</string>
     <string name="step_line">%1$s, dayon padayon og %2$s</string>
     <string name="home_back_to_nav">Balik sa nagdagan nga giya</string>
     <string name="search_label">Asa ka gustong moadto?</string>
@@ -194,6 +197,7 @@
     <string name="set_language_title">Pinulongan</string>
     <string name="set_feet">Piye ug milya ang sukod sa gilay-on</string>
     <string name="set_guidance">Giya</string>
+    <string name="set_signals">Isulti kung adunay suga sa trapiko sa unahan, dili ang kolor niini</string>
     <string name="set_crossings">Isulti ang mga tabokanan ug interseksiyon sa duol</string>
     <string name="set_reassure">Sa taas nga diretso, isulti kada duha ka minuto kung unsa pa kalayo</string>
     <string name="set_vibrate">Mokurog sa mga liko: usa ka taas sa wala, duha ka mubo sa tuo</string>
@@ -248,6 +252,7 @@
     <string name="kind_bus_stop">Hunonganan sa bus</string>
     <string name="kind_crossing">Tabokanan</string>
     <string name="kind_signals">Suga sa trapiko</string>
+    <string name="kind_crossing_signals">Tabokanan nga adunay suga sa trapiko</string>
     <string name="kind_level_crossing">Tabokanan sa riles</string>
     <string name="kind_park">Parke</string>
     <string name="kind_hotel">Hotel</string>

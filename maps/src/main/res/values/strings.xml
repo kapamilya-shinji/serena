@@ -87,6 +87,8 @@
     <string name="say_arrived">You are at your destination. The map may not know where the entrance is</string>
     <string name="say_arrived_direction">You have arrived. Your destination is %1$s, about %2$s away. The map may not know where the entrance is</string>
     <string name="say_no_position_yet">No position yet. Please wait a little</string>
+    <string name="say_signals">in about %1$s there are traffic lights. Please be careful.</string>
+    <string name="say_signals_now">traffic lights coming up now</string>
     <string name="hz_crossing_near">crosswalk nearby</string>
     <string name="hz_crossings_near">%1$d crosswalks nearby</string>
     <string name="hz_crossing_on">the route goes over a crosswalk</string>
@@ -113,9 +115,10 @@
     <string name="sum_distance_time">%1$s, %2$s, about %3$s.</string>
     <string name="sum_stairs">Stairs: %1$d.</string>
     <string name="sum_rail">Railway crossings: %1$d.</string>
+    <string name="sum_signals">Places with traffic lights on the map: %1$d.</string>
     <string name="sum_crossings">Crosswalks nearby: %1$d.</string>
-    <string name="sum_map_gaps">There may be more that the map does not know.</string>
-    <string name="sum_no_hazard_data">The data on crosswalks and stairs could not be fetched this time, so they will not be announced.</string>
+    <string name="sum_map_gaps">There may be more that the map does not know. When nothing is said, there can still be traffic lights.</string>
+    <string name="sum_no_hazard_data">The data on traffic lights, crosswalks and stairs could not be fetched this time, so they will not be announced.</string>
     <string name="step_line">%1$s, then on for %2$s</string>
     <string name="home_back_to_nav">Back to the running guidance</string>
     <string name="search_label">Where do you want to go?</string>
@@ -194,6 +197,7 @@
     <string name="set_language_title">Language</string>
     <string name="set_feet">Distances in feet and miles</string>
     <string name="set_guidance">Guidance</string>
+    <string name="set_signals">Say that there are traffic lights ahead, never their colour</string>
     <string name="set_crossings">Say crosswalks and junctions nearby</string>
     <string name="set_reassure">On long straight stretches, say every two minutes how far is left</string>
     <string name="set_vibrate">Vibrate at turns: once long for left, twice short for right</string>
@@ -248,6 +252,7 @@
     <string name="kind_bus_stop">Bus stop</string>
     <string name="kind_crossing">Crosswalk</string>
     <string name="kind_signals">Traffic lights</string>
+    <string name="kind_crossing_signals">Crosswalk with traffic lights</string>
     <string name="kind_level_crossing">Railway crossing</string>
     <string name="kind_park">Park</string>
     <string name="kind_hotel">Hotel</string>

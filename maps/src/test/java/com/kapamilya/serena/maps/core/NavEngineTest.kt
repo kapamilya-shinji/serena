@@ -134,11 +134,28 @@ class NavEngineTest {
     @Test fun hazardsAreSaidOnceAndStairsTwice() {
         val h = listOf(
             Hazard(HazardKind.CROSSING_NEAR, 60.0, SignalInfo.SIGNALS),
-            Hazard(HazardKind.STEPS, 120.0, stepCount = 12, goingUp = true)
+            Hazard(HazardKind.STEPS, 120.0, stepCount = 12, goingUp = true),
+            Hazard(HazardKind.CROSSING_NEAR, 160.0, SignalInfo.NO_SIGNALS)
         )
         val ev = drive(NavEngine(route(hazards = h)), 1.2).map { it.second }.filterIsInstance<NavEvent.HazardAhead>()
-        assertEquals(1, ev.count { it.hazard.kind == HazardKind.CROSSING_NEAR })
+        assertEquals(listOf(false, true), ev.filter { it.hazard.hasSignals }.map { it.imminent })
+        assertEquals(1, ev.count { it.hazard.signals == SignalInfo.NO_SIGNALS })
         assertEquals(listOf(false, true), ev.filter { it.hazard.kind == HazardKind.STEPS }.map { it.imminent })
+    }
+
+    @Test fun signalsAreSaidOneAfterTheOther() {
+        // Both sides of one junction, then the next street.
+        val h = listOf(
+            Hazard(HazardKind.CROSSING_NEAR, 80.0, SignalInfo.SIGNALS), Hazard(HazardKind.CROSSING_NEAR, 110.0, junctionSignals = true),
+            Hazard(HazardKind.JUNCTION, 115.0), Hazard(HazardKind.JUNCTION, 145.0, SignalInfo.SIGNALS)
+        )
+        val ev = drive(NavEngine(route(hazards = h)), 1.2).mapNotNull { (at, e) -> (e as? NavEvent.HazardAhead)?.takeIf { it.hazard.hasSignals }?.let { at to it } }
+        assertEquals(listOf(80.0, 80.0, 110.0, 110.0, 145.0, 145.0), ev.map { it.second.hazard.along })
+        assertEquals(listOf(false, true, false, true, false, true), ev.map { it.second.imminent })
+        assertEquals(50.0, ev[0].second.distance, 2.0)
+        // The far side is only announced once the near side is behind.
+        assertTrue(ev[2].first >= 80.0)
+        for ((at, e) in ev) assertEquals(e.hazard.along - at, e.distance, 3.0)
     }
 
     @Test fun carGetsEarlyCallOnFastRoad() {

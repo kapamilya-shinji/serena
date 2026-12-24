@@ -87,6 +87,8 @@
     <string name="say_arrived">Ha llegado a su destino. Puede que el mapa no sepa dónde está la entrada</string>
     <string name="say_arrived_direction">Ha llegado. Su destino está %1$s, a unos %2$s. Puede que el mapa no sepa dónde está la entrada</string>
     <string name="say_no_position_yet">Todavía no hay posición. Espere un poco</string>
+    <string name="say_signals">a unos %1$s hay un semáforo. Tenga cuidado.</string>
+    <string name="say_signals_now">muy cerca hay un semáforo</string>
     <string name="hz_crossing_near">paso de peatones cerca</string>
     <string name="hz_crossings_near">%1$d pasos de peatones cerca</string>
     <string name="hz_crossing_on">la ruta cruza un paso de peatones</string>
@@ -113,9 +115,10 @@
     <string name="sum_distance_time">%1$s, %2$s, unos %3$s.</string>
     <string name="sum_stairs">Escaleras: %1$d.</string>
     <string name="sum_rail">Pasos a nivel: %1$d.</string>
+    <string name="sum_signals">Lugares con semáforo en el mapa: %1$d.</string>
     <string name="sum_crossings">Pasos de peatones cerca: %1$d.</string>
-    <string name="sum_map_gaps">Puede haber otros que el mapa no conoce.</string>
-    <string name="sum_no_hazard_data">Esta vez no se pudieron obtener los datos de pasos de peatones y escaleras, así que no se anunciarán.</string>
+    <string name="sum_map_gaps">Puede haber otros que el mapa no conoce. Aunque no se diga nada, puede haber un semáforo.</string>
+    <string name="sum_no_hazard_data">Esta vez no se pudieron obtener los datos de semáforos, pasos de peatones y escaleras, así que no se anunciarán.</string>
     <string name="step_line">%1$s, luego siga %2$s</string>
     <string name="home_back_to_nav">Volver a la guía en marcha</string>
     <string name="search_label">¿Adónde quiere ir?</string>
@@ -194,6 +197,7 @@
     <string name="set_language_title">Idioma</string>
     <string name="set_feet">Distancias en pies y millas</string>
     <string name="set_guidance">Guía</string>
+    <string name="set_signals">Avisar de que hay un semáforo, nunca de su color</string>
     <string name="set_crossings">Decir los pasos de peatones y cruces cercanos</string>
     <string name="set_reassure">En tramos rectos largos, decir cada dos minutos cuánto falta</string>
     <string name="set_vibrate">Vibrar en los giros: una larga a la izquierda, dos cortas a la derecha</string>
@@ -248,6 +252,7 @@
     <string name="kind_bus_stop">Parada de autobús</string>
     <string name="kind_crossing">Paso de peatones</string>
     <string name="kind_signals">Semáforo</string>
+    <string name="kind_crossing_signals">Paso de peatones con semáforo</string>
     <string name="kind_level_crossing">Paso a nivel</string>
     <string name="kind_park">Parque</string>
     <string name="kind_hotel">Hotel</string>
