@@ -27,7 +27,7 @@ class KapamilyaPcmResult(val pcm: ByteArray, val sampleRate: Int)
  * chosen engine entirely. This dispatcher routes a system TTS request
  * through the SAME engine selection the user picked in Serena:
  *
- * - Kokoro embedded (bundled Kokoro-82M) covers ja / en / es.
+ * - Kokoro embedded (Kokoro-82M) covers en, and ja when the user chose a Kokoro mode.
  * - MMS covers tl / ceb / en / es (and more) once its model is downloaded;
  *   a missing model is requested for next time and the request falls
  *   through to the next engine instead of going silent.
@@ -71,10 +71,14 @@ object KapamilyaTtsDispatcher {
 
         fun kokoro(): KapamilyaPcmResult? {
             val key = KapamilyaKokoroSynthesizer.langKeyForSegment(lang) ?: return null
-            if (mode == KapamilyaEngineMode.KOKORO_EMBEDDED || mode == KapamilyaEngineMode.KOKORO_STUDIO) {
+            val chosen = mode == KapamilyaEngineMode.KOKORO_EMBEDDED || mode == KapamilyaEngineMode.KOKORO_STUDIO
+            // Japanese is Kokoro's only when the user chose Kokoro; the other modes keep their Japanese voice.
+            if (key == "ja" && !chosen) return null
+            if (chosen) {
                 // The user picked Kokoro: fetch its model once if this build lacks it.
                 KapamilyaKokoroSynthesizer.ensureModelAsync(safeCtx)
             }
+            if (key == "ja") return kokoroJapaneseMixed(safeCtx, text, speed)
             return KapamilyaKokoroSynthesizer.synthesizePcm(safeCtx, text, key, speed)
         }
 
@@ -142,6 +146,24 @@ object KapamilyaTtsDispatcher {
             Log.w(TAG, "No offline engine could synthesise lang=$lang mode=$mode")
         }
         return result
+    }
+
+    /**
+     * Japanese text with English words in it: each part with Kokoro's own voice for that language,
+     * as the voice bridge does. Null when a part is in a language Kokoro doesn't read here.
+     */
+    private fun kokoroJapaneseMixed(context: Context, text: String, speed: Float): KapamilyaPcmResult? {
+        val segments = KapamilyaVoiceBridge.splitMultilingualSegments(text, hintLang = "ja")
+        if (segments.size <= 1) return KapamilyaKokoroSynthesizer.synthesizePcm(context, text, "ja", speed)
+        val pcm = java.io.ByteArrayOutputStream()
+        var rate = 24000
+        for (seg in segments) {
+            val key = KapamilyaKokoroSynthesizer.langKeyForSegment(seg.langCode) ?: return null
+            val part = KapamilyaKokoroSynthesizer.synthesizePcm(context, seg.text, key, speed) ?: return null
+            rate = part.sampleRate
+            pcm.write(part.pcm)
+        }
+        return KapamilyaPcmResult(pcm.toByteArray(), rate)
     }
 
     /** Stop every direct-audio synthesizer (TTS service onStop). */

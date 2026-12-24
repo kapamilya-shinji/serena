@@ -1604,6 +1604,7 @@ Ang pagbabahagi ng log na ito sa developer na si Shinji ay makakatulong upang ma
     <string name="chibi_failed">Hindi naihanda ang boses ng chibi-tts. Ibang boses muna ang gagamitin ni Serena. Tingnan ang koneksyon sa internet at piliin ulit ang mode.</string>
     <string name="lai_secure_field">Protektadong field</string>
     <string name="kokoro_load_failed">Hindi ma-load ang boses ng Kokoro, kaya boses ng Google muna ang gagamitin ni Serena. Kapag pinili ulit ang Kokoro mode, ida-download ito ulit.</string>
+    <string name="kokoro_japanese_failed">Hindi mabasa ng Kokoro ang wikang Hapon, kaya boses ng Google muna ang gagamitin ni Serena para sa Hapon.</string>
     <string name="voicevox_not_in_build">Walang VOICEVOX ang bersyong ito ng Serena, kaya ibang boses ang gagamitin.</string>
     <string name="voicevox_load_failed">Hindi ma-load ang boses ng VOICEVOX, kaya boses ng Google muna ang gagamitin ni Serena.</string>
     <string name="voicevox_voice_item_fmt">VOICEVOX Nemo boses ng babae %1$d</string>

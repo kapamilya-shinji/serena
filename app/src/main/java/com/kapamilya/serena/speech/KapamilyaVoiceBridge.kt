@@ -38,11 +38,11 @@ import java.util.concurrent.Executors
  */
 enum class KapamilyaEngineMode(val id: String, val labelJa: String, val enginePackage: String?) {
     SYSTEM_DEFAULT("system", "標準（スマホの音声エンジン。外国語は自動で切り替え）", null),
-    KOKORO_STUDIO("kokoro_studio", "Kokoro-82M（英語だけ。日本語・スペイン語・タガログ語などは標準の声。初めて選んだときに約330MBダウンロード）", null),
+    KOKORO_STUDIO("kokoro_studio", "Kokoro-82M（日本語と英語。スペイン語・タガログ語などは標準の声。初めて選んだときに約330MBダウンロード）", null),
     OPEN_JTALK("open_jtalk", "Open JTalk エンジン（デフォルト: 東北大学最新モデル tohoku-f01-neutral / mei_normal 切替可）", null),
     PIPER_FEMALE("piper_female", "Piper 女性の声（英語・スペイン語・フランス語・ドイツ語・ロシア語。日本語とタガログ語とセブアノ語は Piper に声が無いので別の声。初めて選んだときに英語の声をダウンロード）", null),
     MMS_MULTILINGUAL("mms", "Meta MMS 多言語オフライン（1,100言語超・言語ごとにダウンロード。日本語の声は無いので日本語は別の声、タガログ語は Google の女性の声）", null),
-    KOKORO_EMBEDDED("kokoro_embedded", "Kokoro-82M 高音質オフライン（英語だけ。ほかの言語は標準の声。初めて選んだときに約330MBダウンロード）", null),
+    KOKORO_EMBEDDED("kokoro_embedded", "Kokoro-82M 高音質オフライン（日本語と英語。ほかの言語は標準の声。初めて選んだときに約330MBダウンロード）", null),
     GOOGLE("google", "Google 音声サービス (多言語強制切替・女性音優先)", "com.google.android.tts"),
     ESPEAK_EN("espeak_en", "ユーザー指定の標準TTS (日本語) ＋ eSpeak-NG (英語・中国語・多言語共存)", "com.reecedunn.espeak"),
     ESPEAK("espeak", "eSpeak-NG (日本語＋中国語＋英語・多言語共存)", "com.reecedunn.espeak"),
@@ -1039,13 +1039,16 @@ class KapamilyaVoiceBridge(
             // builds without the bundled model fall back to the system route
             // so this utterance is still spoken.
             val kokoroLang = KapamilyaKokoroSynthesizer.langKeyForSegment(segLang)
+            // Speech that was replaced while it waited for its turn (quick flicks) is not spoken.
+            val myGen = speechGeneration.get()
             val action = Runnable {
                 val handled = kokoroLang != null && KapamilyaKokoroSynthesizer.speakDirectAudioTrack(
                     context = context,
                     text = seg.text,
                     langKey = kokoroLang,
                     speedMultiplier = rate,
-                    flush = (segQueueMode == TextToSpeech.QUEUE_FLUSH)
+                    flush = (segQueueMode == TextToSpeech.QUEUE_FLUSH),
+                    isStale = { speechGeneration.get() != myGen }
                 )
                 if (!handled) {
                     if (kokoroLang != null) {
