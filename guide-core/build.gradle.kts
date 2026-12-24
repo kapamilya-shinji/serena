@@ -24,8 +24,11 @@ tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach 
     }
 }
 
-tasks.matching { it.name.endsWith("AarMetadata") }.configureEach {
-    enabled = false
+// The other modules switch this check off (their alpha libraries ask for a newer compileSdk). In a library its output
+// folder is still needed, so here only the check itself is left out.
+tasks.matching { it.name.startsWith("check") && it.name.endsWith("AarMetadata") }.configureEach {
+    actions.clear()
+    doLast { outputs.files.forEach { it.mkdirs() } }
 }
 
 configurations.all {
