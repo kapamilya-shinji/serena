@@ -2935,6 +2935,11 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
     private var lastKeyboardHoverExitTimeMs = 0L
     private var lastLiftToTypeTimeMs = 0L
     private var lastStatusAnnounceTimeMs = 0L
+    private var lastShadeAutoFocusWindowId = -1
+    private var lastShadeAutoFocusTimeMs = 0L
+    private val focusStormTimes = ArrayDeque<Long>()
+    private val focusStormPkgs = linkedSetOf<String>()
+    private var lastFocusStormRecordMs = 0L
     private var lastProgressNodeHash = 0
     private var lastProgressPercent = -1
     private var lastProgressAnnounceTimeMs = 0L
@@ -3864,6 +3869,23 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
         if (event == null) return
+        // 5.15.5: note in the bug report when the focus keeps jumping (many focus changes in a short time),
+        // with the apps involved, so a back-and-forth like the one on the status bar can be traced.
+        if (event.eventType == AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUSED) {
+            try {
+                val t = System.currentTimeMillis()
+                focusStormTimes.addLast(t)
+                focusStormPkgs.add(event.packageName?.toString() ?: "?")
+                while (focusStormTimes.isNotEmpty() && t - focusStormTimes.first() > 1500L) focusStormTimes.removeFirst()
+                if (focusStormTimes.size >= 10 && t - lastFocusStormRecordMs > 10_000L) {
+                    lastFocusStormRecordMs = t
+                    com.kapamilya.serena.speech.SerenaDiagnostics.record(this, "Focus", null,
+                        "focus moved ${focusStormTimes.size} times in 1.5 s (apps: ${focusStormPkgs.joinToString()})")
+                    focusStormPkgs.clear()
+                }
+                if (focusStormTimes.size <= 1) focusStormPkgs.clear()
+            } catch (_: Throwable) {}
+        }
         try {
             val pkgName = event.packageName?.toString() ?: ""
             if (event.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED ||
@@ -3952,11 +3974,26 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
                                 com.kapamilya.serena.navigation.TalkBack17SystemWindowBridge.SystemWindowRole.QUICK_SETTINGS_PANEL,
                                 com.kapamilya.serena.navigation.TalkBack17SystemWindowBridge.SystemWindowRole.NOTIFICATION_SHADE,
                                 com.kapamilya.serena.navigation.TalkBack17SystemWindowBridge.SystemWindowRole.VOLUME_OR_MEDIA_DIALOG -> {
-                                    tbWindow.primaryFocusTarget?.let { target ->
-                                        try {
-                                            target.performAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS)
-                                            lastHoveredNode = target
-                                        } catch (_: Exception) {}
+                                    // 5.15.5: move the focus into the shade only when it newly opens, never while
+                                    // the user's focus is already in that window (for example on the clock in the
+                                    // status bar, which made the focus jump back and forth with each window event,
+                                    // so speech kept being cut off) and at most once per window per 3 seconds.
+                                    val win = tbWindow.windowInfo
+                                    val winId = win?.id ?: -1
+                                    val focusedHere = try { getAccessibilityFocusedNode()?.windowId == winId && winId != -1 } catch (_: Exception) { false }
+                                    val winRect = android.graphics.Rect().also { r -> try { win?.getBoundsInScreen(r) } catch (_: Exception) {} }
+                                    val looksLikeStatusBar = winRect.height() in 1..(getStatusBarHeight() * 2).coerceAtLeast(1)
+                                    val nowMs = System.currentTimeMillis()
+                                    val recentlyDone = winId == lastShadeAutoFocusWindowId && nowMs - lastShadeAutoFocusTimeMs < 3000L
+                                    if (!focusedHere && !looksLikeStatusBar && !recentlyDone) {
+                                        tbWindow.primaryFocusTarget?.let { target ->
+                                            try {
+                                                target.performAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS)
+                                                lastHoveredNode = target
+                                                lastShadeAutoFocusWindowId = winId
+                                                lastShadeAutoFocusTimeMs = nowMs
+                                            } catch (_: Exception) {}
+                                        }
                                     }
                                 }
                                 else -> {}

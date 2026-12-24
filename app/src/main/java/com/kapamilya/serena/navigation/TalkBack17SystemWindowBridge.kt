@@ -160,7 +160,9 @@ object TalkBack17SystemWindowBridge {
         if (windowInfo != null) {
             val bounds = android.graphics.Rect()
             windowInfo.getBoundsInScreen(bounds)
-            if (bounds.height() in 1..180 && !windowInfo.isActive && !windowInfo.isFocused) {
+            // 5.15.5: the collapsed status bar stays "not a shade" even while the user's focus is in it
+            // (it becomes the active window then, which made Serena pull the focus around).
+            if (bounds.height() in 1..180) {
                 return SystemWindowRole.NONE
             }
         }
