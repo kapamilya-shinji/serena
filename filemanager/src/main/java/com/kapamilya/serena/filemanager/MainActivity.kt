@@ -1,6 +1,7 @@
 package com.kapamilya.serena.filemanager
 
 import android.Manifest
+import android.annotation.SuppressLint
 import android.app.Activity
 import android.app.AlertDialog
 import android.content.ActivityNotFoundException
@@ -397,6 +398,7 @@ class MainActivity : Activity() {
         }
     }
 
+    @SuppressLint("GestureBackNavigation") // Android 13 and later use the callback of updateBack().
     @Deprecated("Used up to Android 12; later versions call the back callback.")
     override fun onBackPressed() {
         @Suppress("DEPRECATION")
@@ -649,6 +651,7 @@ class MainActivity : Activity() {
         } catch (_: ActivityNotFoundException) { tell(getString(R.string.no_app)) }
     }
 
+    @SuppressLint("WrongConstant") // Only the read and write flags are left after the mask.
     @Deprecated("The replacement needs a library this app does not use.")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         if (requestCode != PICK_TREE) return

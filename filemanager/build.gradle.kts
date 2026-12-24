@@ -80,6 +80,12 @@ android {
 
     testOptions {
         unitTests.isIncludeAndroidResources = true
+        // The screen tests run Android's own code on the computer, which reaches into these parts of Java.
+        unitTests.all { test ->
+            test.jvmArgs(listOf("java.io", "java.lang", "java.lang.reflect", "java.net", "java.nio", "java.util", "sun.nio.ch", "jdk.internal.access")
+                .map { "--add-opens=java.base/$it=ALL-UNNAMED" })
+            test.maxHeapSize = "2g"
+        }
     }
 }
 
