@@ -197,7 +197,7 @@ class SignalCameraActivity : LocatingActivity() {
             // Turns and stairs of a running guidance go first; the light is said when the voice is free.
             if (news != null && !busy()) {
                 eye.said(news, now)
-                say(phrases.eye(news), false)
+                say(phrases.eye(news, careful = true), false)
             }
             main.postDelayed(this, TICK_MS)
         }

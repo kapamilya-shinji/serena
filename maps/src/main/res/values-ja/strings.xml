@@ -268,11 +268,12 @@
     <string name="eye_started">カメラで信号機をさがしています。何も言わなくても、信号がないとは限りません。</string>
     <string name="eye_stopped">カメラを止めました。</string>
     <string name="eye_stopped_screen">画面を離れたので、カメラで信号機をさがすのを止めました。</string>
-    <string name="eye_sure">信号機が見えます</string>
-    <string name="eye_maybe">たぶん信号機です</string>
-    <string name="eye_map_distance">地図ではおよそ%1$s</string>
+    <string name="eye_sure">%1$sに信号機が見えます</string>
+    <string name="eye_maybe">たぶん、%1$sに信号機があります</string>
+    <string name="eye_map_distance">地図では、およそ%1$s先です</string>
+    <string name="eye_careful">ご注意ください</string>
     <string name="eye_nothing">今カメラでは、信号機が見つかりません。ないとは限りません。</string>
-    <string name="eye_nothing_map">地図では、およそ%1$sのところにあります</string>
+    <string name="eye_nothing_map">地図では、およそ%1$s先にあります</string>
     <string name="eye_no_permission">カメラを使う許可がないので、信号機をさがせません。スマホの設定の、このアプリのところで許可できます。</string>
     <string name="eye_download_ask">信号機を見分けるためのデータが要ります。およそ%1$dメガバイトで、最初の1回だけ、開発元のGitHubから取ります。今ダウンロードしますか。</string>
     <string name="eye_download_metered">今はモバイルデータ通信です。通信料がかかることがあります。</string>

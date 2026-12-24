@@ -268,9 +268,10 @@
     <string name="eye_started">La cámara ya busca semáforos. Aunque no diga nada, puede haber uno.</string>
     <string name="eye_stopped">La cámara se ha parado.</string>
     <string name="eye_stopped_screen">Ha salido de la pantalla, así que la cámara ha dejado de buscar semáforos.</string>
-    <string name="eye_sure">La cámara ve un semáforo</string>
-    <string name="eye_maybe">Quizá un semáforo</string>
-    <string name="eye_map_distance">a unos %1$s según el mapa</string>
+    <string name="eye_sure">La cámara ve un semáforo, %1$s</string>
+    <string name="eye_maybe">Quizá hay un semáforo, %1$s</string>
+    <string name="eye_map_distance">Según el mapa está a unos %1$s</string>
+    <string name="eye_careful">Tenga cuidado</string>
     <string name="eye_nothing">La cámara no encuentra ningún semáforo ahora. Aun así puede haber uno.</string>
     <string name="eye_nothing_map">En el mapa hay uno, a unos %1$s</string>
     <string name="eye_no_permission">Sin permiso para usar la cámara no puede buscar semáforos. Puede permitirlo en los ajustes del teléfono para esta aplicación.</string>

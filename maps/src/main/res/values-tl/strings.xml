@@ -268,9 +268,10 @@
     <string name="eye_started">Naghahanap na ang camera ng ilaw-trapiko. Kahit wala itong sinasabi, maaaring mayroon pa rin.</string>
     <string name="eye_stopped">Itinigil ang camera.</string>
     <string name="eye_stopped_screen">Umalis ka sa screen, kaya itinigil ng camera ang paghahanap ng ilaw-trapiko.</string>
-    <string name="eye_sure">May nakikitang ilaw-trapiko ang camera</string>
-    <string name="eye_maybe">Siguro ay ilaw-trapiko</string>
-    <string name="eye_map_distance">mga %1$s ayon sa mapa</string>
+    <string name="eye_sure">May nakikitang ilaw-trapiko ang camera, %1$s</string>
+    <string name="eye_maybe">Siguro ay may ilaw-trapiko, %1$s</string>
+    <string name="eye_map_distance">Ayon sa mapa, mga %1$s ang layo nito</string>
+    <string name="eye_careful">Mag-ingat po</string>
     <string name="eye_nothing">Walang nakikitang ilaw-trapiko ang camera ngayon. Maaaring mayroon pa rin.</string>
     <string name="eye_nothing_map">Sa mapa ay mayroon, mga %1$s ang layo</string>
     <string name="eye_no_permission">Walang pahintulot na gamitin ang camera, kaya hindi makapaghanap ng ilaw-trapiko. Maaari mo itong payagan sa mga setting ng telepono para sa app na ito.</string>
