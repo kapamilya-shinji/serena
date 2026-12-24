@@ -3,6 +3,7 @@ package com.kapamilya.serena.filemanager
 import android.content.ContentResolver
 import android.database.Cursor
 import android.net.Uri
+import android.os.Bundle
 import android.provider.DocumentsContract
 import android.provider.DocumentsContract.Document
 import android.webkit.MimeTypeMap
@@ -43,7 +44,7 @@ class SafBackend(private val resolver: ContentResolver, val tree: Uri, label: St
     }
 
     private fun query(uri: Uri, parent: Entry?): List<Entry> = guarded {
-        val cursor = resolver.query(uri, COLUMNS, null, null, null) ?: throw FileProblem(Reason.GONE)
+        val cursor = resolver.query(uri, COLUMNS, null as Bundle?, null) ?: throw FileProblem(Reason.GONE)
         cursor.use { c -> ArrayList<Entry>(c.count).apply { while (c.moveToNext()) add(read(c, parent)) } }
     }
 
