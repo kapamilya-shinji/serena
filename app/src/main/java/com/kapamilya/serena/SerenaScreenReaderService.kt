@@ -70,6 +70,13 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
         const val KEY_ANNOUNCE_OPERATION_ACTIONS = "announce_operation_actions"
         const val KEY_SPEAK_USAGE_HINTS = "speak_usage_hints"
         const val KEY_STATUS_WEATHER = "status_bar_read_weather"
+        const val KEY_DISTANCE_FEET = "distance_unit_feet"
+        /** 5.15.8: say distances in feet (and inches) instead of centimeters; the first value follows the phone's region. */
+        fun distanceInFeet(ctx: Context): Boolean {
+            val p = ctx.getSafeSharedPreferences(PREFS_NAME)
+            if (p.contains(KEY_DISTANCE_FEET)) return p.getBoolean(KEY_DISTANCE_FEET, false)
+            return java.util.Locale.getDefault().country.uppercase(java.util.Locale.ROOT) in setOf("US", "LR", "MM")
+        }
         const val CHIME_STYLE_NHK = "nhk_radio"
         const val CHIME_STYLE_CUTE = "cute_beep"
         const val CHIME_STYLE_BELL = "japanese_bell"

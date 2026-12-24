@@ -1636,4 +1636,8 @@ Ang pagbabahagi ng log na ito sa developer na si Shinji ay makakatulong upang ma
     <string name="live_face_smiling_fmt">%1$s, nakangiti</string>
     <string name="long_press_no_item">Walang naka-focus na pipindutin nang matagal.</string>
     <string name="long_press_not_available">Hindi mapipindot nang matagal ang item na ito.</string>
+    <string name="lai_too_slow">Masyadong natagalan ang AI sa pagsagot, kaya itinigil ko. Pakisubukang muli.</string>
+    <string name="label_distance_feet">Sabihin ang layo sa talampakan sa halip na sentimetro</string>
+    <string name="distance_feet_on">Sasabihin ang layo sa talampakan.</string>
+    <string name="distance_feet_off">Sasabihin ang layo sa sentimetro.</string>
 </resources>

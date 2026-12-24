@@ -1669,4 +1669,8 @@ Compartir este registro con el desarrollador Shinji ayuda a diagnosticar y soluc
     <string name="live_face_smiling_fmt">%1$s, sonriendo</string>
     <string name="long_press_no_item">No hay nada enfocado para mantener pulsado.</string>
     <string name="long_press_not_available">Este elemento no se puede mantener pulsado.</string>
+    <string name="lai_too_slow">La IA tardó demasiado en responder, así que me detuve. Inténtalo de nuevo.</string>
+    <string name="label_distance_feet">Decir las distancias en pies en lugar de centímetros</string>
+    <string name="distance_feet_on">Las distancias se dirán en pies.</string>
+    <string name="distance_feet_off">Las distancias se dirán en centímetros.</string>
 </resources>

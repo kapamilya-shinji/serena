@@ -1535,4 +1535,8 @@ Sharing this log with developer Shinji helps diagnose and fix the issue quickly.
     <string name="live_face_smiling_fmt">%1$s, smiling</string>
     <string name="long_press_no_item">Nothing is focused to long-press.</string>
     <string name="long_press_not_available">This item can\'t be long-pressed.</string>
+    <string name="lai_too_slow">The AI took too long to answer, so I stopped. Please try again.</string>
+    <string name="label_distance_feet">Say distances in feet instead of centimeters</string>
+    <string name="distance_feet_on">Distances will be said in feet.</string>
+    <string name="distance_feet_off">Distances will be said in centimeters.</string>
 </resources>
