@@ -356,7 +356,9 @@ class ContextualActionHintHelper(private val context: Context) {
             if (!isLauncher) return false
 
             if (roleWidget.isNotEmpty() && role.contains(roleWidget, ignoreCase = true)) return false
-            if (viewId.contains("widget") || className.contains("Widget", ignoreCase = true)) return false
+            // 5.15.14: look at the class's own name only. "android.widget.TextView" and "android.widget.Button"
+            // have "widget" in their package, which kept every plain home screen icon from counting as an app.
+            if (viewId.contains("widget") || className.substringAfterLast('.').contains("Widget", ignoreCase = true)) return false
             if (viewId.contains("qsb") || viewId.contains("search")) return false
 
             // ランチャー内のアクションボタン（Overviewのすべてクリア、スクリーンショット、設定等）はアプリ起動アイコンではない
