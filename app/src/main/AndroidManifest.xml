@@ -151,6 +151,13 @@
             android:screenOrientation="portrait"
             android:theme="@style/Theme.Serena" />
 
+        <!-- 5.15.18: Serena Guide inside Serena -->
+        <activity
+            android:name=".SerenaGuideActivity"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            android:theme="@style/Theme.Serena" />
+
         <!-- Kapamilya Serena Camera: 撮影してオンデバイス解析結果を読み上げる -->
         <activity
             android:name=".SerenaCameraActivity"

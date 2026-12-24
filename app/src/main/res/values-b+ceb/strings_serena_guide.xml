@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 5.15.18: Serena Guide inside Serena, copied from guide/ with the prefix sg_. -->
+<resources>
+    <string name="sg_app_name">Kapamilya Serena Guide</string>
+    <string name="sg_start">Sugdi ang giya</string>
+    <string name="sg_stop">Hunonga ang giya</string>
+    <string name="sg_ask_heading">Pangutan-a kon unsay naa sa palibot</string>
+    <string name="sg_all_sides">Tanang kilid: atubangan, tuo, luyo, wala</string>
+    <string name="sg_side_front">Atubangan</string>
+    <string name="sg_side_right">Tuo</string>
+    <string name="sg_side_behind">Luyo</string>
+    <string name="sg_side_left">Wala</string>
+    <string name="sg_read_writing">Basaha ang sinulat nga makita sa kamera</string>
+    <string name="sg_repeat">Usba pagsulti</string>
+    <string name="sg_panel_heading">Basaha ang hapsay nga panel gamit ang tudlo</string>
+    <string name="sg_panel_start">Sugdi ang pagbasa sa tumoy sa tudlo</string>
+    <string name="sg_panel_stop">Hunonga ang pagbasa sa tumoy sa tudlo</string>
+    <string name="sg_panel_labels">Paminawa ang tanang sinulat</string>
+    <string name="sg_level_heading">Unsa kadaghan ang basahon</string>
+    <string name="sg_settings_heading">Mga setting</string>
+    <string name="sg_set_front_camera">Gamita usab ang selfie camera aron makita ang luyo</string>
+    <string name="sg_set_ticking">Hinay nga tingog kon walay isulti</string>
+    <string name="sg_set_vibrate">Mag-vibrate kon adunay duol</string>
+    <string name="sg_more_heading">Uban pa</string>
+    <string name="sg_note_again">Basaha pag-usab ang pahinumdom sa kaluwasan</string>
+    <string name="sg_health">Kumusta ang dagan niini</string>
+    <string name="sg_delete_data">Papasa ang datos sa pag-ila</string>
+    <string name="sg_delete_done">Napapas na ang datos. I-download pag-usab sa sunod.</string>
+    <string name="sg_last_said_heading">Kataposang gisulti</string>
+    <string name="sg_nothing_said">Wala pay gisulti.</string>
+    <string name="sg_ok">OK</string>
+    <string name="sg_cancel">Kanselahon</string>
+    <string name="sg_permission_settings">Dili kini makasugod kon walay pagtugot sa kamera. Tugoti ang kamera alang niini nga app sa settings sa telepono.</string>
+    <string name="sg_about">Mga butang: D-FINE (Apache 2.0). Kwarto ug dalan: EoMT (MIT). Sinulat: PP-OCRv6 (Apache 2.0). Kamot: MediaPipe (Apache 2.0). Nagpadagan: ONNX Runtime (MIT).</string>
+</resources>

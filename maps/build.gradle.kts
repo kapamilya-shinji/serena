@@ -12,7 +12,8 @@ val localProps = Properties().apply {
     }
 }
 
-// Kapamilya Serena Maps uses only the Android framework and the Kotlin standard library.
+// Kapamilya Serena Maps uses the Android framework and the Kotlin standard library. Only the screen that looks for traffic
+// lights with the camera brings in :guide-core (the eyes of Serena Guide) and ONNX Runtime, set up as in guide/build.gradle.kts.
 // No API key, no paid service, no sign-up. See maps/README.md for the map services it talks to.
 android {
     namespace = "com.kapamilya.serena.maps"
@@ -24,6 +25,8 @@ android {
         targetSdk = 36
         versionCode = 1
         versionName = "1.0.0"
+
+        ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
     }
 
     signingConfigs {
@@ -84,6 +87,22 @@ android {
         buildConfig = true
     }
 
+    // ONNX Runtime's native part, fetched by scripts/fetch_ort_java.sh (the same files :app uses).
+    sourceSets["main"].jniLibs.srcDir("${rootDir}/third_party/ort-java-jni")
+
+    packaging {
+        jniLibs {
+            useLegacyPackaging = true
+            pickFirsts += "**/*.so"
+        }
+        resources {
+            excludes += "/META-INF/{AL2.0,LGPL2.1}"
+            excludes += "/META-INF/INDEX.LIST"
+            excludes += "/META-INF/DEPENDENCIES"
+            pickFirsts += "META-INF/**"
+        }
+    }
+
     testOptions {
         unitTests.isIncludeAndroidResources = true
     }
@@ -93,7 +112,32 @@ android {
     }
 }
 
+tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach {
+    compilerOptions {
+        freeCompilerArgs.add("-Xskip-metadata-version-check")
+    }
+}
+
+tasks.matching { it.name.endsWith("AarMetadata") }.configureEach {
+    enabled = false
+}
+
+configurations.all {
+    resolutionStrategy {
+        force(
+            "org.jetbrains.kotlin:kotlin-stdlib:2.5.0-Beta2",
+            "org.jetbrains.kotlin:kotlin-stdlib-jdk8:2.5.0-Beta2",
+            "org.jetbrains.kotlin:kotlin-stdlib-jdk7:2.5.0-Beta2",
+            "org.jetbrains.kotlin:kotlin-stdlib-common:2.5.0-Beta2"
+        )
+    }
+}
+
 dependencies {
+    implementation(project(":guide-core"))
+    implementation(files("${rootDir}/third_party/ort-java/onnxruntime-android-1.28.0-classes.jar"))
+    implementation("androidx.core:core-ktx:1.19.1")
+    implementation("androidx.activity:activity-ktx:1.14.0-alpha03")
     testImplementation("junit:junit:4.13.2")
     // The real org.json; the copy in the Android stub jar only throws in unit tests.
     testImplementation("org.json:json:20250517")

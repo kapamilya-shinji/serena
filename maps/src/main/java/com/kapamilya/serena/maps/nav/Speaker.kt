@@ -25,6 +25,9 @@ class Speaker(context: Context) {
         .build()
     private val focus = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK)
         .setAudioAttributes(attributes).setOnAudioFocusChangeListener { }.build()
+    /** Something is being said or waits to be said. */
+    val busy: Boolean get() = open > 0 || waiting.isNotEmpty()
+
     private var ready = false
     private var failed = false
     private val waiting = ArrayList<Pair<String, Boolean>>()
