@@ -1659,4 +1659,8 @@
     <string name="live_face_smiling_fmt">%1$sの人は笑顔</string>
     <string name="long_press_no_item">長押しする項目にフォーカスがありません。</string>
     <string name="long_press_not_available">この項目は長押しできません。</string>
+    <string name="lai_too_slow">AIの答えに時間がかかりすぎたので、止めました。もう一度試してください。</string>
+    <string name="label_distance_feet">距離をセンチではなくフィートで言う</string>
+    <string name="distance_feet_on">距離はフィートで言います。</string>
+    <string name="distance_feet_off">距離はセンチで言います。</string>
 </resources>
