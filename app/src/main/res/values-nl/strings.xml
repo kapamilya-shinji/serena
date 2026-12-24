@@ -1505,4 +1505,13 @@ Het delen van dit logboek met ontwikkelaar Shinji helpt het probleem snel op te 
     <string name="surroundings_title">De omgeving lezen</string>
     <string name="surroundings_start">Ik lees de omgeving met de camera. Blijf stilstaan terwijl je dit gebruikt. Er kan iets gemist worden.</string>
     <string name="surroundings_not_seeing">Ik zie nu niets.</string>
+    <string name="commentary_level_people">Alleen personen</string>
+    <string name="commentary_level_people_bg">Personen en één woord over de achtergrond</string>
+    <string name="commentary_level_important">Alleen wat dichtbij belangrijk is</string>
+    <string name="commentary_level_all">Alles</string>
+    <string name="commentary_level_title">Hoeveel de live beschrijving zegt</string>
+    <string name="commentary_level_setting">Live beschrijving leest: %1$s</string>
+    <string name="commentary_level_button">Hoeveelheid: %1$s</string>
+    <string name="commentary_level_button_desc">Hoeveel er wordt gelezen: %1$s. Dubbeltik om te wijzigen.</string>
+    <string name="commentary_level_now">Vanaf nu: %1$s.</string>
 </resources>

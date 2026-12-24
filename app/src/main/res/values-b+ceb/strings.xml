@@ -1688,4 +1688,13 @@ Ang pagbabahagi sa log nga kini sa developer nga si Shinji kay makakatulong aron
     <string name="surroundings_title">Basaha ang palibot</string>
     <string name="surroundings_start">Basahon nako ang palibot gamit ang camera. Palihug hunong sa una samtang gigamit kini. Basin naay dili niini mamatikdan.</string>
     <string name="surroundings_not_seeing">Wala koy makita karon.</string>
+    <string name="commentary_level_people">Tawo lang</string>
+    <string name="commentary_level_people_bg">Tawo ug usa ka pulong bahin sa luyo</string>
+    <string name="commentary_level_important">Ang importante lang sa duol</string>
+    <string name="commentary_level_all">Tanan</string>
+    <string name="commentary_level_title">Unsa kadaghan ang isulti sa live nga paghulagway</string>
+    <string name="commentary_level_setting">Basahon sa live nga paghulagway: %1$s</string>
+    <string name="commentary_level_button">Kadaghan: %1$s</string>
+    <string name="commentary_level_button_desc">Unsa kadaghan ang basahon: %1$s. I-double tap aron usbon.</string>
+    <string name="commentary_level_now">Sugod karon: %1$s.</string>
 </resources>

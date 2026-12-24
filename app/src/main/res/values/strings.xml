@@ -1704,4 +1704,13 @@ Sharing this log with developer Shinji helps diagnose and fix the issue quickly.
     <string name="surroundings_title">Read the surroundings</string>
     <string name="surroundings_start">Reading what\'s around you with the camera. Please stand still while you use it. It can miss things.</string>
     <string name="surroundings_not_seeing">I can\'t see anything right now.</string>
+    <string name="commentary_level_people">People only</string>
+    <string name="commentary_level_people_bg">People and a word on the background</string>
+    <string name="commentary_level_important">Only what matters nearby</string>
+    <string name="commentary_level_all">Everything</string>
+    <string name="commentary_level_title">How much the live commentary says</string>
+    <string name="commentary_level_setting">Live commentary reads: %1$s</string>
+    <string name="commentary_level_button">Amount: %1$s</string>
+    <string name="commentary_level_button_desc">How much is read: %1$s. Double-tap to change it.</string>
+    <string name="commentary_level_now">From now on: %1$s.</string>
 </resources>

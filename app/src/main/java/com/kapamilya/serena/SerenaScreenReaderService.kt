@@ -71,6 +71,20 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
         const val KEY_SPEAK_USAGE_HINTS = "speak_usage_hints"
         const val KEY_STATUS_WEATHER = "status_bar_read_weather"
         const val KEY_DISTANCE_FEET = "distance_unit_feet"
+        /** 5.15.14: how much the camera's live commentary says: 0 people only, 1 people and one word on the
+         *  background (default), 2 people and what matters nearby, 3 everything. */
+        const val KEY_COMMENTARY_LEVEL = "live_commentary_level"
+        fun commentaryLevel(ctx: Context): Int =
+            ctx.getSafeSharedPreferences(PREFS_NAME).getInt(KEY_COMMENTARY_LEVEL, 1).coerceIn(0, 3)
+        fun setCommentaryLevel(ctx: Context, level: Int) {
+            ctx.getSafeSharedPreferences(PREFS_NAME).edit().putInt(KEY_COMMENTARY_LEVEL, level.coerceIn(0, 3)).apply()
+        }
+        fun commentaryLevelName(ctx: Context, level: Int): String = ctx.getString(when (level.coerceIn(0, 3)) {
+            0 -> R.string.commentary_level_people
+            2 -> R.string.commentary_level_important
+            3 -> R.string.commentary_level_all
+            else -> R.string.commentary_level_people_bg
+        })
         /** 5.15.8: say distances in feet (and inches) instead of centimeters; the first value follows the phone's region. */
         fun distanceInFeet(ctx: Context): Boolean {
             val p = ctx.getSafeSharedPreferences(PREFS_NAME)

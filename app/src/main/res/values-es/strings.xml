@@ -1716,4 +1716,13 @@ Compartir este registro con el desarrollador Shinji ayuda a diagnosticar y soluc
     <string name="surroundings_title">Leer el entorno</string>
     <string name="surroundings_start">Leo lo que te rodea con la cámara. Quédate quieto mientras lo usas. Puede pasar cosas por alto.</string>
     <string name="surroundings_not_seeing">Ahora no veo nada.</string>
+    <string name="commentary_level_people">Solo personas</string>
+    <string name="commentary_level_people_bg">Personas y una palabra sobre el fondo</string>
+    <string name="commentary_level_important">Solo lo importante cerca</string>
+    <string name="commentary_level_all">Todo</string>
+    <string name="commentary_level_title">Cuánto dice la descripción en directo</string>
+    <string name="commentary_level_setting">La descripción en directo lee: %1$s</string>
+    <string name="commentary_level_button">Cantidad: %1$s</string>
+    <string name="commentary_level_button_desc">Cuánto se lee: %1$s. Toca dos veces para cambiarlo.</string>
+    <string name="commentary_level_now">A partir de ahora: %1$s.</string>
 </resources>
