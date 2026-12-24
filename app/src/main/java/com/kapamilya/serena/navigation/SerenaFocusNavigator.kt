@@ -348,6 +348,46 @@ class SerenaFocusNavigator(
         try {
             for (r in roots) walk(r, 0)
         } catch (_: Exception) { return null }
+        return found ?: findOpenDrawer(roots, dm.widthPixels, dm.heightPixels)
+    }
+
+    /**
+     * 5.15.15 (Shinji: Gmail's drawer still let the swipe out to the mails behind it): a drawer that gives
+     * itself no pane title. Found as a DrawerLayout's open side panel (a child after the content, touching the
+     * left or right edge, narrower than the screen), or a NavigationView that shows.
+     */
+    private fun findOpenDrawer(roots: List<AccessibilityNodeInfo>, screenW: Int, screenH: Int): AccessibilityNodeInfo? {
+        if (screenW <= 0 || screenH <= 0) return null
+        var found: AccessibilityNodeInfo? = null
+        var visited = 0
+        fun isSidePanel(n: AccessibilityNodeInfo): Boolean {
+            if (!n.isVisibleToUser) return false
+            val r = android.graphics.Rect()
+            n.getBoundsInScreen(r)
+            val w = r.width(); val h = r.height()
+            if (w <= 0 || h <= 0) return false
+            val edge = r.left <= screenW / 50 || r.right >= screenW - screenW / 50
+            return edge && w >= screenW * 30 / 100 && w <= screenW * 92 / 100 && h >= screenH * 50 / 100
+        }
+        fun walk(n: AccessibilityNodeInfo, depth: Int) {
+            if (depth > 30 || visited > 1500 || found != null) return
+            visited++
+            val cls = n.className?.toString().orEmpty()
+            if (cls.endsWith("DrawerLayout") && n.childCount > 1) {
+                for (i in n.childCount - 1 downTo 1) {
+                    val c = n.getChild(i) ?: continue
+                    if (isSidePanel(c)) { found = c; return }
+                }
+            }
+            if (cls.endsWith("NavigationView") && isSidePanel(n)) { found = n; return }
+            for (i in 0 until n.childCount) {
+                val c = n.getChild(i) ?: continue
+                walk(c, depth + 1)
+            }
+        }
+        try {
+            for (r in roots) walk(r, 0)
+        } catch (_: Exception) { return null }
         return found
     }
 
@@ -416,9 +456,12 @@ class SerenaFocusNavigator(
         // 1.5 (5.15.3) 一覧の行（メールの一覧など）で、行そのものに説明がある場合：行を1つのフォーカス対象にし、
         // 行の中のボタン（スターなど）だけを別に登録する。以前は行の中の文字をばらばらに読み、行の説明
         // （Gmail の「未読」など）を一度も読まなかった。
-        if (node.isClickable && (node.collectionItemInfo != null || node.parent?.collectionInfo != null) &&
+        // 5.15.15 (Shinji: Gmail still skipped "未読", and Claude Duet's task list never said "未読の返信があります"):
+        // a row counts whether or not it says it's in a list, and also when only an icon inside it carries a label.
+        if (node.isClickable &&
             (!node.contentDescription.isNullOrBlank() ||
-                (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && !node.stateDescription.isNullOrBlank())) &&
+                (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && !node.stateDescription.isNullOrBlank()) ||
+                evaluator.iconLabelsInRow(node).isNotEmpty()) &&
             evaluator.hasInteractiveChild(node)
         ) {
             if (list.none { it == node || (it.windowId == node.windowId && evaluator.isSameNode(it, node)) }) {
