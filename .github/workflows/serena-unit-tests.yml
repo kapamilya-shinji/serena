@@ -21,12 +21,12 @@ jobs:
       - name: Compile and test
         run: |
           set +e
-          bash ./gradlew --console=plain :app:testDebugUnitTest --continue > out.txt 2>&1
+          bash ./gradlew --console=plain :app:testDebugUnitTest :launcher:testDebugUnitTest --continue > out.txt 2>&1
           code=$?
           grep -E "^e: |FAILED|error:|What went wrong" -A2 out.txt | head -40 | while read -r l; do echo "::error::$l"; done
           python3 - <<'P'
           import glob,xml.etree.ElementTree as E
-          for f in glob.glob('app/build/test-results/testDebugUnitTest/*.xml'):
+          for f in glob.glob('*/build/test-results/testDebugUnitTest/*.xml'):
               r=E.parse(f).getroot(); print(f"::notice::{r.get('name')} tests={r.get('tests')} failures={r.get('failures')} errors={r.get('errors')}")
               for c in r.iter('testcase'):
                   for x in c.findall('failure')+c.findall('error'): print(f"::error::{c.get('name')}: {(x.get('message') or '')[:300]}".replace('\n',' '))
