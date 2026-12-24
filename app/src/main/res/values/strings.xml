@@ -1733,4 +1733,17 @@ Sharing this log with developer Shinji helps diagnose and fix the issue quickly.
     <string name="sel_8_serena_guide">8. Serena Guide: the camera reads what is around you and the button under your finger</string>
     <string name="sg_title_in_serena">Serena Guide</string>
     <string name="sg_level_shared">The same setting as how much live commentary reads.</string>
+    <string name="menu_genre_reading">Reading and control</string>
+    <string name="menu_genre_voice">Voice and sound</string>
+    <string name="menu_genre_ai">AI and assistant</string>
+    <string name="menu_genre_camera">Camera</string>
+    <string name="menu_genre_walk">Walking and places</string>
+    <string name="menu_genre_info">Notifications and information</string>
+    <string name="menu_genre_help">Help and support</string>
+    <string name="menu_genre_entry">%1$s (%2$d items)</string>
+    <string name="menu_genre_opened">%1$s, %2$d items. 1st, %3$s</string>
+    <string name="menu_fav_change">Change the five favorites</string>
+    <string name="menu_fav_slot">Favorite %1$d: %2$s</string>
+    <string name="menu_fav_set">Favorite %1$d is now %2$s</string>
+    <string name="menu_back">Back to the top of the menu</string>
 </resources>

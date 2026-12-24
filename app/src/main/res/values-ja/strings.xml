@@ -1734,4 +1734,17 @@
     <string name="sel_8_serena_guide">8. セレナガイド: カメラで周りと、指の下のボタンを読む</string>
     <string name="sg_title_in_serena">セレナガイド</string>
     <string name="sg_level_shared">リアルタイム実況の読む量と同じ設定です。</string>
+    <string name="menu_genre_reading">読み上げと操作</string>
+    <string name="menu_genre_voice">声と音</string>
+    <string name="menu_genre_ai">AIとアシスタント</string>
+    <string name="menu_genre_camera">カメラ</string>
+    <string name="menu_genre_walk">歩く・場所</string>
+    <string name="menu_genre_info">通知と情報</string>
+    <string name="menu_genre_help">ヘルプとサポート</string>
+    <string name="menu_genre_entry">%1$s（%2$d項目）</string>
+    <string name="menu_genre_opened">%1$s、%2$d項目。1番目、%3$s</string>
+    <string name="menu_fav_change">よく使う5つを入れ替える</string>
+    <string name="menu_fav_slot">%1$d番目: %2$s</string>
+    <string name="menu_fav_set">%1$d番目を「%2$s」にしました</string>
+    <string name="menu_back">メニューの一番上に戻る</string>
 </resources>

@@ -1712,4 +1712,17 @@ Ang pagbabahagi ng log na ito sa developer na si Shinji ay makakatulong upang ma
     <string name="sel_8_serena_guide">8. Serena Guide: binabasa ng camera ang nasa paligid mo at ang button sa ilalim ng daliri mo</string>
     <string name="sg_title_in_serena">Serena Guide</string>
     <string name="sg_level_shared">Pareho ito ng setting kung gaano karami ang binabasa ng live na komentaryo.</string>
+    <string name="menu_genre_reading">Pagbasa at pagkontrol</string>
+    <string name="menu_genre_voice">Boses at tunog</string>
+    <string name="menu_genre_ai">AI at assistant</string>
+    <string name="menu_genre_camera">Camera</string>
+    <string name="menu_genre_walk">Paglalakad at mga lugar</string>
+    <string name="menu_genre_info">Mga abiso at impormasyon</string>
+    <string name="menu_genre_help">Tulong at suporta</string>
+    <string name="menu_genre_entry">%1$s (%2$d na item)</string>
+    <string name="menu_genre_opened">%1$s, %2$d na item. Una, %3$s</string>
+    <string name="menu_fav_change">Palitan ang limang paborito</string>
+    <string name="menu_fav_slot">Paborito %1$d: %2$s</string>
+    <string name="menu_fav_set">Ang paborito %1$d ay %2$s na ngayon</string>
+    <string name="menu_back">Bumalik sa itaas ng menu</string>
 </resources>
