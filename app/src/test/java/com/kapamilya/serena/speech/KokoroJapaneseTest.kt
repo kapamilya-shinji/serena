@@ -101,4 +101,39 @@ class KokoroJapaneseTest {
         assertEquals(listOf(0x255, 0x69), cps[0].toList())
         assertEquals(2, cps[1].size)
     }
+
+    @Test
+    fun frequentWordsAreWrittenSoTheyAreReadRight() {
+        for ((text, wanted) in listOf(
+            "午後から雨が降りそうです" to "午後から雨がふりそうです", "今にも降りそう" to "今にもふりそう",
+            "次の駅で降りそうです" to "次の駅で降りそうです", "バスを降りました" to "バスを降りました",
+            "今何時ですか" to "今ナンジですか", "何時代" to "何時代", "今日中に返信" to "きょうじゅうに返信",
+            "今日も一日元気に" to "今日もイチニチ元気に", "1月1日と十二月一日" to "1月1日と十二月一日", "一日中" to "一日中",
+            "他のアプリ" to "ほかのアプリ", "その他の設定" to "その他の設定", "他人の家" to "他人の家",
+            "晴れ一時雨" to "晴れ一時、雨", "日本銀行と日本人" to "日本銀行とにほん人", "読み込み中" to "読み込み中",
+            "ドアが開いた" to "ドアがあいた", "メニューが開いた" to "メニューが開いた", "録音を録る" to "録音をとる",
+            "辛いカレーと辛い経験" to "からいカレーと辛い経験"
+        )) assertEquals(wanted, KokoroJapanese.normalize(text))
+    }
+
+    @Test
+    fun signsAreNotSkipped() {
+        assertEquals("25.50ドルと1,000ペソと500円", KokoroJapanese.normalize("$25.50と₱1,000と¥500"))
+        assertEquals("ハッシュタグ、セレナ", KokoroJapanese.normalize("#セレナ"))
+        assertEquals("ホーム 右矢印 設定", KokoroJapanese.normalize("ホーム→設定"))
+        assertEquals("まる か ばつ か、3×4", KokoroJapanese.normalize("○か×か、3×4"))
+        assertEquals("2026年", KokoroJapanese.normalize("二〇二六年"))
+        assertEquals("高橋さん、山崎さん", KokoroJapanese.normalize("髙橋さん、山﨑さん"))
+    }
+
+    @Test
+    fun emojiAndRareKanjiGoToTheOtherVoiceInTheirPlace() {
+        fun plan(text: String) = KokoroJapanese.plan(text).map { (if (it.byKokoro) "K:" else "G:") + it.text }
+        assertEquals(listOf("K:ありがとう。"), plan("ありがとう。"))
+        assertEquals(listOf("K:髙橋さんと𠮷野家"), plan("髙橋さんと𠮷野家"))
+        assertEquals(listOf("G:👍🏽"), plan("👍🏽"))
+        assertEquals(listOf("K:了解です", "G:😀", "K:。では明日！", "G:🎉🎉", "K:楽しみ"), plan("了解です😀。では明日！🎉🎉楽しみ"))
+        assertEquals(listOf("K:家族", "G:👨‍👩‍👧", "K:と", "G:❤️"), plan("家族👨‍👩‍👧と❤️"))
+        assertEquals(listOf("K:こんにちは。", "G:草彅さんです。", "K:では。"), plan("こんにちは。草彅さんです。では。"))
+    }
 }

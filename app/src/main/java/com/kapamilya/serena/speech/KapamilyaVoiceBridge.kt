@@ -97,7 +97,9 @@ enum class KapamilyaDialectMode(
 
 data class MultilingualSegment(
     val langCode: String,
-    val text: String
+    val text: String,
+    /** Holds something Kokoro can't say: in the Kokoro modes Google reads this part. */
+    val notForKokoro: Boolean = false
 )
 
 class KapamilyaVoiceBridge(
@@ -938,6 +940,7 @@ class KapamilyaVoiceBridge(
             // engine is installed, in every engine mode. Before, Kokoro, Piper and chibi-tts modes
             // passed Tagalog on to Meta MMS (one male voice) or the system voice.
             isTagalogSegment(segLang) && googleInstalled() -> "google"
+            seg.notForKokoro -> "google"
             activeEngine == KapamilyaEngineMode.MMS_MULTILINGUAL -> "mms"
             activeEngine == KapamilyaEngineMode.KOKORO_STUDIO -> "kokoro_embedded"
             activeEngine == KapamilyaEngineMode.CHIBI_TTS && !isNonJp -> "chibi_tts"
@@ -1141,12 +1144,20 @@ class KapamilyaVoiceBridge(
         }
 
         val normalizedText = splitCamelCaseIdentifiers(rawText)
-        val segments = if (forcedLocale != null) {
+        val languageSegments = if (forcedLocale != null) {
             listOf(MultilingualSegment(forcedLocale.toLanguageTag().lowercase(Locale.ROOT), normalizedText))
         } else {
             splitMultilingualSegments(normalizedText, hintLang = "ja").ifEmpty {
                 listOf(MultilingualSegment("ja", normalizedText))
             }
+        }
+        // What Kokoro can't say (an English word it doesn't know, emoji, a rare kanji) goes to Google, in its place.
+        val kokoroMode = activeEngine == KapamilyaEngineMode.KOKORO_STUDIO || activeEngine == KapamilyaEngineMode.KOKORO_EMBEDDED
+        val segments = languageSegments.flatMap { seg ->
+            val key = KapamilyaKokoroSynthesizer.langKeyForSegment(seg.langCode)
+            if (key != null && (kokoroMode || (key == "en" && activeEngine == KapamilyaEngineMode.SBV2_TSUKUYOMI))) {
+                KapamilyaKokoroSynthesizer.plan(seg.text, key).map { seg.copy(text = it.text, notForKokoro = !it.byKokoro) }
+            } else listOf(seg)
         }
 
         // 5.15.6: speech added to the queue (QUEUE_ADD) waits for what is already being said instead of
