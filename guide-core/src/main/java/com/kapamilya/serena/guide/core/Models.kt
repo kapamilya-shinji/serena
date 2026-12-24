@@ -134,6 +134,10 @@ class SceneReader(path: String, threads: Int = 2) : OnnxModel(path, threads) {
 
     companion object {
         private const val KEEP = 0.5f
+        /** Missing these is worse than naming them once too often; the limits come from docs/serena-guide.md. */
+        private val EAGER: List<Pair<Int, Float>> = Thing.SCENE.indices.mapNotNull { c ->
+            when (Thing.SCENE[c]) { Thing.STAIRS, Thing.PLATFORM -> c to 0.10f; Thing.DOOR -> c to 0.20f; else -> null }
+        }
         /** Kinds the model mixes up a lot need a higher score. */
         private val STRICT = setOf(Thing.FENCE, Thing.WINDOW, Thing.LIGHT, Thing.MIRROR, Thing.CURTAIN, Thing.WALL, Thing.SHELF,
             Thing.CABINET, Thing.COUNTER, Thing.TENT, Thing.SNOW, Thing.SAND, Thing.GRAVEL, Thing.BRIDGE)
@@ -149,7 +153,6 @@ class SceneReader(path: String, threads: Int = 2) : OnnxModel(path, threads) {
                 for (c in 0 until classes) { val v = probs.get(i * classes + c); if (v > bs) { bs = v; best = c } }
                 if (best != none && bs >= KEEP) { q.add(i); cls.add(best); sc.add(bs) }
             }
-            if (q.isEmpty()) return emptyList()
             val uh = min(useH, gh); val uw = min(useW, gw)
             // Each cell belongs to the surest region that covers it.
             val owner = ByteArray(uh * uw) { -1 }; val top = FloatArray(uh * uw)
@@ -169,22 +172,40 @@ class SceneReader(path: String, threads: Int = 2) : OnnxModel(path, threads) {
             for (o in owner) if (o >= 0) owned[o.toInt()]++
             val out = ArrayList<Found>()
             val cells = uh * uw
-            for (k in 0 until min(q.size, 120)) {
-                val thing = Thing.SCENE.getOrNull(cls[k]) ?: continue
-                if (sc[k] < (if (thing in STRICT) 0.8f else KEEP)) continue
-                if (owned[k] < cells * 0.006f || owned[k] < covered[k] * 0.6f) continue
+            fun outline(thing: Thing, score: Float, mine: (Int, Int) -> Boolean): Found? {
                 // Trim stray cells: a column or row counts only with a few cells in it.
                 val cols = IntArray(uw); val rows = IntArray(uh); val low = IntArray(uw) { -1 }
-                for (y in 0 until uh) for (x in 0 until uw) if (owner[y * uw + x].toInt() == k) { cols[x]++; rows[y]++; low[x] = y }
+                for (y in 0 until uh) for (x in 0 until uw) if (mine(y, x)) { cols[x]++; rows[y]++; low[x] = y }
                 val l = cols.indexOfFirst { it >= 2 }; val rr = cols.indexOfLast { it >= 2 }
                 val t = rows.indexOfFirst { it >= 2 }; val b = rows.indexOfLast { it >= 2 }
-                if (l < 0 || t < 0) continue
+                if (l < 0 || t < 0) return null
                 // Nearest floor contact: the lowest edge, taken from the lowest tenth of the columns.
                 val lows = (l..rr).filter { cols[it] >= 2 }.sortedByDescending { low[it] }
                 val pick = lows.take(max(1, lows.size / 10))
                 val footY = pick.map { low[it] }.average().toFloat(); val footX = pick.average().toFloat()
                 val sx = outW / uw; val sy = outH / uh
-                out.add(Found(thing, sc[k], l * sx, t * sy, (rr + 1) * sx, min(outH, max(footY, t + 1f).let { it + 1 } * sy), (footX + 0.5f) * sx))
+                return Found(thing, score, l * sx, t * sy, (rr + 1) * sx, min(outH, max(footY, t + 1f).let { it + 1 } * sy), (footX + 0.5f) * sx)
+            }
+            for (k in 0 until min(q.size, 120)) {
+                val thing = Thing.SCENE.getOrNull(cls[k]) ?: continue
+                if (sc[k] < (if (thing in STRICT) 0.8f else KEEP)) continue
+                if (owned[k] < cells * 0.006f || owned[k] < covered[k] * 0.6f) continue
+                outline(thing, sc[k]) { y, x -> owner[y * uw + x].toInt() == k }?.let { out.add(it) }
+            }
+            // What must not be missed is also taken when the model is less sure, or thinks more of "nothing".
+            for ((c, limit) in EAGER) for (i in 0 until queries) {
+                val p = probs.get(i * classes + c)
+                if (p < limit) continue
+                val thing = Thing.SCENE[c] ?: continue
+                val on = BooleanArray(uh * uw); var n = 0
+                for (y in 0 until uh) {
+                    masks.position((i * gh + y) * gw); masks.get(row, 0, gw)
+                    for (x in 0 until uw) if (row[x] >= 0f) { on[y * uw + x] = true; n++ }
+                }
+                masks.position(0)
+                if (n < cells * 0.006f) continue
+                val f = outline(thing, p) { y, x -> on[y * uw + x] } ?: continue
+                if (out.none { it.thing == thing && ThingDetector.overlap(it, f) > 0.3f }) out.add(f)
             }
             return out
         }
