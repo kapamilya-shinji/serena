@@ -32,6 +32,7 @@ jobs:
         with: { packages: platform-tools platforms;android-36 }
       - uses: gradle/actions/setup-gradle@v4
       - run: echo "sdk.dir=$ANDROID_HOME" > local.properties
+      - run: bash scripts/fetch_ort_java.sh
       - name: Compile and test
         env:
           MAPS_LIVE: ${{ contains(github.event.head_commit.message, '[live]') && '1' || '0' }}
