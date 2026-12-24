@@ -1,0 +1,39 @@
+name: Serena Guide temporary tests
+# Only on ci/serena-guide-tests. Never merge this file.
+on:
+  push:
+    branches: [ci/serena-guide-tests]
+permissions: { contents: read }
+concurrency: { group: guide-temporary, cancel-in-progress: true }
+jobs:
+  guide:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: "21" }
+      - uses: android-actions/setup-android@v3
+        with: { packages: "platform-tools platforms;android-36" }
+      - uses: gradle/actions/setup-gradle@v4
+      - run: echo "sdk.dir=$ANDROID_HOME" > local.properties
+      - run: bash scripts/fetch_ort_java.sh
+      - name: Build and test
+        run: |
+          set -o pipefail
+          bash ./gradlew --console=plain :guide-core:testDebugUnitTest :guide:assembleDebug :guide:lintVitalRelease 2>&1 | tee log.out || {
+            grep -E "^e: |error:|FAILED|What went wrong|Could not|> " log.out | head -40 | while read -r l; do echo "::error::${l:0:900}"; done; exit 1; }
+      - name: What is in the APK
+        run: |
+          a=guide/build/outputs/apk/debug/guide-debug.apk
+          t=$(ls $ANDROID_HOME/build-tools/*/aapt2 | sort -V | tail -1)
+          echo "::notice title=apk::$(stat -c %s $a) bytes; $($t dump permissions $a | tr '\n' ' ')"
+          echo "::notice title=libs::$(unzip -l $a | grep -E '\.so$' | awk '{print $1" "$4}' | tr '\n' ' ')"
+          echo "::notice title=badging::$($t dump badging $a | grep -E 'package:|sdkVersion|targetSdk|launchable|uses-feature' | tr '\n' ' ')"
+          python3 - <<'P'
+          import glob,xml.etree.ElementTree as E
+          n=f=0
+          for x in glob.glob('guide-core/build/test-results/testDebugUnitTest/*.xml'):
+              r=E.parse(x).getroot(); n+=int(r.get('tests')); f+=int(r.get('failures'))+int(r.get('errors'))
+          print(f'::notice title=tests::{n} run, {f} failed')
+          P
