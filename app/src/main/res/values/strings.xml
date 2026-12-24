@@ -1676,4 +1676,5 @@ Sharing this log with developer Shinji helps diagnose and fix the issue quickly.
     <string name="lai_send_done">Sent.</string>
     <string name="lai_send_unreadable">I couldn\'t read who it goes to or what it says, so I didn\'t send it. Please check it and send it yourself.</string>
     <string name="lai_send_others">It also goes to %1$d other people.</string>
+    <string name="lai_report_handed">The report is open in your mail app. Press Send there to send it.</string>
 </resources>

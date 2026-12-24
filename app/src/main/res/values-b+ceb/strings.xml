@@ -1660,4 +1660,5 @@ Ang pagbabahagi sa log nga kini sa developer nga si Shinji kay makakatulong aron
     <string name="lai_send_done">Napadala na.</string>
     <string name="lai_send_unreadable">Wala nako mabasa kung kang kinsa kini ipadala o unsa ang sulod, busa wala nako kini ipadala. Palihug susiha ug ikaw na ang mopadala.</string>
     <string name="lai_send_others">Madawat usab kini sa %1$d pa ka laing tawo.</string>
+    <string name="lai_report_handed">Naabli na ang report sa imong mail app. Pindota didto ang Ipadala aron mapadala kini.</string>
 </resources>

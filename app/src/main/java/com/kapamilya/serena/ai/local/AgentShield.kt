@@ -53,7 +53,7 @@ object AgentShield {
     )
     private val CONFIRM_WORDS = listOf("続行", "確認", "確定", "ok", "continue", "confirm", "accept", "next", "magpatuloy", "padayon", "continuar")
     private val PRICE_REGEX = Regex(
-        "([¥￥\$€£₱]\s?\d)|(\d[\d,.]*\s?(円|ドル|ペソ|ユーロ|php|usd|eur|jpy|pesos?|dollars?))|(\b(php|usd|eur|jpy)\s?\d)",
+        "([¥￥\$€£₱]\\s?\\d)|(\\d[\\d,.]*\\s?(円|ドル|ペソ|ユーロ|php|usd|eur|jpy|pesos?|dollars?))|(\\b(php|usd|eur|jpy)\\s?\\d)",
         RegexOption.IGNORE_CASE
     )
     private val STORE_PACKAGES = listOf("com.android.vending", "com.google.android.gms", "com.amazon.venezia", "com.sec.android.app.samsungapps")
