@@ -1521,4 +1521,10 @@ Het delen van dit logboek met ontwikkelaar Shinji helpt het probleem snel op te 
     <string name="kokoro_voice_item_fmt">Kokoro %1$s stem %2$d, %3$s</string>
     <string name="kokoro_voice_set_fmt">Vanaf nu Kokoro %1$s stem %2$d, %3$s.</string>
     <string name="kokoro_voice_default_done">Terug naar de gewone Kokoro-stemmen.</string>
+    <string name="jtalk_style_normal">gewoon</string>
+    <string name="jtalk_style_bright">vrolijk</string>
+    <string name="jtalk_style_firm">stevig</string>
+    <string name="jtalk_style_calm">rustig</string>
+    <string name="jtalk_voice_item_fmt">Open JTalk stem %1$d, %2$s, %3$s</string>
+    <string name="jtalk_voice_set_fmt">Vanaf nu Open JTalk stem %1$d, %2$s, %3$s.</string>
 </resources>

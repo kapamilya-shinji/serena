@@ -1704,4 +1704,10 @@ Ang pagbabahagi sa log nga kini sa developer nga si Shinji kay makakatulong aron
     <string name="kokoro_voice_item_fmt">Kokoro %1$s nga tingog %2$d, %3$s</string>
     <string name="kokoro_voice_set_fmt">Sugod karon, Kokoro %1$s nga tingog %2$d, %3$s.</string>
     <string name="kokoro_voice_default_done">Gibalik sa naandang tingog sa Kokoro.</string>
+    <string name="jtalk_style_normal">naandan</string>
+    <string name="jtalk_style_bright">malipayon</string>
+    <string name="jtalk_style_firm">lig-on</string>
+    <string name="jtalk_style_calm">kalmado</string>
+    <string name="jtalk_voice_item_fmt">Open JTalk nga tingog %1$d, %2$s, %3$s</string>
+    <string name="jtalk_voice_set_fmt">Sugod karon, Open JTalk nga tingog %1$d, %2$s, %3$s.</string>
 </resources>

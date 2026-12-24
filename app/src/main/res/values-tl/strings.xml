@@ -1699,4 +1699,10 @@ Ang pagbabahagi ng log na ito sa developer na si Shinji ay makakatulong upang ma
     <string name="kokoro_voice_item_fmt">Kokoro %1$s na boses %2$d, %3$s</string>
     <string name="kokoro_voice_set_fmt">Mula ngayon, Kokoro %1$s na boses %2$d, %3$s.</string>
     <string name="kokoro_voice_default_done">Ibinalik sa karaniwang boses ng Kokoro.</string>
+    <string name="jtalk_style_normal">karaniwan</string>
+    <string name="jtalk_style_bright">masigla</string>
+    <string name="jtalk_style_firm">matatag</string>
+    <string name="jtalk_style_calm">mahinahon</string>
+    <string name="jtalk_voice_item_fmt">Open JTalk na boses %1$d, %2$s, %3$s</string>
+    <string name="jtalk_voice_set_fmt">Mula ngayon, Open JTalk na boses %1$d, %2$s, %3$s.</string>
 </resources>
