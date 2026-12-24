@@ -23,8 +23,8 @@ android {
         applicationId = "com.kapamilya.serena"
         minSdk = 26
         targetSdk = 36
-        versionCode = 110
-        versionName = "5.15.15"
+        versionCode = 111
+        versionName = "5.15.16"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 

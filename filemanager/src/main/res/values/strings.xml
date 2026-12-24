@@ -1,0 +1,247 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Kapamilya Serena File Manager</string>
+
+    <!-- Buttons and menu -->
+    <string name="up">Up one folder</string>
+    <string name="back">Back</string>
+    <string name="search">Search</string>
+    <string name="choose">Choose</string>
+    <string name="menu">Menu</string>
+    <string name="close">Close</string>
+    <string name="cancel">Cancel</string>
+    <string name="not_now">Not now</string>
+    <string name="stop">Stop</string>
+    <string name="separator">", "</string>
+    <string name="quoted">“%1$s”</string>
+    <string name="loading">Loading</string>
+
+    <!-- Places -->
+    <string name="home">Places</string>
+    <string name="phone_storage">Phone storage</string>
+    <string name="sd_card">SD card</string>
+    <string name="place_downloads">Downloads</string>
+    <string name="place_camera">Camera photos and videos</string>
+    <string name="place_pictures">Pictures</string>
+    <string name="place_movies">Videos</string>
+    <string name="place_music">Music</string>
+    <string name="place_recordings">Recordings</string>
+    <string name="place_documents">Documents</string>
+    <string name="free_space">%1$s free</string>
+    <string name="needs_access">needs your permission first</string>
+    <string name="picked_folder">folder you added</string>
+    <string name="pick_folder">Add a folder or USB drive</string>
+    <string name="pick_folder_detail">choose it on Android’s own screen</string>
+    <string name="place_added">Folder added.</string>
+    <string name="forget_place">Remove this place from the list</string>
+    <string name="forget_why">“%1$s” is only taken off the list. The files in it stay as they are.</string>
+    <string name="forget_yes">Remove from list</string>
+    <string name="place_forgotten">“%1$s” is no longer on the list.</string>
+
+    <!-- Permission -->
+    <string name="access_title">Permission to see your files</string>
+    <string name="access_why">To list, copy, move and delete the files on this phone, Android asks you to turn on “Allow access to manage all files” for this app. The app uses it only for what you do here. It has no internet permission, so your files are not sent anywhere unless you share them.\n\nThe next screen has one switch. Turn it on, then go back.\n\nIf you would rather not, you can allow just one folder.</string>
+    <string name="access_why_old">To list, copy, move and delete the files on this phone, the app needs the storage permission. It is used only for what you do here. The app has no internet permission, so your files are not sent anywhere unless you share them.\n\nIf you would rather not, you can allow just one folder.</string>
+    <string name="access_yes">Go to the permission</string>
+    <string name="access_one_folder">Allow one folder only</string>
+    <string name="allow_access">Allow all files</string>
+    <string name="access_refused">The permission is not on yet. You can still use folders you add yourself.</string>
+    <string name="no_settings_screen">The settings screen could not be opened.</string>
+
+    <!-- Rows -->
+    <string name="kind_folder">folder</string>
+    <string name="kind_file">file</string>
+    <string name="kind_image">picture</string>
+    <string name="kind_video">video</string>
+    <string name="kind_audio">audio</string>
+    <string name="kind_pdf">PDF</string>
+    <string name="kind_text">text</string>
+    <string name="kind_document">document</string>
+    <string name="kind_sheet">spreadsheet</string>
+    <string name="kind_slides">slides</string>
+    <string name="kind_archive">compressed file</string>
+    <string name="kind_app">Android app</string>
+    <string name="folder_empty">empty</string>
+    <string name="found_in">in %1$s</string>
+    <string name="path_is">Location: %1$s</string>
+    <string name="at_least">at least %1$s</string>
+
+    <!-- Actions -->
+    <string name="open">Open</string>
+    <string name="open_with">Open with another app</string>
+    <string name="share">Share</string>
+    <string name="share_title">Share %1$s</string>
+    <string name="copy">Copy</string>
+    <string name="move">Move</string>
+    <string name="rename">Rename</string>
+    <string name="put_in_trash">Put in the trash</string>
+    <string name="details">Details</string>
+    <string name="open_its_folder">Open the folder it is in</string>
+    <string name="choose_from_here">Choose this and others</string>
+    <string name="no_app">No app on this phone can open it.</string>
+    <string name="choose_action">Choose what to do</string>
+
+    <!-- Choosing -->
+    <string name="choosing_started">Choosing. Double tap each one you want.</string>
+    <string name="choosing_stopped">Stopped choosing.</string>
+    <string name="stop_choosing">Stop choosing</string>
+    <string name="choose_all">Choose all</string>
+    <string name="do_with_chosen">Do something with them</string>
+    <string name="chosen_count">%1$s chosen</string>
+    <string name="now_chosen">Chosen. %1$s in all.</string>
+    <string name="now_not_chosen">Not chosen any more. %1$s in all.</string>
+    <string name="nothing_chosen">Nothing is chosen yet.</string>
+
+    <!-- Copy and move -->
+    <string name="carrying_copy">%1$s will be copied. Open the target folder and press the “Copy here” button at the top.</string>
+    <string name="carrying_move">%1$s will be moved. Open the target folder and press the “Move here” button at the top.</string>
+    <string name="copy_here">Copy here: %1$s</string>
+    <string name="move_here">Move here: %1$s</string>
+    <string name="cancel_copy">Cancel the copy</string>
+    <string name="cancel_move">Cancel the move</string>
+    <string name="carrying_stopped">Cancelled. Nothing was changed.</string>
+    <string name="open_target_first">Open the folder where it should go first.</string>
+    <string name="clash_title">The same name is already here: %1$s</string>
+    <string name="clash_both">Keep both, with a number added to the new name</string>
+    <string name="clash_skip">Skip the ones with the same name</string>
+    <string name="clash_replace">Replace. The old one goes to the trash</string>
+    <string name="still_working">The last job is still running. Please wait until it ends.</string>
+
+    <!-- Work and results -->
+    <string name="channel_work">Copying and moving</string>
+    <string name="working_copy">Copying %1$s</string>
+    <string name="working_move">Moving %1$s</string>
+    <string name="working_trash">Putting %1$s in the trash</string>
+    <string name="working_restore">Restoring %1$s</string>
+    <string name="working_purge">Deleting %1$s for good</string>
+    <string name="percent">%1$d percent</string>
+    <string name="item_of">%1$d of %2$d</string>
+    <string name="stopping">Stopping</string>
+    <string name="done_copy">Copied %1$s to %2$s.</string>
+    <string name="done_move">Moved %1$s to %2$s.</string>
+    <string name="done_trash">Put %1$s in the trash.</string>
+    <string name="done_restore">Restored %1$s.</string>
+    <string name="done_restore_to">Restored %1$s to %2$s.</string>
+    <string name="done_purge">Deleted %1$s for good.</string>
+    <string name="done_skipped">Skipped %1$s because of the same name.</string>
+    <string name="done_stopped">Stopped before the end.</string>
+    <string name="done_failed">Could not do it for %1$s.</string>
+    <string name="failure_line">%1$s: %2$s</string>
+    <string name="new_name_is">The new name is “%1$s”, because the old name was taken.</string>
+    <string name="some_renamed">%1$s got a new name, because the old names were taken.</string>
+    <string name="not_done">That did not work. %1$s</string>
+    <string name="cannot_open">It could not be opened. %1$s</string>
+    <string name="why_denied">Android does not let this app use that place.</string>
+    <string name="why_gone">It is not there any more.</string>
+    <string name="why_exists">The same name is already there.</string>
+    <string name="why_no_space">There is not enough free space.</string>
+    <string name="why_into_itself">A folder cannot be put inside itself.</string>
+    <string name="why_already_there">It is already in this folder.</string>
+    <string name="why_not_removed">The copy is complete, but the original could not be removed completely.</string>
+    <string name="why_incomplete">Only a part could be read, so nothing was kept. The original is untouched.</string>
+    <string name="why_protected">This folder is protected.</string>
+    <string name="why_other">Something went wrong while reading or writing.</string>
+
+    <!-- Trash -->
+    <string name="trash">Trash</string>
+    <string name="trash_is_empty">empty</string>
+    <string name="trash_from">was in %1$s</string>
+    <string name="trash_date">thrown away %1$s</string>
+    <string name="trash_question">Put %1$s in the trash?</string>
+    <string name="trash_can_restore">You can restore it from the trash later.</string>
+    <string name="standard_folder_warning">This is one of the phone’s standard folders. Apps such as the camera may lose track of their files.</string>
+    <string name="restore">Restore</string>
+    <string name="purge">Delete for good</string>
+    <string name="purge_question">Delete %1$s for good?</string>
+    <string name="purge_warning">This cannot be undone.</string>
+    <string name="empty_trash">Empty the trash</string>
+    <string name="empty_trash_question">Empty the trash and delete %1$s for good?</string>
+    <string name="and_more">and %1$s more</string>
+
+    <!-- Names -->
+    <string name="new_folder">New folder</string>
+    <string name="new_folder_name">Name of the folder</string>
+    <string name="make_folder">Make it</string>
+    <string name="folder_made">Folder made.</string>
+    <string name="rename_title">New name for “%1$s”</string>
+    <string name="new_name">New name</string>
+    <string name="rename_yes">Rename</string>
+    <string name="renamed">Renamed “%1$s” to “%2$s”.</string>
+    <string name="renamed_is_hidden">A name that begins with a dot is hidden from the list.</string>
+    <string name="name_unchanged">The name is unchanged.</string>
+    <string name="name_empty">Type a name.</string>
+    <string name="name_dots">This name is not allowed.</string>
+    <string name="name_too_long">The name is too long.</string>
+    <string name="name_bad_character">A name cannot contain this: %1$s.</string>
+    <string name="char_slash">slash</string>
+    <string name="char_backslash">backslash</string>
+    <string name="char_colon">colon</string>
+    <string name="char_asterisk">asterisk</string>
+    <string name="char_question">question mark</string>
+    <string name="char_quote">double quote</string>
+    <string name="char_less">less-than sign</string>
+    <string name="char_greater">greater-than sign</string>
+    <string name="char_bar">vertical bar</string>
+    <string name="char_control">a character that cannot be seen</string>
+    <string name="extension_title">The ending of the name changes</string>
+    <string name="extension_why">From %1$s to %2$s. The file may no longer open in the right app.</string>
+    <string name="extension_none">none</string>
+
+    <!-- Search -->
+    <string name="search_in">Search in %1$s</string>
+    <string name="search_hint">Part of the name</string>
+    <string name="search_empty">Type part of a name.</string>
+    <string name="search_started">Searching.</string>
+    <string name="searching">searching</string>
+    <string name="search_goes_on">Still searching. %1$s so far.</string>
+    <string name="stop_search">Stop the search</string>
+    <string name="search_results">Search for “%1$s”</string>
+    <string name="search_place">Searched in %1$s</string>
+    <string name="nothing_found">nothing found</string>
+    <string name="first_found">the first %1$s, there are more</string>
+
+    <!-- List order -->
+    <string name="sort">Order of the list</string>
+    <string name="sort_name">By name</string>
+    <string name="sort_newest">Newest first</string>
+    <string name="sort_largest">Largest first</string>
+    <string name="sorted_by">Order: %1$s.</string>
+    <string name="jump">Jump in the list</string>
+    <string name="jump_first">To the start</string>
+    <string name="jump_last">To the end</string>
+    <string name="jump_first_file">To the first file</string>
+    <string name="jump_digits">numbers</string>
+    <string name="jump_kanji">Chinese characters</string>
+    <string name="jump_other">symbols</string>
+    <string name="show_hidden">Show hidden files</string>
+    <string name="hide_hidden">Do not show hidden files</string>
+    <string name="hidden_shown">Hidden files are shown.</string>
+    <string name="hidden_not_shown">Hidden files are not shown.</string>
+    <string name="folder_details">Details of this folder</string>
+    <string name="open_trash">Open the trash</string>
+    <string name="read_again">Read the list again</string>
+    <string name="was_read_again">The list is up to date.</string>
+    <string name="go_home">To the list of places</string>
+
+    <!-- Details -->
+    <string name="detail_kind">Kind: %1$s</string>
+    <string name="detail_size">Size: %1$s</string>
+    <string name="detail_changed">Last changed: %1$s</string>
+    <string name="detail_place">Location: %1$s</string>
+    <string name="detail_inside">Inside: %1$s</string>
+    <string name="counting">Counting</string>
+    <string name="help">How to use</string>
+    <string name="help_text">Double tap a folder or file to open it.\n\nTo do something with one item, use your screen reader’s actions, or a long press. To do it with buttons only: press “Choose” at the top, double tap the items, then press “Do something with them”.\n\nCopy and move: choose Copy or Move, open the target folder, then press the “Copy here” or “Move here” button at the top. If the same name is there, you are asked first.\n\nTrash: what you throw away stays in the trash until you delete it for good, and it still takes up space there.\n\nLong lists: “Jump in the list” in the menu goes to a first letter or a month.</string>
+    <plurals name="items">
+        <item quantity="one">%d item</item>
+        <item quantity="other">%d items</item>
+    </plurals>
+    <plurals name="folders">
+        <item quantity="one">%d folder</item>
+        <item quantity="other">%d folders</item>
+    </plurals>
+    <plurals name="files">
+        <item quantity="one">%d file</item>
+        <item quantity="other">%d files</item>
+    </plurals>
+</resources>

@@ -1529,4 +1529,5 @@ Het delen van dit logboek met ontwikkelaar Shinji helpt het probleem snel op te 
     <string name="jtalk_voice_set_fmt">Vanaf nu Open JTalk stem %1$d, %2$s, %3$s.</string>
     <string name="label_typing_sounds">Toetsenbordgeluid bij typen</string>
     <string name="label_lock_sounds">Sleutelgeluid bij vergrendelen en ontgrendelen</string>
+    <string name="credits_title">Credits voor stemmen en onderdelen</string>
 </resources>

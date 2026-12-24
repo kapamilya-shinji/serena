@@ -1730,4 +1730,5 @@
     <string name="sbv2_speak_failed_report">Style-Bert-VITS2 で声を作れなかったので、ほかの声で読みます。セレナから不具合報告を送ってください。</string>
     <string name="label_typing_sounds">文字を打つときにキーボードの音を鳴らす</string>
     <string name="label_lock_sounds">画面のロックと解除で鍵の音を鳴らす</string>
+    <string name="credits_title">声と部品のクレジット</string>
 </resources>
