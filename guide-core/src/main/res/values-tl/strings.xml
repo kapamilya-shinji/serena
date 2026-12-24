@@ -46,6 +46,16 @@
     <string name="guide_download_done">Tapos na ang pag-download.</string>
     <string name="guide_download_failed">Hindi na-download. Tingnan ang koneksyon at subukan muli.</string>
     <string name="guide_download_no_space">Kulang ang libreng espasyo. Magbakante ng mga %1$d megabyte.</string>
+    <string name="guide_panel_started">Nagsimula na ang pagbasa sa dulo ng daliri. Itutok ang telepono para makita ang buong panel.</string>
+    <string name="guide_panel_stopped">Huminto na ang pagbasa sa dulo ng daliri.</string>
+    <string name="guide_panel_learned">%1$d sulat ang natandaan. Ilagay ang daliri sa panel.</string>
+    <string name="guide_panel_maybe">Marahil: %1$s</string>
+    <string name="guide_panel_between">Sa pagitan ng %1$s at %2$s</string>
+    <string name="guide_panel_no_writing">Walang mababasang sulat malapit sa daliri.</string>
+    <string name="guide_panel_lost">Natatakpan ang panel. Itabi nang kaunti ang kamay at ipakita ang panel.</string>
+    <string name="guide_panel_labels">Mga sulat: %1$s</string>
+    <string name="guide_panel_nothing_yet">Wala pang natandaang sulat.</string>
+    <string name="guide_panel_note">Tinitingnan ng pagbasa sa dulo ng daliri ang sulat sa panel at ang iyong daliri para malaman kung ano ang nasa ilalim nito. Maaari itong magkamali ng pangalan.\n\n• Huwag umasa rito lamang para sa anumang may apoy o init, mga gamit na medikal, at mga makina.\n• May mga panel na gumagana sa bahagyang hipo. Tingnan muna ang kuryente o ang lock.\n• Kapag sinabi nitong marahil, hindi ito tiyak.</string>
     <string name="guide_permission_why">Gagamitin ang kamera para makilala ang nasa paligid. Sa teleponong ito lang sinusuri ang mga larawan, hindi iniimbak o ipinapadala. Piliin ang payagan sa susunod na screen.</string>
     <string name="guide_thing_person">tao</string>
     <string name="guide_thing_bicycle">bisikleta</string>
@@ -156,6 +166,16 @@
         <item>Mga tao at maikling sabi tungkol sa paligid</item>
         <item>Mahahalagang bagay lang</item>
         <item>Lahat</item>
+    </string-array>
+    <string-array name="guide_framing">
+        <item>Nakikita ang buong panel.</item>
+        <item>Walang nakitang sulat. Itutok ang kamera sa panel, mga 20 hanggang 30 sentimetro ang layo.</item>
+        <item>Masyadong maliit ang sulat. Ilapit nang kaunti.</item>
+        <item>Igalaw ang telepono nang kaunti pakaliwa.</item>
+        <item>Igalaw ang telepono nang kaunti pakanan.</item>
+        <item>Itaas nang kaunti ang telepono.</item>
+        <item>Ibaba nang kaunti ang telepono.</item>
+        <item>Ilayo nang kaunti ang telepono.</item>
     </string-array>
     <string-array name="guide_notices">
         <item>Nagsimula na ang gabay. Tumitingin gamit ang kamera sa likod ng telepono.</item>

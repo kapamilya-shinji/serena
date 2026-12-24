@@ -58,6 +58,8 @@ class Narrator(var level: ReadingLevel = ReadingLevel.IMPORTANT) {
         ReadingLevel.PEOPLE, ReadingLevel.PEOPLE_AND_BACKGROUND -> s.thing == Thing.PERSON
         ReadingLevel.IMPORTANT -> when {
             s.collision != Collision.NONE -> true
+            // Only that there is one: its colour is never said, by anyone (Shinji's decision).
+            s.thing == Thing.TRAFFIC_LIGHT -> true
             s.thing.weight >= 3 -> s.nearness == null || s.nearness != Nearness.FAR
             s.thing.weight == 2 -> s.nearness == Nearness.AT_HAND || s.nearness == Nearness.NEAR || s.thing == Thing.DOOR
             else -> false

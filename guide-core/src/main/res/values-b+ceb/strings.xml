@@ -46,6 +46,16 @@
     <string name="guide_download_done">Nahuman na ang pag-download.</string>
     <string name="guide_download_failed">Wala ma-download. Susiha ang koneksyon ug sulayi pag-usab.</string>
     <string name="guide_download_no_space">Kulang ang libre nga espasyo. Paghawan og mga %1$d ka megabyte.</string>
+    <string name="guide_panel_started">Nagsugod na ang pagbasa sa tumoy sa tudlo. Itutok ang telepono aron makita ang tibuok panel.</string>
+    <string name="guide_panel_stopped">Mihunong na ang pagbasa sa tumoy sa tudlo.</string>
+    <string name="guide_panel_learned">%1$d ka sinulat ang nahinumdoman. Ibutang ang tudlo sa panel.</string>
+    <string name="guide_panel_maybe">Tingali: %1$s</string>
+    <string name="guide_panel_between">Taliwala sa %1$s ug %2$s</string>
+    <string name="guide_panel_no_writing">Walay mabasa nga sinulat duol sa tudlo.</string>
+    <string name="guide_panel_lost">Natabonan ang panel. Ipadaplin og gamay ang kamot ug ipakita ang panel.</string>
+    <string name="guide_panel_labels">Mga sinulat: %1$s</string>
+    <string name="guide_panel_nothing_yet">Wala pay nahinumdoman nga sinulat.</string>
+    <string name="guide_panel_note">Tan-awon sa pagbasa sa tumoy sa tudlo ang sinulat sa panel ug ang imong tudlo aron mahibaloan kon unsay naa sa ilalom niini. Posible nga masayop kini sa ngalan.\n\n• Ayaw pagsalig niini lang alang sa bisan unsang adunay kalayo o kainit, sa mga galamiton nga medikal, ug sa mga makina.\n• Adunay mga panel nga moandar sa gaan nga hikap. Susiha una ang kuryente o ang lock.\n• Kon moingon kini og tingali, dili kini sigurado.</string>
     <string name="guide_permission_why">Gamiton ang kamera aron mailhan ang naa sa palibot. Niini lang nga telepono susihon ang mga hulagway, dili tipigan o ipadala. Pilia ang tugoti sa sunod nga screen.</string>
     <string name="guide_thing_person">tawo</string>
     <string name="guide_thing_bicycle">bisikleta</string>
@@ -156,6 +166,16 @@
         <item>Mga tawo ug mubo nga sulti bahin sa palibot</item>
         <item>Importante nga mga butang lang</item>
         <item>Tanan</item>
+    </string-array>
+    <string-array name="guide_framing">
+        <item>Makita ang tibuok panel.</item>
+        <item>Walay nakit-an nga sinulat. Itutok ang kamera sa panel, mga 20 ngadto sa 30 ka sentimetro ang gilay-on.</item>
+        <item>Gamay ra kaayo ang sinulat. Paduola og gamay.</item>
+        <item>Ibalhin ang telepono og gamay sa wala.</item>
+        <item>Ibalhin ang telepono og gamay sa tuo.</item>
+        <item>Ipataas og gamay ang telepono.</item>
+        <item>Ipaubos og gamay ang telepono.</item>
+        <item>Palayoa og gamay ang telepono.</item>
     </string-array>
     <string-array name="guide_notices">
         <item>Nagsugod na ang giya. Nagtan-aw gamit ang kamera sa luyo sa telepono.</item>

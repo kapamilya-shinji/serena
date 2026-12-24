@@ -34,13 +34,15 @@ class GuideActivity : AppCompatActivity() {
     private lateinit var guide: GuideSession
     private lateinit var page: LinearLayout
     private var startButton: Button? = null
+    private var panelButton: Button? = null
     private var lastSaid: TextView? = null
     private val worker = Executors.newSingleThreadExecutor()
     private var downloading = false
+    private var wanted: () -> Unit = {}
     private var gone = false
 
     private val askCamera = registerForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
-        if (ok) begin() else message(getString(R.string.permission_settings))
+        if (ok) begin(wanted) else message(getString(R.string.permission_settings))
     }
 
     override fun onCreate(state: Bundle?) {
@@ -52,6 +54,7 @@ class GuideActivity : AppCompatActivity() {
         guide = GuideSession(this, speaker)
         guide.listener = object : GuideSession.Listener {
             override fun onRunning(running: Boolean) = showRunning(running)
+            override fun onPanelRunning(running: Boolean) = showRunning(guide.running)
             override fun onSaid(text: String) { lastSaid?.text = text }
         }
         page = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; val p = dp(20); setPadding(p, p, p, p) }
@@ -67,7 +70,9 @@ class GuideActivity : AppCompatActivity() {
     override fun onStop() {
         super.onStop()
         // Never go quiet without saying so.
-        if (guide.running && !isChangingConfigurations) guide.stop(words = CoreR.string.guide_stopped_screen)
+        if (isChangingConfigurations) return
+        if (guide.running) guide.stop(words = CoreR.string.guide_stopped_screen)
+        if (guide.panel.running) guide.panel.stop()
     }
 
     override fun onDestroy() {
@@ -80,7 +85,7 @@ class GuideActivity : AppCompatActivity() {
     // ---- pages ----
 
     private fun notePage() {
-        page.removeAllViews(); startButton = null; lastSaid = null
+        page.removeAllViews(); startButton = null; panelButton = null; lastSaid = null
         heading(getString(CoreR.string.guide_safety_title), 24f)
         // One paragraph per view, so a screen reader can go through them one by one.
         getString(CoreR.string.guide_safety_note).split("\n").filter { it.isNotBlank() }.forEach { text(it) }
@@ -90,7 +95,7 @@ class GuideActivity : AppCompatActivity() {
     private fun mainPage() {
         page.removeAllViews()
         heading(getString(R.string.app_name), 26f)
-        startButton = button(getString(R.string.start)) { if (guide.running) guide.stop() else tryStart() }.apply { minHeight = dp(96) }
+        startButton = button(getString(R.string.start)) { if (guide.running) guide.stop() else tryStart { guide.start() } }.apply { minHeight = dp(96) }
         showRunning(guide.running)
 
         heading(getString(R.string.ask_heading))
@@ -101,6 +106,11 @@ class GuideActivity : AppCompatActivity() {
         button(getString(R.string.side_left)) { guide.tell(Side.LEFT) }
         button(getString(R.string.read_writing)) { guide.readWriting() }
         button(getString(R.string.repeat)) { guide.repeat() }
+
+        heading(getString(R.string.panel_heading))
+        panelButton = button(getString(R.string.panel_start)) { if (guide.panel.running) guide.panel.stop() else startPanel() }
+        button(getString(R.string.panel_labels)) { guide.panel.tellLabels() }
+        showRunning(guide.running)
 
         heading(getString(R.string.level_heading))
         val group = RadioGroup(this)
@@ -121,9 +131,9 @@ class GuideActivity : AppCompatActivity() {
 
         heading(getString(R.string.more_heading))
         button(getString(R.string.health)) { guide.tellHealth() }
-        button(getString(R.string.note_again)) { if (guide.running) guide.stop(); notePage() }
+        button(getString(R.string.note_again)) { guide.stop(); guide.panel.stop(); notePage() }
         button(getString(R.string.delete_data)) {
-            if (guide.running) guide.stop(say = false)
+            guide.stop(say = false); guide.panel.stop(say = false)
             guide.models.delete(); message(getString(R.string.delete_done))
         }
         text(getString(R.string.about))
@@ -134,31 +144,42 @@ class GuideActivity : AppCompatActivity() {
 
     private fun showRunning(running: Boolean) {
         startButton?.text = getString(if (running) R.string.stop else R.string.start)
-        if (running) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        panelButton?.text = getString(if (guide.panel.running) R.string.panel_stop else R.string.panel_start)
+        if (running || guide.panel.running) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         else window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
     }
 
     // ---- starting: permission, then data, then the guide ----
 
-    private fun tryStart() {
+    private fun startPanel() {
+        val go = { tryStart { guide.startPanel() } }
+        if (guide.settings.panelNoteHeard) { go(); return }
+        AlertDialog.Builder(this).setMessage(CoreR.string.guide_panel_note)
+            .setPositiveButton(CoreR.string.guide_safety_accept) { _, _ -> guide.settings.panelNoteHeard = true; go() }
+            .setNegativeButton(R.string.cancel, null).show()
+    }
+
+    /** @param then runs once the permission and the data are there. */
+    private fun tryStart(then: () -> Unit) {
         if (downloading) return
-        if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) { begin(); return }
+        wanted = then
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) { begin(then); return }
         AlertDialog.Builder(this).setMessage(CoreR.string.guide_permission_why)
             .setPositiveButton(R.string.ok) { _, _ -> askCamera.launch(Manifest.permission.CAMERA) }
             .setNegativeButton(R.string.cancel, null).show()
     }
 
-    private fun begin() {
-        if (guide.models.ready()) { guide.start(); return }
+    private fun begin(then: () -> Unit) {
+        if (guide.models.ready()) { then(); return }
         val mb = mega(guide.models.missingBytes())
         val ask = getString(CoreR.string.guide_download_ask, mb) +
             if (guide.models.metered()) "\n\n" + getString(CoreR.string.guide_download_metered) else ""
         AlertDialog.Builder(this).setTitle(CoreR.string.guide_download_title).setMessage(ask)
-            .setPositiveButton(CoreR.string.guide_download_start) { _, _ -> download() }
+            .setPositiveButton(CoreR.string.guide_download_start) { _, _ -> download(then) }
             .setNegativeButton(CoreR.string.guide_download_later, null).show()
     }
 
-    private fun download() {
+    private fun download(then: () -> Unit) {
         if (downloading) return
         downloading = true
         var spoken = 0
@@ -178,7 +199,7 @@ class GuideActivity : AppCompatActivity() {
             runOnUiThread {
                 if (gone) return@runOnUiThread
                 downloading = false; showRunning(false)
-                if (problem != null) message(problem) else { guide.say(getString(CoreR.string.guide_download_done), true); if (!isFinishing) guide.start() }
+                if (problem != null) message(problem) else { guide.say(getString(CoreR.string.guide_download_done), true); if (!isFinishing && lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.STARTED)) then() }
             }
         }
     }

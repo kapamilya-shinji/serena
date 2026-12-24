@@ -12,6 +12,10 @@
     <string name="side_left">Left</string>
     <string name="read_writing">Read the writing in view</string>
     <string name="repeat">Say it again</string>
+    <string name="panel_heading">Read a flat panel with your finger</string>
+    <string name="panel_start">Start finger reading</string>
+    <string name="panel_stop">Stop finger reading</string>
+    <string name="panel_labels">Hear all labels</string>
     <string name="level_heading">How much to read</string>
     <string name="settings_heading">Settings</string>
     <string name="set_front_camera">Use the selfie camera too, to see behind</string>
@@ -28,5 +32,5 @@
     <string name="ok">OK</string>
     <string name="cancel">Cancel</string>
     <string name="permission_settings">It cannot start without the camera permission. Allow the camera for this app in the phone settings.</string>
-    <string name="about">Objects: D-FINE (Apache 2.0), trained further on Open Images and COCO pictures. Rooms and roads: EoMT (MIT). Writing: PP-OCRv6 (Apache 2.0). Runtime: ONNX Runtime (MIT).</string>
+    <string name="about">Objects: D-FINE (Apache 2.0), trained further on Open Images and COCO pictures. Rooms and roads: EoMT (MIT). Writing: PP-OCRv6 (Apache 2.0). Hand: MediaPipe (Apache 2.0). Runtime: ONNX Runtime (MIT).</string>
 </resources>

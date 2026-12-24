@@ -18,7 +18,9 @@ class GuideModels(context: Context) {
         SCENE("guide-scene.onnx", ModelFiles.SCENE_BYTES, ModelFiles.SCENE_SHA),
         TEXT_FIND("guide-text-find.onnx", ModelFiles.TEXT_FIND_BYTES, ModelFiles.TEXT_FIND_SHA),
         TEXT_READ("guide-text-read.onnx", ModelFiles.TEXT_READ_BYTES, ModelFiles.TEXT_READ_SHA),
-        LETTERS("guide-letters.csv", ModelFiles.LETTERS_BYTES, ModelFiles.LETTERS_SHA)
+        LETTERS("guide-letters.csv", ModelFiles.LETTERS_BYTES, ModelFiles.LETTERS_SHA),
+        PALM("guide-palm.onnx", ModelFiles.PALM_BYTES, ModelFiles.PALM_SHA),
+        HAND("guide-hand.onnx", ModelFiles.HAND_BYTES, ModelFiles.HAND_SHA)
     }
 
     private val app = context.applicationContext

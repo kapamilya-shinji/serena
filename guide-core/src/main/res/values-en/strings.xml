@@ -46,6 +46,16 @@
     <string name="guide_download_done">Download finished.</string>
     <string name="guide_download_failed">The download failed. Check the connection and try again.</string>
     <string name="guide_download_no_space">Not enough free space. Please free about %1$d megabytes.</string>
+    <string name="guide_panel_started">Finger reading started. Point the phone so that the whole panel is in view.</string>
+    <string name="guide_panel_stopped">Finger reading stopped.</string>
+    <string name="guide_panel_learned">%1$d labels learned. Put your finger on the panel.</string>
+    <string name="guide_panel_maybe">Maybe: %1$s</string>
+    <string name="guide_panel_between">Between %1$s and %2$s</string>
+    <string name="guide_panel_no_writing">No readable writing near the finger.</string>
+    <string name="guide_panel_lost">The panel is hidden. Move your hand aside a little and show the panel.</string>
+    <string name="guide_panel_labels">Labels: %1$s</string>
+    <string name="guide_panel_nothing_yet">No labels learned yet.</string>
+    <string name="guide_panel_note">Finger reading looks at the writing on the panel and at your finger, and works out what is under it. It can say the wrong name.\n\n• Do not rely on it alone for anything with fire or heat, for medical devices, or for tools and large machines.\n• Some panels react to a light touch. If touching starts something, check the power or the lock first.\n• When it says maybe, it is not certain.</string>
     <string name="guide_permission_why">The camera is used to recognise what is around you. Pictures are examined on this phone only, never saved or sent. Please choose Allow on the next screen.</string>
     <string name="guide_thing_person">person</string>
     <string name="guide_thing_bicycle">bicycle</string>
@@ -156,6 +166,16 @@
         <item>People and a word about the background</item>
         <item>Important things only</item>
         <item>Everything</item>
+    </string-array>
+    <string-array name="guide_framing">
+        <item>The whole panel is in view.</item>
+        <item>No writing found. Point the camera at the panel, about 20 to 30 centimetres away.</item>
+        <item>The writing is too small. Move a little closer.</item>
+        <item>Move the phone a little to the left.</item>
+        <item>Move the phone a little to the right.</item>
+        <item>Move the phone a little up.</item>
+        <item>Move the phone a little down.</item>
+        <item>Move the phone a little back.</item>
     </string-array>
     <string-array name="guide_notices">
         <item>Guide started. Looking with the back camera.</item>

@@ -14,7 +14,8 @@ import java.util.Locale
 class GuidePhrases(private val c: Context, private val feet: () -> Boolean) {
     private val r get() = c.resources
 
-    fun get(id: Int): String = r.getString(id)
+    fun get(id: Int, vararg args: Any): String = if (args.isEmpty()) r.getString(id) else r.getString(id, *args)
+    fun framing(f: Framing): String = r.getStringArray(R.array.guide_framing)[f.ordinal]
 
     fun name(t: Thing): String = r.getString(NAMES.getValue(t))
     fun direction(d: Direction): String = r.getStringArray(R.array.guide_directions)[d.ordinal]

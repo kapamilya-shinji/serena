@@ -12,6 +12,10 @@
     <string name="side_left">Kaliwa</string>
     <string name="read_writing">Basahin ang sulat na nakikita ng kamera</string>
     <string name="repeat">Ulitin</string>
+    <string name="panel_heading">Basahin ang patag na panel gamit ang daliri</string>
+    <string name="panel_start">Simulan ang pagbasa sa dulo ng daliri</string>
+    <string name="panel_stop">Itigil ang pagbasa sa dulo ng daliri</string>
+    <string name="panel_labels">Pakinggan ang lahat ng sulat</string>
     <string name="level_heading">Gaano karami ang babasahin</string>
     <string name="settings_heading">Mga setting</string>
     <string name="set_front_camera">Gamitin din ang selfie camera para makita ang likuran</string>
@@ -28,5 +32,5 @@
     <string name="ok">OK</string>
     <string name="cancel">Kanselahin</string>
     <string name="permission_settings">Hindi makapagsimula nang walang pahintulot sa kamera. Payagan ang kamera para sa app na ito sa settings ng telepono.</string>
-    <string name="about">Mga bagay: D-FINE (Apache 2.0), sinanay pa sa mga larawan ng Open Images at COCO. Silid at daan: EoMT (MIT). Sulat: PP-OCRv6 (Apache 2.0). Nagpapatakbo: ONNX Runtime (MIT).</string>
+    <string name="about">Mga bagay: D-FINE (Apache 2.0), sinanay pa sa mga larawan ng Open Images at COCO. Silid at daan: EoMT (MIT). Sulat: PP-OCRv6 (Apache 2.0). Kamay: MediaPipe (Apache 2.0). Nagpapatakbo: ONNX Runtime (MIT).</string>
 </resources>

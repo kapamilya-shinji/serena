@@ -49,6 +49,8 @@ class GuideEngine(context: Context, private val models: GuideModels = GuideModel
     @Volatile var level: ReadingLevel = ReadingLevel.IMPORTANT
     /** False: never open the selfie camera, only remember what was seen when turning round. */
     @Volatile var useFrontCamera: Boolean = true
+    /** True: only the fast detector runs (people, vehicles, traffic lights ...). Saves battery for hosts that need no more. */
+    @Volatile var detectorOnly: Boolean = false
     /** Called on the main thread. */
     @Volatile var onNotice: (GuideNotice) -> Unit = {}
 
@@ -102,7 +104,7 @@ class GuideEngine(context: Context, private val models: GuideModels = GuideModel
         private var reader: TextReader? = null
 
         @Volatile private var alive = true
-        @Volatile private var pace = Pace.of(Heat.COOL, level)
+        @Volatile private var pace = Pace.of(Heat.COOL, paceLevel())
         @Volatile private var heat = Heat.COOL
         @Volatile private var lastPictureMs = 0L
         @Volatile private var nextBackMs = 0L
@@ -290,7 +292,7 @@ class GuideEngine(context: Context, private val models: GuideModels = GuideModel
                         h == Heat.COOL -> onNotice(GuideNotice.COOL_AGAIN)
                     }
                 }
-                pace = Pace.of(heat, level)
+                pace = Pace.of(heat, paceLevel())
                 main.postDelayed(this, 1_000)
             }
         }
@@ -326,6 +328,8 @@ class GuideEngine(context: Context, private val models: GuideModels = GuideModel
             if (now - (told[n] ?: -every) >= every) { told[n] = now; notice(n) }
         }
     }
+
+    private fun paceLevel() = if (detectorOnly) ReadingLevel.PEOPLE else level
 
     private fun batteryCelsius(): Float? = try {
         app.registerReceiver(null, android.content.IntentFilter(android.content.Intent.ACTION_BATTERY_CHANGED))

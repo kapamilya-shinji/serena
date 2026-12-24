@@ -12,6 +12,10 @@
     <string name="side_left">左を聞く</string>
     <string name="read_writing">カメラに映っている文字を読む</string>
     <string name="repeat">もう一度聞く</string>
+    <string name="panel_heading">つるつるのパネルを指で読む</string>
+    <string name="panel_start">指先読みを始める</string>
+    <string name="panel_stop">指先読みを止める</string>
+    <string name="panel_labels">覚えた文字を全部聞く</string>
     <string name="level_heading">どれだけ読むか</string>
     <string name="settings_heading">設定</string>
     <string name="set_front_camera">自撮り側のカメラも使って、後ろも見る</string>
@@ -28,5 +32,5 @@
     <string name="ok">分かりました</string>
     <string name="cancel">やめる</string>
     <string name="permission_settings">カメラの許可がないので始められません。スマホの設定で、このアプリのカメラを許可してください。</string>
-    <string name="about">物の見分け: D-FINE（Apache 2.0）をOpen ImagesとCOCOの写真で鍛えたもの。部屋と道: EoMT（MIT）。文字: PP-OCRv6（Apache 2.0）。動かす部品: ONNX Runtime（MIT）。</string>
+    <string name="about">物の見分け: D-FINE（Apache 2.0）をOpen ImagesとCOCOの写真で鍛えたもの。部屋と道: EoMT（MIT）。文字: PP-OCRv6（Apache 2.0）。手: MediaPipe（Apache 2.0）。動かす部品: ONNX Runtime（MIT）。</string>
 </resources>

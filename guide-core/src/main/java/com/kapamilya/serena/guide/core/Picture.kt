@@ -1,5 +1,6 @@
 package com.kapamilya.serena.guide.core
 
+import java.nio.ByteBuffer
 import java.nio.FloatBuffer
 
 /** An upright colour picture, one 0xAARRGGBB value per pixel. Lives only in memory; never written anywhere. */
@@ -113,6 +114,49 @@ class Picture(val width: Int, val height: Int, val argb: IntArray) {
     }
 
     companion object {
+        /**
+         * Camera picture (YUV 4:2:0, full range, as Android cameras give it) to colours, turned on the way.
+         * Done here and not by CameraX, because that needs a native library which :app leaves out.
+         */
+        fun fromYuv(
+            y: ByteBuffer, yStride: Int, u: ByteBuffer, v: ByteBuffer, uvStride: Int, uvStep: Int,
+            w: Int, h: Int, turn: Turn
+        ): Picture {
+            val out = IntArray(w * h)
+            val yr = ByteArray(w); val uvLen = ((w + 1) / 2 - 1) * uvStep + 1
+            val ur = ByteArray(uvLen); val vr = ByteArray(uvLen)
+            val yb = y.duplicate(); val ub = u.duplicate(); val vb = v.duplicate()
+            // Where the pixel (x, row) goes: start + x * step.
+            for (row in 0 until h) {
+                yb.position(row * yStride); yb.get(yr, 0, w)
+                if (row and 1 == 0) {
+                    ub.position(row / 2 * uvStride); ub.get(ur, 0, uvLen)
+                    vb.position(row / 2 * uvStride); vb.get(vr, 0, uvLen)
+                }
+                var at: Int; val step: Int
+                when (turn) {
+                    Turn.NONE -> { at = row * w; step = 1 }
+                    Turn.CW90 -> { at = h - 1 - row; step = h }
+                    Turn.HALF -> { at = (h - 1 - row) * w + w - 1; step = -1 }
+                    Turn.CW270 -> { at = (w - 1) * h + row; step = -h }
+                }
+                for (x in 0 until w) {
+                    val l = (yr[x].toInt() and 255) shl 16
+                    val c = (x shr 1) * uvStep
+                    val cb = (ur[c].toInt() and 255) - 128; val cr = (vr[c].toInt() and 255) - 128
+                    var r = (l + 91881 * cr + 32768) shr 16
+                    var g = (l - 22554 * cb - 46802 * cr + 32768) shr 16
+                    var b = (l + 116130 * cb + 32768) shr 16
+                    if (r and -256 != 0) r = if (r < 0) 0 else 255
+                    if (g and -256 != 0) g = if (g < 0) 0 else 255
+                    if (b and -256 != 0) b = if (b < 0) 0 else 255
+                    out[at] = (r shl 16) or (g shl 8) or b
+                    at += step
+                }
+            }
+            return if (turn == Turn.CW90 || turn == Turn.CW270) Picture(h, w, out) else Picture(w, h, out)
+        }
+
         val ZERO = floatArrayOf(0f, 0f, 0f)
         val ONE = floatArrayOf(1f, 1f, 1f)
         val IMAGENET_MEAN = floatArrayOf(0.485f, 0.456f, 0.406f)
