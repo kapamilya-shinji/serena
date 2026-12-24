@@ -233,6 +233,13 @@ class KapamilyaNextGenAiSuite(private val service: SerenaScreenReaderService) {
                 service.getString(R.string.sel_7_emergency_dead_reckoning_backtrack_black)
             ) {
                 mainHandler.postDelayed({ runEmergencyDeadReckoningBacktrack() }, 180L)
+            },
+            // 5.15.18: Serena Guide inside Serena. At the end, so the numbers 1 to 7 stay where they were.
+            serenaMenuItem(
+                "🦯",
+                service.getString(R.string.sel_8_serena_guide)
+            ) {
+                mainHandler.postDelayed({ openSerenaGuide() }, 180L)
             }
         )
 
@@ -943,6 +950,18 @@ class KapamilyaNextGenAiSuite(private val service: SerenaScreenReaderService) {
             }
             service.startActivity(intent)
         } catch (_: Exception) {
+            service.speak(service.getString(R.string.surroundings_not_seeing), TextToSpeech.QUEUE_FLUSH)
+        }
+    }
+
+    /** 8. Serena Guide inside Serena (5.15.18). */
+    fun openSerenaGuide() {
+        try {
+            service.startActivity(android.content.Intent(service, com.kapamilya.serena.SerenaGuideActivity::class.java).apply {
+                flags = android.content.Intent.FLAG_ACTIVITY_NEW_TASK or android.content.Intent.FLAG_ACTIVITY_SINGLE_TOP
+            })
+        } catch (e: Exception) {
+            Log.w(TAG, "Serena Guide did not open: ${e.message}")
             service.speak(service.getString(R.string.surroundings_not_seeing), TextToSpeech.QUEUE_FLUSH)
         }
     }

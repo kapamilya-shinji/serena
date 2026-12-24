@@ -1742,4 +1742,7 @@ Compartir este registro con el desarrollador Shinji ayuda a diagnosticar y soluc
     <string name="label_typing_sounds">Sonido de teclado al escribir</string>
     <string name="label_lock_sounds">Sonido de llave al bloquear y desbloquear la pantalla</string>
     <string name="credits_title">Créditos de voces y componentes</string>
+    <string name="sel_8_serena_guide">8. Serena Guide: la cámara lee lo que te rodea y el botón bajo tu dedo</string>
+    <string name="sg_title_in_serena">Serena Guide</string>
+    <string name="sg_level_shared">Es el mismo ajuste que cuánto lee la narración en vivo.</string>
 </resources>

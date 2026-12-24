@@ -1730,4 +1730,7 @@ Sharing this log with developer Shinji helps diagnose and fix the issue quickly.
     <string name="label_typing_sounds">Keyboard sound when typing</string>
     <string name="label_lock_sounds">Key sound when the screen locks and unlocks</string>
     <string name="credits_title">Voice and component credits</string>
+    <string name="sel_8_serena_guide">8. Serena Guide: the camera reads what is around you and the button under your finger</string>
+    <string name="sg_title_in_serena">Serena Guide</string>
+    <string name="sg_level_shared">The same setting as how much live commentary reads.</string>
 </resources>

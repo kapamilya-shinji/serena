@@ -1709,4 +1709,7 @@ Ang pagbabahagi ng log na ito sa developer na si Shinji ay makakatulong upang ma
     <string name="label_typing_sounds">Tunog ng keyboard kapag nagta-type</string>
     <string name="label_lock_sounds">Tunog ng susi kapag nagla-lock at nag-a-unlock ang screen</string>
     <string name="credits_title">Mga kredito ng boses at bahagi</string>
+    <string name="sel_8_serena_guide">8. Serena Guide: binabasa ng camera ang nasa paligid mo at ang button sa ilalim ng daliri mo</string>
+    <string name="sg_title_in_serena">Serena Guide</string>
+    <string name="sg_level_shared">Pareho ito ng setting kung gaano karami ang binabasa ng live na komentaryo.</string>
 </resources>

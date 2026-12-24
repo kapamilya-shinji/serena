@@ -1530,4 +1530,7 @@ Het delen van dit logboek met ontwikkelaar Shinji helpt het probleem snel op te 
     <string name="label_typing_sounds">Toetsenbordgeluid bij typen</string>
     <string name="label_lock_sounds">Sleutelgeluid bij vergrendelen en ontgrendelen</string>
     <string name="credits_title">Credits voor stemmen en onderdelen</string>
+    <string name="sel_8_serena_guide">8. Serena Gids: de camera leest wat er om je heen is en de knop onder je vinger</string>
+    <string name="sg_title_in_serena">Serena Gids</string>
+    <string name="sg_level_shared">Dezelfde instelling als hoeveel het live commentaar voorleest.</string>
 </resources>

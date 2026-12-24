@@ -23,8 +23,8 @@ android {
         applicationId = "com.kapamilya.serena"
         minSdk = 26
         targetSdk = 36
-        versionCode = 112
-        versionName = "5.15.17"
+        versionCode = 113
+        versionName = "5.15.18"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -159,6 +159,8 @@ dependencies {
     // 5.15.3: its native runtime is renamed to libonnxrtjava4.so, because sherpa-onnx ships its own
     // libonnxruntime.so with another symbol version and the two could not share one file name.
     implementation(files("${rootDir}/third_party/ort-java/onnxruntime-android-1.28.0-classes.jar"))
+    // 5.15.18: Serena Guide inside Serena (the same library as the Guide app).
+    implementation(project(":guide-core"))
     if (voicevoxAvailable) implementation("jp.hiroshiba.voicevoxcore:voicevoxcore-android:0.17.1")
     // AndroidX & Jetpack Core Latest (Preview / Bleeding-Edge Alpha/Beta Phase)
     implementation("androidx.core:core-ktx:1.19.1")
