@@ -82,6 +82,16 @@ class SignalEye(private val limits: EyeLimits = EyeLimits()) {
         saidAt = nowMs
     }
 
+    /** Before the camera starts again, so nothing old is taken for new. */
+    fun clear() {
+        watched.clear()
+        current = null
+        saidDirections = emptySet()
+        saidSure = false
+        saidAt = NEVER
+        seenAt = NEVER
+    }
+
     private fun judge(now: Collection<Watched>, map: List<MappedLight>): EyeSighting? {
         val confirmed = ArrayList<Pair<Watched, MappedLight>>()
         val alone = ArrayList<Watched>()
