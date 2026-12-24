@@ -1,0 +1,41 @@
+# Temporary: builds and tests the :maps module for the Serena Maps thread. Never merge this branch.
+name: Serena Maps tests (temporary)
+on:
+  push:
+    branches: [ci/serena-maps]
+permissions:
+  contents: write
+concurrency: { group: serena-maps-ci, cancel-in-progress: true }
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: "21" }
+      - uses: android-actions/setup-android@v3
+        with: { packages: platform-tools platforms;android-36 }
+      - uses: gradle/actions/setup-gradle@v4
+      - run: echo "sdk.dir=$ANDROID_HOME" > local.properties
+      - name: Compile and test
+        env:
+          MAPS_LIVE: ${{ contains(github.event.head_commit.message, '[live]') && '1' || '0' }}
+        run: |
+          set +e
+          mkdir -p res
+          bash ./gradlew --console=plain :maps:assembleDebug :maps:testDebugUnitTest :maps:lintDebug --continue > res/out.txt 2>&1
+          code=$?
+          cp maps/build/reports/maps/*.txt res/ 2>/dev/null
+          cp maps/build/reports/lint-results-debug.txt res/ 2>/dev/null
+          cp -r maps/build/test-results/testDebugUnitTest res/xml 2>/dev/null
+          ls -la maps/build/outputs/apk/debug > res/apk.txt 2>&1
+          $ANDROID_HOME/build-tools/*/aapt2 dump badging maps/build/outputs/apk/debug/maps-debug.apk >> res/apk.txt 2>&1
+          echo "exit $code" > res/exit.txt
+          tail -c 200000 res/out.txt > res/o && mv res/o res/out.txt
+          mv res "$RUNNER_TEMP/res"
+          git config user.name "Claude"; git config user.email "noreply@anthropic.com"
+          git checkout -q --orphan results; git rm -rfq --cached . ; git clean -fdxq
+          cp -r "$RUNNER_TEMP/res" .; git add -Af res; git commit -qm "Results for ${GITHUB_SHA::7}"
+          git push -qf origin HEAD:ci/serena-maps-results
+          exit $code
