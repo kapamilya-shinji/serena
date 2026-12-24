@@ -284,6 +284,38 @@ class AccessibilityNodeEvaluator {
         }
     }
 
+    /**
+     * 5.15.15: labels that only icons inside a row carry (an "unread" dot, "未読の返信があります"): a
+     * descendant that can't be pressed or focused on its own, with a description and no text. TalkBack reads
+     * these as part of the row; Serena lost them when it split the row into its pieces.
+     */
+    fun iconLabelsInRow(node: AccessibilityNodeInfo, depth: Int = 0, out: MutableList<String> = mutableListOf()): List<String> {
+        if (depth > 4 || out.size >= 6) return out
+        for (i in 0 until node.childCount.coerceAtMost(25)) {
+            val c = node.getChild(i) ?: continue
+            if (c.isClickable || c.isCheckable || c.isFocusable || c.isLongClickable) continue
+            val desc = c.contentDescription?.toString()?.trim().orEmpty()
+            val state = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.R) c.stateDescription?.toString()?.trim().orEmpty() else ""
+            if (desc.isNotEmpty() && c.text.isNullOrBlank() && desc !in out) out.add(desc)
+            if (state.isNotEmpty() && state !in out) out.add(state)
+            if (c.childCount > 0) iconLabelsInRow(c, depth + 1, out)
+        }
+        return out
+    }
+
+    /** 5.15.15: the row's own words, leaving out what its buttons and switches say (they are read on their own). */
+    fun rowTextWithoutControls(node: AccessibilityNodeInfo, depth: Int = 0, out: MutableList<String> = mutableListOf()): List<String> {
+        if (depth > 6 || out.size >= 16) return out
+        for (i in 0 until node.childCount.coerceAtMost(25)) {
+            val c = node.getChild(i) ?: continue
+            if (c.isClickable || c.isCheckable || isSwitchOrToggle(c)) continue
+            val w = c.contentDescription?.toString()?.trim()?.ifEmpty { null } ?: c.text?.toString()?.trim().orEmpty()
+            if (w.isNotEmpty() && w !in out) out.add(w)
+            if (c.childCount > 0) rowTextWithoutControls(c, depth + 1, out)
+        }
+        return out
+    }
+
     fun hasInteractiveChild(node: AccessibilityNodeInfo, depth: Int = 0): Boolean {
         if (depth > 12) return false
         for (i in 0 until node.childCount.coerceAtMost(25)) {

@@ -1711,4 +1711,6 @@ Ang pagbabahagi sa log nga kini sa developer nga si Shinji kay makakatulong aron
     <string name="jtalk_voice_item_fmt">Open JTalk nga tingog %1$d, %2$s, %3$s</string>
     <string name="jtalk_voice_set_fmt">Sugod karon, Open JTalk nga tingog %1$d, %2$s, %3$s.</string>
     <string name="sbv2_speak_failed_report">Wala makahimo og tingog ang Style-Bert-VITS2, mao nga laing tingog ang mobasa. Palihug ipadala ang report sa problema gikan sa Serena.</string>
+    <string name="label_typing_sounds">Tingog sa keyboard kon mag-type</string>
+    <string name="label_lock_sounds">Tingog sa yawe kon ma-lock ug ma-unlock ang screen</string>
 </resources>

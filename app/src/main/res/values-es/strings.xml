@@ -1739,4 +1739,6 @@ Compartir este registro con el desarrollador Shinji ayuda a diagnosticar y soluc
     <string name="jtalk_voice_item_fmt">Voz Open JTalk %1$d, %2$s, %3$s</string>
     <string name="jtalk_voice_set_fmt">A partir de ahora, voz Open JTalk %1$d, %2$s, %3$s.</string>
     <string name="sbv2_speak_failed_report">Style-Bert-VITS2 no pudo crear la voz, así que lee otra voz. Envía un informe de error desde Serena.</string>
+    <string name="label_typing_sounds">Sonido de teclado al escribir</string>
+    <string name="label_lock_sounds">Sonido de llave al bloquear y desbloquear la pantalla</string>
 </resources>

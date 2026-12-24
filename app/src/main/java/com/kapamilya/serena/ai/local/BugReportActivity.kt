@@ -30,6 +30,7 @@ class BugReportActivity : Activity() {
         const val REPORT_EMAIL = "shinjisakiyama@gmail.com"
         const val EXTRA_SCREEN_TEXT = "screen_text"
         const val EXTRA_PACKAGE = "screen_package"
+        const val EXTRA_FOCUS_SHAPE = "focus_shape"
     }
 
     private lateinit var describe: EditText
@@ -80,6 +81,8 @@ class BugReportActivity : Activity() {
         com.kapamilya.serena.LiveVisionActivity.lastDescribeMs.takeIf { it >= 0 }?.let { appendLine("AI last camera picture: $it ms") }
         // 5.15.1: why a voice engine could not load, and how Serena's last processes ended.
         // Only engine names, error messages and times; nothing that was read aloud.
+        // 5.15.15: the shape of the item in focus (class names and yes/no marks only, no words from the screen).
+        intent.getStringExtra(EXTRA_FOCUS_SHAPE)?.takeIf { it.isNotBlank() }?.let { appendLine().appendLine("Item in focus:").appendLine(it) }
         com.kapamilya.serena.speech.SerenaDiagnostics.recent(this@BugReportActivity).takeIf { it.isNotEmpty() }?.let {
             appendLine().appendLine("Voice engine errors:").appendLine(it.lines().takeLast(10).joinToString("\n"))
         }

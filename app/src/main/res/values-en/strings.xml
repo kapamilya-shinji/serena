@@ -1606,4 +1606,6 @@ Sharing this log with developer Shinji helps diagnose and fix the issue quickly.
     <string name="jtalk_voice_item_fmt">Open JTalk voice %1$d, %2$s, %3$s</string>
     <string name="jtalk_voice_set_fmt">Open JTalk voice %1$d, %2$s, %3$s, from now on.</string>
     <string name="sbv2_speak_failed_report">Style-Bert-VITS2 couldn\'t make the voice, so another voice is reading. Please send a bug report from Serena.</string>
+    <string name="label_typing_sounds">Keyboard sound when typing</string>
+    <string name="label_lock_sounds">Key sound when the screen locks and unlocks</string>
 </resources>
