@@ -68,6 +68,7 @@
     <string name="act_toward">%1$s hacia %2$s</string>
     <string name="act_exit_number">%1$s, salida %2$s</string>
     <string name="say_start">Empiece %1$s.</string>
+    <string name="say_to_route">la ruta empieza a unos %1$s de aquí, %2$s</string>
     <string name="say_approach">en %1$s, %2$s</string>
     <string name="say_now">ahora, %1$s</string>
     <string name="say_now_walk">por aquí, %1$s</string>

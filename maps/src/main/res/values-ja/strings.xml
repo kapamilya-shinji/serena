@@ -68,6 +68,7 @@
     <string name="act_toward">%2$s方面へ、%1$s</string>
     <string name="act_exit_number">出口%2$s、%1$s</string>
     <string name="say_start">まず、%1$sに進みます。</string>
+    <string name="say_to_route">道の始まりは、ここから約%1$s、%2$sです</string>
     <string name="say_approach">%1$s先、%2$s</string>
     <string name="say_now">ここで、%1$s</string>
     <string name="say_now_walk">このあたりで、%1$s</string>

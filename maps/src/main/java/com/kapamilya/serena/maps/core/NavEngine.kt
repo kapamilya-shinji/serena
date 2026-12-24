@@ -12,6 +12,10 @@ data class Fix(
 
 /** What the voice should say now. The engine decides when; words are chosen by the app in five languages. */
 sealed class NavEvent {
+    /** On the route line for the first time: say which way to set off. */
+    object Started : NavEvent()
+    /** Not on the route yet, for example inside a building: the line begins [distance] metres away towards [bearing]. */
+    data class ToRoute(val distance: Double, val bearing: Double) : NavEvent()
     /** A turn is coming in [distance] metres. */
     data class Approach(val maneuver: Maneuver, val distance: Double, val then: Maneuver?, val thenIn: Double) : NavEvent()
     /** Turn here. [then] is the next turn when it follows at once. */
@@ -74,10 +78,13 @@ class NavEngine(val route: Route, private val reassureMs: Long = 120_000L) {
     private var wrongCount = 0
     private var wrongSaidAt = Long.MIN_VALUE / 2
     private var lastSpokeAt = 0L
-    private var started = false
+    private var joined = false
+    private var toRouteSaidAt = Long.MIN_VALUE / 2
+    private var toRouteFirst = 0.0
     private var lastFix: Fix? = null
     var arrived = false
         private set
+    val isJoined: Boolean get() = joined
     var offRoute = false
         private set
 
@@ -92,7 +99,7 @@ class NavEngine(val route: Route, private val reassureMs: Long = 120_000L) {
     /** Call after the start has been announced, so the first turn is not repeated at once. */
     fun startAnnounced(timeMs: Long) {
         lastSpokeAt = timeMs
-        started = true
+        joined = true
         markStage(distanceToNext)
     }
 
@@ -113,11 +120,12 @@ class NavEngine(val route: Route, private val reassureMs: Long = 120_000L) {
     fun onFix(fix: Fix): List<NavEvent> {
         if (arrived) return emptyList()
         val out = ArrayList<NavEvent>()
-        if (!started) {
-            started = true
-            lastSpokeAt = fix.timeMs
-        }
         checkGps(fix, out)
+        if (!joined) {
+            join(fix, out)
+            lastFix = fix
+            return finish(fix, out)
+        }
         val previous = lastFix
         lastFix = fix
 
@@ -151,6 +159,32 @@ class NavEngine(val route: Route, private val reassureMs: Long = 120_000L) {
             out.add(NavEvent.GoOn(distanceToNext, nextNow))
         }
         return finish(fix, out)
+    }
+
+    /**
+     * The route begins on the nearest street, which can be some way from a house or a station hall.
+     * Until the person gets there they are not "off the route", and asking for a new one would not help.
+     */
+    private fun join(fix: Fix, out: MutableList<NavEvent>) {
+        val pos = route.project(fix.position, 0.0, 80.0) ?: return
+        if (pos.crossTrack <= tuning.offRouteMeters / 2 + min(fix.accuracy, 30.0)) {
+            along = pos.along
+            furthest = along
+            nextStep = steps.indexOfFirst { it.along > along + 1 }.let { if (it < 0) steps.size - 1 else it }
+            out.add(NavEvent.Started)
+            startAnnounced(fix.timeMs)
+            return
+        }
+        if (toRouteFirst == 0.0) toRouteFirst = pos.crossTrack
+        if (pos.crossTrack > toRouteFirst + tuning.offRouteMeters * 3 && fix.accuracy <= tuning.weakAccuracy) {
+            // Went off in another direction altogether: a route from here makes more sense.
+            offRoute = true
+            toRouteFirst = pos.crossTrack
+            out.add(NavEvent.OffRoute(pos.crossTrack))
+        } else if (fix.timeMs - toRouteSaidAt >= 30_000) {
+            toRouteSaidAt = fix.timeMs
+            out.add(NavEvent.ToRoute(pos.crossTrack, Geo.bearing(fix.position, route.pointAt(pos.along))))
+        }
     }
 
     private fun finish(fix: Fix, out: List<NavEvent>): List<NavEvent> {

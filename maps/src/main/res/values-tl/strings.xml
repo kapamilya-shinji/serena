@@ -68,6 +68,7 @@
     <string name="act_toward">%1$s patungong %2$s</string>
     <string name="act_exit_number">%1$s, exit %2$s</string>
     <string name="say_start">Magsimula %1$s.</string>
+    <string name="say_to_route">nagsisimula ang ruta mga %1$s mula rito, %2$s</string>
     <string name="say_approach">pagkatapos ng %1$s, %2$s</string>
     <string name="say_now">ngayon na, %1$s</string>
     <string name="say_now_walk">dito sa paligid, %1$s</string>

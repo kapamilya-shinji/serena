@@ -90,7 +90,7 @@ class SpokenWalkTest {
         val ramp = Maneuver(ManeuverKind.EXIT_LEFT, 100.0, 80.0, toward = listOf("名古屋", "岐阜"), exitNumber = "12")
         val events = listOf(
             NavEvent.Approach(right, 50.0, null, 0.0), NavEvent.Approach(right, 20.0, left, 20.0), NavEvent.Now(right, left, 20.0), NavEvent.Now(left, null, 0.0),
-            NavEvent.Approach(ramp, 1000.0, null, 0.0), NavEvent.GoOn(120.0, left), NavEvent.OffRoute(30.0), NavEvent.WrongWay, NavEvent.WeakGps(45.0), NavEvent.GpsGood,
+            NavEvent.Approach(ramp, 1000.0, null, 0.0), NavEvent.GoOn(120.0, left), NavEvent.OffRoute(30.0), NavEvent.ToRoute(45.0, 90.0), NavEvent.WrongWay, NavEvent.WeakGps(45.0), NavEvent.GpsGood,
             NavEvent.Arrived(15.0, RelativeDirection.FRONT_RIGHT), NavEvent.Arrived(3.0, null)
         ) + route(TravelMode.WALK).hazards.flatMap { listOf(NavEvent.HazardAhead(it, 25.0, false), NavEvent.HazardAhead(it, 6.0, true)) } +
             HazardKind.entries.map { NavEvent.HazardAhead(Hazard(it, 0.0), 20.0, false) }
