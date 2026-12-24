@@ -111,11 +111,12 @@ object WalkAndTransitVisionHelper {
             }
         }
 
-        val trafficLightState = when {
-            greenCount > 15 && greenCount > redCount * 2 -> TrafficLightState.GREEN
-            redCount > 15 && redCount > greenCount * 2 -> TrafficLightState.RED
-            else -> TrafficLightState.UNKNOWN
-        }
+        // 5.15.12: the light's colour is no longer announced. This only counted green and red dots in the
+        // upper part of the picture, without finding a traffic light, so a sign or a tree could be called a
+        // green light. Walking mode says once that the colour can't be told. (redCount/greenCount stay
+        // counted only so the rest of this scan is unchanged.)
+        @Suppress("UNUSED_VARIABLE") val unusedColourCounts = redCount + greenCount
+        val trafficLightState = TrafficLightState.UNKNOWN
 
         val trafficMsg = when (trafficLightState) {
             TrafficLightState.GREEN -> context?.getString(R.string.transit_green_light)

@@ -219,7 +219,7 @@ Para mejorar la calidad de la aplicación y la estabilidad en los canales Canary
     <string name="menu_item_street_nav">Bayanihan Gabay Navegación de calles e intersecciones</string>
     <string name="menu_item_walk_nav">Bayanihan Gabay (Navegación a pie y destino)</string>
     <string name="menu_item_food_scanner">Mata ng Kapamilya Escáner de alimentos y fechas de caducidad</string>
-    <string name="menu_item_transit_nav">Bayanihan Gabay Navegación de semáforos y bloques podotáctiles</string>
+    <string name="menu_item_transit_nav">Bayanihan Gabay Navegación peatonal y bloques podotáctiles</string>
     <string name="menu_item_barcode_scanner">Mata ng Kapamilya Escáner de códigos de barras, documentos y recibos</string>
     <string name="menu_item_kanji_detail">Lectura detallada de caracteres (Deletreo fonético y descripción de los kanjis/caracteres actuales)</string>
     <string name="menu_item_speech_rate">Cambiar la velocidad de lectura (Alternar)</string>
@@ -1707,4 +1707,5 @@ Compartir este registro con el desarrollador Shinji ayuda a diagnosticar y soluc
     <string name="lai_call_confirm">Llamaré a %1$s%2$s. ¿Está bien? Responde sí o no.</string>
     <string name="lai_call_calling">Llamando.</string>
     <string name="lai_call_press_call">Puse el número en la app de teléfono. Pulsa el botón de llamar.</string>
+    <string name="walk_no_traffic_light">Por ahora no puedo decir el color de los semáforos.</string>
 </resources>

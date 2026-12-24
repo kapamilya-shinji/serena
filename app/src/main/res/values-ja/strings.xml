@@ -209,7 +209,7 @@
     <string name="menu_item_street_nav">Bayanihan Gabay ストリート名＆交差点・空間ナビ (現在の通り・前方交差点アラート)</string>
     <string name="menu_item_walk_nav">Bayanihan Gabay (徒歩ナビ・現在地と目的地案内)</string>
     <string name="menu_item_food_scanner">Mata ng Kapamilya 食品＆賞味期限スキャナー (缶詰・調味料・飲料・日付の自動判別)</string>
-    <string name="menu_item_transit_nav">Bayanihan Gabay 歩行・信号＆点字ブロックナビ (青信号/赤信号・誘導ブロック案内)</string>
+    <string name="menu_item_transit_nav">Bayanihan Gabay 歩行と点字ブロックのナビ (誘導ブロック案内)</string>
     <string name="menu_item_barcode_scanner">Mata ng Kapamilya バーコード＆書類・レシート読み取り (合計金額・期日・商品コード)</string>
     <string name="menu_item_kanji_detail">漢字詳細読み上げ (現在の文字を「信じるの信」等で解説)</string>
     <string name="menu_item_speech_rate">読み上げ速度の変更 (トグル切り替え)</string>
@@ -432,7 +432,7 @@
     <string name="eyes_mode_face">表情・人物認識カメラ</string>
     <string name="eyes_mode_indoor">インドア空間ナビ</string>
     <string name="eyes_mode_food">食品＆賞味期限スキャナー</string>
-    <string name="eyes_mode_walk">歩行・信号＆点字ブロックナビ</string>
+    <string name="eyes_mode_walk">歩行と点字ブロックのナビ</string>
     <string name="eyes_mode_barcode_doc">バーコード＆書類スキャナー</string>
     <string name="eyes_mode_fashion">ファッション＆衣服カラースキャナー</string>
     <string name="eyes_mode_sonar">空間障害物＆ソナー</string>
@@ -442,7 +442,7 @@
     <string name="eyes_start_face">表情・人物認識カメラを起動しました。</string>
     <string name="eyes_start_indoor">インドア空間ナビを起動しました。部屋の家具や扉、周囲の人を正面や左右の方向で実況します。</string>
     <string name="eyes_start_food">食品と賞味期限スキャナーを起動しました。食品パッケージや賞味期限の印字をゆっくり映してください。</string>
-    <string name="eyes_start_walk">歩行・信号および点字ブロックナビを起動しました。正面の道路や信号機を映してください。</string>
+    <string name="eyes_start_walk">歩行と点字ブロックのナビを起動しました。正面の道を映してください。</string>
     <string name="eyes_start_barcode_doc">バーコードおよび書類スキャナーを起動しました。商品バーコードやレシート、請求書を映してください。</string>
     <string name="eyes_start_fashion">ファッション＆衣服カラースキャナーを起動しました。服や靴下、身の回りのものをカメラに映してください。色や温度感、雰囲気を実況します。</string>
     <string name="eyes_start_sonar">空間障害物およびドア、段差ソナーを起動しました。歩行中の障害物やドアまでの距離を立体音響と音声で案内します。</string>
@@ -518,7 +518,7 @@
     <string name="service_launch_eyes">Mata ng Kapamilya（リアルタイムAI視覚）を起動します</string>
     <string name="service_launch_indoor_nav">インドア空間ナビを起動します</string>
     <string name="service_launch_food_scanner">食品および賞味期限スキャナーを起動します</string>
-    <string name="service_launch_transit_nav">歩行・信号および点字ブロックナビを起動します</string>
+    <string name="service_launch_transit_nav">歩行と点字ブロックのナビを起動します</string>
     <string name="service_launch_barcode_doc">バーコードおよび書類スキャナーを起動します</string>
     <string name="service_spatial_soundstage_fmt">3D空間サウンドステージを %1$s にしました</string>
     <string name="service_audio_ducking_fmt">音楽オーディオダッキングを %1$s にしました</string>
@@ -1696,4 +1696,5 @@
     <string name="lai_call_confirm">%1$s%2$s にかけます。いいですか？　はい、か、いいえ、で答えてください。</string>
     <string name="lai_call_calling">かけています。</string>
     <string name="lai_call_press_call">電話のアプリに番号を入れました。発信ボタンを押してかけてください。</string>
+    <string name="walk_no_traffic_light">信号の色は、今は案内できません。</string>
 </resources>
