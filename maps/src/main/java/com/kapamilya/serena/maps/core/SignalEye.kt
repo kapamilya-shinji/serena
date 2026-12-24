@@ -23,7 +23,7 @@ data class EyeLimits(
     /** Where the map has traffic lights in that direction. */
     val mapLooks: Int = 3, val mapMs: Long = 600, val mapConfidence: Double = 0.45,
     /** Where it has none, or no map answer. */
-    val aloneLooks: Int = 5, val aloneMs: Long = 1_500, val aloneConfidence: Double = 0.55
+    val aloneLooks: Int = 6, val aloneMs: Long = 1_500, val aloneConfidence: Double = 0.60
 )
 
 /**
@@ -119,7 +119,7 @@ class SignalEye(private val limits: EyeLimits = EyeLimits()) {
         private const val NO_COMPASS_M = 40.0
         private const val AGREE_DEG = 40.0
         private const val NEVER = Long.MIN_VALUE / 2
-        private const val GAP_MS = 700L
+        private const val GAP_MS = 1_600L
         private const val CHANGE_MS = 4_000L
         private const val FORGET_MS = 10_000L
 

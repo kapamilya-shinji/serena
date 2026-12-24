@@ -280,7 +280,7 @@ class SignalCameraActivity : LocatingActivity() {
     private companion object {
         const val REQ_CAMERA = 12
         const val TICK_MS = 300L
-        const val FRESH_MS = 700L
+        const val FRESH_MS = 1_200L
         const val MAP_RADIUS_M = 200
         const val REFRESH_M = 80.0
         const val MAX_ERROR_M = 35.0
