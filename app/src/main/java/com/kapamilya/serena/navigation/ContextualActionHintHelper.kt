@@ -418,7 +418,9 @@ class ContextualActionHintHelper(private val context: Context) {
             if (isAppIconClass || isAppViewId) return true
 
             // ランチャー内のクリック可能なTextView（アイコン＋ラベル構成）
-            return isClickable && text.isNotBlank() && (className.contains("TextView", ignoreCase = true) || className.isEmpty())
+            // 5.15.14: or a button that can be held and dragged, which is how some home screens make their icons.
+            return isClickable && text.isNotBlank() &&
+                (className.contains("TextView", ignoreCase = true) || className.isEmpty() || (isButtonClass && isLongClickable))
         }
 
         private fun isShutdownText(target: String): Boolean {
