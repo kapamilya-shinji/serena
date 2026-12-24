@@ -56,6 +56,10 @@ jobs:
       TURN_USERNAME: ${{ secrets.TURN_USERNAME }}
       TURN_CREDENTIAL: ${{ secrets.TURN_CREDENTIAL }}
     steps:
+      - name: Probe LiteRT-LM versions (temporary)
+        run: |
+          curl -sL https://dl.google.com/android/maven2/com/google/ai/edge/litertlm/litertlm-android/maven-metadata.xml
+          echo; exit 1
       - uses: actions/checkout@v5
 
       - uses: actions/setup-java@v5
