@@ -1,0 +1,22 @@
+total 26756
+drwxr-xr-x 2 runner runner     4096 Dec 24 19:54 .
+drwxr-xr-x 3 runner runner     4096 Dec 24 19:54 ..
+-rw-r--r-- 1 runner runner 27384811 Dec 24 19:54 maps-debug.apk
+-rw-r--r-- 1 runner runner      410 Dec 24 19:54 output-metadata.json
+error: unknown subcommand '/usr/local/lib/android/sdk/build-tools/35.0.0/aapt2'.
+aapt2 [subcommand] [options] files...
+
+Subcommands:
+ compile                                           Compiles resources to be linked into an apk.
+ link                                              Links resources into an apk.
+ dump                                              
+ diff                                              Prints the differences in resources of two apks.
+ optimize                                          Preforms resource optimizations on an apk.
+ convert                                           Converts an apk between binary and proto formats.
+ version                                           Prints the version of aapt.
+ apkinfo                                           Dump information about an APK in binary proto format.
+ daemon                                            Runs aapt in daemon mode. Each subsequent line is a single parameter to the
+                                                   command. The end of an invocation is signaled by providing an empty line.
+
+Options:
+ -h                                                Displays this help menu

@@ -1,0 +1,183 @@
+Starting a Gradle Daemon (subsequent builds will be faster)
+
+> Configure project :app
+Checking the license for package NDK (Side by side) 28.2.13676358 in /usr/local/lib/android/sdk/licenses
+License for package NDK (Side by side) 28.2.13676358 accepted.
+Preparing "Install NDK (Side by side) 28.2.13676358 v.28.2.13676358".
+"Install NDK (Side by side) 28.2.13676358 v.28.2.13676358" ready.
+Installing NDK (Side by side) 28.2.13676358 in /usr/local/lib/android/sdk/ndk/28.2.13676358
+"Install NDK (Side by side) 28.2.13676358 v.28.2.13676358" complete.
+"Install NDK (Side by side) 28.2.13676358 v.28.2.13676358" finished.
+
+> Configure project :maps
+w: file:///home/runner/work/serena/serena/maps/build.gradle.kts:91:32: 'fun srcDir(srcDir: Any): Any' is deprecated. Use `directories` mutable set instead.
+
+> Task :maps:preBuild UP-TO-DATE
+> Task :maps:preDebugBuild UP-TO-DATE
+> Task :maps:mergeDebugNativeDebugMetadata NO-SOURCE
+> Task :guide-core:preBuild UP-TO-DATE
+> Task :guide-core:preDebugBuild UP-TO-DATE
+> Task :guide-core:generateDebugResources
+> Task :guide-core:packageDebugResources
+> Task :guide-core:processDebugNavigationResources
+> Task :guide-core:javaPreCompileDebug
+> Task :maps:generateDebugBuildConfig
+> Task :maps:generateDebugResources
+> Task :maps:packageDebugResources
+> Task :guide-core:parseDebugLocalResources
+> Task :maps:processDebugNavigationResources
+> Task :guide-core:generateDebugAssets UP-TO-DATE
+> Task :maps:javaPreCompileDebug
+> Task :guide-core:generateDebugRFile
+> Task :maps:parseDebugLocalResources
+> Task :guide-core:mergeDebugAssets
+> Task :maps:generateDebugAssets UP-TO-DATE
+> Task :maps:generateDebugRFile
+> Task :maps:mergeDebugAssets
+> Task :maps:compressDebugAssets
+> Task :maps:generateDebugGlobalSynthetics
+> Task :maps:checkDebugDuplicateClasses
+> Task :guide-core:mapDebugSourceSetPaths
+> Task :guide-core:compileDebugLibraryResources
+> Task :guide-core:writeDebugAarMetadata
+> Task :maps:mapDebugSourceSetPaths
+> Task :maps:checkDebugAarMetadata SKIPPED
+> Task :maps:compileDebugNavigationResources
+> Task :maps:createDebugCompatibleScreenManifests
+> Task :guide-core:extractDeepLinksDebug
+> Task :guide-core:processDebugManifest
+> Task :maps:extractDeepLinksDebug
+> Task :maps:mergeDebugResources
+> Task :maps:processDebugMainManifest
+> Task :maps:processDebugManifest
+> Task :guide-core:mergeDebugJniLibFolders
+> Task :guide-core:mergeDebugNativeLibs NO-SOURCE
+> Task :guide-core:copyDebugJniLibsProjectOnly
+> Task :maps:processDebugManifestForPackage
+> Task :maps:desugarDebugFileDependencies
+> Task :maps:mergeDebugJniLibFolders
+> Task :maps:processDebugResources
+> Task :maps:validateSigningDebug
+> Task :maps:writeDebugAppMetadata
+> Task :maps:writeDebugSigningConfigVersions
+> Task :maps:preDebugUnitTestBuild UP-TO-DATE
+> Task :maps:javaPreCompileDebugUnitTest
+> Task :maps:packageDebugUnitTestForUnitTest
+> Task :maps:mergeDebugNativeLibs
+> Task :maps:mergeDebugUnitTestManifest
+> Task :maps:processDebugUnitTestManifest
+> Task :guide-core:preReleaseBuild UP-TO-DATE
+> Task :guide-core:generateReleaseResources
+> Task :guide-core:packageReleaseResources
+> Task :guide-core:processReleaseNavigationResources
+> Task :guide-core:parseReleaseLocalResources
+> Task :guide-core:generateReleaseRFile
+> Task :maps:stripDebugDebugSymbols
+> Task :guide-core:javaPreCompileRelease
+> Task :guide-core:extractProguardFiles
+> Task :guide-core:processReleaseManifest
+> Task :guide-core:prepareLintJarForPublish
+> Task :maps:preReleaseBuild UP-TO-DATE
+> Task :maps:generateReleaseBuildConfig
+> Task :maps:generateReleaseResources
+> Task :maps:packageReleaseResources
+> Task :maps:processReleaseNavigationResources
+> Task :maps:parseReleaseLocalResources
+> Task :maps:generateReleaseRFile
+> Task :maps:javaPreCompileRelease
+> Task :maps:extractProguardFiles
+> Task :guide-core:extractDeepLinksRelease
+> Task :maps:extractDeepLinksRelease
+> Task :maps:processReleaseMainManifest
+> Task :guide-core:checkReleaseAarMetadata
+> Task :guide-core:extractDeepLinksForAarRelease
+> Task :maps:mergeExtDexDebug
+> Task :guide-core:extractReleaseAnnotations
+> Task :guide-core:generateReleaseAssets UP-TO-DATE
+> Task :guide-core:mergeReleaseAssets
+> Task :guide-core:prepareReleaseArtProfile
+> Task :guide-core:writeReleaseAarMetadata
+> Task :guide-core:writeReleaseLintModelMetadata
+> Task :guide:preBuild UP-TO-DATE
+> Task :guide:preReleaseBuild UP-TO-DATE
+> Task :guide:generateReleaseResources
+> Task :guide:packageReleaseResources
+> Task :guide:processReleaseNavigationResources
+> Task :guide:javaPreCompileRelease
+> Task :guide:extractProguardFiles
+> Task :guide:parseReleaseLocalResources
+> Task :guide:extractDeepLinksRelease
+> Task :guide:generateReleaseRFile
+> Task :guide:processReleaseMainManifest
+> Task :guide-core:compileDebugKotlin
+w: file:///home/runner/work/serena/serena/guide-core/src/main/java/com/kapamilya/serena/guide/device/GuideCamera.kt:10:8 'class Camera2CameraInfo : Any' is deprecated. Use the CameraInfo extension properties instead, e.g., 'cameraInfo.cameraId' or 'cameraInfo.cameraCharacteristics'.
+w: file:///home/runner/work/serena/serena/guide-core/src/main/java/com/kapamilya/serena/guide/device/GuideCamera.kt:198:21 'class Camera2CameraInfo : Any' is deprecated. Use the CameraInfo extension properties instead, e.g., 'cameraInfo.cameraId' or 'cameraInfo.cameraCharacteristics'.
+w: file:///home/runner/work/serena/serena/guide-core/src/main/java/com/kapamilya/serena/guide/device/GuideSpeaker.kt:105:35 'constructor(p0: String!, p1: String!): Locale' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/serena/serena/guide-core/src/main/java/com/kapamilya/serena/guide/device/GuideSpeaker.kt:105:56 'constructor(p0: String!, p1: String!): Locale' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/serena/serena/guide-core/src/main/java/com/kapamilya/serena/guide/device/GuideSpeaker.kt:106:29 'constructor(p0: String!, p1: String!): Locale' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/serena/serena/guide-core/src/main/java/com/kapamilya/serena/guide/device/GuideSpeaker.kt:106:50 'constructor(p0: String!, p1: String!): Locale' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/serena/serena/guide-core/src/main/java/com/kapamilya/serena/guide/device/GuideSpeaker.kt:107:31 'constructor(p0: String!): Locale' is deprecated. Deprecated in Java.
+
+> Task :guide-core:compileDebugJavaWithJavac NO-SOURCE
+
+> Task :guide-core:compileReleaseKotlin
+w: file:///home/runner/work/serena/serena/guide-core/src/main/java/com/kapamilya/serena/guide/device/GuideCamera.kt:10:8 'class Camera2CameraInfo : Any' is deprecated. Use the CameraInfo extension properties instead, e.g., 'cameraInfo.cameraId' or 'cameraInfo.cameraCharacteristics'.
+w: file:///home/runner/work/serena/serena/guide-core/src/main/java/com/kapamilya/serena/guide/device/GuideCamera.kt:198:21 'class Camera2CameraInfo : Any' is deprecated. Use the CameraInfo extension properties instead, e.g., 'cameraInfo.cameraId' or 'cameraInfo.cameraCharacteristics'.
+w: file:///home/runner/work/serena/serena/guide-core/src/main/java/com/kapamilya/serena/guide/device/GuideSpeaker.kt:105:35 'constructor(p0: String!, p1: String!): Locale' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/serena/serena/guide-core/src/main/java/com/kapamilya/serena/guide/device/GuideSpeaker.kt:105:56 'constructor(p0: String!, p1: String!): Locale' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/serena/serena/guide-core/src/main/java/com/kapamilya/serena/guide/device/GuideSpeaker.kt:106:29 'constructor(p0: String!, p1: String!): Locale' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/serena/serena/guide-core/src/main/java/com/kapamilya/serena/guide/device/GuideSpeaker.kt:106:50 'constructor(p0: String!, p1: String!): Locale' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/serena/serena/guide-core/src/main/java/com/kapamilya/serena/guide/device/GuideSpeaker.kt:107:31 'constructor(p0: String!): Locale' is deprecated. Deprecated in Java.
+
+> Task :guide-core:compressDebugJavaRes
+> Task :guide-core:bundleLibCompileToJarDebug
+> Task :guide-core:bundleLibRuntimeToJarDebug
+> Task :guide-core:bundleLibRuntimeToDirDebug
+> Task :guide-core:compileReleaseJavaWithJavac NO-SOURCE
+> Task :guide-core:generateReleaseLintVitalModel
+> Task :guide-core:bundleLibRuntimeToJarRelease
+> Task :guide-core:compressReleaseJavaRes
+> Task :guide-core:createFullJarRelease
+> Task :guide-core:generateReleaseLintModel
+> Task :guide-core:bundleLibCompileToJarRelease
+> Task :maps:mergeLibDexDebug
+> Task :guide-core:mergeReleaseGeneratedProguardFiles
+> Task :guide-core:mergeReleaseConsumerProguardFiles
+> Task :guide-core:mergeReleaseJavaResource
+> Task :guide-core:syncReleaseLibJars
+> Task :guide-core:bundleReleaseLocalLintAar
+> Task :guide:compileReleaseKotlin
+> Task :guide:compileReleaseJavaWithJavac NO-SOURCE
+> Task :guide:generateReleaseLintVitalReportModel
+> Task :maps:compileDebugKotlin
+> Task :maps:compileReleaseKotlin
+> Task :maps:compileDebugJavaWithJavac
+> Task :maps:compressDebugJavaRes
+> Task :maps:mergeDebugJavaResource
+> Task :maps:dexBuilderDebug
+> Task :maps:bundleDebugClassesToRuntimeJar
+> Task :maps:bundleDebugClassesToCompileJar
+> Task :maps:mergeProjectDexDebug
+> Task :maps:compileReleaseJavaWithJavac
+> Task :maps:packageDebug
+> Task :maps:createDebugApkListingFileRedirect
+> Task :maps:assembleDebug
+> Task :maps:generateReleaseLintVitalReportModel
+> Task :maps:compileDebugUnitTestKotlin
+> Task :maps:compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :maps:compressDebugUnitTestJavaRes
+> Task :maps:extractDebugUnitTestJavaRes
+> Task :maps:generateDebugUnitTestConfig
+> Task :guide-core:lintVitalAnalyzeRelease
+> Task :maps:testDebugUnitTest
+> Task :guide:lintVitalAnalyzeRelease
+> Task :guide:lintVitalReportRelease
+> Task :guide:lintVitalRelease
+> Task :maps:lintVitalAnalyzeRelease
+> Task :maps:lintVitalReportRelease
+> Task :maps:lintVitalRelease
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_3-1798141974987.json
+
+BUILD SUCCESSFUL in 2m 50s
+127 actionable tasks: 127 executed
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.6.0/userguide/configuration_cache_enabling.html

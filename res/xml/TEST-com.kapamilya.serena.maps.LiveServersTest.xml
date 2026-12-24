@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.kapamilya.serena.maps.LiveServersTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-24T19:55:00.259Z" hostname="runnervmee2he" time="26.748">
+  <properties/>
+  <testcase name="askTheRealServers" classname="com.kapamilya.serena.maps.LiveServersTest" time="23.529"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

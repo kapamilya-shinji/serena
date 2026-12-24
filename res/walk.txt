@@ -1,0 +1,32 @@
+== ja
+0 m: まず、正面、北の方角に進みます。そのまま150メートル。その先、桜通へ、右に曲がります。
+20 m: およそ50メートル先、信号があります。ご注意ください。笹島、近くに横断歩道が2つ、音の出る信号、点字ブロックあり。
+58 m: まもなく、信号です。
+100 m: 50メートル先、桜通へ、右に曲がります。
+130 m: 20メートル先、桜通へ、右に曲がります。
+142 m: このあたりで、桜通へ、右に曲がります。
+154 m: そのまま85メートル。その先、左に曲がります。
+175 m: 25メートル先、上りの階段、18段、手すりあり。
+190 m: 50メートル先、左に曲がります。
+191 m: まもなく、上りの階段、18段、手すりあり。
+220 m: 20メートル先、左に曲がります。
+232 m: このあたりで、左に曲がります。
+244 m: そのまま55メートル。その先、目的地です。
+280 m: 20メートル先、目的地です。
+286 m: 着きました。目的地は右斜め前、約15メートルです。入口の場所は、地図では分からないことがあります。
+== en
+0 m: Set off straight ahead, north. Go on for 150 meters, then turn right, 桜通.
+20 m: In about 50 meters there are traffic lights. Please be careful. 笹島, 2 crosswalks nearby, the lights have a sound, tactile paving.
+58 m: Traffic lights coming up now.
+100 m: In 50 meters, turn right, 桜通.
+130 m: In 20 meters, turn right, 桜通.
+142 m: About here, turn right, 桜通.
+154 m: Go on for 85 meters, then turn left.
+175 m: In 25 meters: stairs going up, 18 steps, handrail.
+190 m: In 50 meters, turn left.
+191 m: Coming up now: stairs going up, 18 steps, handrail.
+220 m: In 20 meters, turn left.
+232 m: About here, turn left.
+244 m: Go on for 55 meters, then arrive at your destination.
+280 m: In 20 meters, arrive at your destination.
+286 m: You have arrived. Your destination is ahead to the right, about 15 meters away. The map may not know where the entrance is.

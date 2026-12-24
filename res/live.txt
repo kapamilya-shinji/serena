@@ -1,0 +1,176 @@
+== search (611 ms)
+Place(name=名古屋城, position=LatLng(lat=35.184396, lon=136.9000992), address=愛知県名古屋市中区本丸三の丸一丁目丸ノ内線支線第２号, kind=historic=castle, phone=, openingHours=)
+Place(name=名古屋城, position=LatLng(lat=35.1853191, lon=136.899177), address=愛知県名古屋市中区本丸, kind=place=locality, phone=, openingHours=)
+Place(name=名古屋城, position=LatLng(lat=35.1816083, lon=136.9055485), address=愛知県名古屋市中区二の丸三の丸三丁目大津通, kind=railway=stop, phone=, openingHours=)
+== address (1614 ms)
+愛知県名古屋市中区二の丸三の丸二丁目丸ノ内線支線第３号
+== route WALK (1798 ms)
+徒歩で2.8キロ、約34分。階段は3か所。地図にある信号は18か所。近くの横断歩道は74か所。地図に載っていないものも、ほかにあるかもしれません。何も言わなくても、信号がないとは限りません。
+router only: Hazard(kind=BRIDGE, along=135.89915391163117, signals=UNKNOWN, signalSound=null, tactilePaving=null, stepCount=null, handrail=null, goingUp=null, name=, count=1, junctionSignals=false), Hazard(kind=JUNCTION, along=352.31820053174783, signals=UNKNOWN, signalSound=null, tactilePaving=null, stepCount=null, handrail=null, goingUp=null, name=名駅通/Meieki Dori Avenue, count=1, junctionSignals=false), Hazard(kind=JUNCTION, along=361.92227203084434, signals=UNKNOWN, signalSound=null, tactilePaving=null, stepCount=null, handrail=null, goingUp=null, name=名駅通/Meieki Dori Avenue, count=1, junctionSignals=false), Hazard(kind=JUNCTION, along=743.82689151302, signals=SIGNALS, signalSound=null, tactilePaving=null, stepCount=null, handrail=null, goingUp=null, name=那古野町線, count=1, junctionSignals=false), Hazard(kind=JUNCTION, along=893.654004037159, signals=UNKNOWN, signalSound=null, tactilePaving=null, stepCount=null, handrail=null, goingUp=null, name=上畠那古野町線, count=1, junctionSignals=false), Hazard(kind=JUNCTION, along=1204.8467800474589, signals=UNKNOWN, signalSound=null, tactilePaving=null, stepCount=null, handrail=null, goingUp=null, name=名古屋市道江川線/Nagoya City Road Egawa Line, count=1, junctionSignals=false), Hazard(kind=JUNCTION, along=1224.6147814174142, signals=UNKNOWN, signalSound=null, tactilePaving=null, stepCount=null, handrail=null, goingUp=null, name=名古屋市道江川線/Nagoya City Road Egawa Line, count=1, junctionSignals=false), Hazard(kind=JUNCTION, along=1278.184123472857, signals=UNKNOWN, signalSound=null, tactilePaving=null, stepCount=null, handrail=null, goingUp=null, name=新長屋筋, count=1, junctionSignals=false), Hazard(kind=JUNCTION, along=1340.4033005898323, signals=UNKNOWN, signalSound=null, tactilePaving=null, stepCount=null, handrail=null, goingUp=null, name=円頓寺銀座外, count=1, junctionSignals=false), Hazard(kind=JUNCTION, along=1390.5751154388406, signals=UNKNOWN, signalSound=null, tactilePaving=null, stepCount=null, handrail=null, goingUp=null, name=御本坊筋, count=1, junctionSignals=false), Hazard(kind=JUNCTION, along=1421.7832443541197, signals=UNKNOWN, signalSound=null, tactilePaving=null, stepCount=null, handrail=null, goingUp=null, name=沢井筋, count=1, junctionSignals=false), Hazard(kind=JUNCTION, along=1726.1578172607456, signals=SIGNALS, signalSound=null, tactilePaving=null, stepCount=null, handrail=null, goingUp=null, name=木挽町通, count=1, junctionSignals=false), Hazard(kind=JUNCTION, along=2093.365564885758, signals=UNKNOWN, signalSound=null, tactilePaving=null, stepCount=null, handrail=null, goingUp=null, name=公館東西3号線支線1号, count=1, junctionSignals=false), Hazard(kind=JUNCTION, along=2256.9954713163156, signals=SIGNALS, signalSound=null, tactilePaving=null, stepCount=null, handrail=null, goingUp=null, name=公館東西3号線, count=1, junctionSignals=false), Hazard(kind=JUNCTION, along=2490.8940608915304, signals=UNKNOWN, signalSound=null, tactilePaving=null, stepCount=null, handrail=null, goingUp=null, name=公館南北4号線, count=1, junctionSignals=false), Hazard(kind=JUNCTION, along=2618.0660494500225, signals=UNKNOWN, signalSound=null, tactilePaving=null, stepCount=null, handrail=null, goingUp=null, name=公館南北3号線, count=1, junctionSignals=false)
+0 m: タワーズ通りへ、まっすぐ進みます、そのあと30メートル。
+32 m: 中央コンコースへ、右に曲がります、そのあと65メートル。
+99 m: 左に曲がります、そのあと30メートル。
+131 m: 少し左にずれて、そのまま進みます、そのあと45メートル。
+135 m:    橋
+177 m:    下りの階段
+192 m: 少し右にずれて、そのまま進みます、そのあと150メートル。
+194 m:    交差点、近くに横断歩道が4つ、地図では信号あり、点字ブロックあり
+293 m:    交差点、中央郵便局、横断歩道を渡る道です、地図では信号あり
+319 m:    信号のある交差点、中央郵便局
+342 m: 右に曲がります、そのあと45メートル。
+345 m:    横断歩道を渡る道です、地図では信号あり
+352 m:    交差点、名駅通
+386 m: 左に曲がります、そのあと35メートル。
+386 m:    近くに横断歩道が3つ、地図では信号あり、点字ブロックあり
+420 m: 右側の道に進みます、そのあと15メートル。
+436 m: 少し右にずれて、そのまま進みます、そのあと350メートル。
+436 m:    近くに横断歩道が4つ、信号があるかは、地図にありません
+516 m:    交差点、名駅二丁目、近くに横断歩道が6つ、地図では信号あり
+571 m:    近くに横断歩道が2つ、地図では信号なし
+638 m:    近くに横断歩道が2つ、信号があるかは、地図にありません
+686 m:    近くに横断歩道が4つ、信号があるかは、地図にありません
+721 m:    交差点、那古野、近くに横断歩道が5つ、地図では信号あり
+786 m: 少し右にずれて、そのまま進みます、そのあと20メートル。
+786 m:    近くに横断歩道が5つ、地図では信号あり
+807 m: 右に曲がります、そのあと75メートル。
+883 m: 少し左にずれて、そのまま進みます、そのあと240メートル。
+886 m:    近くに横断歩道が4つ、信号があるかは、地図にありません
+893 m:    交差点、上畠那古野町線
+1128 m: 左に曲がります、そのあと65メートル。
+1128 m:    近くに横断歩道が2つ、信号があるかは、地図にありません
+1192 m: 右に曲がります、そのあと45メートル。
+1199 m:    交差点、円頓寺、横断歩道を渡る道です、地図では信号あり
+1224 m:    交差点、円頓寺、近くに横断歩道が4つ、地図では信号あり
+1235 m: 少し左にずれて、そのまま進みます、そのあと230メートル。
+1278 m:    交差点、新長屋筋
+1340 m:    交差点、円頓寺銀座外
+1390 m:    交差点、御本坊筋
+1421 m:    交差点、沢井筋
+1468 m: 左に曲がります、そのあと150メートル。
+1615 m: 右に曲がります、そのあと220メートル。
+1615 m:    近くに横断歩道が2つ、地図では信号なし
+1650 m:    信号のある交差点、景雲橋西、横断歩道を渡る道です、でもこの横断歩道には、地図では信号なし
+1719 m:    信号のある交差点、景雲橋東、横断歩道を渡る道です、この横断歩道の信号かは、地図にありません
+1838 m: 左に曲がります、そのあと10メートル。
+1847 m: 少し左にずれて、そのまま進みます、そのあと130メートル。
+1847 m:    近くに横断歩道が2つ、信号があるかは、地図にありません
+1941 m:    交差点、新御園橋、近くに横断歩道が6つ、地図では信号あり、音の出る信号
+1979 m: 国道22号へ、左に鋭く、戻るように曲がります、そのあと30メートル。
+2009 m: 右に曲がります、そのあと15メートル。
+2010 m:    交差点、新御園橋、近くに横断歩道が4つ、地図では信号あり、音の出る信号
+2022 m: 左に鋭く、戻るように曲がります、そのあと320メートル。
+2083 m:    横断歩道を渡る道です、地図では信号なし
+2093 m:    交差点、公館東西3号線支線1号
+2241 m:    信号のある交差点、横断歩道を渡る道です、この横断歩道の信号かは、地図にありません
+2343 m: 右側の道に進みます、そのあと130メートル。
+2347 m:    階段
+2415 m:    階段
+2474 m: 左側の道に進みます、そのあと130メートル。
+2474 m:    横断歩道を渡る道です、信号があるかは、地図にありません
+2490 m:    交差点、公館南北4号線
+2539 m:    交差点、名古屋城前、近くに横断歩道が2つ、地図では信号あり
+2601 m: 左側の道に進みます、そのあと120メートル。
+2601 m:    横断歩道を渡る道です、信号があるかは、地図にありません
+2618 m:    交差点、公館南北3号線
+2715 m:    近くに横断歩道が2つ、地図では信号あり
+2725 m: そのまままっすぐの道に進みます、そのあと20メートル。
+2745 m: 丸ノ内線支線第３号へ、左に曲がります、そのあと10メートル。
+2745 m:    交差点、二の丸、近くに横断歩道が2つ、地図では信号あり
+2754 m: 目的地です。
+== route BICYCLE (5423 ms)
+自転車で2.9キロ、約11分。地図にある信号は20か所。近くの横断歩道は80か所。地図に載っていないものも、ほかにあるかもしれません。何も言わなくても、信号がないとは限りません。
+router only: 
+0 m: まっすぐ進みます、そのあと75メートル。
+74 m: 右に曲がります、そのあと20メートル。
+84 m:    信号のある交差点、近くに横断歩道が2つ、この横断歩道の信号かは、地図にありません
+96 m: 名駅通へ、左に曲がります、そのあと130メートル。
+111 m:    交差点、近くに横断歩道が2つ、地図では信号あり、点字ブロックあり
+216 m:    交差点、中央郵便局、近くに横断歩道が6つ、地図では信号あり、点字ブロックあり
+230 m: 右に曲がります、そのあと550メートル。
+313 m:    近くに横断歩道が2つ、信号があるかは、地図にありません
+388 m:    交差点、名駅二丁目、近くに横断歩道が6つ、地図では信号あり
+438 m:    近くに横断歩道が2つ、地図では信号なし
+505 m:    近くに横断歩道が2つ、信号があるかは、地図にありません
+553 m:    近くに横断歩道が4つ、信号があるかは、地図にありません
+588 m:    交差点、那古野、近くに横断歩道が5つ、地図では信号あり
+617 m:    信号のある交差点、那古野
+646 m:    近くに横断歩道が5つ、地図では信号あり
+762 m:    交差点、近くに横断歩道が6つ、地図では信号あり、点字ブロックあり
+781 m: 円頓寺本町商店街へ、右に曲がります、そのあと110メートル。
+789 m:    交差点、近くに横断歩道が3つ、地図では信号あり、点字ブロックあり
+886 m:    近くに横断歩道が8つ、地図では信号なし、点字ブロックあり
+890 m: 上畠那古野町線へ、左に曲がります、そのあと310メートル。
+934 m:    近くに横断歩道が2つ、信号があるかは、地図にありません
+979 m:    交差点、近くに横断歩道が2つ、地図では信号あり、点字ブロックあり
+1196 m: 右に曲がります、そのあと220メートル。
+1419 m: 名古屋市道江川線へ、左に曲がります、そのあと460メートル。
+1481 m:    信号のある交差点、幅下一丁目
+1640 m:    信号のある交差点
+1786 m:    近くに横断歩道、地図では信号なし
+1833 m:    信号のある交差点、浅間町、近くに横断歩道が3つ、この横断歩道の信号かは、地図にありません
+1874 m: 国道22号へ、右に曲がります、そのあと600メートル。
+1905 m:    交差点、近くに横断歩道が2つ、地図では信号あり
+2150 m:    信号のある交差点、城西一丁目南
+2269 m:    交差点、幅下橋西、近くに横断歩道が4つ、地図では信号あり
+2298 m:    信号のある交差点、幅下橋西
+2353 m:    近くに横断歩道が2つ、地図では信号なし、点字ブロックあり
+2479 m: 出来町通へ、左斜め前に進みます、そのあと370メートル。
+2479 m:    信号のある交差点
+2655 m:    交差点、名古屋城前、近くに横断歩道が2つ、地図では信号あり
+2834 m:    交差点、二の丸、近くに横断歩道が9つ、地図では信号あり
+2854 m: 丸ノ内線支線第３号へ、右に曲がります、そのあと30メートル。
+2883 m: 目的地です。
+== route CAR (139 ms)
+車で3.2キロ、約9分。
+router only: 
+0 m: まっすぐ進みます、そのあと140メートル。
+140 m: 左側の道に進みます、そのあと120メートル。
+262 m: 左に曲がります、そのあと260メートル。
+524 m: 名駅通へ、左に曲がります、そのあと180メートル。
+700 m: 68号線へ、右に曲がります、そのあと1.2キロ。
+1920 m: 国道22号へ、左に曲がります、そのあと900メートル。
+2819 m: 出来町通へ、右に曲がります、そのあと390メートル。
+3212 m: 丸ノ内線支線第３号へ、右に曲がります、そのあと30メートル。
+3241 m: 目的地です。
+== osrm (1163 ms)
+徒歩で2.7キロ、約36分。信号や横断歩道や階段のデータが、今回は取れませんでした。その案内はありません。
+まっすぐ進みます、そのあと50メートル。
+左に曲がります、そのあと50メートル。
+タワーズテラスへ、右に曲がります、そのあと150メートル。
+少し右にずれて、そのまま進みます、そのあと15メートル。
+右に曲がります、そのあと520メートル。
+左に曲がります、そのあと35メートル。
+右に曲がります、そのあと40メートル。
+右に曲がります、そのあと40メートル。
+右に曲がります、そのあと280メートル。
+左に曲がります、そのあと120メートル。
+そのまままっすぐの道に進みます、そのあと260メートル。
+少し右にずれて、そのまま進みます、そのあと160メートル。
+左に曲がります、そのあと25メートル。
+右に曲がります、そのあと180メートル。
+少し左にずれて、そのまま進みます、そのあと50メートル。
+左に曲がります、そのあと65メートル。
+右斜め前に進みます、そのあと340メートル。
+左に曲がります、そのあと30メートル。
+左斜め前に進みます、そのあと120メートル。
+右に曲がります、そのあと95メートル。
+丸ノ内線支線第３号へ、左に曲がります、そのあと30メートル。
+目的地です。
+== signals around (3919 ms)
+Place(name=, position=LatLng(lat=35.1708828, lon=136.8839091), address=, kind=highway=crossing_signals, phone=, openingHours=)
+Place(name=, position=LatLng(lat=35.1709308, lon=136.8840695), address=, kind=highway=traffic_signals, phone=, openingHours=)
+Place(name=, position=LatLng(lat=35.1715564, lon=136.8837305), address=, kind=highway=traffic_signals, phone=, openingHours=)
+Place(name=, position=LatLng(lat=35.1707831, lon=136.8844394), address=, kind=highway=crossing_signals, phone=, openingHours=)
+Place(name=, position=LatLng(lat=35.1700648, lon=136.8843213), address=, kind=highway=crossing_signals, phone=, openingHours=)
+Place(name=, position=LatLng(lat=35.1716803, lon=136.8836883), address=, kind=highway=crossing_signals, phone=, openingHours=)
+Place(name=, position=LatLng(lat=35.1700891, lon=136.8844322), address=, kind=highway=traffic_signals, phone=, openingHours=)
+Place(name=, position=LatLng(lat=35.1711884, lon=136.8845598), address=, kind=highway=traffic_signals, phone=, openingHours=)
+== around (5133 ms)
+Place(name=ベルマート, position=LatLng(lat=35.1705892, lon=136.8821452), address=, kind=shop=convenience, phone=, openingHours=Mo-Su 06:40-23:00)
+Place(name=Bellmart, position=LatLng(lat=35.1697545, lon=136.883292), address=, kind=shop=convenience, phone=, openingHours=06:30-22:00)
+Place(name=PLUSTA Bento 名古屋駅北待合, position=LatLng(lat=35.1708145, lon=136.8809655), address=, kind=shop=convenience, phone=+81 52 562 6151, openingHours=)
+Place(name=ファミリーマート, position=LatLng(lat=35.172473, lon=136.884021), address=, kind=shop=convenience, phone=, openingHours=)
+Place(name=ローソン, position=LatLng(lat=35.172081, lon=136.885307), address=, kind=shop=convenience, phone=, openingHours=)
+Place(name=ファミリーマート, position=LatLng(lat=35.1697859, lon=136.8859122), address=, kind=shop=convenience, phone=, openingHours=)
+Place(name=セブン-イレブン 名古屋椿町, position=LatLng(lat=35.1689985, lon=136.8804469), address=, kind=shop=convenience, phone=+81-52-4535455, openingHours=24/7)
+Place(name=ミニストップ, position=LatLng(lat=35.1681963, lon=136.8812623), address=, kind=shop=convenience, phone=, openingHours=24/7)

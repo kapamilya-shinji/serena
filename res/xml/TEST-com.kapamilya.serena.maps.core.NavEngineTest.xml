@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.kapamilya.serena.maps.core.NavEngineTest" tests="17" skipped="0" failures="0" errors="0" timestamp="2026-12-24T19:55:32.037Z" hostname="runnervmee2he" time="0.026">
+  <properties/>
+  <testcase name="gpsRecoveryIsSaidOnce" classname="com.kapamilya.serena.maps.core.NavEngineTest" time="0.002"/>
+  <testcase name="walkingOffTheOtherWayFromTheDoorAsksForANewRoute" classname="com.kapamilya.serena.maps.core.NavEngineTest" time="0.0"/>
+  <testcase name="startingAwayFromTheStreetIsNotOffRoute" classname="com.kapamilya.serena.maps.core.NavEngineTest" time="0.0"/>
+  <testcase name="afterATurnItSaysHowFarToGoOn" classname="com.kapamilya.serena.maps.core.NavEngineTest" time="0.004"/>
+  <testcase name="badGpsIsNotCalledOffRoute" classname="com.kapamilya.serena.maps.core.NavEngineTest" time="0.0"/>
+  <testcase name="carGetsEarlyCallOnFastRoad" classname="com.kapamilya.serena.maps.core.NavEngineTest" time="0.002"/>
+  <testcase name="sameStreetTwiceDoesNotSkipAhead" classname="com.kapamilya.serena.maps.core.NavEngineTest" time="0.002"/>
+  <testcase name="walkSaysEachTurnBeforeAndAtTheCorner" classname="com.kapamilya.serena.maps.core.NavEngineTest" time="0.002"/>
+  <testcase name="longStraightIsReassured" classname="com.kapamilya.serena.maps.core.NavEngineTest" time="0.002"/>
+  <testcase name="turningBackIsNoticed" classname="com.kapamilya.serena.maps.core.NavEngineTest" time="0.002"/>
+  <testcase name="destinationSideIsRelativeToWalking" classname="com.kapamilya.serena.maps.core.NavEngineTest" time="0.001"/>
+  <testcase name="twoTurnsCloseTogetherAreSaidTogether" classname="com.kapamilya.serena.maps.core.NavEngineTest" time="0.0"/>
+  <testcase name="sparsePositionsStillNameTheTurn" classname="com.kapamilya.serena.maps.core.NavEngineTest" time="0.0"/>
+  <testcase name="walkingPastTheCornerIsNoticed" classname="com.kapamilya.serena.maps.core.NavEngineTest" time="0.0"/>
+  <testcase name="signalsAreSaidOneAfterTheOther" classname="com.kapamilya.serena.maps.core.NavEngineTest" time="0.002"/>
+  <testcase name="hazardsAreSaidOnceAndStairsTwice" classname="com.kapamilya.serena.maps.core.NavEngineTest" time="0.001"/>
+  <testcase name="noisyGpsDoesNotRepeatOrLoseTheRoute" classname="com.kapamilya.serena.maps.core.NavEngineTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

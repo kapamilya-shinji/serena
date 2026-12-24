@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.kapamilya.serena.maps.core.SignalEyeTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-24T19:55:32.065Z" hostname="runnervmee2he" time="0.007">
+  <properties/>
+  <testcase name="withoutTheMapItIsOnlyMaybe" classname="com.kapamilya.serena.maps.core.SignalEyeTest" time="0.002"/>
+  <testcase name="theSamePictureCountsOnce" classname="com.kapamilya.serena.maps.core.SignalEyeTest" time="0.0"/>
+  <testcase name="aGlimpseIsNotSaid" classname="com.kapamilya.serena.maps.core.SignalEyeTest" time="0.001"/>
+  <testcase name="mapLightsAreTurnedToTheUser" classname="com.kapamilya.serena.maps.core.SignalEyeTest" time="0.0"/>
+  <testcase name="aWeakLightWithoutTheMapIsNeverSaid" classname="com.kapamilya.serena.maps.core.SignalEyeTest" time="0.0"/>
+  <testcase name="aNewDirectionIsNewsAndLongGoneIsForgotten" classname="com.kapamilya.serena.maps.core.SignalEyeTest" time="0.0"/>
+  <testcase name="withoutACompassOnlyNearLightsConfirm" classname="com.kapamilya.serena.maps.core.SignalEyeTest" time="0.0"/>
+  <testcase name="theMapConfirmsSooner" classname="com.kapamilya.serena.maps.core.SignalEyeTest" time="0.0"/>
+  <testcase name="aMapLightSomewhereElseConfirmsNothing" classname="com.kapamilya.serena.maps.core.SignalEyeTest" time="0.001"/>
+  <testcase name="aSlowPhoneStillSpeaks" classname="com.kapamilya.serena.maps.core.SignalEyeTest" time="0.0"/>
+  <testcase name="saidOnceThenAgainWhenTheMapConfirms" classname="com.kapamilya.serena.maps.core.SignalEyeTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

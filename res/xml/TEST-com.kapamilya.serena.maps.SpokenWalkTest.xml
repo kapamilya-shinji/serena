@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.kapamilya.serena.maps.SpokenWalkTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-24T19:55:29.258Z" hostname="runnervmee2he" time="2.736">
+  <properties/>
+  <testcase name="languagesAreNotMixed" classname="com.kapamilya.serena.maps.SpokenWalkTest" time="0.045"/>
+  <testcase name="everyScreenOpensInEveryLanguage" classname="com.kapamilya.serena.maps.SpokenWalkTest" time="2.126"/>
+  <testcase name="savedPlacesStayInOrderWithoutDoubles" classname="com.kapamilya.serena.maps.SpokenWalkTest" time="0.062"/>
+  <testcase name="aWholeWalkIsSpoken" classname="com.kapamilya.serena.maps.SpokenWalkTest" time="0.378"/>
+  <testcase name="everySentenceInEveryLanguage" classname="com.kapamilya.serena.maps.SpokenWalkTest" time="0.069"/>
+  <testcase name="geoAddressesFromOtherApps" classname="com.kapamilya.serena.maps.SpokenWalkTest" time="0.014"/>
+  <testcase name="unitsRoundTheWayPeopleSpeak" classname="com.kapamilya.serena.maps.SpokenWalkTest" time="0.015"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

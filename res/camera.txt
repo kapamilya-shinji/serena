@@ -1,0 +1,54 @@
+== ja
+カメラで信号機をさがす
+カメラで信号機をさがして、あることと、どちらの方向かを言います。色は言いません。渡れるとも、決して言いません。
+見落としは多いです。写真で試したら、10個のうち3個くらいは見つけられませんでした。何も言わなくても、信号がないとは限りません。
+間違えることもあります。正面の低い太陽を、信号機と間違えることもありました。「たぶん」と付けるのは、カメラだけで見つけたときです。「たぶん」がないときは、地図でも同じ方向に信号がありますが、それでも間違えることがあります。
+歩行者用の信号か、車用の信号かは、見分けられません。
+スマホは胸の前で立てて、背中側のカメラを前に向けて持ってください。この画面を開いている間だけ動きます。
+渡るかどうかは、車の音と、白杖か盲導犬を先にして決めてください。
+映像は、このスマホの中だけで見ます。保存も送信もしません。
+分かりました
+== en
+Look for traffic lights with the camera
+Start the camera
+Before you set off
+The camera looks for traffic lights and says that one is there and in which direction. It does not say the colour. It never tells you that you can cross.
+It misses many. In photos it did not find about 3 of 10 traffic lights. When it says nothing, there can still be one.
+It is also wrong sometimes, above all when the sun is low in front of you. "Maybe" means that only the camera says so. Without "maybe" the map has a traffic light in that direction too, but even then it can be wrong.
+It cannot tell lights for pedestrians from lights for cars.
+Hold the phone upright in front of your chest, with the back camera facing forward. It works only while this screen is open.
+Before you cross, your ears and your white cane or guide dog come first.
+Pictures are only looked at on this phone. They are not saved and not sent.
+== tl
+Hanapin ang ilaw-trapiko gamit ang camera
+Simulan ang camera
+Bago ka umalis
+Naghahanap ang camera ng ilaw-trapiko at sinasabi kung mayroon at kung saang direksiyon. Hindi nito sinasabi ang kulay. Hindi nito kailanman sasabihing puwede ka nang tumawid.
+Marami itong nakakaligtaan. Sa mga larawan, mga 3 sa bawat 10 ilaw-trapiko ang hindi nito nakita. Kahit wala itong sinasabi, maaaring mayroon pa rin.
+Nagkakamali rin ito kung minsan, lalo na kapag mababa ang araw sa harap mo. Ang "siguro" ay nangangahulugang camera lang ang nakakita. Kapag walang "siguro", may ilaw-trapiko rin sa mapa sa direksiyong iyon, pero maaari pa rin itong magkamali.
+Hindi nito matukoy kung ang ilaw ay para sa mga tumatawid o para sa mga sasakyan.
+Hawakan nang patayo ang telepono sa tapat ng dibdib, na nakaharap sa unahan ang camera sa likod. Gumagana lang ito habang bukas ang screen na ito.
+Bago tumawid, unahin ang naririnig mo at ang puting tungkod o asong-gabay mo.
+Sa teleponong ito lang tinitingnan ang mga larawan. Hindi sine-save at hindi ipinapadala ang mga ito.
+== ceb
+Pangitaa ang suga sa trapiko gamit ang kamera
+Sugdi ang kamera
+Sa dili ka pa molakaw
+Mangita ang kamera og suga sa trapiko ug isulti kung aduna ug asa nga direksyon. Dili kini mosulti sa kolor. Dili gayod kini mosulti nga pwede ka na motabok.
+Daghan kini og dili makita. Sa mga hulagway, mga 3 sa matag 10 ka suga sa trapiko ang wala niini makita. Bisan kon wala kini gisulti, posible nga aduna gihapon.
+Masayop usab kini usahay, labi na kung ubos ang adlaw sa imong atubangan. Ang "tingali" nagpasabot nga ang kamera ra ang nakakita. Kung walay "tingali", aduna usay suga sa trapiko sa mapa niana nga direksyon, pero posible gihapon nga masayop.
+Dili kini makaila kung ang suga para ba sa mga motabok o para sa mga sakyanan.
+Gunite nga patindog ang telepono atubangan sa imong dughan, nga ang kamera sa luyo nag-atubang sa unahan. Molihok ra kini samtang abli kining screen.
+Sa dili pa motabok, unaha ang imong nadungog ug ang imong puti nga sungkod o iro nga giya.
+Niining telepono ra tan-awon ang mga hulagway. Dili kini tipigan ug dili ipadala.
+== es
+Buscar semáforos con la cámara
+Empezar con la cámara
+Antes de salir
+La cámara busca semáforos y dice que hay uno y en qué dirección. No dice el color. Nunca le dirá que puede cruzar.
+Se le escapan muchos. En fotos no encontró unos 3 de cada 10 semáforos. Aunque no diga nada, puede haber uno.
+También se equivoca a veces, sobre todo con el sol bajo de frente. "Quizá" significa que solo lo dice la cámara. Sin "quizá", el mapa también tiene un semáforo en esa dirección, pero aun así puede equivocarse.
+No distingue los semáforos para peatones de los de los coches.
+Sujete el teléfono en vertical delante del pecho, con la cámara trasera hacia delante. Solo funciona mientras esta pantalla está abierta.
+Antes de cruzar, lo primero es lo que oye y su bastón blanco o su perro guía.
+Las imágenes solo se miran en este teléfono. No se guardan ni se envían.

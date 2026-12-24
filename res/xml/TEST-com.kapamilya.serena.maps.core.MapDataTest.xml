@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.kapamilya.serena.maps.core.MapDataTest" tests="17" skipped="0" failures="0" errors="0" timestamp="2026-12-24T19:55:32Z" hostname="runnervmee2he" time="0.032">
+  <properties/>
+  <testcase name="hazardQueryStaysSmall" classname="com.kapamilya.serena.maps.core.MapDataTest" time="0.008"/>
+  <testcase name="requestAsksForBlindWalkingWithoutPersonalData" classname="com.kapamilya.serena.maps.core.MapDataTest" time="0.006"/>
+  <testcase name="valhallaBlindInstructionsBecomeFacts" classname="com.kapamilya.serena.maps.core.MapDataTest" time="0.005"/>
+  <testcase name="routerAndMapDoNotNameTheSameJunctionTwice" classname="com.kapamilya.serena.maps.core.MapDataTest" time="0.002"/>
+  <testcase name="valhallaTurnNumbers" classname="com.kapamilya.serena.maps.core.MapDataTest" time="0.0"/>
+  <testcase name="incompleteOverpassAnswerIsAnError" classname="com.kapamilya.serena.maps.core.MapDataTest" time="0.0"/>
+  <testcase name="directionsAreNeverOffByOne" classname="com.kapamilya.serena.maps.core.MapDataTest" time="0.002"/>
+  <testcase name="aStepToTheSideIsNotTwoTurns" classname="com.kapamilya.serena.maps.core.MapDataTest" time="0.0"/>
+  <testcase name="crosswalksOfOneJunctionAreJoinedAndStayHonest" classname="com.kapamilya.serena.maps.core.MapDataTest" time="0.002"/>
+  <testcase name="placesAreNamedInTheAskedLanguageAndNotDoubled" classname="com.kapamilya.serena.maps.core.MapDataTest" time="0.001"/>
+  <testcase name="junctionNameComesWithTheCrosswalk" classname="com.kapamilya.serena.maps.core.MapDataTest" time="0.001"/>
+  <testcase name="onlyStairsOnTheRouteCountAndUpDownFollowsTheWalk" classname="com.kapamilya.serena.maps.core.MapDataTest" time="0.0"/>
+  <testcase name="levelCrossingBesideTheRouteIsLeftOut" classname="com.kapamilya.serena.maps.core.MapDataTest" time="0.0"/>
+  <testcase name="polylineRoundTrip" classname="com.kapamilya.serena.maps.core.MapDataTest" time="0.0"/>
+  <testcase name="signalsInTheMiddleOfAWideStreetCount" classname="com.kapamilya.serena.maps.core.MapDataTest" time="0.002"/>
+  <testcase name="crosswalkWalkedOverIsMarkedAsSuch" classname="com.kapamilya.serena.maps.core.MapDataTest" time="0.001"/>
+  <testcase name="offsetAndBearingAgree" classname="com.kapamilya.serena.maps.core.MapDataTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

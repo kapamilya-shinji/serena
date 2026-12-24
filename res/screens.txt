@@ -1,0 +1,485 @@
+== ja HomeActivity
+[heading] Kapamilya Serena Maps
+どこへ行きますか
+[edit] 場所の名前か住所
+[button] さがす
+[button] 声でさがす
+[button] 今いる場所
+[button] 周りにあるもの
+[button] カメラで信号機をさがす
+[button] 保存した場所
+[button] 最近の行き先
+[button] 設定
+[button] 使い方と注意
+地図データ © OpenStreetMap contributors
+== ja AroundActivity
+[heading] 周りにあるもの
+さがすものを選んでください。距離はまっすぐ測ったものです。
+[button] すぐ近くのもの全部
+[button] コンビニ
+[button] 駅
+[button] バス停
+[button] 飲食店
+[button] カフェ
+[button] スーパー
+[button] 薬局
+[button] 病院
+[button] 銀行とATM
+[button] トイレ
+[button] 郵便局
+[button] 横断歩道
+[button] 信号
+== ja SettingsActivity
+[heading] 設定
+[button] 言葉: 日本語
+[switch] 距離をフィートとマイルで言う
+[heading] 案内のしかた
+[switch] 信号があることを言う。色は言いません
+[switch] 近くの横断歩道と交差点を言う
+[switch] 長いまっすぐの道で、2分ごとに残りを言う
+[switch] 曲がる所で振動する。左は長く1回、右は短く2回
+[heading] 道の選び方
+[switch] 徒歩: できるだけ階段を避ける
+[switch] 車: 有料道路を避ける
+[switch] 車: 高速道路を避ける
+[switch] フェリーを避ける
+[heading] 検索と位置情報
+[switch] スマホの住所検索も使う
+ほとんどのスマホでは、Googleが答えます。OpenStreetMapにない番地も分かります。オフにすると、OpenStreetMapだけに聞きます。
+== ja AboutActivity
+[heading] 使い方と注意
+[heading] 出かける前に
+このアプリは、地図に書いてあることを読みます。カメラで信号機をさがすほかは、道そのものは見えません。
+信号の色、工事、止まっている車、穴、走ってくる車のことは分かりません。渡っても安全だとは、決して言いません。
+スマホの位置は、ふつう5メートルから20メートルずれます。高い建物の間では、もっとずれます。曲がる案内が、本当の角より少し前や後ろになることがあります。
+地図が間違っていたり、古かったりすることもあります。アプリの案内と、耳や足で分かることが違うときは、自分のほうを信じてください。
+白杖か盲導犬と一緒に使って、最初は慣れた道でためしてください。
+車や自転車では、道路の標識を見てください。標識はいつも、アプリの案内より先です。
+[heading] スマホの外に送るもの
+登録も広告もなく、あなたが誰かは送りません。どのサイトを見るときとも同じで、相手のサーバーにはインターネットの番号が見えます。
+場所をさがすときは、入れた言葉と、10キロほどの大まかな範囲を、OpenStreetMapの検索サーバーに送ります。
+道を調べるときは、今いる場所と行き先を、ドイツのOpenStreetMapの団体FOSSGISの道案内サーバーに送ります。道を外れたときは、新しい場所をもう一度送ります。
+周りにあるものを聞くときは、今いる場所をOverpassというサーバーに送ります。徒歩と自転車では、横断歩道と階段を調べるために、道すじも送ります。
+住所を聞くときは、今いる場所を、スマホの住所検索に送ります。ほとんどのスマホではGoogleのものです。設定でオフにできます。
+保存した場所と最近の行き先は、このスマホの中だけにあります。
+[heading] 使い方
+場所をさがして開いて、歩いて行く、自転車で行く、車で行くのどれかを選びます。
+まず、道の長さと、途中にあるものを言います。そのあと「道案内を始める」を押します。
+徒歩では、曲がる約50メートル前と20メートル前、それから角で言います。自転車と車では、もっと早く言います。
+曲がる所でスマホが振動します。左は長く1回、右は短く2回です。
+道を外れたら、そう言って、道を引き直します。
+「近くに横断歩道」は、歩いている道を渡るものか、横の道を渡るものか、地図だけでは分からないことがあります。
+信号があることは、地図から自動で言います。最初の画面か道案内の画面から、カメラでさがすこともできます。
+[heading] 地図とお礼
+地図データ © OpenStreetMap contributors。Open Database Licenseで公開されています。
+道の計算は、FOSSGIS e.V.のサーバーにあるValhallaとOSRM、場所の検索はNominatim、周りの施設はOverpass APIです。
+どれも、有志が動かしている無料のサーバーです。一度にたくさんの人が使うと、しばらく断られることがあります。
+カメラの信号機さがし: D-FINE (Apache License 2.0) と ONNX Runtime (MIT)。
+[button] 地図の間違いを知らせる
+[button] OpenStreetMapについて
+[button] 新しい版をさがす
+版 1.0.0
+== ja NavigationActivity
+[heading] への道案内
+始めます。位置を待っています。
+[button] 閉じる
+画面を消しても、声の案内は続きます。通知にも、もう一度聞く、今どこか聞く、やめるのボタンがあります。
+地図データ © OpenStreetMap contributors
+== ja PlaceActivity
+[heading] 名古屋城
+博物館か美術館、愛知県名古屋市中区本丸
+地図にある営業時間: 09:00-16:30
+[button] 歩いて行く
+[button] 自転車で行く
+[button] 車で行く
+[button] 距離と向きを聞く
+[button] この場所を保存する
+[button] この場所を送る
+== en HomeActivity
+[heading] Kapamilya Serena Maps
+Where do you want to go?
+[edit] Name of a place or address
+[button] Search
+[button] Search by voice
+[button] Where am I?
+[button] What is around me
+[button] Look for traffic lights with the camera
+[button] Saved places
+[button] Recent destinations
+[button] Settings
+[button] How to use, safety and data
+Map data © OpenStreetMap contributors
+== en AroundActivity
+[heading] What is around me
+Choose what to look for. Distances are in a straight line.
+[button] Everything within a short walk
+[button] Convenience store
+[button] Train station
+[button] Bus stop
+[button] Restaurant
+[button] Café
+[button] Supermarket
+[button] Pharmacy
+[button] Hospital
+[button] Banks and cash machines
+[button] Toilet
+[button] Post office
+[button] Crosswalk
+[button] Traffic lights
+== en SettingsActivity
+[heading] Settings
+[button] Language: English
+[switch] Distances in feet and miles
+[heading] Guidance
+[switch] Say that there are traffic lights ahead, never their colour
+[switch] Say crosswalks and junctions nearby
+[switch] On long straight stretches, say every two minutes how far is left
+[switch] Vibrate at turns: once long for left, twice short for right
+[heading] Routes
+[switch] Walking: avoid stairs when possible
+[switch] Car: avoid toll roads
+[switch] Car: avoid motorways
+[switch] Avoid ferries
+[heading] Search and privacy
+[switch] Also use the phone's own address search
+On most phones Google answers these questions. It knows house numbers that OpenStreetMap does not. If you turn it off, only OpenStreetMap is asked.
+== en AboutActivity
+[heading] How to use, safety and data
+[heading] Before you set off
+This app reads what is written on the map. It cannot see the street, except that the camera can look for traffic lights.
+It does not know the colour of traffic lights, roadworks, parked cars, holes or moving traffic. The app never tells you that it is safe to cross.
+The position from the phone is usually off by 5 to 20 meters, and by more between tall buildings. A turn can be announced a little before or after the real corner.
+The map can be wrong or out of date. When the app and what you hear or feel do not agree, trust yourself.
+Use it together with a white cane or guide dog, and try it first on a way you know well.
+If you drive or ride, watch the road signs. They always come before what the app says.
+[heading] What leaves your phone
+There is no account and no advertising, and nothing about you is sent. The servers below see your internet address, as every website does.
+When you search, the words go to the OpenStreetMap search server with a rough area, about 10 kilometers wide.
+When you ask for a route, your position and the destination go to the route server of the German OpenStreetMap association FOSSGIS. When you leave the route, your new position is sent once more.
+When you ask what is around you, your position goes to the Overpass server. For walking and bicycle routes the line of the route goes there too, to get crosswalks and stairs.
+When you ask for the address, your position goes to the phone's own address search, which on most phones is run by Google. You can turn this off in the settings.
+Saved and recent places stay on this phone.
+[heading] How to use it
+Search for a place, open it, and choose to walk, go by bicycle or go by car.
+The app first tells you how long the way is and what is on it. Then press Start guidance.
+On foot you hear each turn about 50 and 20 meters before it, and again at the corner. By bicycle and car the calls come earlier.
+At a turn the phone vibrates: once long for left, twice short for right.
+When you leave the route, the app says so and works out a new one.
+A crosswalk nearby may cross the street you walk on or a side street. The map alone cannot always tell which.
+The map tells you about traffic lights by itself. You can also look for them with the camera, from the start screen or from the guidance screen.
+[heading] Map and thanks
+Map data © OpenStreetMap contributors, available under the Open Database License.
+Routes by Valhalla and OSRM on the servers of FOSSGIS e.V. Search by Nominatim. Places by the Overpass API.
+These servers are free and run by volunteers. If too many people ask at once, they may refuse for a while.
+Traffic lights in the camera: D-FINE (Apache License 2.0) with ONNX Runtime (MIT).
+[button] Report a mistake in the map
+[button] About OpenStreetMap
+[button] Look for a newer version
+Version 1.0.0
+== en NavigationActivity
+[heading] To 
+Starting. Waiting for your position.
+[button] Close
+The voice goes on when the screen is off. The notification also has buttons to repeat, ask and stop.
+Map data © OpenStreetMap contributors
+== en PlaceActivity
+[heading] 名古屋城
+Museum, 愛知県名古屋市中区本丸
+Opening hours on the map: 09:00-16:30
+[button] Walk there
+[button] Go by bicycle
+[button] Go by car
+[button] How far and which way?
+[button] Save this place
+[button] Share this place
+== tl HomeActivity
+[heading] Kapamilya Serena Maps
+Saan mo gustong pumunta?
+[edit] Pangalan ng lugar o address
+[button] Maghanap
+[button] Maghanap gamit ang boses
+[button] Nasaan ako?
+[button] Ano ang nasa paligid ko
+[button] Hanapin ang ilaw-trapiko gamit ang camera
+[button] Mga naka-save na lugar
+[button] Mga huling pinuntahan
+[button] Mga setting
+[button] Paggamit, kaligtasan at datos
+Datos ng mapa © OpenStreetMap contributors
+== tl AroundActivity
+[heading] Ano ang nasa paligid ko
+Piliin kung ano ang hahanapin. Tuwid na linya ang sukat ng layo.
+[button] Lahat ng nasa malapit
+[button] Convenience store
+[button] Estasyon ng tren
+[button] Hintuan ng bus
+[button] Kainan
+[button] Kapihan
+[button] Supermarket
+[button] Parmasya
+[button] Ospital
+[button] Mga bangko at ATM
+[button] Palikuran
+[button] Tanggapan ng koreo
+[button] Tawiran
+[button] Ilaw-trapiko
+== tl SettingsActivity
+[heading] Mga setting
+[button] Wika: Tagalog
+[switch] Talampakan at milya ang sukat ng layo
+[heading] Gabay
+[switch] Sabihin kung may ilaw-trapiko sa unahan, hindi ang kulay nito
+[switch] Sabihin ang mga tawiran at sangandaan sa malapit
+[switch] Sa mahabang diretso, sabihin kada dalawang minuto kung gaano pa kalayo
+[switch] Mag-vibrate sa mga liko: isang mahaba sa kaliwa, dalawang maikli sa kanan
+[heading] Mga ruta
+[switch] Paglalakad: umiwas sa hagdan kung maaari
+[switch] Kotse: umiwas sa mga kalsadang may bayad
+[switch] Kotse: umiwas sa mga expressway
+[switch] Umiwas sa mga barko
+[heading] Paghahanap at privacy
+[switch] Gamitin din ang sariling paghahanap ng address ng telepono
+Sa karamihan ng telepono, Google ang sumasagot dito. Alam nito ang mga numero ng bahay na wala sa OpenStreetMap. Kapag naka-off, OpenStreetMap lang ang tatanungin.
+== tl AboutActivity
+[heading] Paggamit, kaligtasan at datos
+[heading] Bago ka umalis
+Binabasa ng app na ito ang nakasulat sa mapa. Hindi nito nakikita ang kalsada, maliban sa paghahanap ng ilaw-trapiko gamit ang camera.
+Hindi nito alam ang kulay ng ilaw-trapiko, mga ginagawang kalsada, nakaparadang sasakyan, butas o dumaraang sasakyan. Hindi kailanman sasabihin ng app na ligtas nang tumawid.
+Karaniwang lihis nang 5 hanggang 20 metro ang posisyon mula sa telepono, at mas malaki pa sa pagitan ng matataas na gusali. Maaaring masabi ang liko nang mas maaga o mas huli kaysa sa tunay na kanto.
+Maaaring mali o luma ang mapa. Kapag magkaiba ang sinasabi ng app at ang naririnig o nararamdaman mo, magtiwala sa sarili mo.
+Gamitin ito kasama ang puting tungkod o asong-gabay, at subukan muna sa daang kabisado mo.
+Kung nagmamaneho o nagbibisikleta ka, bantayan ang mga karatula sa kalsada. Laging mas mahalaga ang mga iyon kaysa sa sinasabi ng app.
+[heading] Ano ang ipinapadala mula sa telepono mo
+Walang account at walang patalastas, at walang ipinapadalang tungkol sa kung sino ka. Nakikita ng mga server sa ibaba ang internet address mo, gaya ng sa bawat website.
+Kapag naghahanap ka, ipinapadala ang mga salita sa search server ng OpenStreetMap kasama ang magaspang na lugar na mga 10 kilometro ang lapad.
+Kapag humihingi ka ng ruta, ipinapadala ang posisyon mo at ang destinasyon sa server ng ruta ng FOSSGIS, ang samahan ng OpenStreetMap sa Germany. Kapag lumihis ka, ipinapadala ulit ang bago mong posisyon.
+Kapag tinanong mo kung ano ang nasa paligid, ipinapadala ang posisyon mo sa Overpass server. Sa paglalakad at pagbibisikleta, ipinapadala rin doon ang linya ng ruta para makuha ang mga tawiran at hagdan.
+Kapag tinanong mo ang address, ipinapadala ang posisyon mo sa sariling paghahanap ng address ng telepono, na sa karamihan ng telepono ay sa Google. Maaari itong i-off sa mga setting.
+Nananatili sa teleponong ito ang mga naka-save at huling pinuntahang lugar.
+[heading] Paano gamitin
+Maghanap ng lugar, buksan ito, at piliin kung maglalakad, magbibisikleta o magkokotse.
+Sasabihin muna ng app kung gaano kahaba ang daan at kung ano ang nasa daan. Pagkatapos ay pindutin ang Simulan ang gabay.
+Sa paglalakad, maririnig mo ang bawat liko mga 50 at 20 metro bago ito, at muli sa kanto. Mas maaga ang sabi sa bisikleta at kotse.
+Sa liko, nagva-vibrate ang telepono: isang mahaba sa kaliwa, dalawang maikli sa kanan.
+Kapag lumihis ka sa ruta, sasabihin ito ng app at gagawa ng bagong ruta.
+Ang tawiran sa malapit ay maaaring nasa kalsadang nilalakaran mo o sa kalsada sa gilid. Hindi laging malalaman iyon mula sa mapa lang.
+Kusang sinasabi ang mga ilaw-trapiko na nasa mapa. Maaari mo rin itong hanapin gamit ang camera, mula sa unang screen o sa screen ng gabay.
+[heading] Mapa at pasasalamat
+Datos ng mapa © OpenStreetMap contributors, sa ilalim ng Open Database License.
+Ang mga ruta ay mula sa Valhalla at OSRM sa mga server ng FOSSGIS e.V. Ang paghahanap ay mula sa Nominatim. Ang mga lugar ay mula sa Overpass API.
+Libre ang mga server na ito at pinapatakbo ng mga boluntaryo. Kapag maraming sabay-sabay na gumagamit, maaaring tumanggi muna ang mga ito.
+Paghahanap ng ilaw-trapiko sa camera: D-FINE (Apache License 2.0) at ONNX Runtime (MIT).
+[button] Iulat ang mali sa mapa
+[button] Tungkol sa OpenStreetMap
+[button] Tingnan kung may mas bagong bersiyon
+Bersiyon 1.0.0
+== tl NavigationActivity
+[heading] Papunta sa 
+Nagsisimula. Hinihintay ang posisyon mo.
+[button] Isara
+Tuloy ang boses kahit patay ang screen. May mga button din sa notification para ulitin, magtanong at itigil.
+Datos ng mapa © OpenStreetMap contributors
+== tl PlaceActivity
+[heading] 名古屋城
+Museo, 愛知県名古屋市中区本丸
+Oras ng pagbubukas ayon sa mapa: 09:00-16:30
+[button] Maglakad papunta roon
+[button] Magbisikleta papunta roon
+[button] Magkotse papunta roon
+[button] Gaano kalayo at saang direksiyon?
+[button] I-save ang lugar na ito
+[button] Ibahagi ang lugar na ito
+== ceb HomeActivity
+[heading] Kapamilya Serena Maps
+Asa ka gustong moadto?
+[edit] Ngalan sa lugar o adres
+[button] Pangita
+[button] Pangita gamit ang tingog
+[button] Asa ko karon?
+[button] Unsa ang naa sa akong palibot
+[button] Pangitaa ang suga sa trapiko gamit ang kamera
+[button] Mga na-save nga lugar
+[button] Mga bag-ong giadtoan
+[button] Mga setting
+[button] Paggamit, kaluwasan ug datos
+Datos sa mapa © OpenStreetMap contributors
+== ceb AroundActivity
+[heading] Unsa ang naa sa akong palibot
+Pilia kung unsa ang pangitaon. Tul-id nga linya ang sukod sa gilay-on.
+[button] Tanan nga naa sa duol
+[button] Convenience store
+[button] Estasyon sa tren
+[button] Hunonganan sa bus
+[button] Kan-anan
+[button] Kapihanan
+[button] Supermarket
+[button] Parmasya
+[button] Ospital
+[button] Mga bangko ug ATM
+[button] Kasilyas
+[button] Buhatan sa koreo
+[button] Tabokanan
+[button] Suga sa trapiko
+== ceb SettingsActivity
+[heading] Mga setting
+[button] Pinulongan: Cebuano (Bisaya)
+[switch] Piye ug milya ang sukod sa gilay-on
+[heading] Giya
+[switch] Isulti kung adunay suga sa trapiko sa unahan, dili ang kolor niini
+[switch] Isulti ang mga tabokanan ug interseksiyon sa duol
+[switch] Sa taas nga diretso, isulti kada duha ka minuto kung unsa pa kalayo
+[switch] Mokurog sa mga liko: usa ka taas sa wala, duha ka mubo sa tuo
+[heading] Mga ruta
+[switch] Paglakaw: likayi ang hagdanan kung mahimo
+[switch] Sakyanan: likayi ang mga dalan nga may bayad
+[switch] Sakyanan: likayi ang mga expressway
+[switch] Likayi ang mga barko
+[heading] Pagpangita ug privacy
+[switch] Gamita usab ang kaugalingong pagpangita og adres sa telepono
+Sa kadaghanan sa telepono, Google ang motubag niini. Nahibalo kini sa mga numero sa balay nga wala sa OpenStreetMap. Kung palongon, OpenStreetMap ra ang pangutan-on.
+== ceb AboutActivity
+[heading] Paggamit, kaluwasan ug datos
+[heading] Sa dili ka pa molakaw
+Gibasa niining app ang nahisulat sa mapa. Dili kini makakita sa dalan, gawas sa pagpangita og suga sa trapiko gamit ang kamera.
+Wala kini mahibalo sa kolor sa suga sa trapiko, sa mga giayo nga dalan, sa nakaparada nga sakyanan, sa mga lungag o sa mga nagdagan nga sakyanan. Dili gayod isulti sa app nga luwas na ang pagtabok.
+Kasagaran sipyat og 5 hangtod 20 ka metro ang posisyon gikan sa telepono, ug mas dako pa taliwala sa tag-as nga bilding. Mahimong masulti ang liko og sayo o ulahi kaysa sa tinuod nga eskina.
+Mahimong sayop o karaan ang mapa. Kung lahi ang gisulti sa app ug ang imong nadungog o nabati, salig sa imong kaugalingon.
+Gamita kini uban sa puti nga sungkod o iro nga giya, ug sulayi una sa dalan nga hanas na ka.
+Kung nagmaneho o nagbisikleta ka, bantayi ang mga timailhan sa dalan. Kanunay nga mas importante kadto kaysa sa gisulti sa app.
+[heading] Unsa ang ipadala gikan sa imong telepono
+Walay account ug walay paanunsiyo, ug walay ipadala bahin sa kung kinsa ka. Makita sa mga server sa ubos ang imong internet address, sama sa matag website.
+Kung mangita ka, ipadala ang mga pulong sa search server sa OpenStreetMap uban sa gibanabana nga lugar nga mga 10 ka kilometro ang gilapdon.
+Kung mangayo ka og ruta, ipadala ang imong posisyon ug ang destinasyon sa server sa ruta sa FOSSGIS, ang asosasyon sa OpenStreetMap sa Germany. Kung mosimang ka, ipadala pag-usab ang imong bag-ong posisyon.
+Kung mangutana ka kung unsa ang naa sa palibot, ipadala ang imong posisyon sa Overpass server. Sa paglakaw ug pagbisikleta, ipadala usab didto ang linya sa ruta aron makuha ang mga tabokanan ug hagdanan.
+Kung mangutana ka sa adres, ipadala ang imong posisyon sa kaugalingong pagpangita og adres sa telepono, nga sa kadaghanan sa telepono iya sa Google. Mahimo kining palongon sa mga setting.
+Magpabilin niining telepono ang mga na-save ug bag-ong giadtoan nga lugar.
+[heading] Unsaon paggamit
+Pangita og lugar, ablihi kini, ug pilia kung molakaw, magbisikleta o magsakyanan.
+Isulti una sa app kung unsa kataas ang dalan ug kung unsa ang naa sa dalan. Dayon pislita ang Sugdi ang giya.
+Sa paglakaw, madungog nimo ang matag liko mga 50 ug 20 ka metro sa dili pa, ug pag-usab sa eskina. Mas sayo ang pagsulti sa bisikleta ug sakyanan.
+Sa liko, mokurog ang telepono: usa ka taas sa wala, duha ka mubo sa tuo.
+Kung mosimang ka sa ruta, isulti kini sa app ug maghimo og bag-ong ruta.
+Ang tabokanan sa duol mahimong naa sa dalan nga imong gilakwan o sa dalan sa kilid. Dili kanunay mahibaloan kana gikan sa mapa lamang.
+Awtomatikong isulti ang mga suga sa trapiko nga naa sa mapa. Mahimo usab nimo kining pangitaon gamit ang kamera, gikan sa unang screen o sa screen sa giya.
+[heading] Mapa ug pasalamat
+Datos sa mapa © OpenStreetMap contributors, ubos sa Open Database License.
+Ang mga ruta gikan sa Valhalla ug OSRM sa mga server sa FOSSGIS e.V. Ang pagpangita gikan sa Nominatim. Ang mga lugar gikan sa Overpass API.
+Libre kining mga server ug gipadagan sa mga boluntaryo. Kung daghan ang dungan nga mogamit, mahimong mobalibad una kini.
+Pagpangita og suga sa trapiko sa kamera: D-FINE (Apache License 2.0) ug ONNX Runtime (MIT).
+[button] Ireport ang sayop sa mapa
+[button] Bahin sa OpenStreetMap
+[button] Tan-awa kung adunay mas bag-ong bersiyon
+Bersiyon 1.0.0
+== ceb NavigationActivity
+[heading] Padulong sa 
+Nagsugod. Gihulat ang imong posisyon.
+[button] Isira
+Magpadayon ang tingog bisan palong ang screen. Aduna usab mga buton sa notification aron usbon, mangutana ug mohunong.
+Datos sa mapa © OpenStreetMap contributors
+== ceb PlaceActivity
+[heading] 名古屋城
+Museo, 愛知県名古屋市中区本丸
+Oras sa pag-abli sumala sa mapa: 09:00-16:30
+[button] Lakaw padulong didto
+[button] Pagbisikleta padulong didto
+[button] Pagsakyanan padulong didto
+[button] Unsa kalayo ug asa nga direksiyon?
+[button] I-save kining lugar
+[button] Ipaambit kining lugar
+== es HomeActivity
+[heading] Kapamilya Serena Maps
+¿Adónde quiere ir?
+[edit] Nombre del lugar o dirección
+[button] Buscar
+[button] Buscar por voz
+[button] ¿Dónde estoy?
+[button] Qué hay a mi alrededor
+[button] Buscar semáforos con la cámara
+[button] Lugares guardados
+[button] Destinos recientes
+[button] Ajustes
+[button] Uso, seguridad y datos
+Datos del mapa © OpenStreetMap contributors
+== es AroundActivity
+[heading] Qué hay a mi alrededor
+Elija qué buscar. Las distancias son en línea recta.
+[button] Todo lo que hay muy cerca
+[button] Tienda de conveniencia
+[button] Estación de tren
+[button] Parada de autobús
+[button] Restaurante
+[button] Cafetería
+[button] Supermercado
+[button] Farmacia
+[button] Hospital
+[button] Bancos y cajeros
+[button] Baño público
+[button] Oficina de correos
+[button] Paso de peatones
+[button] Semáforo
+== es SettingsActivity
+[heading] Ajustes
+[button] Idioma: Español
+[switch] Distancias en pies y millas
+[heading] Guía
+[switch] Avisar de que hay un semáforo, nunca de su color
+[switch] Decir los pasos de peatones y cruces cercanos
+[switch] En tramos rectos largos, decir cada dos minutos cuánto falta
+[switch] Vibrar en los giros: una larga a la izquierda, dos cortas a la derecha
+[heading] Rutas
+[switch] A pie: evitar escaleras si es posible
+[switch] Coche: evitar peajes
+[switch] Coche: evitar autopistas
+[switch] Evitar ferris
+[heading] Búsqueda y privacidad
+[switch] Usar también la búsqueda de direcciones del teléfono
+En la mayoría de los teléfonos responde Google. Conoce números de casa que OpenStreetMap no tiene. Si lo desactiva, solo se pregunta a OpenStreetMap.
+== es AboutActivity
+[heading] Uso, seguridad y datos
+[heading] Antes de salir
+Esta aplicación lee lo que está escrito en el mapa. No puede ver la calle, salvo para buscar semáforos con la cámara.
+No sabe el color de los semáforos, ni si hay obras, coches aparcados, agujeros o tráfico. La aplicación nunca dirá que es seguro cruzar.
+La posición del teléfono suele fallar entre 5 y 20 metros, y más entre edificios altos. Un giro puede anunciarse un poco antes o después de la esquina real.
+El mapa puede estar equivocado o anticuado. Si la aplicación no coincide con lo que oye o siente, confíe en usted.
+Úsela junto con un bastón blanco o un perro guía, y pruébela primero en un camino que conozca bien.
+Si conduce o va en bicicleta, mire las señales de tráfico. Siempre van antes que lo que diga la aplicación.
+[heading] Qué sale de su teléfono
+No hay cuenta ni publicidad, y no se envía nada sobre quién es usted. Los servidores siguientes ven su dirección de internet, como cualquier sitio web.
+Al buscar, las palabras van al servidor de búsqueda de OpenStreetMap con una zona aproximada de unos 10 kilómetros.
+Al pedir una ruta, su posición y el destino van al servidor de rutas de FOSSGIS, la asociación alemana de OpenStreetMap. Si se sale de la ruta, se envía otra vez su nueva posición.
+Al preguntar qué hay alrededor, su posición va al servidor Overpass. En rutas a pie y en bicicleta también se envía la línea de la ruta, para obtener pasos de peatones y escaleras.
+Al pedir la dirección, su posición va a la búsqueda de direcciones del teléfono, que en la mayoría de los teléfonos es de Google. Puede desactivarla en los ajustes.
+Los lugares guardados y recientes se quedan en este teléfono.
+[heading] Cómo se usa
+Busque un lugar, ábralo y elija ir a pie, en bicicleta o en coche.
+La aplicación dice primero cuánto mide el camino y qué hay en él. Después pulse Iniciar la guía.
+A pie oirá cada giro unos 50 y 20 metros antes, y otra vez en la esquina. En bicicleta y en coche los avisos llegan antes.
+En los giros el teléfono vibra: una larga a la izquierda, dos cortas a la derecha.
+Si se sale de la ruta, la aplicación lo dice y calcula otra.
+Un paso de peatones cercano puede cruzar la calle por la que camina o una lateral. El mapa solo no siempre permite saberlo.
+Los semáforos que están en el mapa se anuncian solos. También puede buscarlos con la cámara, desde la pantalla inicial o la de guía.
+[heading] Mapa y agradecimientos
+Datos del mapa © OpenStreetMap contributors, disponibles bajo la Open Database License.
+Rutas de Valhalla y OSRM en los servidores de FOSSGIS e.V. Búsqueda de Nominatim. Lugares de la Overpass API.
+Son servidores gratuitos mantenidos por voluntarios. Si mucha gente pregunta a la vez, pueden negarse durante un rato.
+Semáforos en la cámara: D-FINE (Apache License 2.0) con ONNX Runtime (MIT).
+[button] Avisar de un error en el mapa
+[button] Acerca de OpenStreetMap
+[button] Buscar una versión más nueva
+Versión 1.0.0
+== es NavigationActivity
+[heading] Hacia 
+Empezando. Esperando su posición.
+[button] Cerrar
+La voz sigue con la pantalla apagada. La notificación también tiene botones para repetir, preguntar y detener.
+Datos del mapa © OpenStreetMap contributors
+== es PlaceActivity
+[heading] 名古屋城
+Museo, 愛知県名古屋市中区本丸
+Horario según el mapa: 09:00-16:30
+[button] Ir a pie
+[button] Ir en bicicleta
+[button] Ir en coche
+[button] ¿A qué distancia y en qué dirección?
+[button] Guardar este lugar
+[button] Compartir este lugar

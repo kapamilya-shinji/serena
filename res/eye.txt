@@ -1,0 +1,35 @@
+== ja
+右斜め前に信号機が見えます。地図では、およそ30メートル先です。ご注意ください。
+たぶん、正面、左斜め前に信号機があります。
+たぶん、正面、左斜め前に信号機があります。ご注意ください。
+今カメラでは、信号機が見つかりません。ないとは限りません。
+今カメラでは、信号機が見つかりません。ないとは限りません。地図では、およそ30メートル先にあります、右斜め前。
+今カメラでは、信号機が見つかりません。ないとは限りません。地図では、およそ30メートル先にあります。
+== en
+The camera sees a traffic light, ahead to the right. By the map it is about 30 meters away. Please be careful.
+Maybe a traffic light, straight ahead and ahead to the left.
+Maybe a traffic light, straight ahead and ahead to the left. Please be careful.
+The camera finds no traffic light now. There can still be one.
+The camera finds no traffic light now. There can still be one. On the map there is one, about 30 meters away, ahead to the right.
+The camera finds no traffic light now. There can still be one. On the map there is one, about 30 meters away.
+== tl
+May nakikitang ilaw-trapiko ang camera, sa harap, pakanan. Ayon sa mapa, mga 30 metro ang layo nito. Mag-ingat po.
+Siguro ay may ilaw-trapiko, sa harap at sa harap, pakaliwa.
+Siguro ay may ilaw-trapiko, sa harap at sa harap, pakaliwa. Mag-ingat po.
+Walang nakikitang ilaw-trapiko ang camera ngayon. Maaaring mayroon pa rin.
+Walang nakikitang ilaw-trapiko ang camera ngayon. Maaaring mayroon pa rin. Sa mapa ay mayroon, mga 30 metro ang layo, sa harap, pakanan.
+Walang nakikitang ilaw-trapiko ang camera ngayon. Maaaring mayroon pa rin. Sa mapa ay mayroon, mga 30 metro ang layo.
+== ceb
+Adunay suga sa trapiko nga nakita sa kamera, sa atubangan, dapit sa tuo. Sumala sa mapa, mga 30 ka metro ang gilay-on niini. Palihog pag-amping.
+Tingali adunay suga sa trapiko, sa atubangan ug sa atubangan, dapit sa wala.
+Tingali adunay suga sa trapiko, sa atubangan ug sa atubangan, dapit sa wala. Palihog pag-amping.
+Walay nakita nga suga sa trapiko ang kamera karon. Posible nga aduna gihapon.
+Walay nakita nga suga sa trapiko ang kamera karon. Posible nga aduna gihapon. Sa mapa aduna, mga 30 ka metro ang gilay-on, sa atubangan, dapit sa tuo.
+Walay nakita nga suga sa trapiko ang kamera karon. Posible nga aduna gihapon. Sa mapa aduna, mga 30 ka metro ang gilay-on.
+== es
+La cámara ve un semáforo, delante a la derecha. Según el mapa está a unos 30 metros. Tenga cuidado.
+Quizá hay un semáforo, enfrente y delante a la izquierda.
+Quizá hay un semáforo, enfrente y delante a la izquierda. Tenga cuidado.
+La cámara no encuentra ningún semáforo ahora. Aun así puede haber uno.
+La cámara no encuentra ningún semáforo ahora. Aun así puede haber uno. En el mapa hay uno, a unos 30 metros, delante a la derecha.
+La cámara no encuentra ningún semáforo ahora. Aun así puede haber uno. En el mapa hay uno, a unos 30 metros.
