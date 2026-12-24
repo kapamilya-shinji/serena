@@ -92,6 +92,7 @@ class NavService : Service() {
         NavSession.engine = NavEngine(route, if (Prefs.reassure(this)) 120_000L else 0L)
         NavSession.mode = route.mode
         NavSession.running = true
+        NavSession.voice = speaker
         NavSession.finished = false
         placeSet = false
         gpsLostSaid = false
@@ -360,6 +361,7 @@ class NavService : Service() {
     private fun release() {
         stopped = true
         NavSession.running = false
+        NavSession.voice = null
         main.removeCallbacksAndMessages(null)
         source?.stop()
         source = null

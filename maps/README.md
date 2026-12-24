@@ -13,10 +13,38 @@ and the OpenStreetMap tile servers are not used at all.
 - Directions are relative ("front right") or compass directions. Clock positions are not used (see PROJECT_POLICY.md).
 - Tagalog (`values-tl`) and Cebuano (`values-b+ceb`) are never mixed. `SpokenWalkTest.languagesAreNotMixed` checks this.
 
+## Traffic lights: map and camera
+The map part works by itself during the guidance. The camera part is a screen of its own (`ui/SignalCameraActivity`), because
+Android gives the camera only to an app in front. It uses the detector of `:guide-core` (see `docs/serena-guide.md`),
+downloads its data (15 MB) only after asking, keeps the pictures on the phone and stops, and says so, when the screen is left.
+
+- `core/SignalEye` decides what may be said. One picture is never enough. With a mapped light within 80 m in the same
+  direction, 3 pictures over 0.6 s are; without one, 6 pictures over 1.5 s with a mean score of 0.60, and then the
+  sentence says "maybe".
+- The camera cannot measure how far away a light is. A distance is only said when it comes from the map, and it says so.
+- "Not found" always comes with "there can still be one". No colour and no "go", in any language: `SignalCameraTest.neverAColourOrGo`.
+- Pedestrian lights and car lights are not told apart. The note at the first start says so.
+
+### Measured (December 2026, on a computer, with the real detector, `Surroundings` and `SignalEye`)
+None of these pictures is from Japan, and nothing here was measured on a phone. The labels in the videos are ours, by eye.
+
+| Pictures | One picture is enough | As the app does it |
+|---|---|---|
+| 16 car videos, 46 minutes, UK ([UK-Road-DashCam](https://huggingface.co/datasets/aap9002/UK-Road-DashCam), MIT), without a map | 137 announcements, 95 wrong, 5 unclear | 43 announcements, 5 wrong |
+| of these the 4 videos that were not used to choose the limits (country roads without any traffic light) | 12 announcements, all wrong | 2, both wrong (low sun in the lens) |
+| places with traffic lights in the videos, as far as any setting found them: 31 | | spoken at 27 |
+| 736 photos from the kerb, Shanghai ([PTL](https://github.com/samuelyu2002/ImVisible), MIT), score 0.45 | light missed in 53 of 682 photos; where the crossing had none, 6 of 54 showed car lights | |
+| COCO val2017, lights of at least 3 % of the picture height, score 0.45 | 33 % of 462 missed; in 31 of 174 pictures with an answer COCO has no traffic light | |
+
+What was taken for a traffic light: speed cameras and signs from behind, a flashing crossing beacon, low sun in the lens.
+The "without maybe" case could not be measured, because it needs a map position for every picture.
+
+
 ## Code
 - `core/` plain Kotlin without Android: geometry, routes, Valhalla / OSRM / Overpass answers, and `NavEngine`,
   which decides what is said when. Tested by `NavEngineTest` and `MapDataTest`.
 - `net/` the map servers. `nav/` positions, compass, voice and the foreground service. `ui/` the screens.
+- `core/SignalEye` and `ui/SignalCameraActivity`: traffic lights with the camera, tested by `SignalEyeTest` and `SignalCameraTest`.
 - `Phrases.kt` turns events into sentences in five languages.
 - `SpokenWalkTest` runs the real screens and a whole walk on the computer and writes what is said to `build/reports/maps`.
 - `LiveServersTest` asks the real servers a few questions, only with `MAPS_LIVE=1`.
