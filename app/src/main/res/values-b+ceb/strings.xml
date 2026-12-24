@@ -1664,4 +1664,19 @@ Ang pagbabahagi sa log nga kini sa developer nga si Shinji kay makakatulong aron
     <string name="lai_report_handed">Naabli na ang report sa imong mail app. Pindota didto ang Ipadala aron mapadala kini.</string>
     <string name="lai_delete_more">%1$s, ug %2$d pa</string>
     <string name="lai_delete_unknown">Wala nako matino kung unsa ang mapapas, busa wala koy gipapas. Palihug susiha ang screen ug ikaw na ang mohimo niini.</string>
+    <string name="lai_convo_mic_busy">Gigamit sa lain ang mikropono, busa gitapos na nako ang atong panag-istorya.</string>
+    <string name="lai_convo_end_idle">Gitapos na nako ang panag-istorya. Tawga lang ko pag-usab bisan kanus-a.</string>
+    <string name="lai_convo_end_quiet">Wala koy nadungog, busa gitapos na nako ang panag-istorya.</string>
+    <string name="lai_convo_end">Sige, hangtod sa sunod.</string>
+    <string name="lai_call_contacts_reason">Aron makit-an kung kinsa ang tawgan, kinahanglan nako ang pagtugot sa pagbasa sa imong mga contact. Mangutana na karon ang Android.</string>
+    <string name="lai_call_no_contacts_permission">Walay pagtugot sa pagbasa sa mga contact, busa dili nako makit-an ang numero. Giablihan nako ang phone app.</string>
+    <string name="lai_call_not_found">Wala nako makit-an si %1$s sa imong mga contact.</string>
+    <string name="lai_call_option">Numero %1$d, %2$s, %3$s.</string>
+    <string name="lai_call_which">Asa ang akong tawgan? %1$s Palihug isulti ang numero.</string>
+    <string name="lai_call_emergency">Emergency nga numero kini. Gibutang nako ang %1$s sa phone app. Pindota ang call button aron motawag.</string>
+    <string name="lai_call_who">%1$s, %2$s, </string>
+    <string name="lai_call_paid">Basin dunay dugang bayad ang pagtawag niini nga numero.</string>
+    <string name="lai_call_confirm">Tawgan nako ang %1$s%2$s. Okay ra ba? Palihug tubaga og oo o dili.</string>
+    <string name="lai_call_calling">Nagtawag na.</string>
+    <string name="lai_call_press_call">Gibutang nako ang numero sa phone app. Pindota ang call button aron motawag.</string>
 </resources>

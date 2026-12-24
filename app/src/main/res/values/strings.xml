@@ -1680,4 +1680,19 @@ Sharing this log with developer Shinji helps diagnose and fix the issue quickly.
     <string name="lai_report_handed">The report is open in your mail app. Press Send there to send it.</string>
     <string name="lai_delete_more">%1$s and %2$d more</string>
     <string name="lai_delete_unknown">I couldn\'t tell what would be deleted, so I didn\'t delete anything. Please check the screen and do it yourself.</string>
+    <string name="lai_convo_mic_busy">The microphone is needed elsewhere, so I\'ve ended our conversation.</string>
+    <string name="lai_convo_end_idle">I\'ve ended our conversation. Open the assistant again any time.</string>
+    <string name="lai_convo_end_quiet">I didn\'t hear anything, so I\'ve ended our conversation.</string>
+    <string name="lai_convo_end">Okay, talk to you later.</string>
+    <string name="lai_call_contacts_reason">To find who to call, I need permission to read your contacts. Android will ask you now.</string>
+    <string name="lai_call_no_contacts_permission">Without permission to read contacts I can\'t find the number, so I\'ve opened the phone app.</string>
+    <string name="lai_call_not_found">I couldn\'t find %1$s in your contacts.</string>
+    <string name="lai_call_option">Number %1$d, %2$s, %3$s.</string>
+    <string name="lai_call_which">Which one should I call? %1$s Please say the number.</string>
+    <string name="lai_call_emergency">This is an emergency number. I\'ve put %1$s in the phone app. Press the call button to call.</string>
+    <string name="lai_call_who">%1$s, %2$s, </string>
+    <string name="lai_call_paid">This number may cost extra to call.</string>
+    <string name="lai_call_confirm">I\'ll call %1$s%2$s. Is that okay? Please answer yes or no.</string>
+    <string name="lai_call_calling">Calling.</string>
+    <string name="lai_call_press_call">I\'ve put the number in the phone app. Press the call button to call.</string>
 </resources>
