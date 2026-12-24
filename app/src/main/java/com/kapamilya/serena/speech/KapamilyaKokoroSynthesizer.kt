@@ -6,12 +6,15 @@ import android.media.AudioFormat
 import android.media.AudioManager
 import android.media.AudioTrack
 import android.util.Log
+import com.k2fsa.sherpa.onnx.GenerationConfig
 import com.k2fsa.sherpa.onnx.OfflineTts
 import com.k2fsa.sherpa.onnx.OfflineTtsConfig
 import com.k2fsa.sherpa.onnx.OfflineTtsKokoroModelConfig
 import com.k2fsa.sherpa.onnx.OfflineTtsModelConfig
 import java.io.File
-import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.ArrayBlockingQueue
+import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
 
 /**
  * KapamilyaKokoroSynthesizer
@@ -37,6 +40,9 @@ import java.util.concurrent.ConcurrentHashMap
  *   model assets are absent, so the caller can fall back and speech never
  *   dies silently. A build without the model assets therefore degrades
  *   gracefully to the previous behaviour.
+ * - Japanese: sherpa-onnx can't read Japanese text for Kokoro, so [KokoroJapanese] turns it into
+ *   Kokoro's phonemes (readings by Open JTalk, already in the app) and only those are passed on.
+ *   Nothing more is downloaded: the Japanese voices are in the same model as the English ones.
  * - Kokoro consumes RAW orthography. Callers must pass the original segment
  *   text, never the G2P / phonetic respelling prepared for system TTS.
  * - Kokoro synthesises at 24 kHz.
@@ -163,7 +169,13 @@ object KapamilyaKokoroSynthesizer {
         "es" to KokoroLang("es", 28)     // ef_dora
     )
 
-    private val engines = ConcurrentHashMap<String, OfflineTts>()
+    /** One loaded model speaks every language; only the voice (sid) and the input differ. */
+    @Volatile private var engine: OfflineTts? = null
+
+    /** Set when Open JTalk can't be used on this phone, so Japanese goes to Google without waiting. */
+    @Volatile private var japaneseUnavailable = false
+    @Volatile private var japaneseFailureAnnounced = false
+    @Volatile private var timingsLogged = 0
 
     @Volatile
     private var currentTrack: AudioTrack? = null
@@ -179,10 +191,11 @@ object KapamilyaKokoroSynthesizer {
     fun langKeyForSegment(segLang: String?): String? {
         val l = segLang?.lowercase()?.trim().orEmpty()
         return when {
-            // 5.14.8: sherpa-onnx reads text for Kokoro in English and Chinese only. Japanese and
-            // Spanish text gave no sound at all, which is why Kokoro "downloaded but never spoke".
-            // Those languages now go to the normal (Google) voice instead.
+            // sherpa-onnx reads text for Kokoro in English and Chinese only. Japanese is turned into
+            // Kokoro's phonemes by Serena (KokoroJapanese); Spanish and the rest still go to the
+            // normal (Google) voice.
             l.startsWith("en") -> "en"
+            l == "ja" || l.startsWith("ja-") -> "ja"
             else -> null
         }
     }
@@ -232,7 +245,7 @@ object KapamilyaKokoroSynthesizer {
      */
     fun preloadAsync(context: Context) {
         val appCtx = context.applicationContext ?: context
-        if (engines.isNotEmpty() || preloading || !isModelDownloaded(appCtx)) return
+        if (engine != null || preloading || !isModelDownloaded(appCtx)) return
         if (EngineCrashGuard.isDisabled(appCtx, "kokoro_embedded")) return
         // 5.15.2: if loading Kokoro brought Serena down before in this version, don't try again on its own
         // (each try would close Serena again, also while just moving through the modes). Say so once.
@@ -250,7 +263,9 @@ object KapamilyaKokoroSynthesizer {
         Thread({
             p.edit().putLong("loading_version", version).commit()
             EngineCrashGuard.begin(appCtx, "kokoro_embedded")
-            try { getOrCreateEngine(appCtx, "en") } catch (t: Throwable) {
+            try {
+                getOrCreateEngine(appCtx, "en")?.let { warmUpJapanese(appCtx, it) }
+            } catch (t: Throwable) {
                 SerenaDiagnostics.record(appCtx, "Kokoro preload", t)
             } finally {
                 EngineCrashGuard.end(appCtx)
@@ -260,15 +275,78 @@ object KapamilyaKokoroSynthesizer {
         }, "kokoro-preload").start()
     }
 
+    /** Unpacks and loads Open JTalk's dictionary and makes one short sound, so the first item isn't slow. */
+    private fun warmUpJapanese(context: Context, tts: OfflineTts) {
+        val chunks = try { japaneseChunks(context, "はい", first = true) } catch (t: Throwable) {
+            SerenaDiagnostics.record(context, "Kokoro Japanese", t); null
+        }
+        if (chunks.isNullOrEmpty()) {
+            japaneseUnavailable = true
+            SerenaDiagnostics.record(context, "Kokoro Japanese", null, "Open JTalk gave no reading")
+            announceJapaneseFailureOnce(context)
+            return
+        }
+        generatePhonemes(tts, chunks, 1.0f) { true }
+    }
+
+    /** Phonemes of one sentence; empty when it has nothing to say aloud, null when Open JTalk failed. */
+    private fun japaneseChunks(context: Context, sentence: String, first: Boolean): List<String>? {
+        val analysed = SbvJTalkFrontend.analyze(context, sentence) ?: return null
+        return KokoroJapanese.phonemeChunks(analysed.words, first)
+    }
+
+    private fun generatePhonemes(tts: OfflineTts, chunks: List<String>, speed: Float, onSamples: (FloatArray) -> Boolean) {
+        val config = GenerationConfig(
+            speed = speed,
+            sid = LANGS.getValue("ja").sid,
+            phonemeCodepoints = KokoroJapanese.codepoints(chunks)
+        )
+        tts.generateWithConfigAndCallback("", config, SherpaSamplesCallback(onSamples))
+    }
+
+    /**
+     * Makes [text] sentence by sentence and hands each piece of sound to [onSamples] (false = stop).
+     * Returns false when Japanese could not be turned into phonemes.
+     */
+    private fun generateJapanese(
+        context: Context, tts: OfflineTts, text: String, speed: Float, onSamples: (FloatArray) -> Boolean
+    ): Boolean {
+        var first = true
+        var goOn = true
+        for (sentence in KokoroJapanese.sentences(KokoroJapanese.normalize(text))) {
+            if (!goOn) break
+            val chunks = japaneseChunks(context, sentence, first) ?: return false
+            if (chunks.isEmpty()) continue
+            first = false
+            generatePhonemes(tts, chunks, speed) { samples -> onSamples(samples).also { goOn = it } }
+        }
+        return true
+    }
+
+    /** Says once that Japanese is read by Google's voice because Kokoro could not make it. */
+    private fun announceJapaneseFailureOnce(context: Context) {
+        if (japaneseFailureAnnounced) return
+        japaneseFailureAnnounced = true
+        val ctx = context.applicationContext ?: context
+        android.os.Handler(android.os.Looper.getMainLooper()).post {
+            try {
+                com.kapamilya.serena.SerenaScreenReaderService.instance?.speak(
+                    ctx.getString(com.kapamilya.serena.R.string.kokoro_japanese_failed),
+                    android.speech.tts.TextToSpeech.QUEUE_ADD
+                )
+            } catch (_: Throwable) {}
+        }
+    }
+
     /** True when Kokoro is loaded and can speak right away. */
-    fun isLoaded(): Boolean = engines.isNotEmpty()
+    fun isLoaded(): Boolean = engine != null
 
     private fun getOrCreateEngine(context: Context, langKey: String): OfflineTts? = synchronized(engineLock) {
         getOrCreateEngineLocked(context, langKey)
     }
 
     private fun getOrCreateEngineLocked(context: Context, langKey: String): OfflineTts? {
-        engines[langKey]?.let { return it }
+        engine?.let { return it }
         val spec = LANGS[langKey] ?: return null
         if (!assetsBundled(context)) {
             if (isModelDownloaded(context)) return createEngineFromDownload(context, langKey, spec)
@@ -295,7 +373,7 @@ object KapamilyaKokoroSynthesizer {
                 maxNumSentences = 1
             )
             val tts = OfflineTts(context.assets, config)
-            engines[langKey] = tts
+            engine = tts
             Log.i(TAG, "Kokoro engine ready for $langKey (sampleRate=${tts.sampleRate()})")
             tts
         } catch (e: Throwable) {
@@ -339,7 +417,7 @@ object KapamilyaKokoroSynthesizer {
                 maxNumSentences = 1
             )
             val tts = OfflineTts(null, config)
-            engines[langKey] = tts
+            engine = tts
             Log.i(TAG, "Kokoro engine ready for $langKey from download (sampleRate=${tts.sampleRate()})")
             tts
         } catch (e: Throwable) {
@@ -365,8 +443,18 @@ object KapamilyaKokoroSynthesizer {
         val spec = LANGS[langKey] ?: return null
         if (text.isBlank()) return KapamilyaPcmResult(ByteArray(0), 24000)
         // 5.15.1: never load the model while the speech service waits; load it on its own thread.
-        val tts = engines[langKey] ?: run { preloadAsync(context); return null }
+        val tts = engine ?: run { preloadAsync(context); return null }
+        if (langKey == "ja" && japaneseUnavailable) return null
         return try {
+            if (langKey == "ja") {
+                val parts = ArrayList<FloatArray>()
+                val ok = generateJapanese(context, tts, text, speedMultiplier.coerceIn(0.5f, 2.0f)) { parts.add(it); true }
+                if (!ok || parts.isEmpty()) return null
+                val all = FloatArray(parts.sumOf { it.size })
+                var at = 0
+                for (part in parts) { part.copyInto(all, at); at += part.size }
+                return KapamilyaPcmResult(floatToPcm16(all), tts.sampleRate())
+            }
             val audio = tts.generate(text, spec.sid, speedMultiplier.coerceIn(0.5f, 2.0f))
             KapamilyaPcmResult(floatToPcm16(audio.samples), tts.sampleRate())
         } catch (e: Throwable) {
@@ -385,70 +473,134 @@ object KapamilyaKokoroSynthesizer {
         return out
     }
 
+    /** Makes the sound. Two threads, so a new item never waits for the rest of the one it replaced. */
+    private val synthPool = Executors.newFixedThreadPool(2) { r ->
+        Thread(r, "kokoro-synth").apply { isDaemon = true }
+    }
+    private val END = FloatArray(0)
+    private const val FIRST_SOUND_LIMIT_MS = 8000L
+
     /**
-     * Synthesise [text] with the bundled Kokoro-82M model for [langKey] and
-     * play it directly.
+     * Synthesise [text] with the Kokoro-82M model for [langKey] and play it. Blocking: returns when
+     * the speech has been played to its end, or at once when it is stopped.
      *
-     * @return true when the utterance was handled by Kokoro; false when the
-     * caller should fall back to another engine (language not covered, model
-     * assets absent, or synthesis failed).
+     * The sound is made on its own thread while the pieces before it play, so long text has no gaps.
+     * [isStale] tells whether newer speech has replaced this one while it waited for its turn.
+     *
+     * @return true when the utterance was handled by Kokoro (or is no longer wanted); false when the
+     * caller should fall back to another engine (language not covered, model absent, nothing Kokoro
+     * can pronounce, or synthesis failed).
      */
     fun speakDirectAudioTrack(
         context: Context,
         text: String,
         langKey: String,
         speedMultiplier: Float = 1.0f,
-        flush: Boolean = true
+        flush: Boolean = true,
+        isStale: () -> Boolean = { false }
     ): Boolean {
-        if (text.isBlank()) return true
+        if (text.isBlank() || isStale()) return true
         val spec = LANGS[langKey] ?: return false
+        if (langKey == "ja" && japaneseUnavailable) return false
         // 5.15.1: never load the 330 MB model while a sentence waits; another voice reads this one.
-        if (engines[langKey] == null) { preloadAsync(context); return false }
-        val tts = engines[langKey] ?: return false
+        val tts = engine ?: run { preloadAsync(context); return false }
         if (flush) stopAudioTrack()
         val myGeneration = playbackGeneration
-        val sampleRate = tts.sampleRate()
+        val gaveUp = java.util.concurrent.atomic.AtomicBoolean(false)
+        val wanted = { myGeneration == playbackGeneration && !gaveUp.get() && !isStale() }
+        if (!wanted()) return true
 
-        val track = try {
-            createTrack(sampleRate)
-        } catch (e: Exception) {
-            Log.w(TAG, "AudioTrack creation failed: ${e.message}")
+        val speed = speedMultiplier.coerceIn(0.5f, 2.0f)
+        val queue = ArrayBlockingQueue<FloatArray>(3)
+        val failed = java.util.concurrent.atomic.AtomicBoolean(false)
+        fun hand(samples: FloatArray): Boolean {
+            while (wanted()) if (queue.offer(samples, 20, TimeUnit.MILLISECONDS)) return true
             return false
         }
-        currentTrack = track
-        return try {
-            track.play()
-            val speed = speedMultiplier.coerceIn(0.5f, 2.0f)
-            // 5.15.3: a real callback class; a plain lambda made sherpa-onnx's native code stop Serena.
-            tts.generateWithCallback(text, spec.sid, speed, SherpaSamplesCallback { samples ->
-                if (myGeneration != playbackGeneration) {
-                    false // stopped or flushed: abort synthesis
+        val startedAt = android.os.SystemClock.elapsedRealtime()
+        synthPool.execute {
+            try {
+                if (!wanted()) return@execute
+                if (langKey == "ja") {
+                    if (!generateJapanese(context, tts, text, speed) { hand(it) }) failed.set(true)
                 } else {
-                    writeAll(track, samples)
-                    true
+                    // 5.15.3: a real callback class; a plain lambda made sherpa-onnx's native code stop Serena.
+                    tts.generateWithCallback(text, spec.sid, speed, SherpaSamplesCallback { hand(it) })
                 }
-            })
-            // Wait until the buffered audio has actually been played out.
-            while (myGeneration == playbackGeneration && isPlaying()) {
-                Thread.sleep(30)
-            }
-            true
-        } catch (e: Throwable) {
-            Log.w(TAG, "Kokoro synthesis failed for $langKey: ${e.message}")
-            false
-        } finally {
-            if (currentTrack === track) {
-                currentTrack = null
-                try {
-                    track.stop()
-                } catch (_: Exception) {
-                }
-                try {
-                    track.release()
-                } catch (_: Exception) {
-                }
+            } catch (t: Throwable) {
+                failed.set(true)
+                Log.w(TAG, "Kokoro synthesis failed for $langKey: ${t.message}")
+                SerenaDiagnostics.record(context, "Kokoro speak ($langKey)", t)
+            } finally {
+                hand(END)
             }
         }
+
+        var track: AudioTrack? = null
+        var framesWritten = 0
+        try {
+            while (wanted()) {
+                val samples = queue.poll(20, TimeUnit.MILLISECONDS)
+                if (samples == null) {
+                    if (track == null && android.os.SystemClock.elapsedRealtime() - startedAt > FIRST_SOUND_LIMIT_MS) {
+                        gaveUp.set(true)
+                        failed.set(true)
+                        SerenaDiagnostics.record(context, "Kokoro speak ($langKey)", null, "no sound after $FIRST_SOUND_LIMIT_MS ms")
+                    }
+                    continue
+                }
+                if (samples === END) break
+                if (samples.isEmpty()) continue
+                val t = track ?: createTrack(tts.sampleRate()).also {
+                    track = it
+                    currentTrack = it
+                    it.play()
+                    logFirstSound(context, langKey, android.os.SystemClock.elapsedRealtime() - startedAt, samples.size, tts.sampleRate())
+                }
+                writeWhile(t, samples, wanted)
+                framesWritten += samples.size
+            }
+            // Wait until the end has been heard. Earlier versions waited for the track to leave the
+            // "playing" state, which a streaming track never does by itself, so whatever came after an
+            // English word in the same sentence was not read. (The position can't be asked after stop().)
+            val t = track
+            if (t != null && wanted()) {
+                // A track starts only once its buffer has been filled; very short speech needs the rest filled up.
+                if (framesWritten < t.bufferSizeInFrames) writeWhile(t, FloatArray(t.bufferSizeInFrames - framesWritten), wanted)
+                val left = (framesWritten - t.playbackHeadPosition).coerceAtLeast(0) * 1000L / tts.sampleRate()
+                val deadline = android.os.SystemClock.elapsedRealtime() + left + 1000L
+                while (wanted() && t.playbackHeadPosition < framesWritten &&
+                    android.os.SystemClock.elapsedRealtime() < deadline) Thread.sleep(10)
+            }
+        } catch (e: Throwable) {
+            // A track released by stop() while it was being written to ends up here; that is not a failure.
+            if (wanted()) {
+                failed.set(true)
+                Log.w(TAG, "Kokoro playback failed for $langKey: ${e.message}")
+                SerenaDiagnostics.record(context, "Kokoro play ($langKey)", e)
+            }
+        } finally {
+            gaveUp.set(true) // whatever is still being made has no listener any more
+            val t = track
+            if (t != null && currentTrack === t) {
+                currentTrack = null
+                try { t.stop() } catch (_: Exception) {}
+                try { t.release() } catch (_: Exception) {}
+            }
+        }
+        if (track != null || myGeneration != playbackGeneration || isStale()) return true
+        // Nothing was heard: Google reads it. Text with nothing to pronounce (only marks) is not a failure.
+        if (failed.get() && langKey == "ja") announceJapaneseFailureOnce(context)
+        return false
+    }
+
+    /** The first few waits until sound go into the bug report: this is what decides if Kokoro feels fast enough. */
+    private fun logFirstSound(context: Context, langKey: String, waitedMs: Long, samples: Int, sampleRate: Int) {
+        if (timingsLogged >= 5) return
+        timingsLogged++
+        SerenaDiagnostics.record(
+            context, "Kokoro speed", null, "$langKey: first sound after $waitedMs ms, first piece ${samples * 1000L / sampleRate} ms long"
+        )
     }
 
     private fun createTrack(sampleRate: Int): AudioTrack {
@@ -476,10 +628,11 @@ object KapamilyaKokoroSynthesizer {
         )
     }
 
-    private fun writeAll(track: AudioTrack, samples: FloatArray) {
+    /** Writes about 0.1 s at a time, so a stop is noticed even when it comes just as the track is made. */
+    private fun writeWhile(track: AudioTrack, samples: FloatArray, wanted: () -> Boolean) {
         var offset = 0
-        while (offset < samples.size) {
-            val written = track.write(samples, offset, samples.size - offset, AudioTrack.WRITE_BLOCKING)
+        while (offset < samples.size && wanted()) {
+            val written = track.write(samples, offset, minOf(2400, samples.size - offset), AudioTrack.WRITE_BLOCKING)
             if (written <= 0) break
             offset += written
         }

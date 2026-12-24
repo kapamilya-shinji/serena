@@ -27,7 +27,11 @@ typedef char **(*fn_get_feature)(void *);
 typedef int (*fn_get_size)(void *);
 typedef void (*fn_mecab2njd)(void *, char **, int);
 typedef void (*fn_njd2jpcommon)(void *, void *);
-typedef void (*fn_njd_sprint)(void *, char *, const char *);
+typedef void (*fn_node_sprint)(void *, char *, const char *);
+
+/* NJD { NJDNode *head, *tail; }; NJDNode's "next" pointer (njd.h, checked in the shipped arm64 library). */
+#define NJD_HEAD(njd) (*(void **) (njd))
+#define NJD_NODE_NEXT(node) (*(void **) ((char *) (node) + 0x70))
 
 static pthread_mutex_t g_mutex = PTHREAD_MUTEX_INITIALIZER;
 static int g_ready = 0;
@@ -43,7 +47,7 @@ static fn_get_feature Mecab_get_feature, JPCommon_get_label_feature;
 static fn_get_size Mecab_get_size, JPCommon_get_label_size;
 static fn_mecab2njd mecab2njd;
 static fn_njd2jpcommon njd2jpcommon;
-static fn_njd_sprint NJD_sprint;
+static fn_node_sprint NJDNode_sprint;
 
 #define SYM(h, name) do { *(void **)(&name) = dlsym(h, #name); if (!(name)) { \
     __android_log_print(ANDROID_LOG_ERROR, TAG, "missing %s", #name); return 0; } } while (0)
@@ -53,7 +57,7 @@ static int resolve(void) {
     if (!h) { __android_log_print(ANDROID_LOG_ERROR, TAG, "dlopen: %s", dlerror()); return 0; }
     SYM(h, Mecab_initialize); SYM(h, Mecab_refresh); SYM(h, Mecab_load); SYM(h, Mecab_analysis);
     SYM(h, Mecab_get_feature); SYM(h, Mecab_get_size); SYM(h, text2mecab); SYM(h, mecab2njd);
-    SYM(h, NJD_initialize); SYM(h, NJD_refresh); SYM(h, NJD_sprint);
+    SYM(h, NJD_initialize); SYM(h, NJD_refresh); SYM(h, NJDNode_sprint);
     SYM(h, njd_set_pronunciation); SYM(h, njd_set_digit); SYM(h, njd_set_accent_phrase);
     SYM(h, njd_set_accent_type); SYM(h, njd_set_unvoiced_vowel); SYM(h, njd_set_long_vowel);
     SYM(h, njd2jpcommon); SYM(h, JPCommon_initialize); SYM(h, JPCommon_refresh);
@@ -95,7 +99,16 @@ Java_com_kapamilya_serena_speech_SbvJTalkFrontend_nativeAnalyze(JNIEnv *env, jcl
             njd_set_accent_type(g_njd);
             njd_set_unvoiced_vowel(g_njd);
             njd_set_long_vowel(g_njd);
-            NJD_sprint(g_njd, njd_out, "\n");
+            /*
+             * Write each word at the end of the buffer. The library's own NJD_sprint does
+             * sprintf(buff, "%s...", buff, ...), which reads and writes the same buffer: undefined
+             * in C, and with some C libraries only the last word is left.
+             */
+            size_t used = 0;
+            for (void *node = NJD_HEAD(g_njd); node != NULL && used + 4096 < njd_cap; node = NJD_NODE_NEXT(node)) {
+                NJDNode_sprint(node, njd_out + used, "\n");
+                used += strlen(njd_out + used);
+            }
             njd2jpcommon(g_jpc, g_njd);
             JPCommon_make_label(g_jpc);
             int n = JPCommon_get_label_size(g_jpc);
