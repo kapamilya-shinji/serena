@@ -96,6 +96,7 @@ class SpokenWalkTest {
             HazardKind.entries.map { NavEvent.HazardAhead(Hazard(it, 0.0), 20.0, false) }
         for (code in Lang.SUPPORTED) {
             Prefs.setLanguage(app, code)
+            Prefs.setFeet(app, false)
             val p = Phrases(Lang.wrap(app))
             out.append("== $code\n").append(p.summary(route(TravelMode.WALK))).append('\n')
             out.append(p.start(route(TravelMode.WALK), 45.0, right, 100.0)).append('\n')
@@ -180,6 +181,7 @@ class SpokenWalkTest {
         val out = StringBuilder()
         for (code in listOf("ja", "en")) {
             Prefs.setLanguage(app, code)
+            Prefs.setFeet(app, false)
             val said = walkOnce(route(TravelMode.WALK), 1.2, code)
             out.append("== $code\n").append(said.joinToString("\n")).append('\n')
             assertTrue("start is said", said.isNotEmpty())

@@ -7,7 +7,9 @@ enum class ManeuverKind {
     START, STRAIGHT, SLIGHT_RIGHT, RIGHT, SHARP_RIGHT, SLIGHT_LEFT, LEFT, SHARP_LEFT, U_TURN,
     KEEP_RIGHT, KEEP_LEFT, KEEP_STRAIGHT, RAMP_RIGHT, RAMP_LEFT, RAMP_STRAIGHT, EXIT_RIGHT, EXIT_LEFT, MERGE,
     ROUNDABOUT_ENTER, ROUNDABOUT_EXIT, FERRY_ENTER, FERRY_EXIT,
-    ELEVATOR, STEPS, ESCALATOR, BUILDING_ENTER, BUILDING_EXIT, ARRIVE;
+    ELEVATOR, STEPS, ESCALATOR, BUILDING_ENTER, BUILDING_EXIT,
+    /** Two opposite turns within a few metres: only a step to the side, then on in the same direction. */
+    SHIFT_RIGHT, SHIFT_LEFT, ARRIVE;
 
     /** A plain "go on" needs no announcement of its own unless something is passed there. */
     val needsAction: Boolean get() = this != START && this != STRAIGHT
@@ -56,6 +58,36 @@ data class Hazard(
     val junctionSignals: Boolean = false
 )
 
+/** Joins turns that nobody could follow by GPS. */
+object Jogs {
+    private const val MAX_M = 10.0
+    private val right = setOf(ManeuverKind.SLIGHT_RIGHT, ManeuverKind.RIGHT, ManeuverKind.KEEP_RIGHT)
+    private val left = setOf(ManeuverKind.SLIGHT_LEFT, ManeuverKind.LEFT, ManeuverKind.KEEP_LEFT)
+
+    fun join(list: List<Maneuver>, mode: TravelMode): List<Maneuver> {
+        if (mode == TravelMode.CAR) return list
+        val out = ArrayList<Maneuver>()
+        var i = 0
+        while (i < list.size) {
+            val a = list[i]
+            val b = list.getOrNull(i + 1)
+            if (b != null && a.length < MAX_M && (a.kind in right && b.kind in left || a.kind in left && b.kind in right)) {
+                out.add(
+                    Maneuver(
+                        if (a.kind in right) ManeuverKind.SHIFT_RIGHT else ManeuverKind.SHIFT_LEFT,
+                        a.along, a.length + b.length, b.streetNames
+                    )
+                )
+                i += 2
+            } else {
+                out.add(a)
+                i++
+            }
+        }
+        return out
+    }
+}
+
 /** Position on the route line. */
 data class RoutePosition(val along: Double, val crossTrack: Double, val segment: Int)
 
@@ -75,6 +107,11 @@ class Route(
     }
 
     val length: Double get() = if (cumulative.isEmpty()) 0.0 else cumulative.last()
+
+    /** Without the stairs that the map data describes better, so nothing is said twice. */
+    val steps: List<Maneuver> = maneuvers.filter { m ->
+        !(m.kind == ManeuverKind.STEPS && hazards.any { it.kind == HazardKind.STEPS && kotlin.math.abs(it.along - m.along) < 20 })
+    }
 
     fun withHazards(extra: List<Hazard>, complete: Boolean): Route =
         Route(mode, points, maneuvers, durationSeconds, destination, HazardMatcher.merge(hazards, extra), complete)

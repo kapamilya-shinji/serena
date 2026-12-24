@@ -60,6 +60,9 @@
     <string name="man_escalator">sakay sa eskalador</string>
     <string name="man_building_enter">sulod sa bilding</string>
     <string name="man_building_exit">gawas sa bilding</string>
+    <string name="man_shift_right">balhin og gamay sa tuo ug padayon</string>
+    <string name="man_shift_left">balhin og gamay sa wala ug padayon</string>
+    <string name="road_number">dalan numero %1$s</string>
     <string name="man_arrive">moabot ka sa destinasyon</string>
     <string name="act_street">%1$s, %2$s</string>
     <string name="act_toward">%1$s paingon sa %2$s</string>
@@ -89,11 +92,12 @@
     <string name="hz_signals_yes">adunay suga sa trapiko sumala sa mapa</string>
     <string name="hz_signals_no">walay suga sa trapiko sumala sa mapa</string>
     <string name="hz_signals_unknown">wala isulti sa mapa kung adunay suga sa trapiko</string>
+    <string name="hz_signals_no_here">apan wala niining tabokanan sumala sa mapa</string>
+    <string name="hz_signals_unknown_here">wala isulti sa mapa kung para niining tabokanan ang suga</string>
     <string name="hz_signal_sound">adunay tingog ang suga sa trapiko</string>
     <string name="hz_tactile">adunay tactile paving sa salog</string>
     <string name="hz_junction">interseksiyon</string>
     <string name="hz_junction_signals">interseksiyon nga adunay suga sa trapiko</string>
-    <string name="hz_junction_name">%1$s</string>
     <string name="hz_steps">hagdanan</string>
     <string name="hz_steps_up">hagdanan pataas</string>
     <string name="hz_steps_down">hagdanan paubos</string>
@@ -111,7 +115,7 @@
     <string name="sum_crossings">Mga tabokanan sa duol: %1$d.</string>
     <string name="sum_map_gaps">Mahimong aduna pay uban nga wala mahibaloi sa mapa.</string>
     <string name="sum_no_hazard_data">Wala makuha karon ang datos sa mga tabokanan ug hagdanan, busa dili kini isulti.</string>
-    <string name="step_line">%1$s, %2$s</string>
+    <string name="step_line">%1$s, dayon padayon og %2$s</string>
     <string name="home_back_to_nav">Balik sa nagdagan nga giya</string>
     <string name="search_label">Asa ka gustong moadto?</string>
     <string name="search_hint">Ngalan sa lugar o adres</string>

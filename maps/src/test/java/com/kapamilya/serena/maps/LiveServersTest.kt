@@ -29,6 +29,7 @@ class LiveServersTest {
         val app = RuntimeEnvironment.getApplication()
         Prefs.setPhoneGeocoder(app, false)
         Prefs.setLanguage(app, "ja")
+        Prefs.setFeet(app, false)
         val s = MapServices(app)
         val p = Phrases(Lang.wrap(app))
         val out = File("build/reports/maps").apply { mkdirs() }.resolve("live.txt").printWriter()
@@ -47,13 +48,13 @@ class LiveServersTest {
             val h = s.hazards(r)
             val x = if (h != null) r.withHazards(h, true) else r
             p.summary(x) + "\nrouter only: " + r.hazards.joinToString { it.toString() } + "\n" +
-                (x.maneuvers.map { it.along to p.step(it) } + x.hazards.map { it.along + 0.1 to "   " + p.hazard(it) })
+                (x.steps.map { it.along to p.step(it) } + x.hazards.map { it.along + 0.1 to "   " + p.hazard(it) })
                     .sortedBy { it.first }.joinToString("\n") { "${it.first.toInt()} m: ${it.second}" }
         }
         step("osrm") {
             val c = ServiceConfig.DEFAULT.osrm
             val r = Osrm.parse(Http.request(c.url + Osrm.path(station, castle, TravelMode.WALK), c.minIntervalMs), TravelMode.WALK, castle)
-            p.summary(r) + "\n" + r.maneuvers.joinToString("\n") { p.step(it) }
+            p.summary(r) + "\n" + r.steps.joinToString("\n") { p.step(it) }
         }
         step("around") { s.around(station, PlaceCategory.CONVENIENCE, 400, "ja").take(8).joinToString("\n") }
         out.close()

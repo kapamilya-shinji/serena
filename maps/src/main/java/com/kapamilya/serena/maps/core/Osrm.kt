@@ -49,7 +49,7 @@ object Osrm {
                 travelled += length
             }
         }
-        return Route(mode, points, maneuvers, route.optDouble("duration", 0.0), destination)
+        return Route(mode, points, Jogs.join(maneuvers, mode), route.optDouble("duration", 0.0), destination)
     }
 
     fun kindOf(type: String, modifier: String): ManeuverKind = when (type) {

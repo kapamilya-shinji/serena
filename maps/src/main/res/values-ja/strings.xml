@@ -60,6 +60,9 @@
     <string name="man_escalator">エスカレーターに乗ります</string>
     <string name="man_building_enter">建物に入ります</string>
     <string name="man_building_exit">建物を出ます</string>
+    <string name="man_shift_right">少し右にずれて、そのまま進みます</string>
+    <string name="man_shift_left">少し左にずれて、そのまま進みます</string>
+    <string name="road_number">%1$s号線</string>
     <string name="man_arrive">目的地です</string>
     <string name="act_street">%2$sへ、%1$s</string>
     <string name="act_toward">%2$s方面へ、%1$s</string>
@@ -89,11 +92,12 @@
     <string name="hz_signals_yes">地図では信号あり</string>
     <string name="hz_signals_no">地図では信号なし</string>
     <string name="hz_signals_unknown">信号があるかは、地図にありません</string>
+    <string name="hz_signals_no_here">でもこの横断歩道には、地図では信号なし</string>
+    <string name="hz_signals_unknown_here">この横断歩道の信号かは、地図にありません</string>
     <string name="hz_signal_sound">音の出る信号</string>
     <string name="hz_tactile">点字ブロックあり</string>
     <string name="hz_junction">交差点</string>
     <string name="hz_junction_signals">信号のある交差点</string>
-    <string name="hz_junction_name">%1$s</string>
     <string name="hz_steps">階段</string>
     <string name="hz_steps_up">上りの階段</string>
     <string name="hz_steps_down">下りの階段</string>
@@ -111,7 +115,7 @@
     <string name="sum_crossings">近くの横断歩道は%1$dか所。</string>
     <string name="sum_map_gaps">地図に載っていないものも、ほかにあるかもしれません。</string>
     <string name="sum_no_hazard_data">横断歩道や階段のデータが、今回は取れませんでした。その案内はありません。</string>
-    <string name="step_line">%1$s、%2$s</string>
+    <string name="step_line">%1$s、そのあと%2$s</string>
     <string name="home_back_to_nav">道案内の画面に戻る</string>
     <string name="search_label">どこへ行きますか</string>
     <string name="search_hint">場所の名前か住所</string>

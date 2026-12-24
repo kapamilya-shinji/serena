@@ -60,6 +60,9 @@
     <string name="man_escalator">sumakay sa eskalador</string>
     <string name="man_building_enter">pumasok sa gusali</string>
     <string name="man_building_exit">lumabas ng gusali</string>
+    <string name="man_shift_right">lumipat nang kaunti sa kanan at magpatuloy</string>
+    <string name="man_shift_left">lumipat nang kaunti sa kaliwa at magpatuloy</string>
+    <string name="road_number">kalsada numero %1$s</string>
     <string name="man_arrive">makararating ka sa destinasyon</string>
     <string name="act_street">%1$s, %2$s</string>
     <string name="act_toward">%1$s patungong %2$s</string>
@@ -89,11 +92,12 @@
     <string name="hz_signals_yes">may ilaw-trapiko ayon sa mapa</string>
     <string name="hz_signals_no">walang ilaw-trapiko ayon sa mapa</string>
     <string name="hz_signals_unknown">hindi sinasabi ng mapa kung may ilaw-trapiko</string>
+    <string name="hz_signals_no_here">pero wala sa tawirang ito ayon sa mapa</string>
+    <string name="hz_signals_unknown_here">hindi sinasabi ng mapa kung para sa tawirang ito ang ilaw</string>
     <string name="hz_signal_sound">may tunog ang ilaw-trapiko</string>
     <string name="hz_tactile">may tactile paving sa sahig</string>
     <string name="hz_junction">sangandaan</string>
     <string name="hz_junction_signals">sangandaan na may ilaw-trapiko</string>
-    <string name="hz_junction_name">%1$s</string>
     <string name="hz_steps">hagdan</string>
     <string name="hz_steps_up">hagdang paakyat</string>
     <string name="hz_steps_down">hagdang pababa</string>
@@ -111,7 +115,7 @@
     <string name="sum_crossings">Mga tawiran sa malapit: %1$d.</string>
     <string name="sum_map_gaps">Maaaring may iba pang hindi alam ng mapa.</string>
     <string name="sum_no_hazard_data">Hindi nakuha ngayon ang datos sa mga tawiran at hagdan, kaya hindi ito iaanunsiyo.</string>
-    <string name="step_line">%1$s, %2$s</string>
+    <string name="step_line">%1$s, saka magpatuloy nang %2$s</string>
     <string name="home_back_to_nav">Bumalik sa kasalukuyang gabay</string>
     <string name="search_label">Saan mo gustong pumunta?</string>
     <string name="search_hint">Pangalan ng lugar o address</string>
