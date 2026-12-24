@@ -35,6 +35,64 @@ object AgentShield {
 
     private val PERMISSION_PACKAGES = listOf("permissioncontroller", "packageinstaller")
 
+    // 5.15.9: the last button of a purchase or payment is never pressed by the assistant, even after a yes.
+    // It stops before it, says what it is and the price, and the user presses it with their own finger.
+    private val PURCHASE_WORDS = listOf(
+        // ja
+        "購入", "買う", "支払", "決済", "注文を確定", "注文する", "注文確定", "課金", "定期購入", "サブスク", "購読", "定期便",
+        "無料トライアルを開始", "トライアルを開始", "お試しを開始", "チャージする", "ワンタップで購入",
+        // en
+        "buy", "purchase", "pay ", "pay now", "place order", "complete order", "subscribe", "start trial", "start free trial",
+        "1-tap buy", "one-tap buy", "checkout", "check out", "top up", "upgrade now",
+        // tl
+        "bilhin", "bumili", "magbayad", "mag-subscribe", "mag-order",
+        // ceb
+        "paliton", "mopalit", "mobayad", "bayri", "mo-subscribe",
+        // es
+        "comprar", "pagar", "suscribirse", "suscríbete", "realizar pedido", "finalizar compra", "iniciar prueba"
+    )
+    private val CONFIRM_WORDS = listOf("続行", "確認", "確定", "ok", "continue", "confirm", "accept", "next", "magpatuloy", "padayon", "continuar")
+    private val PRICE_REGEX = Regex(
+        "([¥￥\$€£₱]\\s?\\d)|(\\d[\\d,.]*\\s?(円|ドル|ペソ|ユーロ|php|usd|eur|jpy|pesos?|dollars?))|(\\b(php|usd|eur|jpy)\\s?\\d)",
+        RegexOption.IGNORE_CASE
+    )
+    private val STORE_PACKAGES = listOf("com.android.vending", "com.google.android.gms", "com.amazon.venezia", "com.sec.android.app.samsungapps")
+
+    /** A price such as "¥480", "$2.99", "480円" or "₱99" in [text]. */
+    fun containsPrice(text: String): Boolean = PRICE_REGEX.containsMatchIn(text)
+
+    fun firstPrice(text: String): String? = PRICE_REGEX.find(text)?.let { m ->
+        // Take the whole amount around the match (for example "¥1,200" or "2.99 USD").
+        val start = m.range.first
+        var end = m.range.last + 1
+        while (end < text.length && (text[end].isDigit() || text[end] in ",. ")) end++
+        text.substring(start, end).trim().trimEnd(',', '.')
+    }
+
+    /**
+     * True when pressing [label] would buy, pay or subscribe. On a store's or the payment sheet's screen
+     * ([packageName]), a confirm button ("Continue", "OK") also counts when the screen shows a price.
+     * A free "Install" button has no price and is not a purchase.
+     */
+    fun isPurchaseButton(label: String, packageName: String?, screenHasPrice: Boolean): Boolean {
+        val l = " " + label.lowercase(Locale.ROOT).trim() + " "
+        if (PURCHASE_WORDS.any { l.contains(it) }) return true
+        if (containsPrice(label)) return true
+        val p = packageName?.lowercase(Locale.ROOT) ?: ""
+        if (screenHasPrice && STORE_PACKAGES.any { p.startsWith(it) } && CONFIRM_WORDS.any { l.trim() == it || l.contains(" $it ") }) return true
+        return false
+    }
+
+    // 5.15.9: a send button; before it is pressed the assistant reads what is really on the screen.
+    private val SEND_WORDS = listOf("送信", "送る", "返信を送信", "send", "send message", "send email", "ipadala", "ipasa", "enviar")
+
+    fun isSendButton(label: String): Boolean {
+        val l = label.lowercase(Locale.ROOT).trim()
+        if (l.isEmpty()) return false
+        return SEND_WORDS.any { w -> l == w || l.startsWith("$w ") || l.endsWith(" $w") || (w.length >= 2 && !w.all { it.isLetter() && it.code < 128 } && l.contains(w)) } ||
+            l == "send sms" || l.contains("送信する")
+    }
+
     fun isRiskyLabel(label: String): Boolean {
         val l = label.lowercase(Locale.ROOT)
         return RISKY_WORDS.any { l.contains(it) }

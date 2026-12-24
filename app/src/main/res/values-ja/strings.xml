@@ -1663,4 +1663,20 @@
     <string name="label_distance_feet">距離をセンチではなくフィートで言う</string>
     <string name="distance_feet_on">距離はフィートで言います。</string>
     <string name="distance_feet_off">距離はセンチで言います。</string>
+    <string name="lai_purchase_button">購入のボタン</string>
+    <string name="lai_purchase_stop">「%1$s」は、購入や支払いの最後のボタンなので、私は押しません。進めるときは、ご自分でダブルタップしてください。</string>
+    <string name="lai_purchase_stop_price">「%1$s」は、購入や支払いの最後のボタンなので、私は押しません。金額は %2$s です。進めるときは、ご自分でダブルタップしてください。</string>
+    <string name="lai_send_to">宛先、%1$s。</string>
+    <string name="lai_send_cc">CC、%1$s。</string>
+    <string name="lai_send_bcc">BCC、%1$s。</string>
+    <string name="lai_send_subject">件名、%1$s。</string>
+    <string name="lai_send_body">本文、%1$s。</string>
+    <string name="lai_send_body_cut">本文が長いので、最初の部分だけ読みました。</string>
+    <string name="lai_send_attach">添付、%1$s。</string>
+    <string name="lai_send_unknown">（読み取れませんでした）</string>
+    <string name="lai_send_ask">これで送っていいですか？　はい、か、いいえ、で答えてください。</string>
+    <string name="lai_send_done">送りました。</string>
+    <string name="lai_send_unreadable">宛先と本文を読み取れなかったので、送りませんでした。ご自分で確かめて送ってください。</string>
+    <string name="lai_send_others">ほかに %1$d 人にも届きます。</string>
+    <string name="lai_report_handed">不具合の報告をメールのアプリで開きました。そちらで送信を押して送ってください。</string>
 </resources>

@@ -407,6 +407,51 @@ class SerenaLocalAiFeatures(private val service: SerenaScreenReaderService) {
                 assistantLog("stopped: same step repeated")
                 speak(service.getString(R.string.lai_agent_repeating)); return
             }
+            // 5.15.9: never press the last button of a purchase or payment, even with a yes. Stop before it,
+            // say what it is and the price, and leave the press to the user's own finger. Checked here, where the
+            // action is carried out, not left to the AI's own judgement.
+            if (action == "click" && item != null) {
+                val nodeText = try { service.getNodeText(item.node) } catch (_: Exception) { "" }
+                val buttonText = listOf(label, nodeText).filter { it.isNotBlank() }.joinToString(" ")
+                val screenText = items.joinToString(" ") { it.label }
+                val screenPrice = AgentShield.firstPrice(buttonText) ?: AgentShield.firstPrice(screenText)
+                if (AgentShield.isPurchaseButton(buttonText, pkg, screenPrice != null)) {
+                    assistantLog("stopped before a purchase or payment button")
+                    item.let { service.focusNavigator?.setFocusAndShowOnScreen(it.node) }
+                    val what = buttonText.ifBlank { service.getString(R.string.lai_purchase_button) }
+                    speak(
+                        if (screenPrice != null) service.getString(R.string.lai_purchase_stop_price, what, screenPrice)
+                        else service.getString(R.string.lai_purchase_stop, what)
+                    )
+                    return
+                }
+            }
+            // 5.15.9: before a send button, read what is really on the screen (to, cc, bcc, subject, body,
+            // attachments) and ask "may I send this?". Only a yes sends; no answer, or an unclear one, does not.
+            if (action == "click" && item != null) {
+                val nodeText = try { service.getNodeText(item.node) } catch (_: Exception) { "" }
+                if (AgentShield.isSendButton(label) || AgentShield.isSendButton(nodeText)) {
+                    val summary = readOutgoingMessage(service.rootInActiveWindow)
+                    if (summary == null) {
+                        assistantLog("stopped before send: could not read the message")
+                        speak(service.getString(R.string.lai_send_unreadable)); return
+                    }
+                    assistantLog("asking before send")
+                    speak(summary + " " + service.getString(R.string.lai_send_ask))
+                    waitUntilQuiet(60000L)
+                    val answer = VoiceInput.listenOnce(ctx)
+                    if (!VoiceInput.isYes(answer)) {
+                        assistantLog("send declined or no clear yes")
+                        speak(service.getString(R.string.lai_agent_declined)); return
+                    }
+                    assistantLog("sending after yes")
+                    val ok = perform(action, item, json)
+                    history.add("send${if (!ok) " (failed)" else ""}")
+                    if (ok) { speak(service.getString(R.string.lai_send_done)); return }
+                    delay(1500)
+                    continue
+                }
+            }
             assistantLog("step $step: $action")
             val risky = json.optBoolean("risky", false) || AgentShield.isRiskyLabel(label) ||
                 (action == "click" && AgentShield.needsConfirmationForPackage(pkg))
@@ -422,6 +467,113 @@ class SerenaLocalAiFeatures(private val service: SerenaScreenReaderService) {
             delay(1500)
         }
         if (!answerOnly) speak(service.getString(R.string.lai_agent_step_limit))
+    }
+
+    /**
+     * 5.15.9: what a message on screen really holds, read from the screen itself (not from what the AI
+     * meant to write), as one sentence: to, cc, bcc, subject, body, attachments. Null when neither the
+     * recipients nor the body can be read, so nothing is sent unread.
+     */
+    private fun readOutgoingMessage(root: AccessibilityNodeInfo?): String? {
+        if (root == null) return null
+        val to = mutableListOf<String>(); val cc = mutableListOf<String>(); val bcc = mutableListOf<String>()
+        var subject = ""; var body = ""; val attach = mutableListOf<String>()
+        fun hintOf(n: AccessibilityNodeInfo): String =
+            ((if (android.os.Build.VERSION.SDK_INT >= 26) n.hintText?.toString() else null) ?: "").lowercase(Locale.ROOT)
+        fun valueOf(n: AccessibilityNodeInfo): String {
+            val t = n.text?.toString()?.trim() ?: ""
+            val h = if (android.os.Build.VERSION.SDK_INT >= 26) n.hintText?.toString()?.trim() ?: "" else ""
+            return if (t == h || (android.os.Build.VERSION.SDK_INT >= 26 && n.isShowingHintText)) "" else t
+        }
+        fun textsUnder(n: AccessibilityNodeInfo, out: MutableList<String>, depth: Int = 0) {
+            if (depth > 6) return
+            val t = (n.text?.toString() ?: n.contentDescription?.toString() ?: "").trim()
+            if (t.isNotEmpty() && !n.isEditable && t.length < 120) out.add(t)
+            if (n.isEditable) valueOf(n).takeIf { it.isNotBlank() }?.let { out.add(it) }
+            for (i in 0 until n.childCount.coerceAtMost(30)) n.getChild(i)?.let { textsUnder(it, out, depth + 1) }
+        }
+        fun kind(id: String, hint: String): String? {
+            val i = id.substringAfter(":id/", id).lowercase(Locale.ROOT)
+            return when {
+                i.contains("bcc") || hint.startsWith("bcc") -> "bcc"
+                i == "cc" || i.startsWith("cc_") || i.contains("_cc") || hint.startsWith("cc") -> "cc"
+                i == "to" || i.startsWith("to_") || i.contains("recipient") || hint.startsWith("宛先") || hint == "to" ||
+                    hint.startsWith("to ") || hint.startsWith("para") || hint.startsWith("kay ") -> "to"
+                i.contains("subject") || hint.contains("件名") || hint.contains("subject") || hint.contains("asunto") || hint.contains("paksa") || hint.contains("hilisgutan") -> "subject"
+                i.contains("attachment") -> "attach"
+                i.contains("body") || i.contains("compose") || i.contains("message") || i.contains("edit_text") ||
+                    hint.contains("本文") || hint.contains("メールを作成") || hint.contains("メッセージ") || hint.contains("compose") ||
+                    hint.contains("message") || hint.contains("mensaje") || hint.contains("mensahe") -> "body"
+                else -> null
+            }
+        }
+        fun walk(n: AccessibilityNodeInfo, depth: Int) {
+            if (depth > 30) return
+            val id = n.viewIdResourceName ?: ""
+            val k = kind(id, hintOf(n))
+            when (k) {
+                "to", "cc", "bcc" -> {
+                    val list = when (k) { "to" -> to; "cc" -> cc; else -> bcc }
+                    val found = mutableListOf<String>(); textsUnder(n, found)
+                    list.addAll(found.filter { f -> f.isNotBlank() && !f.lowercase(Locale.ROOT).let { it == "to" || it == "cc" || it == "bcc" || it.startsWith("宛先") } })
+                    return
+                }
+                "subject" -> if (subject.isBlank()) subject = valueOf(n).ifBlank { if (n.isEditable) "" else n.text?.toString() ?: "" }
+                "body" -> if (n.isEditable && body.isBlank()) body = valueOf(n)
+                "attach" -> { val f = mutableListOf<String>(); textsUnder(n, f); attach.addAll(f) }
+            }
+            for (i in 0 until n.childCount.coerceAtMost(80)) n.getChild(i)?.let { walk(it, depth + 1) }
+        }
+        try { walk(root, 0) } catch (_: Exception) {}
+        // A chat app often has one text box and no recipient field: the conversation's title is the recipient.
+        if (body.isBlank()) {
+            val edits = mutableListOf<AccessibilityNodeInfo>()
+            fun findEdits(n: AccessibilityNodeInfo, d: Int) { if (d > 30) return; if (n.isEditable && !n.isPassword) edits.add(n); for (i in 0 until n.childCount.coerceAtMost(80)) n.getChild(i)?.let { findEdits(it, d + 1) } }
+            try { findEdits(root, 0) } catch (_: Exception) {}
+            if (edits.size == 1) body = valueOf(edits[0])
+        }
+        if (to.isEmpty()) {
+            try {
+                val w = service.windows?.firstOrNull { it.isActive }
+                val title = if (android.os.Build.VERSION.SDK_INT >= 24) w?.title?.toString() else null
+                if (!title.isNullOrBlank() && body.isNotBlank()) to.add(title)
+            } catch (_: Exception) {}
+        }
+        if (to.isEmpty() && body.isBlank()) return null
+        // A reply: only who it goes to and what was written; the subject and the quoted earlier mail are left out.
+        val isReply = Regex("^\\s*(re|aw|sv|antw|r)\\s*[:：]", RegexOption.IGNORE_CASE).containsMatchIn(subject) || subject.startsWith("返信")
+        body = stripQuotedMail(body)
+        val unknown = service.getString(R.string.lai_send_unknown)
+        val toList = to.distinct(); val ccList = cc.distinct(); val bccList = bcc.distinct()
+        return buildString {
+            if (isReply) {
+                append(service.getString(R.string.lai_send_to, toList.firstOrNull() ?: unknown)); append(" ")
+                val others = (toList.drop(1) + ccList + bccList).distinct().size
+                if (others > 0) { append(service.getString(R.string.lai_send_others, others)); append(" ") }
+            } else {
+                append(service.getString(R.string.lai_send_to, toList.joinToString(", ").ifBlank { unknown })); append(" ")
+                if (ccList.isNotEmpty()) { append(service.getString(R.string.lai_send_cc, ccList.joinToString(", "))); append(" ") }
+                if (bccList.isNotEmpty()) { append(service.getString(R.string.lai_send_bcc, bccList.joinToString(", "))); append(" ") }
+                if (subject.isNotBlank()) { append(service.getString(R.string.lai_send_subject, subject)); append(" ") }
+            }
+            val b = body.ifBlank { unknown }
+            if (b.length > 1200) { append(service.getString(R.string.lai_send_body, b.take(1200))); append(" "); append(service.getString(R.string.lai_send_body_cut)) }
+            else append(service.getString(R.string.lai_send_body, b))
+            if (attach.isNotEmpty()) { append(" "); append(service.getString(R.string.lai_send_attach, attach.distinct().joinToString(", "))) }
+        }
+    }
+
+    /** Only what the user wrote: cut at the quoted earlier mail ("On ... wrote:", "…が書きました:", lines starting with ">"). */
+    private fun stripQuotedMail(body: String): String {
+        val lines = body.lines()
+        val cut = lines.indexOfFirst { l ->
+            val t = l.trim()
+            t.startsWith(">") || Regex("^on .+ wrote:\\s*$", RegexOption.IGNORE_CASE).matches(t) ||
+                t.endsWith("が書きました:") || t.endsWith("が書きました：") || t.startsWith("-----Original Message") ||
+                t.startsWith("---------- Forwarded message") || Regex("^el .+ escribió:\\s*$", RegexOption.IGNORE_CASE).matches(t) ||
+                Regex("^noong .+ ay sumulat:\\s*$", RegexOption.IGNORE_CASE).matches(t)
+        }
+        return (if (cut > 0) lines.take(cut) else if (cut == 0) emptyList() else lines).joinToString("\n").trim()
     }
 
     private fun parseJson(raw: String): JSONObject? {
