@@ -24,8 +24,8 @@ jobs:
         run: |
           set +e
           # When the tests hang, show where.
-          ( for i in $(seq 40); do sleep 15; p=$(pgrep -f 'GradleWorkerMain' | tail -1); [ -n "$p" ] && { echo "== $i"; jstack $p | awk '/^"(SDK [0-9]+ Main Thread|Test worker)/{f=1} f{print} /^$/{f=0}' | grep -v robo | head -70; } > st-$i.txt 2>&1; done ) &
-          timeout 420 bash ./gradlew --console=plain :filemanager:testDebugUnitTest :filemanager:assembleDebug :filemanager:lintDebug --continue > out.txt 2>&1
+          ( for i in $(seq 40); do sleep 15; p=$(pgrep -f 'GradleWorkerMain' | tail -1); [ -n "$p" ] && { echo "== $i"; jstack $p | awk '/^"SDK [0-9]+ Main Thread/{f=1} f{print} /^$/{f=0}' | grep -vE 'robo|LambdaForm|Invokers|jdk.internal|DirectMethod' | sed -E 's/^\s*at (java.base@[^/]*\/)?//; s/\(.*:([0-9]+)\)/:\1/'; } > st-$i.txt 2>&1; done ) &
+          timeout 240 bash ./gradlew --console=plain :filemanager:testDebugUnitTest :filemanager:assembleDebug :filemanager:lintDebug --continue > out.txt 2>&1
           code=$?
           grep -E "^e: |^w: |error:|What went wrong" -A3 out.txt | head -30 | while read -r l; do echo "::error::$l"; done
           cat > r.py <<'P'
@@ -45,7 +45,8 @@ jobs:
           if lint: print('::warning::'+'%0A'.join(x.replace('%','%25').replace('\n',' ') for x in lint[:45]))
           P
           python3 r.py
-          if [ $code = 124 ]; then grep -hE "ScreenTest\.|kapamilya" st-*.txt | sort | uniq -c | sort -rn | head -5 | while read -r l; do echo "::notice::HANG $l"; done; l=$(ls -t st-*.txt | sed -n 2p); echo "::notice::STACK $(head -60 $l | tr '\n' ' ' | cut -c1-5000)"; fi
+          if [ $code = 124 ]; then for l in $(ls -t st-*.txt | sed -n '2p;4p;9p'); do echo "::notice::STACK $(tr '
+' '<' < $l | cut -c1-7000)"; done; fi
           apk=filemanager/build/outputs/apk/debug/filemanager-debug.apk
           if [ -f $apk ]; then a=$(ls $ANDROID_HOME/build-tools/*/aapt2 | sort -V | tail -1); echo "::notice::APK $(stat -c %s $apk) bytes $($a dump badging $apk | grep -E '^(package|uses-permission|targetSdk|sdkVersion|locales|application-label)' | tr '\n' ' ')"; fi
           exit $code
