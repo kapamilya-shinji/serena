@@ -116,6 +116,7 @@ class LiveVisionActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
             "BARCODE_DOC" -> getString(R.string.eyes_mode_barcode_doc)
             "FASHION" -> getString(R.string.eyes_mode_fashion)
             "SONAR" -> getString(R.string.eyes_mode_sonar)
+            "SURROUNDINGS" -> getString(R.string.surroundings_title)
             else -> getString(R.string.eyes_mode_live)
         }
         tvStatus.text = getString(R.string.eyes_starting_status_fmt, modeTitle)
@@ -128,6 +129,7 @@ class LiveVisionActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
             "SONAR" -> getString(R.string.eyes_start_sonar)
             "OCR" -> getString(R.string.eyes_start_ocr)
             "FACE" -> getString(R.string.eyes_start_face)
+            "SURROUNDINGS" -> getString(R.string.surroundings_start)
             else -> com.kapamilya.serena.ai.KapamilyaFivePillarAiEngine.GREETING_LIVE_ON
         }
         if (!intent.getBooleanExtra("ALREADY_SPOKEN_TAGALOG", false)) {
@@ -253,6 +255,11 @@ class LiveVisionActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
             "FACE" -> "Describe the people in front of the camera for a blind person." + people + framing + rules
             "FOOD_EXPIRATION" -> "Identify the food or product in front of the camera, read the expiry or best-before date exactly as printed, and mention allergens if they are visible. Say if the date cannot be read." + rules
             "INDOOR" -> "For a blind person walking indoors, list the obstacles, doors, steps, furniture and people in front of the camera, each with a clock direction such as 12 o'clock or 2 o'clock. Mention anything at foot level first." + rules
+            "SURROUNDINGS" -> "A blind person is standing still and wants to know what is around them. Say what is in front, " +
+                "to the left and to the right, nearest first, each in a few words with a rough distance (as an estimate). " +
+                "Mention steps, edges, poles, doors, vehicles and people when you see them. Never say that a way is clear, open or safe, " +
+                "and never tell the user to go, walk on, step or avoid something. If you can't see anything clearly, say that you couldn't " +
+                "find anything, never that there is nothing. Left and right are from the point of view of the person holding the phone." + rules
             "FASHION" -> "Describe the clothing or item in front of the camera: colors, pattern, material as it looks, and whether the colors go well together." + rules
             else -> "Describe what is in front of the camera for a blind person." + people +
                 " Then the main other things and where they are (left, center, right), any readable text, and any hazard, in one or two short sentences." + framing + rules

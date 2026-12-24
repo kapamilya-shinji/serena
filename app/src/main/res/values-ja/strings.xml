@@ -1405,7 +1405,6 @@
     <string name="sel_no_actionable_buttons_found_on_this_screen">この画面には操作可能なボタンが見つかりませんでした。</string>
     <string name="sel_could_not_access_the_current_screen">現在の画面を取得できませんでした。</string>
     <string name="sel_7_emergency_dead_reckoning_backtrack_black">7. GPS圏外・緊急逆ルート帰還ブラックボックス（来た道を逆算ナビ）</string>
-    <string name="sel_6_4d_horizon_camera_safe_corridor_trajecto">6. 4Dカメラ空間通路・動体軌道予測ソナー（安全な歩行通路を案内）</string>
     <string name="sel_5_personal_cross_app_workflow_memory_smart">5. 個人専用「全アプリ手順書」自動記憶＆先回りナビ</string>
     <string name="sel_4_audio_graph_sonification_official_audio">4. グラフ音波変換（Audio Graph）＆公式「音声認証ボタン」誘導</string>
     <string name="sel_3_screen_diff_time_machine_what_changed_ju">3. 画面変化のタイムマシン＆差分実況（「さっきと何が変わった？」）</string>
@@ -1702,4 +1701,8 @@
     <string name="lai_step_back">戻ります</string>
     <string name="lai_step_home">ホームに戻ります</string>
     <string name="lai_step_open">%1$sを開きます</string>
+    <string name="sel_6_4d_horizon_camera_safe_corridor_trajecto">6. 周りを読む（カメラ）</string>
+    <string name="surroundings_title">周りを読む</string>
+    <string name="surroundings_start">カメラで周りを読みます。立ち止まって使ってください。見落とすことがあります。</string>
+    <string name="surroundings_not_seeing">今は見えていません。</string>
 </resources>
