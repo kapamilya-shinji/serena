@@ -116,7 +116,7 @@ class GuideEngine(context: Context, private val models: GuideModels = GuideModel
         private var turnBack = Turn.NONE; private var turnFront = Turn.NONE
         private var lost = false; private var told = HashMap<GuideNotice, Long>()
         private var darkSince = 0L; private var tiltSince = 0L
-        private var slowBusy = false
+        private var slowBusy = false; private var secondLook = false
         private var sceneAt = 0L; private var sceneHeading = 999f; private var sceneSteps = -99; private var textAt = 0L
 
         fun begin() {
@@ -249,6 +249,9 @@ class GuideEngine(context: Context, private val models: GuideModels = GuideModel
             val found = m.read(s.picture)
             sceneMs = (SystemClock.elapsedRealtime() - t).toInt()
             put(Eye.SCENE, s, found)
+            // Something dangerous, but not certain: look once more soon instead of waiting until the user moves.
+            val doubt = found.any { it.confidence < 0.8f && (it.thing == Thing.STAIRS || it.thing == Thing.PLATFORM) }
+            if (doubt && !secondLook) { secondLook = true; sceneHeading = 999f } else secondLook = false
         }
 
         private fun textLook(): List<Found> {
