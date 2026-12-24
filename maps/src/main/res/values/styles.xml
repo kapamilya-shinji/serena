@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="MapsTheme" parent="@android:style/Theme.DeviceDefault.NoActionBar">
+        <item name="android:windowBackground">@color/maps_background</item>
+        <item name="android:colorAccent">@color/maps_gold</item>
+    </style>
+    <color name="maps_background">#050811</color>
+    <color name="maps_gold">#FFD700</color>
+</resources>

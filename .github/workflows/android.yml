@@ -95,26 +95,30 @@ jobs:
           SERENA_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
         run: |
           bash ./gradlew --console=plain \
-            :app:assembleRelease :mailer:assembleRelease :recorder:assembleRelease :phone:assembleRelease :shield:assembleRelease :guide:assembleRelease
+            :app:assembleRelease :mailer:assembleRelease :recorder:assembleRelease :phone:assembleRelease :shield:assembleRelease :launcher:assembleRelease :maps:assembleRelease :guide:assembleRelease
           mkdir -p dist
           cp app/build/outputs/apk/release/app-release.apk           dist/app-kapamilya-serena-release.apk
           cp mailer/build/outputs/apk/release/mailer-release.apk     dist/app-kapamilya-serena-mail-release.apk
           cp recorder/build/outputs/apk/release/recorder-release.apk dist/app-kapamilya-serena-recorder-release.apk
           cp phone/build/outputs/apk/release/phone-release.apk       dist/app-kapamilya-serena-phone-release.apk
           cp shield/build/outputs/apk/release/shield-release.apk     dist/app-kapamilya-serena-shield-release.apk
+          cp launcher/build/outputs/apk/release/launcher-release.apk dist/app-kapamilya-serena-launcher-release.apk
+          cp maps/build/outputs/apk/release/maps-release.apk         dist/app-kapamilya-serena-maps-release.apk
           cp guide/build/outputs/apk/release/guide-release.apk       dist/app-kapamilya-serena-guide-release.apk
 
       - name: Build debug test APKs (no signing key available)
         if: env.HAS_SIGNING_KEY != 'true'
         run: |
           bash ./gradlew --console=plain \
-            :app:assembleDebug :mailer:assembleDebug :recorder:assembleDebug :phone:assembleDebug :shield:assembleDebug :guide:assembleDebug
+            :app:assembleDebug :mailer:assembleDebug :recorder:assembleDebug :phone:assembleDebug :shield:assembleDebug :launcher:assembleDebug :maps:assembleDebug :guide:assembleDebug
           mkdir -p dist
           cp app/build/outputs/apk/debug/app-debug.apk           dist/app-kapamilya-serena-debug.apk
           cp mailer/build/outputs/apk/debug/mailer-debug.apk     dist/app-kapamilya-serena-mail-debug.apk
           cp recorder/build/outputs/apk/debug/recorder-debug.apk dist/app-kapamilya-serena-recorder-debug.apk
           cp phone/build/outputs/apk/debug/phone-debug.apk       dist/app-kapamilya-serena-phone-debug.apk
           cp shield/build/outputs/apk/debug/shield-debug.apk     dist/app-kapamilya-serena-shield-debug.apk
+          cp launcher/build/outputs/apk/debug/launcher-debug.apk dist/app-kapamilya-serena-launcher-debug.apk
+          cp maps/build/outputs/apk/debug/maps-debug.apk         dist/app-kapamilya-serena-maps-debug.apk
           cp guide/build/outputs/apk/debug/guide-debug.apk       dist/app-kapamilya-serena-guide-debug.apk
 
       - name: Check the APK for native-code mistakes (5.15.3)
