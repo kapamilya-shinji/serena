@@ -1618,4 +1618,14 @@ Ang pagbabahagi ng log na ito sa developer na si Shinji ay makakatulong upang ma
     <string name="lai_failed_memory">Hindi gumana ang AI dahil naubos ang bakanteng memorya ng telepono. Maaaring makatulong ang pagsara sa ibang app at muling pagsubok.</string>
     <string name="lai_failed_report">Hindi gumana nang maayos ang AI. Kapag nagpadala ka ng ulat ng problema mula kay Serena, kasama roon ang dahilan.</string>
     <string name="engine_missing_back_to_standard">Wala na o naka-off ang voice engine na pinili mo, kaya bumalik si Serena sa karaniwang boses.</string>
+    <string name="lai_agent_no_photo">Huminto ako roon: kukuha iyon ng litrato o bubuksan ang camera, at hindi mo iyon hiniling.</string>
+    <string name="lai_agent_repeating">Huminto ako dahil uulitin ko sana ang parehong hakbang.</string>
+    <string name="live_commentary_closed">Naka-off na ang live na pagsasalaysay.</string>
+    <string name="live_choose_title">Live na pagsasalaysay. Ano ang ilalarawan ko? Ang camera o ang screen. Mag-swipe para pumili at mag-double tap.</string>
+    <string name="live_choose_camera">Camera: ilarawan ang nakikita ng camera</string>
+    <string name="live_choose_screen">Screen: ilarawan ang nasa screen</string>
+    <string name="live_camera_failed">Hindi mabuksan ang camera.</string>
+    <string name="label_status_weather">Sabihin ang lagay ng panahon kapag binabasa ang status bar</string>
+    <string name="status_weather_on">Isasama ang lagay ng panahon sa status bar.</string>
+    <string name="status_weather_off">Hindi na sasabihin ng status bar ang lagay ng panahon.</string>
 </resources>

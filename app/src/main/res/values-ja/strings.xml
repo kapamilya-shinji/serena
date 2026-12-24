@@ -1640,4 +1640,14 @@
     <string name="lai_failed_memory">メモリが足りず、AIが動きませんでした。ほかのアプリを閉じてから、もう一度試すと動くことがあります。</string>
     <string name="lai_failed_report">AIがうまく動きませんでした。セレナから不具合を送ると、理由も一緒に届きます。</string>
     <string name="engine_missing_back_to_standard">選んでいた音声エンジンが入っていないか無効になっていたので、標準の声に戻しました。</string>
+    <string name="lai_agent_no_photo">写真を撮ったりカメラを開いたりすることになるので、そこで止めました。頼まれていないためです。</string>
+    <string name="lai_agent_repeating">同じ操作をもう一度しようとしたので、止めました。</string>
+    <string name="live_commentary_closed">リアルタイム実況を終わりました。</string>
+    <string name="live_choose_title">リアルタイム実況。何を読みますか。カメラか画面か、フリックで選んでダブルタップしてください。</string>
+    <string name="live_choose_camera">カメラ: カメラに映ったものを読む</string>
+    <string name="live_choose_screen">画面: 画面の内容を読む</string>
+    <string name="live_camera_failed">カメラを開けませんでした。</string>
+    <string name="label_status_weather">ステータスバーを読むときに天気も読む</string>
+    <string name="status_weather_on">ステータスバーで天気も読みます。</string>
+    <string name="status_weather_off">ステータスバーで天気は読みません。</string>
 </resources>

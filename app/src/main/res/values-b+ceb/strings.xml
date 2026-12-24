@@ -1623,4 +1623,14 @@ Ang pagbabahagi sa log nga kini sa developer nga si Shinji kay makakatulong aron
     <string name="lai_failed_memory">Wala mogana ang AI kay nahurot ang bakante nga memorya sa telepono. Basin makatabang ang pagsira sa ubang app ug pagsulay pag-usab.</string>
     <string name="lai_failed_report">Wala mogana og maayo ang AI. Kung magpadala ka og report sa problema gikan kang Serena, apil didto ang hinungdan.</string>
     <string name="engine_missing_back_to_standard">Wala na o gipalong ang voice engine nga imong gipili, busa mibalik si Serena sa naandan nga tingog.</string>
+    <string name="lai_agent_no_photo">Mihunong ko didto: mokuha unta kini og litrato o moabli sa camera, ug wala nimo kana hangyoa.</string>
+    <string name="lai_agent_repeating">Mihunong ko kay hapit na unta nako balikon ang parehas nga lakang.</string>
+    <string name="live_commentary_closed">Gipalong na ang live nga pagsaysay.</string>
+    <string name="live_choose_title">Live nga pagsaysay. Unsa ang akong ihulagway? Ang camera o ang screen. Pag-swipe aron mopili ug pag-double tap.</string>
+    <string name="live_choose_camera">Camera: ihulagway ang makita sa camera</string>
+    <string name="live_choose_screen">Screen: ihulagway ang naa sa screen</string>
+    <string name="live_camera_failed">Dili maablihan ang camera.</string>
+    <string name="label_status_weather">Isulti ang panahon kung basahon ang status bar</string>
+    <string name="status_weather_on">Iapil ang panahon sa status bar.</string>
+    <string name="status_weather_off">Dili na isulti sa status bar ang panahon.</string>
 </resources>

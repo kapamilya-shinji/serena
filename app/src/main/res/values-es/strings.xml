@@ -1651,4 +1651,14 @@ Compartir este registro con el desarrollador Shinji ayuda a diagnosticar y soluc
     <string name="lai_failed_memory">La IA no pudo funcionar porque el teléfono se quedó sin memoria libre. Puede ayudar cerrar otras apps y volver a intentarlo.</string>
     <string name="lai_failed_report">La IA no funcionó. Si envías un informe de error desde Serena, se incluye el motivo.</string>
     <string name="engine_missing_back_to_standard">El motor de voz que elegiste ya no está instalado o está desactivado, así que Serena volvió a la voz estándar.</string>
+    <string name="lai_agent_no_photo">Me detuve ahí: eso tomaría una foto o abriría la cámara, y no lo pediste.</string>
+    <string name="lai_agent_repeating">Me detuve porque iba a repetir el mismo paso.</string>
+    <string name="live_commentary_closed">Los comentarios en vivo están desactivados.</string>
+    <string name="live_choose_title">Comentarios en vivo. ¿Qué describo? La cámara o la pantalla. Desliza para elegir y toca dos veces.</string>
+    <string name="live_choose_camera">Cámara: describir lo que ve la cámara</string>
+    <string name="live_choose_screen">Pantalla: describir lo que hay en la pantalla</string>
+    <string name="live_camera_failed">No se pudo abrir la cámara.</string>
+    <string name="label_status_weather">Decir el tiempo al leer la barra de estado</string>
+    <string name="status_weather_on">La barra de estado incluirá el tiempo.</string>
+    <string name="status_weather_off">La barra de estado ya no dirá el tiempo.</string>
 </resources>

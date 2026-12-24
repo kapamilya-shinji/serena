@@ -238,8 +238,69 @@ class SerenaLocalAiFeatures(private val service: SerenaScreenReaderService) {
         agentJob = scope.launch { runAssistant(goal, answerOnly = false) }
     }
 
-    private suspend fun runAssistant(request: String, answerOnly: Boolean) {
+    /**
+     * 5.15.6: requests that name one of Serena's own features open that feature directly, before the
+     * model is asked (before, "start the live commentary" could open the phone's camera app instead).
+     * Returns true when a feature was started.
+     */
+    private suspend fun startSerenaFeatureByName(request: String): Boolean {
+        val r = request.lowercase(Locale.ROOT).replace(" ", "").replace("　", "")
+        val feature: Pair<String, () -> Unit>? = when {
+            listOf("リアルタイム実況", "実況", "tagapagsalaysay", "livecommentary", "ライブ実況").any { r.contains(it) } ->
+                "live commentary" to { service.launchRealtimeLiveSceneCommentary() }
+            listOf("画面要約", "画面をまとめ", "画面のまとめ", "summarizescreen").any { r.contains(it) } ->
+                "screen summary" to { service.summarizeCurrentScreen() }
+            listOf("賞味期限", "expiration").any { r.contains(it) } ->
+                "food and expiry" to { service.launchFoodExpirationScanner() }
+            listOf("バーコード", "barcode").any { r.contains(it) } ->
+                "barcode and documents" to { service.launchBarcodeDocScanner() }
+            listOf("屋内ナビ", "インドアナビ", "屋内の道案内", "indoornavigation").any { r.contains(it) } ->
+                "indoor navigation" to { service.launchIndoorNavigation() }
+            else -> null
+        }
+        if (feature == null) return false
+        assistantLog("serena feature: ${feature.first}")
+        withContext(Dispatchers.Main) { feature.second() }
+        return true
+    }
+
+    /**
+     * 5.15.6: a question or small talk ("can you hear me?") is only answered, never acted on.
+     * The assistant operates the phone only when the request asks for an action.
+     */
+    private fun asksForAction(request: String): Boolean {
+        val r = request.lowercase(Locale.ROOT)
+        val ja = listOf("開い", "開け", "ひらい", "起動", "押し", "押せ", "押して", "タップ", "送っ", "送信", "送れ", "入力", "書いて", "打って",
+            "消して", "削除", "戻っ", "戻して", "戻る", "スクロール", "探して", "検索", "再生", "止めて", "とめて", "閉じ", "電話", "かけて",
+            "選んで", "切り替", "設定して", "オンに", "オフに", "つけて", "撮って", "撮影", "進んで", "下げて", "上げて", "見せて", "読んで")
+        val en = listOf("open", "tap", "press", "click", "send", "type", "write", "delete", "go back", "scroll", "search", "play",
+            "stop", "close", "call", "select", "switch", "turn on", "turn off", "take a photo", "take a picture", "read")
+        return ja.any { r.contains(it) } || en.any { Regex("\\b" + Regex.escape(it) + "\\b").containsMatchIn(r) }
+    }
+
+    private fun mentionsPhoto(request: String): Boolean {
+        val r = request.lowercase(Locale.ROOT)
+        return listOf("撮", "写真", "カメラ", "録画", "録音", "photo", "picture", "camera", "video", "record").any { r.contains(it) }
+    }
+
+    /** Words on a button that takes a photo or records: never pressed unless the user asked for that. */
+    private fun isCaptureLabel(label: String): Boolean {
+        val l = label.lowercase(Locale.ROOT)
+        return listOf("シャッター", "撮影", "写真を撮", "録画", "録音", "shutter", "capture", "take photo", "take picture", "record").any { l.contains(it) }
+    }
+
+    /** 5.15.6: which assistant actions ran, for the bug report (action names only, never what was said). */
+    private fun assistantLog(what: String) {
+        try { com.kapamilya.serena.speech.SerenaDiagnostics.record(ctx, "Assistant", null, what) } catch (_: Throwable) {}
+    }
+
+    private suspend fun runAssistant(request: String, answerOnlyAsked: Boolean) {
+        if (startSerenaFeatureByName(request)) return
+        val answerOnly = answerOnlyAsked || !asksForAction(request)
+        assistantLog(if (answerOnly) "answer only" else "operate the phone")
         speak(service.getString(R.string.lai_thinking))
+        var lastStep = ""
+        var repeats = 0
         val history = mutableListOf<String>()
         val maxSteps = if (answerOnly) 1 else 12
         for (step in 0 until maxSteps) {
@@ -296,6 +357,25 @@ class SerenaLocalAiFeatures(private val service: SerenaScreenReaderService) {
 
             // Kapamilya Serena Shield: confirm anything that may send, delete, pay or change something.
             val label = item?.label ?: ""
+            // 5.15.6: never press a shutter or record button unless the user asked for a photo or a recording,
+            // and never open the camera app for a request that doesn't mention it.
+            if (action == "click" && isCaptureLabel(label) && !mentionsPhoto(request)) {
+                assistantLog("blocked: capture button not asked for")
+                speak(service.getString(R.string.lai_agent_no_photo)); return
+            }
+            if (action == "open_app" && json.optString("app").lowercase(Locale.ROOT).let { it.contains("camera") || it.contains("カメラ") } && !mentionsPhoto(request)) {
+                assistantLog("blocked: camera app not asked for")
+                speak(service.getString(R.string.lai_agent_no_photo)); return
+            }
+            // 5.15.6: the same action on the same item twice in a row means the assistant is going round in circles.
+            val stepKey = "$action|$index|$label|${json.optString("app")}"
+            repeats = if (stepKey == lastStep) repeats + 1 else 0
+            lastStep = stepKey
+            if (repeats >= 1) {
+                assistantLog("stopped: same step repeated")
+                speak(service.getString(R.string.lai_agent_repeating)); return
+            }
+            assistantLog("step $step: $action")
             val risky = json.optBoolean("risky", false) || AgentShield.isRiskyLabel(label) ||
                 (action == "click" && AgentShield.needsConfirmationForPackage(pkg))
             if (risky && action in setOf("click", "type", "open_app")) {

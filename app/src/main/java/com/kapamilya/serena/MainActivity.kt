@@ -676,6 +676,13 @@ class MainActivity : AppCompatActivity() {
             val statusStr = if (isChecked) getString(R.string.usage_hints_enabled) else getString(R.string.usage_hints_disabled)
             Toast.makeText(this, statusStr, Toast.LENGTH_SHORT).show()
         }
+
+        // 5.15.6: whether the status bar announcement also says the weather (on by default).
+        binding.switchStatusWeather.isChecked = prefs.getBoolean(SerenaScreenReaderService.KEY_STATUS_WEATHER, true)
+        binding.switchStatusWeather.setOnCheckedChangeListener { _, isChecked ->
+            prefs.edit().putBoolean(SerenaScreenReaderService.KEY_STATUS_WEATHER, isChecked).apply()
+            Toast.makeText(this, getString(if (isChecked) R.string.status_weather_on else R.string.status_weather_off), Toast.LENGTH_SHORT).show()
+        }
     }
 
     private fun setupShakeSensitivitySection() {

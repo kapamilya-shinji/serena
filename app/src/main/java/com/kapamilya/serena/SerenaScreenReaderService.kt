@@ -69,6 +69,7 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
         const val KEY_CHIME_STYLE = "key_chime_style"
         const val KEY_ANNOUNCE_OPERATION_ACTIONS = "announce_operation_actions"
         const val KEY_SPEAK_USAGE_HINTS = "speak_usage_hints"
+        const val KEY_STATUS_WEATHER = "status_bar_read_weather"
         const val CHIME_STYLE_NHK = "nhk_radio"
         const val CHIME_STYLE_CUTE = "cute_beep"
         const val CHIME_STYLE_BELL = "japanese_bell"
@@ -2819,6 +2820,33 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
         for (i in 0 until node.childCount) {
             val child = node.getChild(i) ?: continue
             findNodesByClass(child, targetClass, outList)
+        }
+    }
+
+    /**
+     * 5.15.6 (Shinji's design): the live commentary asks first what to describe, the camera or the
+     * screen. The focus starts on the first choice; Back closes it and nothing starts. "Screen"
+     * starts after the dialog has closed, so the screen behind it is what is described.
+     */
+    fun showLiveCommentaryChooser() {
+        val engine = fivePillarAiEngine ?: return
+        val items = listOf(
+            serenaMenuItem("📷", getString(R.string.live_choose_camera)) {
+                engine.startLiveCameraCommentary()
+            },
+            serenaMenuItem("📱", getString(R.string.live_choose_screen)) {
+                android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({ engine.startLiveTagapagsalaysay(launchCameraIfHome = false) }, 700L)
+            }
+        )
+        android.os.Handler(android.os.Looper.getMainLooper()).post {
+            try {
+                val dialog = serenaMenuDialog(this, false, items)
+                activeMenuDialog = dialog
+                dialog.show()
+                speak(getString(R.string.live_choose_title), TextToSpeech.QUEUE_FLUSH)
+            } catch (e: Exception) {
+                Log.e(TAG, "live commentary chooser failed: ${e.message}")
+            }
         }
     }
 

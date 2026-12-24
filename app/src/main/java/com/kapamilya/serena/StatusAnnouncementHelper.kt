@@ -191,7 +191,10 @@ class StatusAnnouncementHelper(private val context: Context) {
                     val svc = SerenaScreenReaderService.instance
                     val msg = svc?.getString(R.string.status_location_format, locStr) ?: "Location: $locStr"
                     svc?.speak(msg, android.speech.tts.TextToSpeech.QUEUE_ADD)
-                    svc?.dailyLifeHub?.getShortWeatherForStatus { weatherStr -> if (weatherStr.isNotEmpty()) svc.speak(weatherStr, android.speech.tts.TextToSpeech.QUEUE_ADD) }
+                    // 5.15.6: the weather can be turned off in Serena's settings.
+                    if (svc?.prefs?.getBoolean(SerenaScreenReaderService.KEY_STATUS_WEATHER, true) != false) {
+                        svc?.dailyLifeHub?.getShortWeatherForStatus { weatherStr -> if (weatherStr.isNotEmpty()) svc.speak(weatherStr, android.speech.tts.TextToSpeech.QUEUE_ADD) }
+                    }
                 }
             }
         }

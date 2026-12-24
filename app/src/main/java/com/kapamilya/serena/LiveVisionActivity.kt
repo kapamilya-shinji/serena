@@ -45,6 +45,16 @@ class LiveVisionActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
     companion object {
         private const val TAG = "LiveVisionActivity"
         private const val REQUEST_CODE_PERMISSIONS = 101
+        const val EXTRA_LIVE_COMMENTARY = "LIVE_COMMENTARY"
+        @Volatile private var liveCommentaryRef: java.lang.ref.WeakReference<LiveVisionActivity>? = null
+
+        /** 5.15.6: closes the camera commentary if it is open; true when it was. */
+        fun closeLiveCommentaryIfOpen(): Boolean {
+            val a = liveCommentaryRef?.get() ?: return false
+            if (a.isFinishing || a.isDestroyed) return false
+            a.runOnUiThread { try { a.finish() } catch (_: Exception) {} }
+            return true
+        }
     }
 
     private lateinit var viewFinder: PreviewView
@@ -83,6 +93,7 @@ class LiveVisionActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         setContentView(R.layout.activity_live_vision)
 
         mode = intent.getStringExtra("MODE") ?: "LIVE"
+        if (intent.getBooleanExtra(EXTRA_LIVE_COMMENTARY, false)) liveCommentaryRef = java.lang.ref.WeakReference(this)
         viewFinder = findViewById(R.id.viewFinder)
         tvStatus = findViewById(R.id.tvStatus)
         btnClose = findViewById(R.id.btnClose)
@@ -213,14 +224,22 @@ class LiveVisionActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
 
     /** What Gemma 4 is asked to look for in each camera mode. */
     private fun gemmaPromptFor(mode: String): String {
-        val rules = " Do not guess anyone's gender, age, ethnicity or identity, and do not estimate distances in meters. " +
+        // 5.15.6 (Shinji): people are described from what the picture shows: how many, where, their
+        // expression, roughly how old and which gender they look (said as an impression), hair, face and
+        // clothes. Never who they are, and never ethnicity, religion or health.
+        val people = " If people are visible, say how many there are first, then for each: where they are (left, center, right), " +
+            "their facial expression, roughly how old they look and which gender they appear to be (always as an impression, for example " +
+            "'looks like a man in his thirties'), their hair, and what they are wearing and doing. If no one is visible, don't talk about people. " +
+            "If the picture is dark or blurred, say so instead of guessing."
+        val rules = " Say only what can be seen in the picture. Never name or identify anyone, and never guess ethnicity, religion, " +
+            "health or disability. Do not estimate distances in meters. Keep it short, most important first. " +
             com.kapamilya.serena.ai.local.LocalAiSettings.answerLanguageInstruction()
         return when (mode) {
-            "FACE" -> "Describe the people in front of the camera for a blind person: where they are (left, center, right), their visible expression, what they are doing and wearing." + rules
+            "FACE" -> "Describe the people in front of the camera for a blind person." + people + rules
             "FOOD_EXPIRATION" -> "Identify the food or product in front of the camera, read the expiry or best-before date exactly as printed, and mention allergens if they are visible. Say if the date cannot be read." + rules
             "INDOOR" -> "For a blind person walking indoors, list the obstacles, doors, steps, furniture and people in front of the camera, each with a clock direction such as 12 o'clock or 2 o'clock. Mention anything at foot level first." + rules
             "FASHION" -> "Describe the clothing or item in front of the camera: colors, pattern, material as it looks, and whether the colors go well together." + rules
-            else -> "Describe what is in front of the camera for a blind person in two or three short sentences: the main things and where they are (left, center, right), any readable text, and any hazard." + rules
+            else -> "Describe what is in front of the camera for a blind person in two or three short sentences: the main things and where they are (left, center, right), any readable text, and any hazard." + people + rules
         }
     }
     private val embeddingGemma2 by lazy { com.kapamilya.serena.ai.EmbeddingGemma2Engine.getInstance(this) }
@@ -931,6 +950,7 @@ class LiveVisionActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
     }
 
     override fun onDestroy() {
+        if (liveCommentaryRef?.get() === this) liveCommentaryRef = null
         try {
             val endMsg = when (mode) {
                 "OCR" -> getString(R.string.eyes_end_ocr)

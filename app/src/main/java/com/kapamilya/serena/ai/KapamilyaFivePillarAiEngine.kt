@@ -187,8 +187,37 @@ class KapamilyaFivePillarAiEngine(private val service: SerenaScreenReaderService
     fun toggleLiveTagapagsalaysay(launchCameraIfHome: Boolean = false) {
         if (isLiveTagapagsalaysayActive.get()) {
             stopLiveTagapagsalaysay()
+        } else if (LiveVisionActivity.closeLiveCommentaryIfOpen()) {
+            // 5.15.6: the same gesture closes the camera commentary again.
+            service.soundHelper?.playActionDone()
+            speakUnconditionalTagalog(GREETING_LIVE_OFF, TextToSpeech.QUEUE_FLUSH)
+        } else if (launchCameraIfHome) {
+            // 5.15.6 (Shinji): ask first whether to describe the camera or the screen.
+            service.showLiveCommentaryChooser()
         } else {
-            startLiveTagapagsalaysay(launchCameraIfHome)
+            startLiveTagapagsalaysay(false)
+        }
+    }
+
+    /**
+     * 5.15.6: the camera choice opens Serena's camera commentary only. The screen commentary
+     * does not run at the same time (before, it described the screen instead of the camera).
+     * If the camera can't be opened, the camera screen says so; nothing falls back to the screen.
+     */
+    fun startLiveCameraCommentary() {
+        service.soundHelper?.playActionDone()
+        speakUnconditionalTagalog(GREETING_LIVE_ON, TextToSpeech.QUEUE_FLUSH)
+        try {
+            val intent = Intent(service, LiveVisionActivity::class.java).apply {
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
+                putExtra("MODE", "OBJECT")
+                putExtra("ALREADY_SPOKEN_TAGALOG", true)
+                putExtra(LiveVisionActivity.EXTRA_LIVE_COMMENTARY, true)
+            }
+            service.startActivity(intent)
+        } catch (e: Exception) {
+            Log.w(TAG, "Camera commentary launch failed: ${e.message}")
+            service.speak(service.getString(R.string.live_camera_failed), TextToSpeech.QUEUE_ADD)
         }
     }
 

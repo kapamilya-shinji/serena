@@ -1639,4 +1639,14 @@ Sharing this log with developer Shinji helps diagnose and fix the issue quickly.
     <string name="lai_failed_memory">The AI could not run because the phone ran out of free memory. Closing other apps and trying again may help.</string>
     <string name="lai_failed_report">The AI did not work. If you send a bug report from Serena, the reason is included.</string>
     <string name="engine_missing_back_to_standard">The voice engine you chose is no longer installed or is turned off, so Serena went back to the standard voice.</string>
+    <string name="lai_agent_no_photo">I stopped there: that would take a photo or open the camera, and you didn\'t ask for that.</string>
+    <string name="lai_agent_repeating">I stopped because I was about to do the same step again.</string>
+    <string name="live_commentary_closed">Live commentary is off.</string>
+    <string name="live_choose_title">Live commentary. What should I describe? The camera or the screen. Swipe to choose and double-tap.</string>
+    <string name="live_choose_camera">Camera: describe what the camera sees</string>
+    <string name="live_choose_screen">Screen: describe what is on the screen</string>
+    <string name="live_camera_failed">The camera could not be opened.</string>
+    <string name="label_status_weather">Say the weather when reading the status bar</string>
+    <string name="status_weather_on">The status bar will include the weather.</string>
+    <string name="status_weather_off">The status bar will no longer say the weather.</string>
 </resources>
