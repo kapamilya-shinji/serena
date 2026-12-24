@@ -88,7 +88,8 @@ object KapamilyaKokoroSynthesizer {
             File(dir, "voices.bin").length() > 1_000_000L &&
             File(dir, "tokens.txt").length() > 100L &&
             File(dir, "lexicon-us-en.txt").length() > 1000L &&
-            File(dir, "espeak-ng-data/phontab").isFile
+            File(dir, "espeak-ng-data/phontab").isFile &&
+            File(dir, "dict").isDirectory
     }
 
     /**
@@ -233,13 +234,27 @@ object KapamilyaKokoroSynthesizer {
         val appCtx = context.applicationContext ?: context
         if (engines.isNotEmpty() || preloading || !isModelDownloaded(appCtx)) return
         if (EngineCrashGuard.isDisabled(appCtx, "kokoro_embedded")) return
+        // 5.15.2: if loading Kokoro brought Serena down before in this version, don't try again on its own
+        // (each try would close Serena again, also while just moving through the modes). Say so once.
+        val p = com.kapamilya.serena.SafeContextUtils.deviceProtectedPrefs(appCtx, "serena_kokoro_load")
+        val version = try {
+            val pi = appCtx.packageManager.getPackageInfo(appCtx.packageName, 0)
+            if (android.os.Build.VERSION.SDK_INT >= 28) pi.longVersionCode else @Suppress("DEPRECATION") pi.versionCode.toLong()
+        } catch (_: Throwable) { 0L }
+        if (p.getLong("loading_version", -1L) == version) {
+            SerenaDiagnostics.record(appCtx, "Kokoro", null, "an earlier load in this version closed Serena; not loading again")
+            announceFailureOnce(appCtx, "earlier load crashed")
+            return
+        }
         preloading = true
         Thread({
+            p.edit().putLong("loading_version", version).commit()
             EngineCrashGuard.begin(appCtx, "kokoro_embedded")
             try { getOrCreateEngine(appCtx, "en") } catch (t: Throwable) {
                 SerenaDiagnostics.record(appCtx, "Kokoro preload", t)
             } finally {
                 EngineCrashGuard.end(appCtx)
+                p.edit().remove("loading_version").commit()
                 preloading = false
             }
         }, "kokoro-preload").start()
@@ -311,7 +326,10 @@ object KapamilyaKokoroSynthesizer {
                         lexicon = lexicons,
                         // 5.15.1: leave the language empty, as sherpa-onnx's own examples for this model do.
                         lang = "",
-                        dictDir = "",
+                        // 5.15.2: this model's Chinese word list needs its dictionary folder ("dict" in the
+                        // download). Without it, Kokoro's native code most likely stopped the whole app the
+                        // moment it loaded.
+                        dictDir = File(dir, "dict").takeIf { it.isDirectory }?.absolutePath ?: "",
                         lengthScale = 1.0f
                     ),
                     numThreads = 2,

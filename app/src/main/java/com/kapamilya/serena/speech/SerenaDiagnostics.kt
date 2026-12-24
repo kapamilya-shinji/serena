@@ -63,7 +63,37 @@ object SerenaDiagnostics {
                     else -> "reason ${e.reason}"
                 }
                 "${fmt.format(Date(e.timestamp))} ${e.processName}: $reason, pss=${e.pss / 1024} MB${e.description?.let { ", $it" } ?: ""}"
+            } + nativeCrashDetails(am, ctx)
+        } catch (_: Throwable) { "" }
+    }
+
+    /**
+     * 5.15.2: for the newest crash inside native code (Android 12+), the readable parts of Android's
+     * crash record: the signal, the abort message and which libraries and functions were running.
+     * The record is binary, so only text runs are kept; it holds no screen content.
+     */
+    private fun nativeCrashDetails(am: ActivityManager, ctx: Context): String {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return ""
+        return try {
+            val e = am.getHistoricalProcessExitReasons(ctx.packageName, 0, 5)
+                .firstOrNull { it.reason == ApplicationExitInfo.REASON_CRASH_NATIVE } ?: return ""
+            val bytes = e.traceInputStream?.use { it.readBytes() } ?: return ""
+            val runs = ArrayList<String>()
+            val sb = StringBuilder()
+            fun flush() {
+                if (sb.length >= 6) runs.add(sb.toString())
+                sb.setLength(0)
             }
+            for (b in bytes) {
+                val c = b.toInt() and 0xFF
+                if (c in 0x20..0x7E) sb.append(c.toChar()) else flush()
+            }
+            flush()
+            val keep = runs.filter { r ->
+                ".so" in r || "SIG" in r || "abort" in r.lowercase(Locale.ROOT) || "Abort" in r ||
+                    r.startsWith("_Z") || "sherpa" in r || "onnx" in r || "jieba" in r || "espeak" in r || "kokoro" in r.lowercase(Locale.ROOT)
+            }.distinct().take(40)
+            if (keep.isEmpty()) "" else "\nNative crash details (newest):\n" + keep.joinToString("\n").take(2500)
         } catch (_: Throwable) { "" }
     }
 
