@@ -46,6 +46,8 @@ class LiveVisionActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         private const val TAG = "LiveVisionActivity"
         private const val REQUEST_CODE_PERMISSIONS = 101
         const val EXTRA_LIVE_COMMENTARY = "LIVE_COMMENTARY"
+        /** How long the last camera picture took Gemma 4 to describe, for the bug report. */
+        @Volatile var lastDescribeMs: Long = -1L
         @Volatile private var liveCommentaryRef: java.lang.ref.WeakReference<LiveVisionActivity>? = null
 
         /** 5.15.6: closes the camera commentary if it is open; true when it was. */
@@ -223,39 +225,6 @@ class LiveVisionActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
     private var gemmaNotInstalledSpoken = false
 
     /** What Gemma 4 is asked to look for in each camera mode. */
-    private var lastFaceSummary: String? = null
-
-    private suspend fun detectFacesQuick(frame: android.graphics.Bitmap): List<com.google.mlkit.vision.face.Face>? =
-        kotlinx.coroutines.suspendCancellableCoroutine { cont ->
-            try {
-                faceDetector.process(InputImage.fromBitmap(frame, 0))
-                    .addOnSuccessListener { if (cont.isActive) cont.resumeWith(Result.success(it)) }
-                    .addOnFailureListener { if (cont.isActive) cont.resumeWith(Result.success(null)) }
-            } catch (_: Throwable) {
-                if (cont.isActive) cont.resumeWith(Result.success(null))
-            }
-        }
-
-    private fun positionWord(x: Int, width: Int): String = when {
-        x < width / 3 -> "left"
-        x > width * 2 / 3 -> "right"
-        else -> "center"
-    }
-
-    /** A short line from ML Kit alone: how many faces, where, and who is smiling. */
-    private fun faceSummaryLine(faces: List<com.google.mlkit.vision.face.Face>, width: Int): String {
-        if (faces.isEmpty()) return getString(R.string.live_faces_none)
-        val parts = faces.sortedBy { it.boundingBox.centerX() }.map { f ->
-            val pos = getString(when (positionWord(f.boundingBox.centerX(), width)) {
-                "left" -> R.string.live_pos_left
-                "right" -> R.string.live_pos_right
-                else -> R.string.live_pos_center
-            })
-            if ((f.smilingProbability ?: 0f) > 0.7f) getString(R.string.live_face_smiling_fmt, pos) else pos
-        }
-        return getString(R.string.live_faces_fmt, faces.size, parts.joinToString(getString(R.string.status_separator)))
-    }
-
     private fun gemmaPromptFor(mode: String): String {
         // 5.15.6 (Shinji): people are described from what the picture shows: how many, where, their
         // expression, roughly how old and which gender they look (said as an impression), hair, face and
@@ -373,21 +342,11 @@ class LiveVisionActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
                 gemmaBusy = true
                 lastGemmaTime = currentTime
                 lifecycleScope.launch {
-                    // 5.15.6 (Shinji): ML Kit finds the faces at once (how many, where, smiling); a change is
-                    // said right away, and the count is handed to Gemma 4 so both agree. Gemma adds the rest.
-                    val faces = if (mode == "FACE" || mode == "OBJECT" || mode == "LIVE") detectFacesQuick(frame) else null
-                    val faceNote = faces?.let { f ->
-                        val line = faceSummaryLine(f, frame.width)
-                        if (line != lastFaceSummary) {
-                            lastFaceSummary = line
-                            speak(line, TextToSpeech.QUEUE_ADD)
-                        }
-                        " A face detector found ${f.size} face(s) in this picture" +
-                            (if (f.isEmpty()) "; faces can be missed when they are small, turned away or dark, so do not say that no one is there unless the picture clearly shows nobody." else ": " +
-                                f.joinToString("; ") { face -> "${positionWord(face.boundingBox.centerX(), frame.width)}${if ((face.smilingProbability ?: 0f) > 0.7f) ", smiling" else ""}" } +
-                                ". Use this number of people.")
-                    } ?: ""
-                    val answer = com.kapamilya.serena.ai.local.GemmaOnDevice.describeImage(this@LiveVisionActivity, frame, gemmaPromptFor(mode) + faceNote)
+                    // 5.15.6: Gemma 4 alone (Shinji chose to try it without ML Kit first); one picture at a time,
+                    // and the time each one takes goes into the bug report.
+                    val t0 = android.os.SystemClock.elapsedRealtime()
+                    val answer = com.kapamilya.serena.ai.local.GemmaOnDevice.describeImage(this@LiveVisionActivity, frame, gemmaPromptFor(mode))
+                    lastDescribeMs = android.os.SystemClock.elapsedRealtime() - t0
                     frame.recycle()
                     gemmaBusy = false
                     if (!answer.isNullOrBlank() && answer != lastSpokenText) {

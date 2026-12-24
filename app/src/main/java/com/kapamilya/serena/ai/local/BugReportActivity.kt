@@ -77,6 +77,7 @@ class BugReportActivity : Activity() {
         intent.getStringExtra(EXTRA_PACKAGE)?.takeIf { it.isNotBlank() }?.let { appendLine("App on screen: $it") }
         appendLine("AI model: ${LocalAiSettings.selectedChatModel(this@BugReportActivity).displayName}, installed=${GemmaOnDevice.isModelInstalled(this@BugReportActivity)}")
         GemmaOnDevice.lastError?.let { appendLine("AI last error: $it") }
+        com.kapamilya.serena.LiveVisionActivity.lastDescribeMs.takeIf { it >= 0 }?.let { appendLine("AI last camera picture: $it ms") }
         // 5.15.1: why a voice engine could not load, and how Serena's last processes ended.
         // Only engine names, error messages and times; nothing that was read aloud.
         com.kapamilya.serena.speech.SerenaDiagnostics.recent(this@BugReportActivity).takeIf { it.isNotEmpty() }?.let {
