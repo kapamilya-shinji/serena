@@ -90,7 +90,7 @@ class AutoUpdateManager(private val context: Context) {
     private fun savePendingApkPath(file: File?) {
         pendingInstallApkFile = file
         try {
-            val prefs = context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            val prefs = com.kapamilya.serena.SafeContextUtils.deviceProtectedPrefs(context, PREFS_NAME)
             if (file != null) {
                 prefs.edit().putString(KEY_PENDING_APK_PATH, file.absolutePath).apply()
             } else {
@@ -104,7 +104,7 @@ class AutoUpdateManager(private val context: Context) {
             if (it.exists() && it.length() > 1_000_000L) return it
         }
         try {
-            val prefs = context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            val prefs = com.kapamilya.serena.SafeContextUtils.deviceProtectedPrefs(context, PREFS_NAME)
             val path = prefs.getString(KEY_PENDING_APK_PATH, null)
             if (!path.isNullOrEmpty()) {
                 val f = File(path)

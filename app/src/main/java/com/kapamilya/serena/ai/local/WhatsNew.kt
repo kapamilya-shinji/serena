@@ -26,7 +26,7 @@ object WhatsNewManager {
     private const val KEY_SEEN = "seen_notice"
 
     fun shouldShow(ctx: Context): Boolean {
-        val prefs = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        val prefs = com.kapamilya.serena.SafeContextUtils.deviceProtectedPrefs(ctx, PREFS)
         if (prefs.getString(KEY_SEEN, null) == NOTICE_VERSION) return false
         val freshInstall = try {
             val pi = ctx.packageManager.getPackageInfo(ctx.packageName, 0)
@@ -40,7 +40,7 @@ object WhatsNewManager {
     }
 
     fun markSeen(ctx: Context) {
-        ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(KEY_SEEN, NOTICE_VERSION).apply()
+        com.kapamilya.serena.SafeContextUtils.deviceProtectedPrefs(ctx, PREFS).edit().putString(KEY_SEEN, NOTICE_VERSION).apply()
     }
 
     fun show(ctx: Context) {

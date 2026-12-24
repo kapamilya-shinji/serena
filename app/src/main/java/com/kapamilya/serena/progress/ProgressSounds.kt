@@ -45,12 +45,12 @@ object ProgressSounds {
     /** Builds the milestone sentence ("Gemma 4: 50 percent"); set by the service. */
     @Volatile var milestoneText: ((String, Int) -> String)? = null
 
-    fun soundOn(ctx: Context) = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_SOUND, true)
-    fun speakOn(ctx: Context) = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_SPEAK, false)
-    fun setSoundOn(ctx: Context, on: Boolean) = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(KEY_SOUND, on).apply()
-    fun hapticOn(ctx: Context) = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_HAPTIC, true)
-    fun setHapticOn(ctx: Context, on: Boolean) = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(KEY_HAPTIC, on).apply()
-    fun setSpeakOn(ctx: Context, on: Boolean) = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(KEY_SPEAK, on).apply()
+    fun soundOn(ctx: Context) = com.kapamilya.serena.SafeContextUtils.deviceProtectedPrefs(ctx, PREFS).getBoolean(KEY_SOUND, true)
+    fun speakOn(ctx: Context) = com.kapamilya.serena.SafeContextUtils.deviceProtectedPrefs(ctx, PREFS).getBoolean(KEY_SPEAK, false)
+    fun setSoundOn(ctx: Context, on: Boolean) = com.kapamilya.serena.SafeContextUtils.deviceProtectedPrefs(ctx, PREFS).edit().putBoolean(KEY_SOUND, on).apply()
+    fun hapticOn(ctx: Context) = com.kapamilya.serena.SafeContextUtils.deviceProtectedPrefs(ctx, PREFS).getBoolean(KEY_HAPTIC, true)
+    fun setHapticOn(ctx: Context, on: Boolean) = com.kapamilya.serena.SafeContextUtils.deviceProtectedPrefs(ctx, PREFS).edit().putBoolean(KEY_HAPTIC, on).apply()
+    fun setSpeakOn(ctx: Context, on: Boolean) = com.kapamilya.serena.SafeContextUtils.deviceProtectedPrefs(ctx, PREFS).edit().putBoolean(KEY_SPEAK, on).apply()
 
     /** Reports progress [percent] (0..100) for something identified by [key], named [label]. */
     fun onProgress(ctx: Context, key: String, label: String, percent: Int) {

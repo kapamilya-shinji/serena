@@ -78,11 +78,11 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
 
         fun isServiceRunning(): Boolean = instance != null
         fun isOperationActionsAnnounceEnabled(context: Context): Boolean {
-            val p = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            val p = context.getSafeSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             return p.getBoolean(KEY_ANNOUNCE_OPERATION_ACTIONS, false)
         }
         fun isUsageHintsEnabled(context: Context): Boolean {
-            val p = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            val p = context.getSafeSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             return p.getBoolean(KEY_SPEAK_USAGE_HINTS, true)
         }
     }
@@ -338,7 +338,13 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
             tts?.shutdown()
             isTtsReady = false
             val preferredEngine = if (!isUnlocked || forceDefaultEngine) {
-                null
+                // 5.15.1: while the phone is still locked after a restart, ask for Google's speech
+                // engine by name when it is installed (it works before unlock), instead of whatever
+                // the phone's default is, which may need files that can't be read yet.
+                try {
+                    packageManager.getPackageInfo("com.google.android.tts", 0)
+                    if (ttsInitRetryCount % 2 == 0) "com.google.android.tts" else null
+                } catch (_: Exception) { null }
             } else {
                 try {
                     android.provider.Settings.Secure.getString(contentResolver, android.provider.Settings.Secure.TTS_DEFAULT_SYNTH)
@@ -351,13 +357,21 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
                 TextToSpeech(safeCtx, this)
             }
             // Direct Boot 時やサードパーティTTS無応答時のウォッチドッグ自動リカバリ
+            // 5.15.1: right after a restart the phone is busy and the speech engine can take much longer
+            // than 2.5 seconds to start. Before, Serena gave up after 4 quick tries (about 10 seconds) and
+            // stayed silent on the lock screen. Now it waits longer and keeps trying until a voice answers.
+            val watchdogDelay = when {
+                ttsInitRetryCount < 2 -> 6000L
+                ttsInitRetryCount < 6 -> 10000L
+                else -> 30000L
+            }
             android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
-                if (!isTtsReady && ttsInitRetryCount < 4) {
+                if (!isTtsReady && ttsInitRetryCount < 60) {
                     ttsInitRetryCount++
                     Log.w(TAG, "TTS watchdog triggered (retry=$ttsInitRetryCount). Retrying with system default engine.")
                     initTts(safeCtx, forceDefaultEngine = true)
                 }
-            }, 2500L)
+            }, watchdogDelay)
         } catch (e: Exception) {
             Log.e(TAG, "initTts error: ${e.message}")
         }

@@ -54,7 +54,7 @@ class SerenaLocalAiFeatures(private val service: SerenaScreenReaderService) {
 
     // ---------- 1. Unlabeled buttons ----------
 
-    private val labelPrefs by lazy { ctx.getSharedPreferences("serena_ai_button_labels", 0) }
+    private val labelPrefs by lazy { com.kapamilya.serena.SafeContextUtils.deviceProtectedPrefs(ctx, "serena_ai_button_labels") }
     private val labelInFlight = HashSet<String>()
 
     private fun labelKey(node: AccessibilityNodeInfo): String? {

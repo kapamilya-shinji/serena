@@ -108,7 +108,7 @@ class KapamilyaNextGenAiSuite(private val service: SerenaScreenReaderService) {
     private val suiteScope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private val snapshotHistory = ArrayDeque<ScreenSnapshot>()
     private val workflowPrefs by lazy {
-        service.getSharedPreferences(WORKFLOW_PREFS, Context.MODE_PRIVATE)
+        com.kapamilya.serena.SafeContextUtils.deviceProtectedPrefs(service, WORKFLOW_PREFS)
     }
 
     // =========================================================================

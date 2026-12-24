@@ -167,12 +167,12 @@ class FingerprintGuidanceHelper(
 
     val isEnabled: Boolean
         get() {
-            val prefs = service.getSharedPreferences(SerenaScreenReaderService.PREFS_NAME, Context.MODE_PRIVATE)
+            val prefs = service.getSafeSharedPreferences(SerenaScreenReaderService.PREFS_NAME, Context.MODE_PRIVATE)
             return prefs.getBoolean(PREFS_KEY_ENABLED, true)
         }
 
     fun setEnabled(enabled: Boolean) {
-        val prefs = service.getSharedPreferences(SerenaScreenReaderService.PREFS_NAME, Context.MODE_PRIVATE)
+        val prefs = service.getSafeSharedPreferences(SerenaScreenReaderService.PREFS_NAME, Context.MODE_PRIVATE)
         prefs.edit().putBoolean(PREFS_KEY_ENABLED, enabled).apply()
         if (!enabled) {
             onTouchEnd()

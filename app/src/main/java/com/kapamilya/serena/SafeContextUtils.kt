@@ -41,6 +41,31 @@ object SafeContextUtils {
         }
     }
 
+    private val migratedPrefs = java.util.concurrent.ConcurrentHashMap<String, Boolean>()
+
+    /**
+     * 5.15.1: settings that the screen reader reads while the phone is still locked after a restart
+     * (Direct Boot) must live in device-protected storage; the normal storage can't be opened then and
+     * Android throws, which closed Serena. The first time this runs after the phone is unlocked, an older
+     * copy in the normal storage is moved over, so nothing the user set is lost.
+     */
+    fun deviceProtectedPrefs(context: Context, name: String): SharedPreferences {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N) return context.getSharedPreferences(name, Context.MODE_PRIVATE)
+        val app = context.applicationContext ?: context
+        val de = if (app.isDeviceProtectedStorage) app else app.createDeviceProtectedStorageContext()
+        if (!app.isDeviceProtectedStorage && isUserUnlocked(app) && migratedPrefs.putIfAbsent(name, true) == null) {
+            try {
+                val ceFile = java.io.File(java.io.File(app.dataDir, "shared_prefs"), "$name.xml")
+                if (ceFile.isFile) de.moveSharedPreferencesFrom(app, name)
+            } catch (_: Throwable) {}
+        }
+        return try {
+            de.getSharedPreferences(name, Context.MODE_PRIVATE)
+        } catch (_: Throwable) {
+            app.getSharedPreferences(name, Context.MODE_PRIVATE)
+        }
+    }
+
     /**
      * ユーザーが画面ロックを解除済みかどうかを判定します。
      */
@@ -59,3 +84,5 @@ fun Context.getSafeContext(): Context = SafeContextUtils.getSafeContext(this)
 fun Context.getSafeSharedPreferences(name: String, mode: Int = Context.MODE_PRIVATE): SharedPreferences {
     return SafeContextUtils.getSafeSharedPreferences(this, name, mode)
 }
+
+fun Context.deviceProtectedPrefs(name: String): SharedPreferences = SafeContextUtils.deviceProtectedPrefs(this, name)

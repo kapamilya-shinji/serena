@@ -49,10 +49,10 @@ object VoicevoxEngine {
         vvm(ctx).length() > 1_000_000L && File(dicDir(ctx), "sys.dic").isFile
 
     fun styleIndex(ctx: Context): Int =
-        ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getInt(KEY_STYLE, 0).coerceIn(0, 5)
+        com.kapamilya.serena.SafeContextUtils.deviceProtectedPrefs(ctx, PREFS).getInt(KEY_STYLE, 0).coerceIn(0, 5)
 
     fun setStyleIndex(ctx: Context, index: Int) {
-        ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putInt(KEY_STYLE, index.coerceIn(0, 5)).apply()
+        com.kapamilya.serena.SafeContextUtils.deviceProtectedPrefs(ctx, PREFS).edit().putInt(KEY_STYLE, index.coerceIn(0, 5)).apply()
     }
 
     private fun say(ctx: Context, text: String) {

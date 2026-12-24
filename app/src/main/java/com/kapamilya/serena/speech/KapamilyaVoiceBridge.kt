@@ -1105,7 +1105,10 @@ class KapamilyaVoiceBridge(
             // background), so "female" is a fact and not a guess from the voice's name.
             try {
                 SerenaVoiceGenderProbe.init(context)
-                SerenaVoiceGenderProbe.probeAsync(tts.defaultEngine, lang, matching)
+                // 5.15.1: measure with the engine these voices belong to (before, the phone's default
+                // engine was used, so Google's voices could get another engine's pitch).
+                val enginePkg = secondaryEngines.entries.firstOrNull { it.value === tts }?.key ?: tts.defaultEngine
+                SerenaVoiceGenderProbe.probeAsync(enginePkg, lang, matching)
             } catch (_: Throwable) {}
             // 5.14.2: the voice the user chose in Serena's voice menu wins.
             SerenaVoicePicker.savedVoiceName(prefs, targetLocale)?.let { saved ->

@@ -25,7 +25,7 @@ import java.util.concurrent.TimeUnit
  */
 object SerenaVoiceGenderProbe {
     private const val TAG = "SerenaVoiceProbe"
-    private const val PREFS = "serena_voice_probe"
+    private const val PREFS = "serena_voice_probe2"
     private const val FEMALE_HZ = 165f
     private const val MALE_HZ = 150f
 
@@ -38,7 +38,7 @@ object SerenaVoiceGenderProbe {
     fun init(context: Context) {
         if (prefs != null) return
         appContext = context.applicationContext
-        prefs = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        prefs = com.kapamilya.serena.SafeContextUtils.deviceProtectedPrefs(context, PREFS)
     }
 
     /** Measured pitch of the voice in Hz, or null when not measured yet. */
@@ -95,10 +95,11 @@ object SerenaVoiceGenderProbe {
                     @Deprecated("Deprecated in Java")
                     override fun onError(utteranceId: String?) { utteranceId?.let { done[it]?.countDown() } }
                 })
-                val dir = File(ctx.cacheDir, "voice-probe").apply { mkdirs() }
+                val dir = File(com.kapamilya.serena.SafeContextUtils.getSafeContext(ctx).cacheDir, "voice-probe").apply { mkdirs() }
                 for ((i, v) in todo.withIndex()) {
                     try {
-                        t.voice = v
+                        // 5.15.1: only measure when the engine really switched to this voice.
+                        if (t.setVoice(v) != TextToSpeech.SUCCESS) continue
                         val f = File(dir, "p$i.wav")
                         f.delete()
                         val id = "probe_$i"

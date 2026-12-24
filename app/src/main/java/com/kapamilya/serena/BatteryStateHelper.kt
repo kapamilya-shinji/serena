@@ -46,7 +46,7 @@ class BatteryStateHelper(
             val isCharging = status == BatteryManager.BATTERY_STATUS_CHARGING || status == BatteryManager.BATTERY_STATUS_FULL
             val isFull = status == BatteryManager.BATTERY_STATUS_FULL || pct == 100
 
-            val prefs = service.getSharedPreferences(SerenaScreenReaderService.PREFS_NAME, Context.MODE_PRIVATE)
+            val prefs = service.getSafeSharedPreferences(SerenaScreenReaderService.PREFS_NAME, Context.MODE_PRIVATE)
 
             when (action) {
                 Intent.ACTION_POWER_CONNECTED -> {

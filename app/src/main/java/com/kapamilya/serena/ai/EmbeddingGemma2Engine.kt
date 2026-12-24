@@ -125,7 +125,7 @@ class EmbeddingGemma2Engine(private val context: Context) {
     private val prototypes = java.util.concurrent.CopyOnWriteArrayList<PrototypeConcept>()
     private val ragVectorStore = ConcurrentHashMap<String, Pair<FloatArray, String>>()
     private val ragPrefs by lazy {
-        context.getSharedPreferences(RAG_PREFS_NAME, Context.MODE_PRIVATE)
+        com.kapamilya.serena.SafeContextUtils.deviceProtectedPrefs(context, RAG_PREFS_NAME)
     }
 
     @Volatile

@@ -65,7 +65,7 @@ object LocalAiSettings {
     const val KEY_AUTO_LABEL = "auto_label_unlabeled_buttons"
     const val KEY_WHAT_CHANGED = "announce_what_changed"
 
-    fun prefs(ctx: Context) = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+    fun prefs(ctx: Context) = com.kapamilya.serena.SafeContextUtils.deviceProtectedPrefs(ctx, PREFS)
 
     /** E2B is the default; the user can switch to E4B in the settings screen. */
     fun selectedChatModel(ctx: Context): LocalAiModel =
