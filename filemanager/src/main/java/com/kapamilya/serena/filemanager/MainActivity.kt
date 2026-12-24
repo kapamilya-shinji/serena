@@ -876,14 +876,22 @@ class MainActivity : Activity() {
             setText(start)
             setSelection(0, select.coerceIn(0, start.length))
         }
-        val box = LinearLayout(this).apply { setPadding(dp(24), dp(8), dp(24), 0); addView(field, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)) }
+        // A line of its own for what is wrong. Android's own error bubble is a separate window, which a screen
+        // reader may take for a new dialog.
+        val wrong = TextView(this).apply { textSize = 16f; setTextColor(Look.GOLD); visibility = View.GONE }
+        val box = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(24), dp(8), dp(24), 0)
+            addView(field, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+            addView(wrong)
+        }
         val d = AlertDialog.Builder(this).setTitle(title).setView(box)
             .setPositiveButton(button, null).setNegativeButton(R.string.cancel, null).create()
         d.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE)
         d.show()
         val ok = {
             val problem = accept(FileNames.clean(field.text.toString()))
-            if (problem == null) d.dismiss() else { field.error = problem; field.requestFocus(); talk.say(problem) }
+            if (problem == null) d.dismiss() else { wrong.text = problem; wrong.visibility = View.VISIBLE; field.requestFocus(); talk.say(problem) }
         }
         d.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener { ok() }
         field.setOnEditorActionListener { _, id, _ -> if (id == EditorInfo.IME_ACTION_DONE) { ok(); true } else false }
