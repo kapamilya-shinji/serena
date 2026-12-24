@@ -6,6 +6,7 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
+import android.os.Bundle
 import android.os.Environment
 import android.os.storage.StorageManager
 import android.provider.DocumentsContract
@@ -80,7 +81,7 @@ object Places {
         val doc = DocumentsContract.getTreeDocumentId(tree)
         val name = try {
             c.contentResolver.query(DocumentsContract.buildDocumentUriUsingTree(tree, doc),
-                arrayOf(DocumentsContract.Document.COLUMN_DISPLAY_NAME), null, null, null)
+                arrayOf(DocumentsContract.Document.COLUMN_DISPLAY_NAME), null as Bundle?, null)
                 ?.use { if (it.moveToFirst()) it.getString(0) else null }
         } catch (_: Exception) { null }
         return name?.takeIf { it.isNotBlank() } ?: doc.substringAfterLast('/').substringAfterLast(':').ifEmpty { doc }
