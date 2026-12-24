@@ -285,7 +285,9 @@ class ScreenTest {
         val field = all(EditText::class.java, dialog().window!!.decorView).single()
         assertEquals("りんご.txt", field.text.toString()); assertEquals(3, field.selectionEnd)
         field.setText("り/んご.txt"); yes()
-        assertTrue(dialog().isShowing); assertEquals("名前に使えない文字があります: スラッシュ。", field.error.toString())
+        assertTrue(dialog().isShowing); 
+        assertTrue(all(TextView::class.java, dialog().window!!.decorView).any { it.text.toString() == "名前に使えない文字があります: スラッシュ。" })
+        assertTrue("名前に使えない文字があります: スラッシュ。" in announced())
         field.setText("みかん.md"); yes()
         assertEquals("名前の終わりの拡張子が変わります", shadowOf(dialog()).title.toString())
         yes(); until("renamed") { File(top, "Download/みかん.md").exists() && rows().any { it.startsWith("みかん.md") } }
