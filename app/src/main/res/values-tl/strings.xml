@@ -193,7 +193,7 @@
     <string name="menu_item_street_nav">Bayanihan Gabay sa Kalye at Tawiran</string>
     <string name="menu_item_walk_nav">Bayanihan Gabay (Paglalakad at Lokasyon)</string>
     <string name="menu_item_food_scanner">Mata ng Kapamilya Scanner ng Pagkain at Expiration Date</string>
-    <string name="menu_item_transit_nav">Bayanihan Gabay sa Signal at Tactile Paving</string>
+    <string name="menu_item_transit_nav">Bayanihan Gabay sa Paglakad at Tactile Paving</string>
     <string name="menu_item_barcode_scanner">Mata ng Kapamilya Tagabasa ng Barcode, Resibo at Dokumento</string>
     <string name="menu_item_kanji_detail">Detalyadong Pagbasa ng Karakter</string>
     <string name="menu_item_speech_rate">Bilis ng Boses</string>
@@ -1674,4 +1674,5 @@ Ang pagbabahagi ng log na ito sa developer na si Shinji ay makakatulong upang ma
     <string name="lai_call_confirm">Tatawagan ko ang %1$s%2$s. Okay lang ba? Pakisagot ng oo o hindi.</string>
     <string name="lai_call_calling">Tumatawag na.</string>
     <string name="lai_call_press_call">Inilagay ko ang numero sa phone app. Pindutin ang call button para tumawag.</string>
+    <string name="walk_no_traffic_light">Hindi ko pa matukoy ang kulay ng traffic light sa ngayon.</string>
 </resources>

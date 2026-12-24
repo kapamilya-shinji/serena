@@ -198,7 +198,7 @@
     <string name="menu_item_street_nav">Bayanihan Gabay sa Kalye ug Tawiran</string>
     <string name="menu_item_walk_nav">Bayanihan Gabay (Paglalakad ug Lokasyon)</string>
     <string name="menu_item_food_scanner">Mata sa Kapamilya Scanner sa Pagkain ug Expiration Date</string>
-    <string name="menu_item_transit_nav">Bayanihan Gabay sa Signal ug Tactile Paving</string>
+    <string name="menu_item_transit_nav">Bayanihan Gabay sa Paglakaw ug Tactile Paving</string>
     <string name="menu_item_barcode_scanner">Mata sa Kapamilya Tagabasa sa Barcode, Resibo ug Dokumento</string>
     <string name="menu_item_kanji_detail">Detalyadong Pagbasa sa Karakter</string>
     <string name="menu_item_speech_rate">Bilis sa Tingog</string>
@@ -507,7 +507,7 @@
     <string name="service_launch_eyes">Sinisimulan ang Mata sa Kapamilya real-time AI vision</string>
     <string name="service_launch_indoor_nav">Sinisimulan ang indoor spatial navigation</string>
     <string name="service_launch_food_scanner">Sinisimulan ang scanner sa pagkain ug expiration</string>
-    <string name="service_launch_transit_nav">Sinisimulan ang navigation sa paglakad ug transit</string>
+    <string name="service_launch_transit_nav">Gisugdan ang navigation sa paglakaw ug transit</string>
     <string name="service_launch_barcode_doc">Sinisimulan ang scanner sa barcode ug dokumento</string>
     <string name="service_spatial_soundstage_fmt">Itinakda ang 3D spatial soundstage sa %1$s</string>
     <string name="service_audio_ducking_fmt">Itinakda ang audio ducking sa %1$s</string>
@@ -1679,4 +1679,5 @@ Ang pagbabahagi sa log nga kini sa developer nga si Shinji kay makakatulong aron
     <string name="lai_call_confirm">Tawgan nako ang %1$s%2$s. Okay ra ba? Palihug tubaga og oo o dili.</string>
     <string name="lai_call_calling">Nagtawag na.</string>
     <string name="lai_call_press_call">Gibutang nako ang numero sa phone app. Pindota ang call button aron motawag.</string>
+    <string name="walk_no_traffic_light">Dili pa nako matino ang kolor sa traffic light karon.</string>
 </resources>

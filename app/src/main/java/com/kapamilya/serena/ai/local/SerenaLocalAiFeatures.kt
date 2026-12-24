@@ -520,6 +520,7 @@ class SerenaLocalAiFeatures(private val service: SerenaScreenReaderService) {
                 appendLine("Choose exactly one next action from: $actions.")
                 appendLine("Mark \"risky\": true when the action could send, post, delete, pay, buy, subscribe, grant a permission or change a setting.")
                 appendLine("Never type passwords, PINs, one-time codes or card numbers; use handoff instead.")
+                appendLine("Never say what colour a traffic light or pedestrian signal shows, and never say it is safe to cross or go; if asked, say the camera can't tell that reliably.")
                 appendLine("Reply with only one JSON object, for example {\"action\":\"click\",\"index\":3,\"risky\":false,\"say\":\"Opening the inbox\"}.")
                 append(LocalAiSettings.answerLanguageInstruction()).append(" (for the \"say\" text)")
             }

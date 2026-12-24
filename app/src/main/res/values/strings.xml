@@ -209,7 +209,7 @@
     <string name="menu_item_street_nav">Bayanihan Gabay Street Name &amp; Intersection Navigator</string>
     <string name="menu_item_walk_nav">Bayanihan Gabay (Walking Navigation &amp; Location Finder)</string>
     <string name="menu_item_food_scanner">Mata ng Kapamilya Food &amp; Expiration Date Scanner</string>
-    <string name="menu_item_transit_nav">Bayanihan Gabay Pedestrian Signal &amp; Tactile Paving Guidance</string>
+    <string name="menu_item_transit_nav">Bayanihan Gabay Walking and Tactile Paving Guidance</string>
     <string name="menu_item_barcode_scanner">Mata ng Kapamilya Barcode, Receipt &amp; Document Reader</string>
     <string name="menu_item_kanji_detail">Detailed Character / Kanji Breakdown</string>
     <string name="menu_item_speech_rate">Toggle Speech Rate</string>
@@ -1695,4 +1695,5 @@ Sharing this log with developer Shinji helps diagnose and fix the issue quickly.
     <string name="lai_call_confirm">I\'ll call %1$s%2$s. Is that okay? Please answer yes or no.</string>
     <string name="lai_call_calling">Calling.</string>
     <string name="lai_call_press_call">I\'ve put the number in the phone app. Press the call button to call.</string>
+    <string name="walk_no_traffic_light">I can\'t tell the colour of traffic lights for now.</string>
 </resources>

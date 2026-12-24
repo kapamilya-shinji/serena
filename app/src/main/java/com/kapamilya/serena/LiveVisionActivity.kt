@@ -122,7 +122,7 @@ class LiveVisionActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         val startAnnounce = when (mode) {
             "INDOOR" -> getString(R.string.eyes_start_indoor)
             "FOOD_EXPIRATION" -> getString(R.string.eyes_start_food)
-            "WALK_TRANSIT" -> getString(R.string.eyes_start_walk)
+            "WALK_TRANSIT" -> getString(R.string.eyes_start_walk) + " " + getString(R.string.walk_no_traffic_light)
             "BARCODE_DOC" -> getString(R.string.eyes_start_barcode_doc)
             "FASHION" -> getString(R.string.eyes_start_fashion)
             "SONAR" -> getString(R.string.eyes_start_sonar)
@@ -244,7 +244,9 @@ class LiveVisionActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
             "with a rough distance in $unitWord as an estimate (for example 'move the phone about 30 centimeters back to fit the whole face', " +
             "'turn the phone a little to the left'). Left and right are from the point of view of the person holding the phone. " +
             "If the picture is fine, give no tip."
-        val rules = " Say only what can be seen in the picture. Never name or identify anyone, and never guess ethnicity, religion, " +
+        val rules = " Never say what colour a traffic light or pedestrian signal shows, and never say it is safe to cross, go or walk on;" +
+            " if asked, say that the camera can't tell that reliably and suggest listening for the crossing sound or asking someone nearby." +
+            " Say only what can be seen in the picture. Never name or identify anyone, and never guess ethnicity, religion, " +
             "health or disability. Keep it short, most important first. " +
             com.kapamilya.serena.ai.local.LocalAiSettings.answerLanguageInstruction()
         return when (mode) {
