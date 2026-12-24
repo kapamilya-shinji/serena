@@ -190,8 +190,17 @@ class SerenaFocusNavigator(
     fun collectAccessibleNodes(root: AccessibilityNodeInfo? = null): List<AccessibilityNodeInfo> {
         val roots = if (root != null) listOf(root) else getAllRoots()
         val list = mutableListOf<AccessibilityNodeInfo>()
-        for (r in roots) {
-            traverseTree(r, list)
+        // 5.15.3: while a drawer (like Gmail's navigation drawer) or a bottom sheet is open on top of the
+        // screen, swiping stays inside it, as with TalkBack. Before, the swipe left the drawer and went on
+        // to the mails behind it. Such panes name themselves with a pane title; full-screen panes are ignored.
+        val overlayPane = if (root == null && !service.isKeyguardLocked()) findOpenOverlayPane(roots) else null
+        if (overlayPane != null) {
+            traverseTree(overlayPane, list)
+        }
+        if (list.isEmpty()) {
+            for (r in roots) {
+                traverseTree(r, list)
+            }
         }
 
         val dm = service.resources.displayMetrics
@@ -276,6 +285,49 @@ class SerenaFocusNavigator(
         })
     }
 
+    /** The topmost visible pane with a pane title that covers part, not all, of the screen, or null. */
+    private fun findOpenOverlayPane(roots: List<AccessibilityNodeInfo>): AccessibilityNodeInfo? {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) return null
+        val dm = service.resources.displayMetrics
+        val screenArea = dm.widthPixels.toLong() * dm.heightPixels.toLong()
+        if (screenArea <= 0) return null
+        var found: AccessibilityNodeInfo? = null
+        var visited = 0
+        fun walk(n: AccessibilityNodeInfo, depth: Int) {
+            if (depth > 30 || visited > 1500) return
+            visited++
+            val title = n.paneTitle?.toString()?.trim()
+            if (!title.isNullOrEmpty() && n.isVisibleToUser) {
+                val r = android.graphics.Rect()
+                n.getBoundsInScreen(r)
+                val area = r.width().toLong().coerceAtLeast(0) * r.height().toLong().coerceAtLeast(0)
+                if (area >= screenArea * 15 / 100 && area <= screenArea * 92 / 100) {
+                    found = n // later in drawing order = on top
+                }
+            }
+            for (i in 0 until n.childCount) {
+                val c = n.getChild(i) ?: continue
+                walk(c, depth + 1)
+            }
+        }
+        try {
+            for (r in roots) walk(r, 0)
+        } catch (_: Exception) { return null }
+        return found
+    }
+
+    /** Adds only the controls inside [node] (buttons, check boxes, switches), not its plain texts. */
+    private fun traverseControlsOnly(node: AccessibilityNodeInfo, list: MutableList<AccessibilityNodeInfo>) {
+        for (i in 0 until node.childCount) {
+            val child = node.getChild(i) ?: continue
+            if (child.isClickable || child.isCheckable || child.isLongClickable || evaluator.isSelfContainedControl(child)) {
+                traverseTree(child, list)
+            } else if (child.childCount > 0) {
+                traverseControlsOnly(child, list)
+            }
+        }
+    }
+
     private fun traverseTree(node: AccessibilityNodeInfo, list: MutableList<AccessibilityNodeInfo>) {
         val viewId = node.viewIdResourceName?.lowercase() ?: ""
         val className = node.className?.toString() ?: ""
@@ -323,6 +375,21 @@ class SerenaFocusNavigator(
                     list.add(node)
                 }
             }
+            return
+        }
+
+        // 1.5 (5.15.3) 一覧の行（メールの一覧など）で、行そのものに説明がある場合：行を1つのフォーカス対象にし、
+        // 行の中のボタン（スターなど）だけを別に登録する。以前は行の中の文字をばらばらに読み、行の説明
+        // （Gmail の「未読」など）を一度も読まなかった。
+        if (node.isClickable && (node.collectionItemInfo != null || node.parent?.collectionInfo != null) &&
+            (!node.contentDescription.isNullOrBlank() ||
+                (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && !node.stateDescription.isNullOrBlank())) &&
+            evaluator.hasInteractiveChild(node)
+        ) {
+            if (list.none { it == node || (it.windowId == node.windowId && evaluator.isSameNode(it, node)) }) {
+                list.add(node)
+            }
+            traverseControlsOnly(node, list)
             return
         }
 

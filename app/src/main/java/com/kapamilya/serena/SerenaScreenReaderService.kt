@@ -4806,7 +4806,13 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
         if (com.kapamilya.serena.security.SecureFieldGuard.isSecure(node)) return buildSecureFieldAnnouncement(node)
         var text = getNodeText(node)
         val role = getNodeRole(node)
-        val state = getNodeState(node)
+        var state = getNodeState(node)
+        // 5.15.3: in a list (like a mail list), the row's own state (for example "unread") is said first,
+        // before the sender and subject, and not again at the end.
+        val itemState = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && node.collectionItemInfo != null) {
+            node.stateDescription?.toString()?.trim().orEmpty()
+        } else ""
+        if (itemState.isNotEmpty()) state = state.replace(itemState, "").replace(Regex("\\s{2,}"), " ").trim()
         val pkg = node.packageName?.toString() ?: ""
         val currentWinId = node.windowId
 
@@ -4881,6 +4887,8 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
                 }
             }
         }
+
+        if (itemState.isNotEmpty() && !text.contains(itemState)) parts.add(itemState)
 
         if (text.isNotEmpty()) {
             val formattedText = text.replace(Regex("[\\r\\n]+"), comma)
@@ -5323,8 +5331,16 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
                 // 不確定（Indeterminate / くるくるローディング）のプログレスバー
                 states.add(getString(R.string.state_in_progress))
             }
-        } else if (!explicitStateDesc.isNullOrEmpty() && states.isEmpty()) {
-            states.add(explicitStateDesc)
+        }
+        // 5.15.3: an app's own state words (for example Gmail's "unread" on a mail row) are always read,
+        // for the row and for a check box inside it. Before, they were dropped as soon as any other state
+        // (such as "collapsed" or a check box's "not checked") had been found.
+        // A check box, switch or progress bar already said its own state above, so only the row's own
+        // words are added here (when the row is not itself that control).
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            val nodeIsControl = target === node && (target.isCheckable || isSwitch || isCheckBox || isRadio || isProgress || isSlider || rangeInfo != null)
+            val rowState = node.stateDescription?.toString()?.trim().orEmpty()
+            if (!nodeIsControl && rowState.isNotEmpty() && rowState !in states) states.add(rowState)
         }
 
         // 4. 選択状態（タブなど）
