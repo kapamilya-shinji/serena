@@ -1714,4 +1714,11 @@
     <string name="commentary_level_button">読む量：%1$s</string>
     <string name="commentary_level_button_desc">読む量：%1$s。ダブルタップで変えます。</string>
     <string name="commentary_level_now">ここから、%1$sで読みます。</string>
+    <string name="kokoro_voice_lang_ja">日本語</string>
+    <string name="kokoro_voice_lang_en">英語</string>
+    <string name="kokoro_voice_female">女性</string>
+    <string name="kokoro_voice_male">男性</string>
+    <string name="kokoro_voice_item_fmt">Kokoro %1$s の声 %2$d、%3$s</string>
+    <string name="kokoro_voice_set_fmt">ここから Kokoro の%1$sは、声 %2$d、%3$sで読みます。</string>
+    <string name="kokoro_voice_default_done">Kokoro の声を最初の声に戻しました。</string>
 </resources>

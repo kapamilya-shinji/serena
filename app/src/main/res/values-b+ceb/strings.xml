@@ -1697,4 +1697,11 @@ Ang pagbabahagi sa log nga kini sa developer nga si Shinji kay makakatulong aron
     <string name="commentary_level_button">Kadaghan: %1$s</string>
     <string name="commentary_level_button_desc">Unsa kadaghan ang basahon: %1$s. I-double tap aron usbon.</string>
     <string name="commentary_level_now">Sugod karon: %1$s.</string>
+    <string name="kokoro_voice_lang_ja">Hinapon</string>
+    <string name="kokoro_voice_lang_en">Iningles</string>
+    <string name="kokoro_voice_female">babaye</string>
+    <string name="kokoro_voice_male">lalaki</string>
+    <string name="kokoro_voice_item_fmt">Kokoro %1$s nga tingog %2$d, %3$s</string>
+    <string name="kokoro_voice_set_fmt">Sugod karon, Kokoro %1$s nga tingog %2$d, %3$s.</string>
+    <string name="kokoro_voice_default_done">Gibalik sa naandang tingog sa Kokoro.</string>
 </resources>
