@@ -52,6 +52,7 @@ class GuideActivity : AppCompatActivity() {
             @Suppress("DEPRECATION") window.decorView.announceForAccessibility(text)
         }
         guide = GuideSession(this, speaker)
+        guide.engine.onlyCameraUser = true
         guide.listener = object : GuideSession.Listener {
             override fun onRunning(running: Boolean) = showRunning(running)
             override fun onPanelRunning(running: Boolean) = showRunning(guide.running)

@@ -42,7 +42,11 @@ internal class GuideCamera(
     private val wanted: (Facing) -> Boolean,
     private val onPicture: (Picture, CameraView, Long) -> Unit,
     private val onProblem: (Problem) -> Unit,
-    private val wide: Boolean = true
+    private val wide: Boolean = true,
+    /** Nothing else in this app has CameraX bound, so all of it may be let go of first. */
+    private val onlyUser: Boolean = false,
+    /** The two cameras did not get on after all; only the back one goes on. */
+    private val onRearLost: () -> Unit = {}
 ) : LifecycleOwner {
     enum class Problem { TAKEN_BY_OTHER_APP, NOT_ALLOWED, FAILED }
 
@@ -53,6 +57,8 @@ internal class GuideCamera(
     private var executor: ExecutorService? = null
     private val uses = ArrayList<ImageAnalysis>()
     private var closed = false
+    /** Goes up with every binding, so late messages from an earlier one are not taken for new ones. */
+    private var round = 0
 
     /** True once both cameras deliver pictures side by side. */
     @Volatile var seesBehind = false
@@ -68,6 +74,8 @@ internal class GuideCamera(
                 provider = p
                 executor = Executors.newSingleThreadExecutor { r -> Thread(r, "guide-camera") }
                 registry.currentState = Lifecycle.State.RESUMED
+                // CameraX stays in "one camera" mode after unbind(), and then refuses two at once.
+                if (onlyUser) p.unbindAll()
                 if (!(tryBoth && bindBoth(p))) bindBack(p)
                 onReady()
             } catch (e: SecurityException) {
@@ -81,11 +89,17 @@ internal class GuideCamera(
 
     fun stop() {
         closed = true
-        try { if (uses.isNotEmpty()) provider?.unbind(*uses.toTypedArray()) } catch (e: Exception) { Log.w(TAG, "unbind", e) }
-        uses.clear()
-        seesBehind = false
+        provider?.let { letGo(it) }
         if (registry.currentState != Lifecycle.State.INITIALIZED) registry.currentState = Lifecycle.State.DESTROYED
         executor?.shutdown(); executor = null
+    }
+
+    private fun letGo(p: ProcessCameraProvider) {
+        round++
+        for (u in uses) try { u.clearAnalyzer() } catch (_: Exception) {}
+        // With two cameras bound CameraX only knows unbindAll(); nobody else can have bound one meanwhile.
+        try { if (p.isConcurrentCameraModeOn) p.unbindAll() else if (uses.isNotEmpty()) p.unbind(*uses.toTypedArray()) } catch (e: Exception) { Log.w(TAG, "unbind", e) }
+        uses.clear(); seesBehind = false
     }
 
     private fun bindBack(p: ProcessCameraProvider) {
@@ -109,11 +123,11 @@ internal class GuideCamera(
             val back = pair.first { it.lensFacing == CameraSelector.LENS_FACING_BACK }
             val front = pair.first { it.lensFacing == CameraSelector.LENS_FACING_FRONT }
             val a = analysis(Size(1280, 960)); val b = analysis(Size(640, 480))
+            uses.add(a); uses.add(b)
             val both = p.bindToLifecycle(listOf(
                 ConcurrentCamera.SingleCameraConfig(back.cameraSelector, UseCaseGroup.Builder().addUseCase(a).build(), this),
                 ConcurrentCamera.SingleCameraConfig(front.cameraSelector, UseCaseGroup.Builder().addUseCase(b).build(), this)
             ))
-            uses.add(a); uses.add(b)
             for (c in both.cameras) {
                 val isBack = c.cameraInfo.lensFacing == CameraSelector.LENS_FACING_BACK
                 connect(if (isBack) a else b, c.cameraInfo, if (isBack) Facing.BACK else Facing.FRONT)
@@ -123,8 +137,7 @@ internal class GuideCamera(
             true
         } catch (e: Exception) {
             Log.w(TAG, "both cameras at once not possible here", e)
-            try { p.unbind(*uses.toTypedArray()) } catch (_: Exception) {}
-            uses.clear(); seesBehind = false
+            letGo(p)
             false
         }
     }
@@ -155,9 +168,18 @@ internal class GuideCamera(
     }
 
     private fun watch(info: CameraInfo) {
+        val mine = round
         info.cameraState.observe(this) { s ->
             val e = s.error ?: return@observe
-            if (closed) return@observe
+            if (closed || mine != round) return@observe
+            if (seesBehind && e.type == CameraState.ErrorType.CRITICAL || seesBehind && e.code == CameraState.ERROR_MAX_CAMERAS_IN_USE) {
+                // Some phones promise two cameras and then fail. One is much better than none.
+                Log.w(TAG, "two cameras failed (${e.code}), going on with one")
+                val p = provider ?: return@observe
+                letGo(p)
+                try { bindBack(p); onRearLost() } catch (x: Exception) { Log.w(TAG, "back camera", x); onProblem(Problem.FAILED) }
+                return@observe
+            }
             when (e.code) {
                 CameraState.ERROR_CAMERA_IN_USE, CameraState.ERROR_MAX_CAMERAS_IN_USE -> onProblem(Problem.TAKEN_BY_OTHER_APP)
                 CameraState.ERROR_CAMERA_DISABLED -> onProblem(Problem.NOT_ALLOWED)
