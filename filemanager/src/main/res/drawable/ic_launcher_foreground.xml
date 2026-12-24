@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- An open folder with a sun rising from it. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#FFDE73" android:pathData="M54,34 m-11,0 a11,11 0 1,1 22,0 a11,11 0 1,1 -22,0" />
+    <path android:fillColor="#E9B93A" android:pathData="M32,42 H48 L53,47 H76 V74 H32 Z" />
+    <path android:fillColor="#FFF6DC" android:pathData="M28,53 H80 L75,76 H33 Z" />
+</vector>

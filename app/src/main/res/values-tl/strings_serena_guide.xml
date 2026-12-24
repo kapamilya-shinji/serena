@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 5.15.18: Serena Guide inside Serena, copied from guide/ with the prefix sg_. -->
+<resources>
+    <string name="sg_app_name">Kapamilya Serena Guide</string>
+    <string name="sg_start">Simulan ang gabay</string>
+    <string name="sg_stop">Itigil ang gabay</string>
+    <string name="sg_ask_heading">Itanong kung ano ang nasa paligid</string>
+    <string name="sg_all_sides">Lahat ng panig: harap, kanan, likod, kaliwa</string>
+    <string name="sg_side_front">Harap</string>
+    <string name="sg_side_right">Kanan</string>
+    <string name="sg_side_behind">Likod</string>
+    <string name="sg_side_left">Kaliwa</string>
+    <string name="sg_read_writing">Basahin ang sulat na nakikita ng kamera</string>
+    <string name="sg_repeat">Ulitin</string>
+    <string name="sg_panel_heading">Basahin ang patag na panel gamit ang daliri</string>
+    <string name="sg_panel_start">Simulan ang pagbasa sa dulo ng daliri</string>
+    <string name="sg_panel_stop">Itigil ang pagbasa sa dulo ng daliri</string>
+    <string name="sg_panel_labels">Pakinggan ang lahat ng sulat</string>
+    <string name="sg_level_heading">Gaano karami ang babasahin</string>
+    <string name="sg_settings_heading">Mga setting</string>
+    <string name="sg_set_front_camera">Gamitin din ang selfie camera para makita ang likuran</string>
+    <string name="sg_set_ticking">Mahinang tunog kapag walang sinasabi</string>
+    <string name="sg_set_vibrate">Mag-vibrate kapag may malapit</string>
+    <string name="sg_more_heading">Iba pa</string>
+    <string name="sg_note_again">Basahin muli ang paalala sa kaligtasan</string>
+    <string name="sg_health">Kumusta ang takbo nito</string>
+    <string name="sg_delete_data">Burahin ang data sa pagkilala</string>
+    <string name="sg_delete_done">Nabura na ang data. Ida-download muli sa susunod.</string>
+    <string name="sg_last_said_heading">Huling sinabi</string>
+    <string name="sg_nothing_said">Wala pang sinasabi.</string>
+    <string name="sg_ok">OK</string>
+    <string name="sg_cancel">Kanselahin</string>
+    <string name="sg_permission_settings">Hindi makapagsimula nang walang pahintulot sa kamera. Payagan ang kamera para sa app na ito sa settings ng telepono.</string>
+    <string name="sg_about">Mga bagay: D-FINE (Apache 2.0). Silid at daan: EoMT (MIT). Sulat: PP-OCRv6 (Apache 2.0). Kamay: MediaPipe (Apache 2.0). Nagpapatakbo: ONNX Runtime (MIT).</string>
+</resources>

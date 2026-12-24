@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 5.15.18: Serena Guide inside Serena, copied from guide/ with the prefix sg_. -->
+<resources>
+    <string name="sg_app_name">Kapamilya Serena Guide</string>
+    <string name="sg_start">Iniciar la guía</string>
+    <string name="sg_stop">Detener la guía</string>
+    <string name="sg_ask_heading">Preguntar qué hay alrededor</string>
+    <string name="sg_all_sides">Todos los lados: delante, derecha, detrás, izquierda</string>
+    <string name="sg_side_front">Delante</string>
+    <string name="sg_side_right">Derecha</string>
+    <string name="sg_side_behind">Detrás</string>
+    <string name="sg_side_left">Izquierda</string>
+    <string name="sg_read_writing">Leer el texto que ve la cámara</string>
+    <string name="sg_repeat">Repetir</string>
+    <string name="sg_panel_heading">Leer un panel liso con el dedo</string>
+    <string name="sg_panel_start">Iniciar lectura con el dedo</string>
+    <string name="sg_panel_stop">Detener lectura con el dedo</string>
+    <string name="sg_panel_labels">Oír todos los textos</string>
+    <string name="sg_level_heading">Cuánto leer</string>
+    <string name="sg_settings_heading">Ajustes</string>
+    <string name="sg_set_front_camera">Usar también la cámara frontal para ver detrás</string>
+    <string name="sg_set_ticking">Pitido suave cuando no hay nada que decir</string>
+    <string name="sg_set_vibrate">Vibrar cuando hay algo cerca</string>
+    <string name="sg_more_heading">Más</string>
+    <string name="sg_note_again">Leer otra vez el aviso de seguridad</string>
+    <string name="sg_health">Cómo está funcionando</string>
+    <string name="sg_delete_data">Borrar los datos de reconocimiento</string>
+    <string name="sg_delete_done">Datos borrados. Se descargarán de nuevo la próxima vez.</string>
+    <string name="sg_last_said_heading">Lo último que dijo</string>
+    <string name="sg_nothing_said">Todavía no ha dicho nada.</string>
+    <string name="sg_ok">Aceptar</string>
+    <string name="sg_cancel">Cancelar</string>
+    <string name="sg_permission_settings">No puede empezar sin permiso de cámara. Permite la cámara para esta aplicación en los ajustes del teléfono.</string>
+    <string name="sg_about">Objetos: D-FINE (Apache 2.0). Habitaciones y calles: EoMT (MIT). Texto: PP-OCRv6 (Apache 2.0). Mano: MediaPipe (Apache 2.0). Motor: ONNX Runtime (MIT).</string>
+</resources>

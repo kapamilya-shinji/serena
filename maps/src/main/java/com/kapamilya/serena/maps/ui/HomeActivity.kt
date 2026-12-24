@@ -61,6 +61,7 @@ class HomeActivity : LocatingActivity() {
         button(getString(R.string.home_where)) { whereAmI() }
         status = text("").apply { visibility = View.GONE }
         button(getString(R.string.home_around)) { startActivity(Intent(this, AroundActivity::class.java)) }
+        button(getString(R.string.eye_title)) { startActivity(Intent(this, SignalCameraActivity::class.java)) }
         button(getString(R.string.home_saved)) { PlaceListActivity.open(this, PlaceListActivity.MODE_SAVED) }
         button(getString(R.string.home_recent)) { PlaceListActivity.open(this, PlaceListActivity.MODE_RECENT) }
         button(getString(R.string.home_settings)) { startActivity(Intent(this, SettingsActivity::class.java)) }

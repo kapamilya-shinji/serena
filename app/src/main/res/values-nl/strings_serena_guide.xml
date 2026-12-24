@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 5.15.18: Serena Guide inside Serena, copied from guide/ with the prefix sg_. -->
+<resources>
+    <string name="sg_app_name">Kapamilya Serena Guide</string>
+    <string name="sg_start">Start the guide</string>
+    <string name="sg_stop">Stop the guide</string>
+    <string name="sg_ask_heading">Ask what is around now</string>
+    <string name="sg_all_sides">All sides: ahead, right, behind, left</string>
+    <string name="sg_side_front">Ahead</string>
+    <string name="sg_side_right">Right</string>
+    <string name="sg_side_behind">Behind</string>
+    <string name="sg_side_left">Left</string>
+    <string name="sg_read_writing">Read the writing in view</string>
+    <string name="sg_repeat">Say it again</string>
+    <string name="sg_panel_heading">Read a flat panel with your finger</string>
+    <string name="sg_panel_start">Start finger reading</string>
+    <string name="sg_panel_stop">Stop finger reading</string>
+    <string name="sg_panel_labels">Hear all labels</string>
+    <string name="sg_level_heading">How much to read</string>
+    <string name="sg_settings_heading">Settings</string>
+    <string name="sg_set_front_camera">Use the selfie camera too, to see behind</string>
+    <string name="sg_set_ticking">Soft beep while there is nothing to say</string>
+    <string name="sg_set_vibrate">Vibrate when something is close</string>
+    <string name="sg_more_heading">More</string>
+    <string name="sg_note_again">Read the safety note again</string>
+    <string name="sg_health">How is it running</string>
+    <string name="sg_delete_data">Delete the recognition data</string>
+    <string name="sg_delete_done">The data was deleted. It will be downloaded again next time.</string>
+    <string name="sg_last_said_heading">Last thing said</string>
+    <string name="sg_nothing_said">Nothing said yet.</string>
+    <string name="sg_ok">OK</string>
+    <string name="sg_cancel">Cancel</string>
+    <string name="sg_permission_settings">It cannot start without the camera permission. Allow the camera for this app in the phone settings.</string>
+    <string name="sg_about">Objects: D-FINE (Apache 2.0). Rooms and roads: EoMT (MIT). Writing: PP-OCRv6 (Apache 2.0). Hand: MediaPipe (Apache 2.0). Runtime: ONNX Runtime (MIT).</string>
+</resources>
