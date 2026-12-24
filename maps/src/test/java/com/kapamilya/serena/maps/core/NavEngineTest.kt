@@ -180,4 +180,24 @@ class NavEngineTest {
         assertTrue(ev.count { it.second is NavEvent.GoOn } in 3..4)
         assertNull(ev.firstOrNull { it.second is NavEvent.Approach })
     }
+
+    @Test fun startingAwayFromTheStreetIsNotOffRoute() {
+        // The front door is 45 m from the street where the route begins.
+        val e = NavEngine(route())
+        val door = Geo.offset(start, 270.0, 45.0)
+        val out = ArrayList<NavEvent>()
+        for (i in 0..60) out.addAll(e.onFix(Fix(Geo.offset(door, 90.0, i * 0.8), 5.0, i * 1000L, 0.8, 90.0)))
+        assertFalse(out.any { it is NavEvent.OffRoute })
+        assertEquals(1, out.count { it is NavEvent.Started })
+        val first = out.first() as NavEvent.ToRoute
+        assertEquals(45.0, first.distance, 1.0)
+        assertEquals(90.0, first.bearing, 5.0)
+    }
+
+    @Test fun walkingOffTheOtherWayFromTheDoorAsksForANewRoute() {
+        val e = NavEngine(route())
+        val out = ArrayList<NavEvent>()
+        for (i in 0..90) out.addAll(e.onFix(Fix(Geo.offset(start, 270.0, 45.0 + i), 5.0, i * 1000L, 1.0, 270.0)))
+        assertEquals(1, out.count { it is NavEvent.OffRoute })
+    }
 }

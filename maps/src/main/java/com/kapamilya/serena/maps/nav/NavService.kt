@@ -45,7 +45,7 @@ class NavService : Service() {
 
     private var lastFixAt = 0L
     private var gpsLostSaid = false
-    private var startSaid = false
+    private var placeSet = false
     private var rerouting = false
     private var lastRerouteAt = 0L
     private var rerouteFailures = 0
@@ -93,7 +93,7 @@ class NavService : Service() {
         NavSession.mode = route.mode
         NavSession.running = true
         NavSession.finished = false
-        startSaid = false
+        placeSet = false
         gpsLostSaid = false
         rerouting = false
         rerouteFailures = 0
@@ -119,12 +119,9 @@ class NavService : Service() {
             gpsLostSaid = false
             say(words.getString(R.string.say_gps_back), false)
         }
-        if (!startSaid) {
-            startSaid = true
+        if (!placeSet) {
+            placeSet = true
             compass?.setPlace(fix.position)
-            val first = engine.next
-            if (first != null) say(phrases.start(engine.route, fix.bearing ?: compass?.heading, first, engine.distanceToNext), false)
-            engine.startAnnounced(fix.timeMs)
         }
         for (e in engine.onFix(fix)) handle(e, engine)
         updateNotification()
@@ -135,13 +132,19 @@ class NavService : Service() {
         if (e is NavEvent.HazardAhead && !Prefs.crossings(this) &&
             (e.hazard.kind == HazardKind.CROSSING_NEAR || e.hazard.kind == HazardKind.JUNCTION)
         ) return
+        val heading = NavSession.lastFix?.bearing ?: compass?.heading
+        if (e is NavEvent.Started) {
+            val first = engine.next ?: return
+            say(phrases.start(engine.route, heading, first, engine.distanceToNext, engine.along), false)
+            return
+        }
         when (e) {
             is NavEvent.Now -> vibrateFor(e.maneuver.kind)
             is NavEvent.Arrived, is NavEvent.OffRoute, NavEvent.WrongWay -> vibrate(longArrayOf(0, 400, 150, 400))
             is NavEvent.HazardAhead -> if (e.imminent) vibrate(longArrayOf(0, 80, 80, 80, 80, 80))
             else -> Unit
         }
-        say(phrases.event(e, engine.route.mode), e is NavEvent.Now || e is NavEvent.OffRoute || e is NavEvent.WrongWay)
+        say(phrases.event(e, engine.route.mode, heading), e is NavEvent.Now || e is NavEvent.OffRoute || e is NavEvent.WrongWay)
         if (e is NavEvent.OffRoute) reroute()
         if (e is NavEvent.Arrived) {
             NavSession.finished = true
@@ -199,10 +202,8 @@ class NavService : Service() {
         rerouteFailures = 0
         val e = NavEngine(route, if (Prefs.reassure(this)) 120_000L else 0L)
         NavSession.engine = e
-        val first = e.next ?: return
-        val heading = NavSession.lastFix?.bearing ?: compass?.heading
-        say(words.getString(R.string.say_new_route) + words.getString(R.string.sentence_gap) + phrases.start(route, heading, first, e.distanceToNext), true)
-        e.startAnnounced(NavSession.lastFix?.timeMs ?: SystemClock.elapsedRealtime())
+        // Which way to go follows with the next position, one second later.
+        say(words.getString(R.string.say_new_route), true)
         NavSession.changed()
     }
 
@@ -211,7 +212,7 @@ class NavService : Service() {
         val e = NavSession.engine ?: return
         if (stopped || e.route !== old) return
         val fresh = NavEngine(better, if (Prefs.reassure(this)) 120_000L else 0L)
-        NavSession.lastFix?.let { fresh.resumeAt(e.along, it.timeMs) }
+        if (e.isJoined) fresh.resumeAt(e.along, NavSession.lastFix?.timeMs ?: SystemClock.elapsedRealtime())
         NavSession.engine = fresh
         NavSession.changed()
     }
@@ -381,7 +382,9 @@ class NavService : Service() {
         const val ACTION_STATUS = "com.kapamilya.serena.maps.STATUS"
         const val ACTION_NEXT = "com.kapamilya.serena.maps.NEXT"
 
+        /** Needs the precise location; without it Android would not let the service run. */
         fun start(c: Context) {
+            if (!LocationSource.hasPermission(c)) return
             c.startForegroundService(Intent(c, NavService::class.java).setAction(ACTION_START))
         }
 

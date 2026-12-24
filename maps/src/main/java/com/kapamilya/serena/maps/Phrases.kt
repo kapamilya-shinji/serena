@@ -155,8 +155,10 @@ class Phrases(private val context: Context) {
         return text
     }
 
-    fun event(e: NavEvent, mode: TravelMode): String = sentence(
+    fun event(e: NavEvent, mode: TravelMode, heading: Double? = null): String = sentence(
         when (e) {
+            NavEvent.Started -> ""
+            is NavEvent.ToRoute -> s(R.string.say_to_route, distance(e.distance), whereTo(e.bearing, heading))
             is NavEvent.Approach -> withThen(s(R.string.say_approach, distance(e.distance), action(e.maneuver)), e.then, e.thenIn)
             is NavEvent.Now -> withThen(
                 // GPS is a few metres off, which matters on foot. "About here" is the honest wording.
@@ -179,8 +181,8 @@ class Phrases(private val context: Context) {
         if (then == null) text else s(R.string.say_then, text, distance(thenIn), bare(then))
 
     /** First announcement: which way to set off. */
-    fun start(route: Route, heading: Double?, firstTurn: Maneuver, distanceToTurn: Double): String {
-        val out = StringBuilder(s(R.string.say_start, whereTo(route.bearingAt(0.0, 15.0), heading)))
+    fun start(route: Route, heading: Double?, firstTurn: Maneuver, distanceToTurn: Double, along: Double = 0.0): String {
+        val out = StringBuilder(s(R.string.say_start, whereTo(route.bearingAt(along, 15.0), heading)))
         out.append(s(R.string.sentence_gap)).append(sentence(s(R.string.say_go_on, distance(distanceToTurn), action(firstTurn))))
         return sentence(out.toString())
     }

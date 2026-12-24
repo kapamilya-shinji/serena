@@ -68,6 +68,7 @@
     <string name="act_toward">%1$s paingon sa %2$s</string>
     <string name="act_exit_number">%1$s, exit %2$s</string>
     <string name="say_start">Sugod %1$s.</string>
+    <string name="say_to_route">ang ruta magsugod mga %1$s gikan diri, %2$s</string>
     <string name="say_approach">human sa %1$s, %2$s</string>
     <string name="say_now">karon na, %1$s</string>
     <string name="say_now_walk">diri dapit, %1$s</string>
