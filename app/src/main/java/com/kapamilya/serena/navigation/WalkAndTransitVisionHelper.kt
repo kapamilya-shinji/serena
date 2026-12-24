@@ -70,31 +70,17 @@ object WalkAndTransitVisionHelper {
         val stepX = max(1, imageWidth / 40)
         val stepY = max(1, imageHeight / 40)
 
-        var redCount = 0
-        var greenCount = 0
         var yellowBlockCount = 0
         var yellowSumX = 0L
         var yellowSampleTotal = 0
 
         val hsv = FloatArray(3)
 
-        val upperLimitY = (imageHeight * 0.65f).toInt()
         val lowerStartY = (imageHeight * 0.45f).toInt()
 
         for (y in 0 until imageHeight step stepY) {
             for (x in 0 until imageWidth step stepX) {
                 val pixel = bitmap.getPixel(x, y)
-                val r = Color.red(pixel)
-                val g = Color.green(pixel)
-                val b = Color.blue(pixel)
-
-                if (y < upperLimitY) {
-                    if (r > 150 && g < 80 && b < 80) {
-                        redCount++
-                    } else if (g > 150 && r < 90 && b > 80 && b < 200) {
-                        greenCount++
-                    }
-                }
 
                 if (y >= lowerStartY) {
                     Color.colorToHSV(pixel, hsv)
@@ -111,18 +97,12 @@ object WalkAndTransitVisionHelper {
             }
         }
 
-        // 5.15.12: the light's colour is no longer announced. This only counted green and red dots in the
+        // 5.15.12: the light's colour is never announced. The old code only counted green and red dots in the
         // upper part of the picture, without finding a traffic light, so a sign or a tree could be called a
-        // green light. Walking mode says once that the colour can't be told. (redCount/greenCount stay
-        // counted only so the rest of this scan is unchanged.)
-        @Suppress("UNUSED_VARIABLE") val unusedColourCounts = redCount + greenCount
+        // green light. 5.15.13 removed that counting and its "you can cross" messages so they can't come back.
+        // Walking mode says once that the colour can't be told.
         val trafficLightState = TrafficLightState.UNKNOWN
-
-        val trafficMsg = when (trafficLightState) {
-            TrafficLightState.GREEN -> context?.getString(R.string.transit_green_light)
-            TrafficLightState.RED -> context?.getString(R.string.transit_red_light)
-            TrafficLightState.UNKNOWN -> null
-        }
+        val trafficMsg: String? = null
 
         val hasBraille = yellowSampleTotal > 25
         val (direction, pan, brailleMsg) = if (hasBraille) {

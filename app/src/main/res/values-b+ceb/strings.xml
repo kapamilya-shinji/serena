@@ -683,13 +683,6 @@
     <string name="sonar_dist_cm_ahead">%1$d cm sa unahan</string>
     <string name="sonar_dist_m_ahead">%1$s metro sa unahan</string>
     <string name="sonar_guide_fmt">%3$s %1$s, %2$s</string>
-    <string name="transit_green_light">🟢 Berdeng ilaw! Ligtas tumawid.</string>
-    <string name="transit_red_light">🔴 Pulang ilaw! Huminto muna.</string>
-    <string name="transit_braille_far_left">🟨 Ang tactile paving kay nasa kaliwa.</string>
-    <string name="transit_braille_slight_left">Bahagyang pakaliwa ang tactile paving.</string>
-    <string name="transit_braille_center">🟨 Tactile paving sa tapat nimo. Magpatuloy nang diretso.</string>
-    <string name="transit_braille_slight_right">Bahagyang pakanan ang tactile paving.</string>
-    <string name="transit_braille_far_right">🟨 Ang tactile paving kay nasa kanan.</string>
     <string name="transit_pedestrian_detected">🚶 May taong naglalakad %1$s, %2$s</string>
     <string name="transit_pedestrian_close_warning">⚠️ Mag-ingat, may taong napakalapit %1$s</string>
     <string name="loc_acquiring">Lokasyon: Kinukuha</string>
@@ -1680,4 +1673,16 @@ Ang pagbabahagi sa log nga kini sa developer nga si Shinji kay makakatulong aron
     <string name="lai_call_calling">Nagtawag na.</string>
     <string name="lai_call_press_call">Gibutang nako ang numero sa phone app. Pindota ang call button aron motawag.</string>
     <string name="walk_no_traffic_light">Dili pa nako matino ang kolor sa traffic light karon.</string>
+    <string name="transit_braille_far_left">Dunay dalag sa may wala. Basin tactile paving kini.</string>
+    <string name="transit_braille_slight_left">Dunay dalag gamay sa wala. Basin tactile paving kini.</string>
+    <string name="transit_braille_center">Dunay dalag sa atubangan. Basin tactile paving kini.</string>
+    <string name="transit_braille_slight_right">Dunay dalag gamay sa tuo. Basin tactile paving kini.</string>
+    <string name="transit_braille_far_right">Dunay dalag sa may tuo. Basin tactile paving kini.</string>
+    <string name="lai_agent_progress">Mao kini ang nahimo na nako: %1$s.</string>
+    <string name="lai_step_press">Pindoton ang %1$s</string>
+    <string name="lai_step_type">Mag-type</string>
+    <string name="lai_step_scroll">Mag-scroll</string>
+    <string name="lai_step_back">Mobalik</string>
+    <string name="lai_step_home">Moadto sa home screen</string>
+    <string name="lai_step_open">Ablihan ang %1$s</string>
 </resources>

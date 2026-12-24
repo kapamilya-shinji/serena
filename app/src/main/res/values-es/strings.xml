@@ -725,13 +725,6 @@ Todo el análisis de imágenes por IA y el reconocimiento de voz se realiza de f
     <string name="sonar_dist_cm_ahead">a %1$d cm adelante</string>
     <string name="sonar_dist_m_ahead">a %1$s metros adelante</string>
     <string name="sonar_guide_fmt">%3$s %1$s, %2$s</string>
-    <string name="transit_green_light">🟢 ¡Luz verde! Cruce con precaución.</string>
-    <string name="transit_red_light">🔴 ¡Luz roja! Deténgase por favor.</string>
-    <string name="transit_braille_far_left">🟨 Pavimento táctil a su izquierda.</string>
-    <string name="transit_braille_slight_left">🟨 Pavimento táctil ligeramente a la izquierda.</string>
-    <string name="transit_braille_center">🟨 Pavimento táctil al frente. Continúe recto.</string>
-    <string name="transit_braille_slight_right">🟨 Pavimento táctil ligeramente a la derecha.</string>
-    <string name="transit_braille_far_right">🟨 Pavimento táctil a su derecha.</string>
     <string name="transit_pedestrian_detected">🚶 Peatón %1$s, %2$s</string>
     <string name="transit_pedestrian_close_warning">⚠️ Atención, peatón muy cerca %1$s</string>
     <string name="loc_acquiring">Ubicación: Obteniendo</string>
@@ -1708,4 +1701,16 @@ Compartir este registro con el desarrollador Shinji ayuda a diagnosticar y soluc
     <string name="lai_call_calling">Llamando.</string>
     <string name="lai_call_press_call">Puse el número en la app de teléfono. Pulsa el botón de llamar.</string>
     <string name="walk_no_traffic_light">Por ahora no puedo decir el color de los semáforos.</string>
+    <string name="transit_braille_far_left">Hay algo amarillo a la izquierda. Puede ser pavimento podotáctil.</string>
+    <string name="transit_braille_slight_left">Hay algo amarillo un poco a la izquierda. Puede ser pavimento podotáctil.</string>
+    <string name="transit_braille_center">Hay algo amarillo al frente. Puede ser pavimento podotáctil.</string>
+    <string name="transit_braille_slight_right">Hay algo amarillo un poco a la derecha. Puede ser pavimento podotáctil.</string>
+    <string name="transit_braille_far_right">Hay algo amarillo a la derecha. Puede ser pavimento podotáctil.</string>
+    <string name="lai_agent_progress">Hasta ahora he hecho: %1$s.</string>
+    <string name="lai_step_press">Pulsando %1$s</string>
+    <string name="lai_step_type">Escribiendo</string>
+    <string name="lai_step_scroll">Desplazando</string>
+    <string name="lai_step_back">Volviendo atrás</string>
+    <string name="lai_step_home">Yendo a la pantalla de inicio</string>
+    <string name="lai_step_open">Abriendo %1$s</string>
 </resources>

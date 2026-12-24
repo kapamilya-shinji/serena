@@ -209,7 +209,7 @@
     <string name="menu_item_street_nav">Bayanihan Gabay Straatnaam- en kruispuntnavigator</string>
     <string name="menu_item_walk_nav">Bayanihan Gabay (Wandelnavigatie en locatiezoeker)</string>
     <string name="menu_item_food_scanner">Mata ng Kapamilya Voedsel- en houdbaarheidsdatumscanner</string>
-    <string name="menu_item_transit_nav">Bayanihan Gabay Voetgangersverkeerslichten en geleidelijnen</string>
+    <string name="menu_item_transit_nav">Bayanihan Gabay Wandelen en geleidelijnen</string>
     <string name="menu_item_barcode_scanner">Mata ng Kapamilya Barcode-, kassabon- en documentlezer</string>
     <string name="menu_item_kanji_detail">Gedetailleerde tekenontleding</string>
     <string name="menu_item_speech_rate">Spraaksnelheid schakelen</string>
@@ -694,13 +694,6 @@
     <string name="sonar_dist_cm_ahead">%1$d cm vooruit</string>
     <string name="sonar_dist_m_ahead">%1$s meter vooruit</string>
     <string name="sonar_guide_fmt">%3$s %1$s, %2$s</string>
-    <string name="transit_green_light">🟢 Groen licht! Steek veilig over.</string>
-    <string name="transit_red_light">🔴 Rood licht! Stop alstublieft.</string>
-    <string name="transit_braille_far_left">🟨 Voelbare tegels aan uw uiterste linkerzijde.</string>
-    <string name="transit_braille_slight_left">🟨 Voelbare tegels iets naar links.</string>
-    <string name="transit_braille_center">🟨 Voelbare tegels recht voor u. Loop rechtdoor.</string>
-    <string name="transit_braille_slight_right">🟨 Voelbare tegels iets naar rechts.</string>
-    <string name="transit_braille_far_right">🟨 Voelbare tegels aan uw uiterste rechterzijde.</string>
     <string name="transit_pedestrian_detected">🚶 Voetganger %1$s, %2$s</string>
     <string name="transit_pedestrian_close_warning">⚠️ Let op, voetganger zeer dichtbij %1$s</string>
     <string name="loc_acquiring">Locatie: Ophalen</string>
@@ -1503,4 +1496,10 @@ Het delen van dit logboek met ontwikkelaar Shinji helpt het probleem snel op te 
     <string name="voice_download_started">De stem %1$s wordt gedownload. De spraak schakelt over zodra hij klaar is.</string>
     <string name="voice_download_done">De stem %1$s is klaar.</string>
     <string name="voice_download_failed">De stem %1$s kon niet worden gedownload. Controleer de internetverbinding. Over 10 minuten probeer ik het opnieuw.</string>
+    <string name="transit_braille_far_left">Links is iets geels te zien. Het kan een geleidelijn zijn.</string>
+    <string name="transit_braille_slight_left">Iets links is iets geels te zien. Het kan een geleidelijn zijn.</string>
+    <string name="transit_braille_center">Recht vooruit is iets geels te zien. Het kan een geleidelijn zijn.</string>
+    <string name="transit_braille_slight_right">Iets rechts is iets geels te zien. Het kan een geleidelijn zijn.</string>
+    <string name="transit_braille_far_right">Rechts is iets geels te zien. Het kan een geleidelijn zijn.</string>
+    <string name="walk_no_traffic_light">De kleur van verkeerslichten kan ik voorlopig niet zeggen.</string>
 </resources>
