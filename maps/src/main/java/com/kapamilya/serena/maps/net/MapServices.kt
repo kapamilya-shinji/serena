@@ -79,7 +79,7 @@ class MapServices(context: Context) {
             Place(
                 name = o.optString("name").ifBlank { display.substringBefore(",") },
                 position = LatLng(o.getDouble("lat"), o.getDouble("lon")),
-                address = display.substringAfter(",", "").trim(),
+                address = readable(display.substringAfter(",", "").trim(), locale),
                 kind = o.optString("category") + "=" + o.optString("type")
             )
         }
@@ -117,7 +117,7 @@ class MapServices(context: Context) {
         val url = s.url.trimEnd('/') + String.format(Locale.ROOT, "/reverse?format=jsonv2&zoom=18&lat=%.5f&lon=%.5f", at.lat, at.lon) +
             "&accept-language=" + enc(languageHeader(locale))
         val text = cached(url) { Http.request(url, s.minIntervalMs) }
-        return JSONObject(text).optString("display_name")
+        return readable(JSONObject(text).optString("display_name"), locale)
     }
 
     // ---------------------------------------------------------------- around
@@ -211,6 +211,13 @@ class MapServices(context: Context) {
             else -> locale.language
         }
         return if (l == "en") "en" else "$l,en"
+    }
+
+    /** The server writes the smallest part first; a Japanese address is read the other way round. No postcode, no country. */
+    private fun readable(display: String, locale: Locale): String {
+        val parts = display.split(",").map { it.trim() }.filter { it.isNotEmpty() && !it.matches(Regex("[0-9]{3}-?[0-9]{4}")) }
+        val japanese = locale.language == "ja" && parts.lastOrNull() == "日本"
+        return if (japanese) parts.dropLast(1).reversed().joinToString("") else parts.joinToString(", ")
     }
 
     /** "日本、〒123-4567 " in front of every Japanese address only takes time to listen to. */

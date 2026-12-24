@@ -52,11 +52,7 @@ class NavEngine(val route: Route, private val reassureMs: Long = 120_000L) {
     private val tuning = NavTuning.of(route.mode)
 
     /** Only the points where something has to be done; the last one is always the arrival. */
-    private val steps: List<Maneuver> = route.maneuvers.filter { m ->
-        m.kind.needsAction && m.kind != ManeuverKind.ARRIVE &&
-            // Stairs known from the map data come with more facts and are announced as a hazard.
-            !(m.kind == ManeuverKind.STEPS && route.hazards.any { it.kind == HazardKind.STEPS && abs(it.along - m.along) < 20 })
-    } + (route.maneuvers.lastOrNull { it.kind == ManeuverKind.ARRIVE }?.copy(along = route.length)
+    private val steps: List<Maneuver> = route.steps.filter { it.kind.needsAction && it.kind != ManeuverKind.ARRIVE } + (route.maneuvers.lastOrNull { it.kind == ManeuverKind.ARRIVE }?.copy(along = route.length)
         ?: Maneuver(ManeuverKind.ARRIVE, route.length, 0.0))
 
     var along = 0.0

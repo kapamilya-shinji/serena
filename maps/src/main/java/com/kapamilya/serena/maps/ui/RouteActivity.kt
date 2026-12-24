@@ -70,7 +70,7 @@ class RouteActivity : LocatingActivity() {
         if (route.mode != TravelMode.CAR) text(getString(R.string.route_warning))
         heading(getString(R.string.route_steps), isTitle = false)
         // Turns and things on the way in one list, in the order they come.
-        val lines = route.maneuvers.map { it.along to phrases.step(it) } + route.hazards.map { it.along + 0.1 to phrases.hazard(it) }
+        val lines = route.steps.map { it.along to phrases.step(it) } + route.hazards.map { it.along + 0.1 to phrases.hazard(it) }
         for ((_, line) in lines.sortedBy { it.first }.take(300)) text(line)
         text(getString(R.string.osm_credit), 15f, 0xFFCBD5E1.toInt())
         tell(status, phrases.summary(route))

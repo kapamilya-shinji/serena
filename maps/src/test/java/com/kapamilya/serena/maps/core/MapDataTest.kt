@@ -198,4 +198,25 @@ class MapDataTest {
         assertTrue(q.length < 20_000)
         assertNull(Overpass.hazardQuery(Route(TravelMode.CAR, zig, emptyList(), 0.0, zig.last())))
     }
+
+    @Test fun aStepToTheSideIsNotTwoTurns() {
+        fun m(k: ManeuverKind, a: Double, l: Double) = Maneuver(k, a, l)
+        val l = Jogs.join(
+            listOf(
+                m(ManeuverKind.START, 0.0, 50.0), m(ManeuverKind.RIGHT, 50.0, 6.0), m(ManeuverKind.LEFT, 56.0, 100.0),
+                m(ManeuverKind.LEFT, 156.0, 6.0), m(ManeuverKind.LEFT, 162.0, 40.0), m(ManeuverKind.ARRIVE, 202.0, 0.0)
+            ), TravelMode.WALK
+        )
+        assertEquals(listOf(ManeuverKind.START, ManeuverKind.SHIFT_RIGHT, ManeuverKind.LEFT, ManeuverKind.LEFT, ManeuverKind.ARRIVE), l.map { it.kind })
+        assertEquals(106.0, l[1].length, 0.01)
+    }
+
+    @Test fun routerAndMapDoNotNameTheSameJunctionTwice() {
+        val router = listOf(
+            Hazard(HazardKind.JUNCTION, 100.0, SignalInfo.SIGNALS, name = "桜通"),
+            Hazard(HazardKind.JUNCTION, 200.0, name = "錦通"), Hazard(HazardKind.JUNCTION, 212.0, name = "錦通")
+        )
+        val map = listOf(Hazard(HazardKind.CROSSING_NEAR, 90.0, SignalInfo.SIGNALS, junctionSignals = true, name = "笹島"))
+        assertEquals(listOf(90.0, 200.0), HazardMatcher.merge(router, map).map { it.along })
+    }
 }

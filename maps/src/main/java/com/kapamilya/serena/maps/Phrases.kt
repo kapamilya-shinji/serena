@@ -121,16 +121,30 @@ class Phrases(private val context: Context) {
                 ManeuverKind.BUILDING_ENTER -> R.string.man_building_enter
                 ManeuverKind.BUILDING_EXIT -> R.string.man_building_exit
                 ManeuverKind.ROUNDABOUT_ENTER -> R.string.man_roundabout
+                ManeuverKind.SHIFT_RIGHT -> R.string.man_shift_right
+                ManeuverKind.SHIFT_LEFT -> R.string.man_shift_left
                 ManeuverKind.ARRIVE -> R.string.man_arrive
             }
         )
+    }
+
+    /**
+     * The map sometimes holds a street's name in two languages, together or one after the other.
+     * Takes the one that fits the language spoken; a bare number is a road number.
+     */
+    fun street(names: List<String>): String? {
+        val all = names.flatMap { it.split("/", ";") }.map { it.trim() }.filter { it.isNotEmpty() }
+        val name = all.firstOrNull { n -> n.any { it.isLetter() } && n.any { it.code > 0x2E80 } == (Lang.code(context) == "ja") }
+            ?: all.firstOrNull { n -> n.any { it.isLetter() } } ?: all.firstOrNull() ?: return null
+        return if (name.all { it.isDigit() }) s(R.string.road_number, name) else name
     }
 
     /** "turn right onto Sakura-dori", as part of a sentence. */
     fun action(m: Maneuver): String {
         var text = bare(m)
         if (m.kind == ManeuverKind.ARRIVE) return text
-        val street = m.streetNames.firstOrNull()
+        if (m.kind == ManeuverKind.SHIFT_RIGHT || m.kind == ManeuverKind.SHIFT_LEFT) return text
+        val street = street(m.streetNames)
         val toward = m.toward.take(2).joinToString(s(R.string.list_and))
         text = when {
             toward.isNotEmpty() -> s(R.string.act_toward, text, toward)
@@ -199,8 +213,9 @@ class Phrases(private val context: Context) {
         val p = ArrayList<String>()
         when (h.kind) {
             HazardKind.CROSSING_NEAR, HazardKind.CROSSING_ON_ROUTE -> {
-                if (h.junctionSignals) p.add(s(R.string.hz_junction_signals))
-                if (h.name.isNotEmpty()) p.add(s(R.string.hz_junction_name, h.name))
+                // The signals are said once: with the crosswalk when it has its own, otherwise with the junction.
+                if (h.junctionSignals) p.add(s(if (h.signals == SignalInfo.SIGNALS) R.string.hz_junction else R.string.hz_junction_signals))
+                street(listOf(h.name))?.let { p.add(it) }
                 p.add(
                     when {
                         h.kind == HazardKind.CROSSING_ON_ROUTE -> s(R.string.hz_crossing_on)
@@ -212,8 +227,8 @@ class Phrases(private val context: Context) {
                     s(
                         when (h.signals) {
                             SignalInfo.SIGNALS -> R.string.hz_signals_yes
-                            SignalInfo.NO_SIGNALS -> R.string.hz_signals_no
-                            SignalInfo.UNKNOWN -> R.string.hz_signals_unknown
+                            SignalInfo.NO_SIGNALS -> if (h.junctionSignals) R.string.hz_signals_no_here else R.string.hz_signals_no
+                            SignalInfo.UNKNOWN -> if (h.junctionSignals) R.string.hz_signals_unknown_here else R.string.hz_signals_unknown
                         }
                     )
                 )
@@ -236,7 +251,7 @@ class Phrases(private val context: Context) {
             }
             HazardKind.JUNCTION -> {
                 p.add(s(if (h.signals == SignalInfo.SIGNALS) R.string.hz_junction_signals else R.string.hz_junction))
-                if (h.name.isNotEmpty()) p.add(s(R.string.hz_junction_name, h.name))
+                street(listOf(h.name))?.let { p.add(it) }
             }
             HazardKind.LEVEL_CROSSING -> p.add(s(R.string.hz_level_crossing))
             HazardKind.ELEVATOR -> p.add(s(R.string.hz_elevator))
@@ -297,7 +312,7 @@ class Phrases(private val context: Context) {
             "amenity=parking" to R.string.kind_parking, "amenity=fuel" to R.string.kind_fuel,
             "amenity=place_of_worship" to R.string.kind_worship, "amenity=townhall" to R.string.kind_townhall,
             "railway=station" to R.string.kind_station, "railway=halt" to R.string.kind_station,
-            "railway=tram_stop" to R.string.kind_tram, "highway=bus_stop" to R.string.kind_bus_stop,
+            "railway=stop" to R.string.kind_station, "railway=tram_stop" to R.string.kind_tram, "highway=bus_stop" to R.string.kind_bus_stop,
             "highway=crossing" to R.string.kind_crossing, "highway=traffic_signals" to R.string.kind_signals,
             "railway=level_crossing" to R.string.kind_level_crossing, "railway=crossing" to R.string.kind_level_crossing,
             "leisure=park" to R.string.kind_park, "tourism=hotel" to R.string.kind_hotel, "tourism=museum" to R.string.kind_museum

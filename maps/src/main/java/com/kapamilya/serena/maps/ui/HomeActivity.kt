@@ -41,10 +41,11 @@ class HomeActivity : LocatingActivity() {
             textSize = 20f
             setTextColor(android.graphics.Color.WHITE)
             setHintTextColor(0xFFCBD5E1.toInt())
-            minHeight = dp(60)
             inputType = InputType.TYPE_CLASS_TEXT
             imeOptions = EditorInfo.IME_ACTION_SEARCH
             setSingleLine()
+            // After setSingleLine, which would undo it.
+            minHeight = dp(60)
             setOnEditorActionListener { _, action, _ ->
                 if (action == EditorInfo.IME_ACTION_SEARCH) {
                     search()

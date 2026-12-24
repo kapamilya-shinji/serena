@@ -184,6 +184,19 @@ object HazardMatcher {
             val at = junctions.filter { kotlin.math.abs(it.along - h.along) < JOIN_M }
             if (at.isEmpty()) h else h.copy(junctionSignals = true, name = at.firstOrNull { it.name.isNotEmpty() }?.name ?: "")
         }
+        // Both sides of one named junction: one call before it, not two.
+        val joined = ArrayList<Hazard>()
+        for (h in crossings.sortedBy { it.along }) {
+            val i = joined.indexOfLast { it.kind == HazardKind.CROSSING_NEAR }
+            val last = joined.getOrNull(i)
+            if (h.kind == HazardKind.CROSSING_NEAR && last != null && h.name.isNotEmpty() && h.name == last.name && h.along - last.along < 45) {
+                joined[i] = last.copy(
+                    count = last.count + h.count, signals = joinSignals(last.signals, h.signals),
+                    signalSound = if (last.signalSound == true || h.signalSound == true) true else null,
+                    tactilePaving = if (last.tactilePaving == true || h.tactilePaving == true) true else null
+                )
+            } else joined.add(h)
+        }
         val alone = ArrayList<Hazard>()
         for (j in junctions.sortedBy { it.along }) {
             if (crossings.any { it.junctionSignals && kotlin.math.abs(it.along - j.along) < JOIN_M }) continue
@@ -192,7 +205,7 @@ object HazardMatcher {
                 if (last.name.isEmpty()) alone[alone.size - 1] = last.copy(name = j.name)
             } else alone.add(j)
         }
-        return (crossings + alone).sortedBy { it.along }
+        return (joined + alone).sortedBy { it.along }
     }
 
     /** Several crosswalks at one junction become one hazard with a count. */
@@ -283,6 +296,10 @@ object HazardMatcher {
         val extra = b.toMutableList()
         val out = ArrayList<Hazard>()
         for (h in a) {
+            // The router's "junction with signals" is the same junction the map data describes in detail.
+            if (h.kind == HazardKind.JUNCTION && extra.any { (it.junctionSignals || it.kind == HazardKind.JUNCTION) && kotlin.math.abs(it.along - h.along) < JOIN_M }) continue
+            // A wide street has two lanes and so two junctions; one call is enough.
+            if (h.kind == HazardKind.JUNCTION && h.name.isNotEmpty() && out.any { it.kind == h.kind && it.name == h.name && h.along - it.along < 40 }) continue
             val same = extra.firstOrNull { it.kind == h.kind && kotlin.math.abs(it.along - h.along) < 20 }
             if (same != null) {
                 extra.remove(same)

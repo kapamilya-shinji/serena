@@ -103,7 +103,7 @@ object Valhalla {
                 )
             )
         }
-        return Route(mode, points, joinStraight(maneuvers), time, destination, hazards.sortedBy { it.along })
+        return Route(mode, points, Jogs.join(joinStraight(maneuvers), mode), time, destination, hazards.sortedBy { it.along })
     }
 
     private class Raw(
