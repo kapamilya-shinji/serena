@@ -45,6 +45,7 @@ import com.kapamilya.serena.filemanager.ui.Look
 import com.kapamilya.serena.filemanager.ui.Row
 import com.kapamilya.serena.filemanager.ui.RowAction
 import com.kapamilya.serena.filemanager.ui.RowAdapter
+import com.kapamilya.serena.filemanager.ui.RowView
 import com.kapamilya.serena.filemanager.ui.Talk
 import com.kapamilya.serena.filemanager.ui.dp
 import com.kapamilya.serena.filemanager.ui.rowViewAt
@@ -470,7 +471,7 @@ class MainActivity : Activity() {
         if (c == null) { r.open(); return }
         val now = if (c.remove(r.key)) false else c.add(r.key)
         adapter.chosen = c
-        adapter.notifyDataSetChanged()
+        (list.rowViewAt(adapter.rows.indexOf(r)) as? RowView)?.setChosen(now, R.drawable.ic_checked, R.drawable.ic_unchecked)
         drawFrame()
         talk.say(getString(if (now) R.string.now_chosen else R.string.now_not_chosen, texts.items(c.size)))
     }

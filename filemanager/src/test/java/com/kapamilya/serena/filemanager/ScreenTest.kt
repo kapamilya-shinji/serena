@@ -71,7 +71,13 @@ class ScreenTest {
         control = Robolectric.buildActivity(MainActivity::class.java)
     }
 
-    @After fun tearDown() { OperationRunner.carried = null; OperationRunner.untold = null }
+    @After fun tearDown() {
+        // The runner outlives the screen, so let it finish before the next test.
+        val end = System.nanoTime() + 5_000_000_000L
+        while (OperationRunner.job != null && System.nanoTime() < end) { shadowOf(Looper.getMainLooper()).idle(); Thread.sleep(5) }
+        control.pause()
+        OperationRunner.carried = null; OperationRunner.untold = null
+    }
 
     // ---- Tools -------------------------------------------------------------------------------------------
 
@@ -123,7 +129,7 @@ class ScreenTest {
         assertTrue("no $item in ${s.items.toList()}", i >= 0)
         s.clickOnItem(i)
     }
-    private fun yes() = dialog().getButton(AlertDialog.BUTTON_POSITIVE).performClick()
+    private fun yes() { dialog().getButton(AlertDialog.BUTTON_POSITIVE).performClick(); shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(100)) }
     private fun open(vararg names: String) = names.forEach { n -> tap(n); until("folder $n") { rowOpened(n) } }
     private fun rowOpened(n: String) = heading()?.startsWith(if (n == "ダウンロード") "Download" else n) == true
     private fun focused(): View? = (all(RowView::class.java) + all(HeadingView::class.java)).firstOrNull { it.isAccessibilityFocused }
@@ -136,6 +142,25 @@ class ScreenTest {
     }
 
     // ---- Tests -------------------------------------------------------------------------------------------
+
+    @Test fun debugFocus() {
+        start(); open("ダウンロード", "旅行"); press("上のフォルダへ")
+        val log = StringBuilder()
+        val am = shadowOf(app.getSystemService(AccessibilityManager::class.java))
+        var seen = am.sentAccessibilityEvents.size
+        for (i in 0 until 60) {
+            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(20)); Thread.sleep(5)
+            val ev = am.sentAccessibilityEvents
+            for (e in ev.drop(seen)) if (e.eventType in listOf(32768, 65536, 1)) log.append(" [$i ${e.eventType} ${e.className} ${e.contentDescription}]")
+            seen = ev.size
+            log.append(focused()?.javaClass?.simpleName?.first() ?: '-')
+        }
+        val v = rowView("旅行")
+        val ok = v.performAccessibilityAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS, null)
+        log.append(" manual=$ok now=${v.isAccessibilityFocused} attached=${v.isAttachedToWindow}")
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(20)); log.append(" later=${v.isAccessibilityFocused} focused=${focused()}")
+        fail(log.toString())
+    }
 
     @Test fun homeListsThePlacesByNameAndEverythingHasOne() {
         start()

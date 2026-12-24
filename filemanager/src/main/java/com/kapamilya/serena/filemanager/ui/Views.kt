@@ -15,6 +15,7 @@ import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
+import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityManager
 import android.view.accessibility.AccessibilityNodeInfo
 import android.view.accessibility.AccessibilityNodeInfo.AccessibilityAction
@@ -122,6 +123,18 @@ class RowView(c: Context) : LinearLayout(c), Opens {
         val spoken = if (r.detail.isEmpty()) r.title else r.title + separator + r.detail
         if (contentDescription != spoken) contentDescription = spoken
         setBackgroundColorKeepingRipple(if (chosen == true) Look.PANEL else Look.BACK)
+    }
+
+    /** Changes the tick in place, so a screen reader that asks right after the tap already gets the new state. */
+    fun setChosen(on: Boolean, chosenIcon: Int, notChosenIcon: Int) {
+        chosen = on
+        icon.setImageResource(if (on) chosenIcon else notChosenIcon)
+        setBackgroundColorKeepingRipple(if (on) Look.PANEL else Look.BACK)
+        if (context.getSystemService(AccessibilityManager::class.java).isEnabled) {
+            @Suppress("DEPRECATION")
+            val e = AccessibilityEvent.obtain(AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED)
+            sendAccessibilityEventUnchecked(e)
+        }
     }
 
     private fun setBackgroundColorKeepingRipple(color: Int) {
