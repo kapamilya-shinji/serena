@@ -3259,7 +3259,12 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
         val mode = kapamilyaVoiceBridge?.engineMode
         if (mode == com.kapamilya.serena.speech.KapamilyaEngineMode.KOKORO_EMBEDDED ||
             mode == com.kapamilya.serena.speech.KapamilyaEngineMode.KOKORO_STUDIO) {
-            showKokoroChooser()
+            showKokoroChooser(listOf("ja", "en"))
+            return
+        }
+        // Style-Bert reads Japanese with its one voice and English with Kokoro: offer Kokoro's English voices.
+        if (mode == com.kapamilya.serena.speech.KapamilyaEngineMode.SBV2_TSUKUYOMI) {
+            showKokoroChooser(listOf("en"))
             return
         }
         val engineTts = tts ?: return
@@ -3303,11 +3308,11 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
      * 5.15.14: in the Kokoro modes, "Choose a voice" lists Kokoro's own voices (before, it listed the Google
      * voices, so Shinji couldn't pick a Japanese Kokoro voice). Japanese first, then English.
      */
-    private fun showKokoroChooser() {
+    private fun showKokoroChooser(langs: List<String>) {
         val k = com.kapamilya.serena.speech.KapamilyaKokoroSynthesizer
-        val count = k.VOICES.values.sumOf { it.size }
-        val items = mutableListOf<android.view.View>()
-        for ((lang, list) in listOf("ja" to k.VOICES.getValue("ja"), "en" to k.VOICES.getValue("en"))) {
+        val count = langs.sumOf { k.VOICES.getValue(it).size }
+        val items = mutableListOf<serenaMenuItem>()
+        for ((lang, list) in langs.map { it to k.VOICES.getValue(it) }) {
             val current = k.chosenVoice(this, lang).takeIf { s -> list.any { it.sid == s } } ?: list.first().sid
             val langName = getString(if (lang == "ja") R.string.kokoro_voice_lang_ja else R.string.kokoro_voice_lang_en)
             list.forEachIndexed { i, v ->
@@ -3321,8 +3326,7 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
             }
         }
         items.add(serenaMenuItem("↩️", getString(R.string.lai_voice_auto)) {
-            k.setChosenVoice(this, "ja", -1)
-            k.setChosenVoice(this, "en", -1)
+            langs.forEach { k.setChosenVoice(this, it, -1) }
             speak(getString(R.string.kokoro_voice_default_done), TextToSpeech.QUEUE_FLUSH)
         })
         android.os.Handler(android.os.Looper.getMainLooper()).post {

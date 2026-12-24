@@ -1725,4 +1725,11 @@ Compartir este registro con el desarrollador Shinji ayuda a diagnosticar y soluc
     <string name="commentary_level_button">Cantidad: %1$s</string>
     <string name="commentary_level_button_desc">Cuánto se lee: %1$s. Toca dos veces para cambiarlo.</string>
     <string name="commentary_level_now">A partir de ahora: %1$s.</string>
+    <string name="kokoro_voice_lang_ja">Japonés</string>
+    <string name="kokoro_voice_lang_en">Inglés</string>
+    <string name="kokoro_voice_female">mujer</string>
+    <string name="kokoro_voice_male">hombre</string>
+    <string name="kokoro_voice_item_fmt">Voz Kokoro %1$s %2$d, %3$s</string>
+    <string name="kokoro_voice_set_fmt">A partir de ahora, voz Kokoro %1$s %2$d, %3$s.</string>
+    <string name="kokoro_voice_default_done">Vuelven las voces habituales de Kokoro.</string>
 </resources>

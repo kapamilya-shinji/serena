@@ -1592,4 +1592,11 @@ Sharing this log with developer Shinji helps diagnose and fix the issue quickly.
     <string name="commentary_level_button">Amount: %1$s</string>
     <string name="commentary_level_button_desc">How much is read: %1$s. Double-tap to change it.</string>
     <string name="commentary_level_now">From now on: %1$s.</string>
+    <string name="kokoro_voice_lang_ja">Japanese</string>
+    <string name="kokoro_voice_lang_en">English</string>
+    <string name="kokoro_voice_female">woman</string>
+    <string name="kokoro_voice_male">man</string>
+    <string name="kokoro_voice_item_fmt">Kokoro %1$s voice %2$d, %3$s</string>
+    <string name="kokoro_voice_set_fmt">Kokoro %1$s voice %2$d, %3$s, from now on.</string>
+    <string name="kokoro_voice_default_done">Back to Kokoro\'s usual voices.</string>
 </resources>

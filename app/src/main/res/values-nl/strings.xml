@@ -1514,4 +1514,11 @@ Het delen van dit logboek met ontwikkelaar Shinji helpt het probleem snel op te 
     <string name="commentary_level_button">Hoeveelheid: %1$s</string>
     <string name="commentary_level_button_desc">Hoeveel er wordt gelezen: %1$s. Dubbeltik om te wijzigen.</string>
     <string name="commentary_level_now">Vanaf nu: %1$s.</string>
+    <string name="kokoro_voice_lang_ja">Japans</string>
+    <string name="kokoro_voice_lang_en">Engels</string>
+    <string name="kokoro_voice_female">vrouw</string>
+    <string name="kokoro_voice_male">man</string>
+    <string name="kokoro_voice_item_fmt">Kokoro %1$s stem %2$d, %3$s</string>
+    <string name="kokoro_voice_set_fmt">Vanaf nu Kokoro %1$s stem %2$d, %3$s.</string>
+    <string name="kokoro_voice_default_done">Terug naar de gewone Kokoro-stemmen.</string>
 </resources>

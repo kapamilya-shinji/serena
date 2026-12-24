@@ -1692,4 +1692,11 @@ Ang pagbabahagi ng log na ito sa developer na si Shinji ay makakatulong upang ma
     <string name="commentary_level_button">Dami: %1$s</string>
     <string name="commentary_level_button_desc">Gaano karami ang binabasa: %1$s. I-double tap para palitan.</string>
     <string name="commentary_level_now">Mula ngayon: %1$s.</string>
+    <string name="kokoro_voice_lang_ja">Hapon</string>
+    <string name="kokoro_voice_lang_en">Ingles</string>
+    <string name="kokoro_voice_female">babae</string>
+    <string name="kokoro_voice_male">lalaki</string>
+    <string name="kokoro_voice_item_fmt">Kokoro %1$s na boses %2$d, %3$s</string>
+    <string name="kokoro_voice_set_fmt">Mula ngayon, Kokoro %1$s na boses %2$d, %3$s.</string>
+    <string name="kokoro_voice_default_done">Ibinalik sa karaniwang boses ng Kokoro.</string>
 </resources>
