@@ -1705,4 +1705,27 @@
     <string name="surroundings_title">周りを読む</string>
     <string name="surroundings_start">カメラで周りを読みます。立ち止まって使ってください。見落とすことがあります。</string>
     <string name="surroundings_not_seeing">今は見えていません。</string>
+    <string name="commentary_level_people">人だけ</string>
+    <string name="commentary_level_people_bg">人と背景ひとこと</string>
+    <string name="commentary_level_important">大事なもんだけ</string>
+    <string name="commentary_level_all">全部</string>
+    <string name="commentary_level_title">リアルタイム実況で読む量</string>
+    <string name="commentary_level_setting">リアルタイム実況で読む量：%1$s</string>
+    <string name="commentary_level_button">読む量：%1$s</string>
+    <string name="commentary_level_button_desc">読む量：%1$s。ダブルタップで変えます。</string>
+    <string name="commentary_level_now">ここから、%1$sで読みます。</string>
+    <string name="kokoro_voice_lang_ja">日本語</string>
+    <string name="kokoro_voice_lang_en">英語</string>
+    <string name="kokoro_voice_female">女性</string>
+    <string name="kokoro_voice_male">男性</string>
+    <string name="kokoro_voice_item_fmt">Kokoro %1$s の声 %2$d、%3$s</string>
+    <string name="kokoro_voice_set_fmt">ここから Kokoro の%1$sは、声 %2$d、%3$sで読みます。</string>
+    <string name="kokoro_voice_default_done">Kokoro の声を最初の声に戻しました。</string>
+    <string name="jtalk_style_normal">標準</string>
+    <string name="jtalk_style_bright">明るい</string>
+    <string name="jtalk_style_firm">りりしい</string>
+    <string name="jtalk_style_calm">落ち着いた</string>
+    <string name="jtalk_voice_item_fmt">Open JTalk の声 %1$d、%2$s、%3$s</string>
+    <string name="jtalk_voice_set_fmt">ここから Open JTalk は、声 %1$d、%2$s、%3$sで読みます。</string>
+    <string name="sbv2_speak_failed_report">Style-Bert-VITS2 で声を作れなかったので、ほかの声で読みます。セレナから不具合報告を送ってください。</string>
 </resources>

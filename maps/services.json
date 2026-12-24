@@ -1,0 +1,8 @@
+{
+  "comment": "Map servers used by Kapamilya Serena Maps. The app reads this file from the main branch once a day, so a server can be changed or switched off without a new version (required by the Nominatim usage policy). Only https addresses are accepted. minIntervalMs is the shortest pause between two requests from one phone.",
+  "version": 1,
+  "valhalla": { "enabled": true, "url": "https://valhalla1.openstreetmap.de/route", "minIntervalMs": 1500 },
+  "osrm": { "enabled": true, "url": "https://routing.openstreetmap.de/", "minIntervalMs": 1500 },
+  "nominatim": { "enabled": true, "url": "https://nominatim.openstreetmap.org/", "minIntervalMs": 1500 },
+  "overpass": { "enabled": true, "url": "https://overpass-api.de/api/interpreter", "minIntervalMs": 5000 }
+}
