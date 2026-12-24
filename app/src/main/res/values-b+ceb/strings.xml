@@ -1639,4 +1639,6 @@ Ang pagbabahagi sa log nga kini sa developer nga si Shinji kay makakatulong aron
     <string name="live_pos_center">tunga</string>
     <string name="live_pos_right">tuo</string>
     <string name="live_face_smiling_fmt">%1$s, nagpahiyom</string>
+    <string name="long_press_no_item">Walay naka-focus nga pugson og dugay.</string>
+    <string name="long_press_not_available">Dili mapugos og dugay kini nga item.</string>
 </resources>

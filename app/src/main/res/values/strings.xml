@@ -1655,4 +1655,6 @@ Sharing this log with developer Shinji helps diagnose and fix the issue quickly.
     <string name="live_pos_center">center</string>
     <string name="live_pos_right">right</string>
     <string name="live_face_smiling_fmt">%1$s, smiling</string>
+    <string name="long_press_no_item">Nothing is focused to long-press.</string>
+    <string name="long_press_not_available">This item can\'t be long-pressed.</string>
 </resources>

@@ -1656,4 +1656,6 @@
     <string name="live_pos_center">真ん中</string>
     <string name="live_pos_right">右</string>
     <string name="live_face_smiling_fmt">%1$sの人は笑顔</string>
+    <string name="long_press_no_item">長押しする項目にフォーカスがありません。</string>
+    <string name="long_press_not_available">この項目は長押しできません。</string>
 </resources>

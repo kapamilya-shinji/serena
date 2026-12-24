@@ -1634,4 +1634,6 @@ Ang pagbabahagi ng log na ito sa developer na si Shinji ay makakatulong upang ma
     <string name="live_pos_center">gitna</string>
     <string name="live_pos_right">kanan</string>
     <string name="live_face_smiling_fmt">%1$s, nakangiti</string>
+    <string name="long_press_no_item">Walang naka-focus na pipindutin nang matagal.</string>
+    <string name="long_press_not_available">Hindi mapipindot nang matagal ang item na ito.</string>
 </resources>

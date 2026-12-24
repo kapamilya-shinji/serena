@@ -162,13 +162,11 @@ class SerenaGestureDispatcher(
                 return false
             }
             AccessibilityService.GESTURE_DOUBLE_TAP_AND_HOLD -> {
-                val focusNode = service.getAccessibilityFocusedNode()
-                if (focusNode != null) {
-                    val handled = focusNode.performAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_LONG_CLICK)
-                    service.soundHelper?.playClick()
-                    return handled
-                }
-                return false
+                // 5.15.7 (Shinji): double-tap and hold = long press on the focused item, as in TalkBack.
+                // The long press goes to the item or the nearest parent that takes it; when none does,
+                // a long touch is made at the item's place; with no focused item, Serena says so.
+                service.longPressFocusedItem()
+                return true
             }
 
             // 1本指 L字角形ジェスチャー

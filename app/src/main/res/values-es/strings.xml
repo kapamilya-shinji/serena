@@ -1667,4 +1667,6 @@ Compartir este registro con el desarrollador Shinji ayuda a diagnosticar y soluc
     <string name="live_pos_center">centro</string>
     <string name="live_pos_right">derecha</string>
     <string name="live_face_smiling_fmt">%1$s, sonriendo</string>
+    <string name="long_press_no_item">No hay nada enfocado para mantener pulsado.</string>
+    <string name="long_press_not_available">Este elemento no se puede mantener pulsado.</string>
 </resources>

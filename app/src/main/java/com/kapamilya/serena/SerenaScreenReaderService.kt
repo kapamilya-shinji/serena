@@ -849,9 +849,9 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
                 performGlobalAction(GLOBAL_ACTION_QUICK_SETTINGS)
                 return true
             }
-            // ダブルタップ長押し: 読み上げ停止
+            // ダブルタップ長押し: 長押し（5.15.7、TalkBack と同じ）
             GESTURE_DOUBLE_TAP_AND_HOLD -> {
-                stopSpeech()
+                longPressFocusedItem()
                 return true
             }
         }
@@ -2879,6 +2879,58 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
         }
     }
 
+    /** 5.15.7: long press on the focused item (double-tap and hold). */
+    fun longPressFocusedItem() {
+        val focus = getAccessibilityFocusedNode()
+        if (focus == null) {
+            soundHelper?.playLastItemEdgeSound()
+            speak(getString(R.string.long_press_no_item), TextToSpeech.QUEUE_FLUSH)
+            return
+        }
+        var n: AccessibilityNodeInfo? = focus
+        var depth = 0
+        while (n != null && depth < 6) {
+            val takes = n.actionList.any { it.id == AccessibilityNodeInfo.ACTION_LONG_CLICK } || n.isLongClickable
+            if (takes && n.performAction(AccessibilityNodeInfo.ACTION_LONG_CLICK)) {
+                soundHelper?.playActionDone()
+                return
+            }
+            n = n.parent
+            depth++
+        }
+        // Nothing takes a long press action: press and hold at the item's place instead.
+        val r = android.graphics.Rect()
+        focus.getBoundsInScreen(r)
+        if (r.isEmpty) {
+            speak(getString(R.string.long_press_not_available), TextToSpeech.QUEUE_FLUSH)
+            return
+        }
+        try {
+            val path = android.graphics.Path().apply { moveTo(r.exactCenterX(), r.exactCenterY()) }
+            val stroke = android.accessibilityservice.GestureDescription.StrokeDescription(path, 0, 800)
+            val gesture = android.accessibilityservice.GestureDescription.Builder().addStroke(stroke).build()
+            isInternalGestureDispatching = true
+            val ok = dispatchGesture(gesture, object : AccessibilityService.GestureResultCallback() {
+                override fun onCompleted(gestureDescription: android.accessibilityservice.GestureDescription?) {
+                    isInternalGestureDispatching = false
+                    soundHelper?.playActionDone()
+                }
+                override fun onCancelled(gestureDescription: android.accessibilityservice.GestureDescription?) {
+                    isInternalGestureDispatching = false
+                    speak(getString(R.string.long_press_not_available), TextToSpeech.QUEUE_FLUSH)
+                }
+            }, null)
+            if (!ok) {
+                isInternalGestureDispatching = false
+                speak(getString(R.string.long_press_not_available), TextToSpeech.QUEUE_FLUSH)
+            }
+        } catch (e: Exception) {
+            isInternalGestureDispatching = false
+            Log.w(TAG, "long press gesture failed: ${e.message}")
+            speak(getString(R.string.long_press_not_available), TextToSpeech.QUEUE_FLUSH)
+        }
+    }
+
     fun performCoordinateTap(x: Float, y: Float) {
         try {
             val dm = resources.displayMetrics
@@ -4876,6 +4928,26 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
         } catch (_: Exception) {}
     }
 
+    private val unreadWords = setOf("未読", "unread", "no leído", "no leída", "hindi pa nababasa", "wala pa mabasa")
+
+    private fun containsUnreadToken(s: String?): Boolean =
+        !s.isNullOrBlank() && s.split(',', '、', '，', '.', '。').any { it.trim().lowercase(Locale.ROOT) in unreadWords }
+
+    /** The row's unread mark from a node inside it (its own description or state only); null when none. */
+    private fun findUnreadMarkInRow(n: AccessibilityNodeInfo, depth: Int): String? {
+        if (depth > 3) return null
+        for (i in 0 until n.childCount) {
+            val c = try { n.getChild(i) } catch (_: Exception) { null } ?: continue
+            val own = listOfNotNull(c.contentDescription?.toString(),
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) c.stateDescription?.toString() else null)
+            for (o in own) {
+                o.split(',', '、', '，', '.', '。').map { it.trim() }.firstOrNull { it.lowercase(Locale.ROOT) in unreadWords }?.let { return it }
+            }
+            findUnreadMarkInRow(c, depth + 1)?.let { return it }
+        }
+        return null
+    }
+
     private fun buildNodeAnnouncement(node: AccessibilityNodeInfo): String {
         if (com.kapamilya.serena.security.SecureFieldGuard.isSecure(node)) return buildSecureFieldAnnouncement(node)
         var text = getNodeText(node)
@@ -4883,9 +4955,17 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
         var state = getNodeState(node)
         // 5.15.3: in a list (like a mail list), the row's own state (for example "unread") is said first,
         // before the sender and subject, and not again at the end.
-        val itemState = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && node.collectionItemInfo != null) {
+        var itemState = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && node.collectionItemInfo != null) {
             node.stateDescription?.toString()?.trim().orEmpty()
         } else ""
+        // 5.15.7: when a mail row is reached by swiping, the "unread" mark can sit on a node inside the row
+        // (touch lands on that node, swiping lands on the row). Look for it inside the row, but only as a
+        // whole word in that node's own description or state, never in the subject or body text, so a read
+        // mail is never called unread.
+        if (itemState.isEmpty() && (node.collectionItemInfo != null || node.parent?.collectionInfo != null) &&
+            !containsUnreadToken(text)) {
+            findUnreadMarkInRow(node, 0)?.let { itemState = it }
+        }
         if (itemState.isNotEmpty()) state = state.replace(itemState, "").replace(Regex("\\s{2,}"), " ").trim()
         val pkg = node.packageName?.toString() ?: ""
         val currentWinId = node.windowId
