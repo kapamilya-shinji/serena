@@ -1728,4 +1728,6 @@
     <string name="jtalk_voice_item_fmt">Open JTalk の声 %1$d、%2$s、%3$s</string>
     <string name="jtalk_voice_set_fmt">ここから Open JTalk は、声 %1$d、%2$s、%3$sで読みます。</string>
     <string name="sbv2_speak_failed_report">Style-Bert-VITS2 で声を作れなかったので、ほかの声で読みます。セレナから不具合報告を送ってください。</string>
+    <string name="label_typing_sounds">文字を打つときにキーボードの音を鳴らす</string>
+    <string name="label_lock_sounds">画面のロックと解除で鍵の音を鳴らす</string>
 </resources>
