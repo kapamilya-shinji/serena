@@ -3,6 +3,7 @@ package com.kapamilya.serena
 import com.kapamilya.serena.navigation.ContextualActionHintHelper
 import com.kapamilya.serena.navigation.ContextualActionHintHelper.ActionHintType
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -743,5 +744,39 @@ class ContextualActionHintHelperTest {
             role = "ボタン"
         )
         assertEquals(ActionHintType.CUSTOM, customAction)
+    }
+
+    private fun hint(pkg: String, cls: String, text: String, labels: List<String>, longClick: Boolean, launcher: Boolean? = null) =
+        ContextualActionHintHelper.evaluateActionHintType(
+            isClickable = true, isCheckable = false, isEditable = false, isLongClickable = longClick,
+            hasClickAction = true, hasExpandAction = false, hasCollapseAction = false,
+            pkg = pkg, className = cls, viewId = "", text = text, contentDesc = "",
+            actionLabels = labels, role = "ボタン", isKnownLauncher = launcher
+        )
+
+    @Test
+    fun homeIconWithDeleteActionStillOpens() {
+        // 5.15.14: Discord on the home screen said "double-tap to delete".
+        assertEquals(ActionHintType.LAUNCH_APP,
+            hint("com.sec.android.app.launcher", "android.widget.Button", "Discord", listOf("削除", "アンインストール"), longClick = true, launcher = true))
+        assertEquals(ActionHintType.LAUNCH_APP,
+            hint("com.google.android.apps.nexuslauncher", "android.widget.TextView", "Dating", listOf("Remove", "App info"), longClick = true, launcher = true))
+    }
+
+    @Test
+    fun launcherButtonsThatAreNotIconsStayOut() {
+        assertNotEquals(ActionHintType.LAUNCH_APP,
+            hint("com.google.android.apps.nexuslauncher", "android.widget.Button", "すべてクリア", emptyList(), longClick = false, launcher = true))
+        assertNotEquals(ActionHintType.LAUNCH_APP,
+            hint("com.google.android.apps.nexuslauncher", "android.widget.Button", "Screenshot", emptyList(), longClick = true, launcher = true))
+    }
+
+    @Test
+    fun otherActionNamesDontDecideTheDoubleTapHint() {
+        assertEquals(ActionHintType.ACTIVATE,
+            hint("com.google.android.apps.photos", "android.widget.FrameLayout", "写真、12月24日", listOf("削除", "共有"), longClick = true))
+        // A real delete button still says delete.
+        assertEquals(ActionHintType.DELETE,
+            hint("com.google.android.apps.photos", "android.widget.Button", "削除", emptyList(), longClick = false))
     }
 }

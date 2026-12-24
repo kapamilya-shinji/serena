@@ -1683,4 +1683,13 @@ Ang pagbabahagi ng log na ito sa developer na si Shinji ay makakatulong upang ma
     <string name="surroundings_title">Basahin ang paligid</string>
     <string name="surroundings_start">Babasahin ko ang paligid gamit ang camera. Pakitigil muna habang ginagamit ito. Maaari itong may hindi mapansin.</string>
     <string name="surroundings_not_seeing">Wala akong nakikita ngayon.</string>
+    <string name="commentary_level_people">Tao lamang</string>
+    <string name="commentary_level_people_bg">Tao at isang salita tungkol sa likuran</string>
+    <string name="commentary_level_important">Ang mahalaga lamang sa malapit</string>
+    <string name="commentary_level_all">Lahat</string>
+    <string name="commentary_level_title">Gaano karami ang sinasabi ng live na paglalarawan</string>
+    <string name="commentary_level_setting">Binabasa ng live na paglalarawan: %1$s</string>
+    <string name="commentary_level_button">Dami: %1$s</string>
+    <string name="commentary_level_button_desc">Gaano karami ang binabasa: %1$s. I-double tap para palitan.</string>
+    <string name="commentary_level_now">Mula ngayon: %1$s.</string>
 </resources>

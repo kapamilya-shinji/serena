@@ -118,6 +118,23 @@ object KokoroEnglish {
     fun phonemesWithSpelling(text: String, lexicon: Lexicon): List<String>? =
         if (isKnown(text, lexicon)) null else phonemes(text, lexicon, spellEverything = true)?.ifEmpty { null }
 
+    /**
+     * 5.15.14: phonemes for English words inside Japanese text (app names such as Discord, Dating.com or
+     * ColombianCupid), so the Japanese voice says them as words instead of Open JTalk reading them letter by
+     * letter. Joined names are cut where a capital follows a small letter. Unknown words are spelled.
+     */
+    fun wordsInJapanese(text: String, lexicon: Lexicon): List<String>? =
+        phonemes(splitJoined(text), lexicon, spellEverything = true)?.ifEmpty { null }
+
+    /** ColombianCupid → Colombian Cupid, WhatsApp → Whats App only when the whole isn't a known word. */
+    internal fun splitJoined(text: String): String = JOINED_WORD.replace(text) { m ->
+        val w = m.value
+        if (w.any { it.isLowerCase() } && w.drop(1).any { it.isUpperCase() }) CAMEL_CUT.replace(w, " ") else w
+    }
+
+    private val JOINED_WORD = Regex("[A-Za-z]+")
+    private val CAMEL_CUT = Regex("(?<=[a-z])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])")
+
     /** True when sherpa-onnx finds every word of [text], cutting it into words the way it does. */
     fun isKnown(text: String, lexicon: Lexicon): Boolean =
         text.split(WORD_ENDS).all { w ->
