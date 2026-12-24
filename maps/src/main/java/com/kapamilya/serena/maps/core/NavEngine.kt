@@ -37,13 +37,14 @@ sealed class NavEvent {
 class NavTuning(
     val stages: List<Double>, val nowDistance: Double, val passMargin: Double,
     val offRouteMeters: Double, val weakAccuracy: Double, val arriveDistance: Double,
-    val hazardFar: Double, val hazardNear: Double, val wrongWayMeters: Double
+    val hazardFar: Double, val hazardNear: Double, val wrongWayMeters: Double,
+    val signalFar: Double, val signalNear: Double
 ) {
     companion object {
         fun of(mode: TravelMode) = when (mode) {
-            TravelMode.WALK -> NavTuning(listOf(50.0, 20.0), 8.0, 4.0, 20.0, 30.0, 12.0, 25.0, 8.0, 20.0)
-            TravelMode.BICYCLE -> NavTuning(listOf(200.0, 60.0), 18.0, 6.0, 25.0, 40.0, 20.0, 60.0, 20.0, 40.0)
-            TravelMode.CAR -> NavTuning(listOf(300.0, 100.0), 30.0, 10.0, 35.0, 50.0, 35.0, 150.0, 40.0, 80.0)
+            TravelMode.WALK -> NavTuning(listOf(50.0, 20.0), 8.0, 4.0, 20.0, 30.0, 12.0, 25.0, 8.0, 20.0, 50.0, 12.0)
+            TravelMode.BICYCLE -> NavTuning(listOf(200.0, 60.0), 18.0, 6.0, 25.0, 40.0, 20.0, 60.0, 20.0, 40.0, 100.0, 25.0)
+            TravelMode.CAR -> NavTuning(listOf(300.0, 100.0), 30.0, 10.0, 35.0, 50.0, 35.0, 150.0, 40.0, 80.0, 150.0, 40.0)
         }
     }
 }
@@ -343,13 +344,19 @@ class NavEngine(val route: Route, private val reassureMs: Long = 120_000L) {
     }
 
     private fun checkHazards(fix: Fix, out: MutableList<NavEvent>) {
+        var signalsBefore = false
         for ((i, h) in route.hazards.withIndex()) {
             val distance = h.along - along
             if (distance < -tuning.passMargin) continue
-            if (distance > tuning.hazardFar) break
-            val warnTwice = h.kind == HazardKind.STEPS || h.kind == HazardKind.LEVEL_CROSSING ||
+            if (distance > max(tuning.hazardFar, tuning.signalFar)) break
+            // Only the next signals are announced; those behind them wait until the first ones are passed.
+            val signals = h.hasSignals && !signalsBefore
+            if (h.hasSignals) signalsBefore = true
+            if (distance > (if (signals) tuning.signalFar else tuning.hazardFar)) continue
+            if (h.hasSignals && !signals && distance > tuning.signalNear) continue
+            val warnTwice = h.hasSignals || h.kind == HazardKind.STEPS || h.kind == HazardKind.LEVEL_CROSSING ||
                 h.kind == HazardKind.CROSSING_ON_ROUTE
-            if (distance <= tuning.hazardNear) {
+            if (distance <= (if (h.hasSignals) tuning.signalNear else tuning.hazardNear)) {
                 if (!hazardNearSaid[i] && (warnTwice || !hazardFarSaid[i])) {
                     out.add(NavEvent.HazardAhead(h, max(0.0, distance), warnTwice))
                 }

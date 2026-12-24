@@ -32,6 +32,8 @@ object Prefs {
 
     fun crossings(c: Context) = p(c).getBoolean("say_crossings", true)
     fun setCrossings(c: Context, v: Boolean) = put(c, "say_crossings", v)
+    fun signals(c: Context) = p(c).getBoolean("say_signals", true)
+    fun setSignals(c: Context, v: Boolean) = put(c, "say_signals", v)
     fun reassure(c: Context) = p(c).getBoolean("reassure", true)
     fun setReassure(c: Context, v: Boolean) = put(c, "reassure", v)
     fun vibrate(c: Context) = p(c).getBoolean("vibrate", true)

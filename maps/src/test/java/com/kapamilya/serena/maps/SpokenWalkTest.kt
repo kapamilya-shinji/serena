@@ -107,6 +107,18 @@ class SpokenWalkTest {
                 assertFalse("placeholder left in $s", s.contains("%"))
                 out.append(s).append('\n')
             }
+            for (h in listOf(route(TravelMode.WALK).hazards[0], Hazard(HazardKind.JUNCTION, 0.0, SignalInfo.SIGNALS), Hazard(HazardKind.CROSSING_ON_ROUTE, 0.0, SignalInfo.SIGNALS), Hazard(HazardKind.CROSSING_NEAR, 0.0, SignalInfo.NO_SIGNALS, junctionSignals = true))) {
+                for (e in listOf(NavEvent.HazardAhead(h, 38.0, false), NavEvent.HazardAhead(h, 10.0, true))) for (details in listOf(true, false)) {
+                    val s = p.signals(e, details)
+                    assertFalse("placeholder left in $s", s.contains("%"))
+                    out.append(s).append('\n')
+                }
+            }
+            if (code == "ja") {
+                val plain = Hazard(HazardKind.JUNCTION, 0.0, SignalInfo.SIGNALS)
+                assertEquals("およそ40メートル先、信号があります。ご注意ください。", p.signals(NavEvent.HazardAhead(plain, 38.0, false), true))
+                assertEquals("まもなく、信号です。", p.signals(NavEvent.HazardAhead(plain, 10.0, true), true))
+            }
             out.append(p.placeLine(Place("ローソン 駅前店", start, kind = "shop=convenience"), 120.0, 90.0, 0.0)).append('\n')
         }
         File(report, "sentences.txt").writeText(out.toString())
@@ -185,6 +197,7 @@ class SpokenWalkTest {
             val said = walkOnce(route(TravelMode.WALK), 1.2, code)
             out.append("== $code\n").append(said.joinToString("\n")).append('\n')
             assertTrue("start is said", said.isNotEmpty())
+            assertEquals("signals are said ahead and just before", 2, said.count { it.contains("信号があります") || it.contains("信号です") || it.contains("there are traffic lights") || it.contains("raffic lights coming up") })
             assertTrue(NavSession.finished)
             assertFalse(NavSession.running)
         }

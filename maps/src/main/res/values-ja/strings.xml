@@ -87,6 +87,8 @@
     <string name="say_arrived">目的地に着きました。入口の場所は、地図では分からないことがあります</string>
     <string name="say_arrived_direction">着きました。目的地は%1$s、約%2$sです。入口の場所は、地図では分からないことがあります</string>
     <string name="say_no_position_yet">まだ位置が取れていません。少し待ってください</string>
+    <string name="say_signals">およそ%1$s先、信号があります。ご注意ください。</string>
+    <string name="say_signals_now">まもなく、信号です</string>
     <string name="hz_crossing_near">近くに横断歩道</string>
     <string name="hz_crossings_near">近くに横断歩道が%1$dつ</string>
     <string name="hz_crossing_on">横断歩道を渡る道です</string>
@@ -113,9 +115,10 @@
     <string name="sum_distance_time">%1$sで%2$s、約%3$s。</string>
     <string name="sum_stairs">階段は%1$dか所。</string>
     <string name="sum_rail">踏切は%1$dか所。</string>
+    <string name="sum_signals">地図にある信号は%1$dか所。</string>
     <string name="sum_crossings">近くの横断歩道は%1$dか所。</string>
-    <string name="sum_map_gaps">地図に載っていないものも、ほかにあるかもしれません。</string>
-    <string name="sum_no_hazard_data">横断歩道や階段のデータが、今回は取れませんでした。その案内はありません。</string>
+    <string name="sum_map_gaps">地図に載っていないものも、ほかにあるかもしれません。何も言わなくても、信号がないとは限りません。</string>
+    <string name="sum_no_hazard_data">信号や横断歩道や階段のデータが、今回は取れませんでした。その案内はありません。</string>
     <string name="step_line">%1$s、そのあと%2$s</string>
     <string name="home_back_to_nav">道案内の画面に戻る</string>
     <string name="search_label">どこへ行きますか</string>
@@ -194,6 +197,7 @@
     <string name="set_language_title">言葉</string>
     <string name="set_feet">距離をフィートとマイルで言う</string>
     <string name="set_guidance">案内のしかた</string>
+    <string name="set_signals">信号があることを言う。色は言いません</string>
     <string name="set_crossings">近くの横断歩道と交差点を言う</string>
     <string name="set_reassure">長いまっすぐの道で、2分ごとに残りを言う</string>
     <string name="set_vibrate">曲がる所で振動する。左は長く1回、右は短く2回</string>
@@ -248,6 +252,7 @@
     <string name="kind_bus_stop">バス停</string>
     <string name="kind_crossing">横断歩道</string>
     <string name="kind_signals">信号</string>
+    <string name="kind_crossing_signals">信号のある横断歩道</string>
     <string name="kind_level_crossing">踏切</string>
     <string name="kind_park">公園</string>
     <string name="kind_hotel">ホテル</string>

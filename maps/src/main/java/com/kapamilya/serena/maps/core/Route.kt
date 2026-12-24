@@ -56,7 +56,12 @@ data class Hazard(
     val count: Int = 1,
     /** A crosswalk at a junction that has traffic signals. Whether this crosswalk has its own is [signals]. */
     val junctionSignals: Boolean = false
-)
+) {
+    /** The map has traffic signals here. Says nothing about their colour, which no map knows. */
+    val hasSignals: Boolean
+        get() = junctionSignals || signals == SignalInfo.SIGNALS &&
+            (kind == HazardKind.CROSSING_NEAR || kind == HazardKind.CROSSING_ON_ROUTE || kind == HazardKind.JUNCTION)
+}
 
 /** Joins turns that nobody could follow by GPS. */
 object Jogs {

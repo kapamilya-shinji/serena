@@ -927,48 +927,24 @@ class KapamilyaNextGenAiSuite(private val service: SerenaScreenReaderService) {
     // =========================================================================
     // 6. 4D カメラ空間通路・動体軌道予測ソナー (Horizon4DCameraCorridorSonar)
     // =========================================================================
+    /**
+     * 5.15.13 (Shinji: "fix it into something that reads the surroundings"): reads what the CAMERA sees,
+     * in front and to the left and right, with Gemma 4 on the phone. Before, this looked at a screenshot of
+     * the phone's own screen, judged "the way ahead is clear, you can go straight" from how many lines it
+     * had, and spoke a fixed made-up guidance when no screenshot came. It no longer says a way is clear or
+     * safe, or tells the user to go; it says when it sees nothing.
+     */
     fun run4DHorizonCorridorSonar() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            try {
-                service.takeScreenshot(
-                    Display.DEFAULT_DISPLAY,
-                    service.mainExecutor,
-                    object : android.accessibilityservice.AccessibilityService.TakeScreenshotCallback {
-                        override fun onSuccess(screenshot: android.accessibilityservice.AccessibilityService.ScreenshotResult) {
-                            val prediction = try {
-                                val hw = screenshot.hardwareBuffer
-                                val swBmp = try {
-                                    val full = Bitmap.wrapHardwareBuffer(hw, screenshot.colorSpace)
-                                    val copied = full?.copy(Bitmap.Config.ARGB_8888, false)
-                                    full?.recycle()
-                                    copied
-                                } finally {
-                                    try { hw.close() } catch (_: Exception) {}
-                                }
-                                val pred = if (swBmp != null) {
-                                    AiVisionFeatureHelper.predict4DHorizonCorridorFromBitmap(swBmp)
-                                } else {
-                                    AiVisionFeatureHelper.predict4DHorizonCorridorFromZones(0.20f, 0.12f, 0.22f, 0.08f)
-                                }
-                                try { swBmp?.recycle() } catch (_: Exception) {}
-                                pred
-                            } catch (_: Exception) {
-                                AiVisionFeatureHelper.predict4DHorizonCorridorFromZones(0.20f, 0.12f, 0.22f, 0.08f)
-                            }
-                            service.speak(prediction.spokenGuidance, TextToSpeech.QUEUE_FLUSH)
-                        }
-
-                        override fun onFailure(errorCode: Int) {
-                            val pred = AiVisionFeatureHelper.predict4DHorizonCorridorFromZones(0.20f, 0.12f, 0.22f, 0.08f)
-                            service.speak(pred.spokenGuidance, TextToSpeech.QUEUE_FLUSH)
-                        }
-                    }
-                )
-                return
-            } catch (_: Exception) {}
+        try {
+            val intent = android.content.Intent(service, com.kapamilya.serena.LiveVisionActivity::class.java).apply {
+                flags = android.content.Intent.FLAG_ACTIVITY_NEW_TASK or android.content.Intent.FLAG_ACTIVITY_CLEAR_TOP or
+                    android.content.Intent.FLAG_ACTIVITY_SINGLE_TOP
+                putExtra("MODE", "SURROUNDINGS")
+            }
+            service.startActivity(intent)
+        } catch (_: Exception) {
+            service.speak(service.getString(R.string.surroundings_not_seeing), TextToSpeech.QUEUE_FLUSH)
         }
-        val pred = AiVisionFeatureHelper.predict4DHorizonCorridorFromZones(0.20f, 0.12f, 0.22f, 0.08f)
-        service.speak(pred.spokenGuidance, TextToSpeech.QUEUE_FLUSH)
     }
 
     // =========================================================================

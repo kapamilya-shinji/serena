@@ -177,6 +177,35 @@ class Phrases(private val context: Context) {
         }
     )
 
+    /**
+     * "In about 40 metres there are traffic lights. Please be careful." Only that they are there: the map
+     * knows no colour, and nothing here may sound as if it were time to cross.
+     */
+    fun signals(e: NavEvent.HazardAhead, details: Boolean): String {
+        val h = e.hazard
+        val lead = sentence(if (e.imminent) s(R.string.say_signals_now) else s(R.string.say_signals, distance(e.distance)))
+        val p = ArrayList<String>()
+        if (e.imminent) {
+            if (h.kind == HazardKind.CROSSING_ON_ROUTE) p.add(s(R.string.hz_crossing_on))
+        } else if (details || h.kind == HazardKind.CROSSING_ON_ROUTE) {
+            street(listOf(h.name))?.let { p.add(it) }
+            if (h.kind != HazardKind.JUNCTION) {
+                p.add(
+                    when {
+                        h.kind == HazardKind.CROSSING_ON_ROUTE -> s(R.string.hz_crossing_on)
+                        h.count > 1 -> s(R.string.hz_crossings_near, h.count)
+                        else -> s(R.string.hz_crossing_near)
+                    }
+                )
+                if (h.signals == SignalInfo.UNKNOWN) p.add(s(R.string.hz_signals_unknown_here))
+                if (h.signals == SignalInfo.NO_SIGNALS) p.add(s(R.string.hz_signals_no_here))
+                if (h.signalSound == true) p.add(s(R.string.hz_signal_sound))
+                if (h.tactilePaving == true) p.add(s(R.string.hz_tactile))
+            }
+        }
+        return if (p.isEmpty()) lead else lead + s(R.string.sentence_gap) + sentence(p.joinToString(s(R.string.list_comma)))
+    }
+
     private fun withThen(text: String, then: Maneuver?, thenIn: Double): String =
         if (then == null) text else s(R.string.say_then, text, distance(thenIn), bare(then))
 
@@ -195,6 +224,8 @@ class Phrases(private val context: Context) {
         val cross = h.filter { it.kind == HazardKind.CROSSING_NEAR || it.kind == HazardKind.CROSSING_ON_ROUTE }.sumOf { it.count }
         if (stairs > 0) parts.add(s(R.string.sum_stairs, stairs))
         if (rail > 0) parts.add(s(R.string.sum_rail, rail))
+        val lights = h.count { it.hasSignals }
+        if (lights > 0) parts.add(s(R.string.sum_signals, lights))
         if (cross > 0) parts.add(s(R.string.sum_crossings, cross))
         if (route.mode != TravelMode.CAR) {
             parts.add(s(if (route.hazardDataComplete) R.string.sum_map_gaps else R.string.sum_no_hazard_data))
@@ -316,6 +347,7 @@ class Phrases(private val context: Context) {
             "railway=station" to R.string.kind_station, "railway=halt" to R.string.kind_station,
             "railway=stop" to R.string.kind_station, "railway=tram_stop" to R.string.kind_tram, "highway=bus_stop" to R.string.kind_bus_stop,
             "highway=crossing" to R.string.kind_crossing, "highway=traffic_signals" to R.string.kind_signals,
+            "highway=crossing_signals" to R.string.kind_crossing_signals,
             "railway=level_crossing" to R.string.kind_level_crossing, "railway=crossing" to R.string.kind_level_crossing,
             "leisure=park" to R.string.kind_park, "tourism=hotel" to R.string.kind_hotel, "tourism=museum" to R.string.kind_museum
         )
