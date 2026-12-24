@@ -10,7 +10,7 @@ import java.nio.file.Files
 /** Why something could not be done. The screen turns each one into a plain sentence. */
 enum class Reason { DENIED, GONE, EXISTS, NO_SPACE, INTO_ITSELF, ALREADY_THERE, NOT_REMOVED, INCOMPLETE, PROTECTED, OTHER }
 
-class FileProblem(val reason: Reason, cause: Throwable? = null) : IOException(reason.name, cause)
+class FileProblem(val reason: Reason, cause: Throwable? = null) : IOException(if (cause == null) reason.name else "$reason: $cause", cause)
 
 /** The person pressed "stop". */
 class Stopped : IOException("stopped")

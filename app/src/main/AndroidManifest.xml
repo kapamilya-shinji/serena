@@ -54,6 +54,8 @@
     <uses-permission android:name="android.permission.READ_PHONE_STATE" />
     <uses-permission android:name="android.permission.ANSWER_PHONE_CALLS" />
     <uses-permission android:name="android.permission.CALL_PHONE" />
+    <!-- 5.15.12: the voice assistant finds who to call; asked for only when the user first asks to call someone. -->
+    <uses-permission android:name="android.permission.READ_CONTACTS" />
     <uses-permission android:name="android.permission.READ_CALL_LOG" />
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
     <uses-permission android:name="android.permission.INTERNET" />
@@ -163,6 +165,11 @@
         <activity
             android:name=".ai.local.WhatsNewActivity"
             android:exported="false" />
+        <activity
+            android:name=".ai.local.PermissionAskActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
         <activity
             android:name=".ai.local.BugReportActivity"
             android:exported="false"
