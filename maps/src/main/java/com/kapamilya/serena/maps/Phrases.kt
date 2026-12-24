@@ -208,12 +208,13 @@ class Phrases(private val context: Context) {
         return if (p.isEmpty()) lead else lead + s(R.string.sentence_gap) + sentence(p.joinToString(s(R.string.list_comma)))
     }
 
-    /** What the camera found. "Maybe" stays in unless the map has traffic lights there too. */
-    fun eye(e: EyeSighting): String {
-        val p = arrayListOf(s(if (e.sure) R.string.eye_sure else R.string.eye_maybe))
-        e.directions.forEach { p.add(direction(it)) }
+    /** What the camera found. "Maybe" stays in unless the map has traffic lights there too. [careful] when it was not asked for. */
+    fun eye(e: EyeSighting, careful: Boolean = false): String {
+        val where = e.directions.joinToString(s(R.string.list_and)) { direction(it) }
+        val p = arrayListOf(s(if (e.sure) R.string.eye_sure else R.string.eye_maybe, where))
         e.mapDistance?.let { p.add(s(R.string.eye_map_distance, distance(it))) }
-        return sentence(p.joinToString(s(R.string.list_comma)))
+        if (careful) p.add(s(R.string.eye_careful))
+        return p.joinToString(s(R.string.sentence_gap)) { sentence(it) }
     }
 
     /** [near] are the closest traffic lights on the map, if any. */

@@ -99,13 +99,13 @@ class SignalCameraTest {
             Prefs.setFeet(app, false)
             val p = Phrases(Lang.wrap(app))
             out.append("== $code\n")
-            for (t in listOf(p.eye(sure), p.eye(maybe), p.eyeNothing(null), p.eyeNothing(MappedLight(32.0, 40.0)), p.eyeNothing(MappedLight(32.0, null)))) {
+            for (t in listOf(p.eye(sure, careful = true), p.eye(maybe), p.eye(maybe, careful = true), p.eyeNothing(null), p.eyeNothing(MappedLight(32.0, 40.0)), p.eyeNothing(MappedLight(32.0, null)))) {
                 assertFalse(t, t.contains("%"))
                 out.append(t).append('\n')
             }
             if (code == "ja") {
-                assertEquals("信号機が見えます、右斜め前、地図ではおよそ30メートル。", p.eye(sure))
-                assertEquals("たぶん信号機です、正面、左斜め前。", p.eye(maybe))
+                assertEquals("右斜め前に信号機が見えます。地図では、およそ30メートル先です。ご注意ください。", p.eye(sure, careful = true))
+                assertEquals("たぶん、正面、左斜め前に信号機があります。", p.eye(maybe))
                 assertEquals("今カメラでは、信号機が見つかりません。ないとは限りません。", p.eyeNothing(null))
             }
         }

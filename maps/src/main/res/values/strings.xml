@@ -268,9 +268,10 @@
     <string name="eye_started">The camera is looking for traffic lights now. When it says nothing, there can still be one.</string>
     <string name="eye_stopped">The camera has stopped.</string>
     <string name="eye_stopped_screen">You left the screen, so the camera has stopped looking for traffic lights.</string>
-    <string name="eye_sure">The camera sees a traffic light</string>
-    <string name="eye_maybe">Maybe a traffic light</string>
-    <string name="eye_map_distance">about %1$s by the map</string>
+    <string name="eye_sure">The camera sees a traffic light, %1$s</string>
+    <string name="eye_maybe">Maybe a traffic light, %1$s</string>
+    <string name="eye_map_distance">By the map it is about %1$s away</string>
+    <string name="eye_careful">Please be careful</string>
     <string name="eye_nothing">The camera finds no traffic light now. There can still be one.</string>
     <string name="eye_nothing_map">On the map there is one, about %1$s away</string>
     <string name="eye_no_permission">Without permission to use the camera, it cannot look for traffic lights. You can allow it in the phone\'s settings for this app.</string>

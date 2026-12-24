@@ -268,9 +268,10 @@
     <string name="eye_started">Nangita na ang kamera og suga sa trapiko. Bisan kon wala kini gisulti, posible nga aduna gihapon.</string>
     <string name="eye_stopped">Gihunong ang kamera.</string>
     <string name="eye_stopped_screen">Mibiya ka sa screen, busa mihunong ang kamera sa pagpangita og suga sa trapiko.</string>
-    <string name="eye_sure">Adunay suga sa trapiko nga nakita sa kamera</string>
-    <string name="eye_maybe">Tingali suga sa trapiko</string>
-    <string name="eye_map_distance">mga %1$s sumala sa mapa</string>
+    <string name="eye_sure">Adunay suga sa trapiko nga nakita sa kamera, %1$s</string>
+    <string name="eye_maybe">Tingali adunay suga sa trapiko, %1$s</string>
+    <string name="eye_map_distance">Sumala sa mapa, mga %1$s ang gilay-on niini</string>
+    <string name="eye_careful">Palihog pag-amping</string>
     <string name="eye_nothing">Walay nakita nga suga sa trapiko ang kamera karon. Posible nga aduna gihapon.</string>
     <string name="eye_nothing_map">Sa mapa aduna, mga %1$s ang gilay-on</string>
     <string name="eye_no_permission">Walay pagtugot sa paggamit sa kamera, busa dili makapangita og suga sa trapiko. Mahimo nimo kining tugotan sa mga setting sa telepono para niining app.</string>
