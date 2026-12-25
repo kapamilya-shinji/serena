@@ -69,6 +69,26 @@ class BugReportActivity : Activity() {
         packageManager.getPackageInfo(packageName, 0).versionName ?: "?"
     } catch (_: Exception) { "?" }
 
+    /**
+     * 5.15.30 (Shinji: after the assistant, every sound came from the earpiece, even after a restart): the phone's
+     * audio mode, where sound goes now, whether any app records, and the accessibility balance. No sound content.
+     */
+    private fun soundState(): String = try {
+        val am = getSystemService(AUDIO_SERVICE) as android.media.AudioManager
+        val mode = when (am.mode) {
+            android.media.AudioManager.MODE_NORMAL -> "normal"; android.media.AudioManager.MODE_IN_CALL -> "in call"
+            android.media.AudioManager.MODE_IN_COMMUNICATION -> "in communication"; android.media.AudioManager.MODE_RINGTONE -> "ringtone"
+            else -> am.mode.toString()
+        }
+        val outs = am.getDevices(android.media.AudioManager.GET_DEVICES_OUTPUTS).joinToString(",") { it.type.toString() }
+        val comm = if (Build.VERSION.SDK_INT >= 31) am.communicationDevice?.type?.toString() ?: "none" else "?"
+        val recording = am.activeRecordingConfigurations.size
+        val mono = try { android.provider.Settings.System.getInt(contentResolver, "master_mono", 0) } catch (_: Exception) { -1 }
+        val balance = try { android.provider.Settings.System.getFloat(contentResolver, "master_balance", 0f) } catch (_: Exception) { Float.NaN }
+        "mode=$mode, speakerphone=${am.isSpeakerphoneOn}, communication device=$comm, outputs=$outs, recording now=$recording, " +
+            "mono=$mono, balance=$balance, music active=${am.isMusicActive}"
+    } catch (e: Exception) { "? (${e.javaClass.simpleName})" }
+
     private fun buildBody(): String = buildString {
         val note = describe.text?.toString()?.trim().orEmpty()
         if (note.isNotEmpty()) appendLine(note).appendLine()
@@ -78,6 +98,7 @@ class BugReportActivity : Activity() {
         intent.getStringExtra(EXTRA_PACKAGE)?.takeIf { it.isNotBlank() }?.let { appendLine("App on screen: $it") }
         appendLine("AI model: ${LocalAiSettings.selectedChatModel(this@BugReportActivity).displayName}, installed=${GemmaOnDevice.isModelInstalled(this@BugReportActivity)}")
         GemmaOnDevice.lastError?.let { appendLine("AI last error: $it") }
+        appendLine("Sound: ${soundState()}")
         com.kapamilya.serena.LiveVisionActivity.lastDescribeMs.takeIf { it >= 0 }?.let { appendLine("AI last camera picture: $it ms") }
         // 5.15.1: why a voice engine could not load, and how Serena's last processes ended.
         // Only engine names, error messages and times; nothing that was read aloud.

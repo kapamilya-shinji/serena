@@ -17,6 +17,8 @@ object VoiceInput {
     suspend fun listenOnce(ctx: Context, timeoutMs: Long = 9000L): String? = suspendCancellableCoroutine { cont ->
         val main = Handler(Looper.getMainLooper())
         main.post {
+            // 5.15.30: if the assistant was stopped before this ran, never open the microphone.
+            if (!cont.isActive) return@post
             if (!SpeechRecognizer.isRecognitionAvailable(ctx)) {
                 if (cont.isActive) cont.resume(null)
                 return@post
@@ -52,7 +54,7 @@ object VoiceInput {
                 putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1)
             }
             try { sr.startListening(intent) } catch (_: Throwable) { main.removeCallbacks(timeout); finish(null) }
-            cont.invokeOnCancellation { main.post { try { sr.destroy() } catch (_: Throwable) {} } }
+            cont.invokeOnCancellation { main.removeCallbacks(timeout); main.post { try { sr.cancel() } catch (_: Throwable) {}; try { sr.destroy() } catch (_: Throwable) {} } }
         }
     }
 
