@@ -4636,6 +4636,8 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
                     return
                 }
 
+                // 5.15.22: the keyboard's suggestion strip scrolls with every key; say nothing and move nothing for it.
+                if (scrolledNode != null && isInImeWindow(scrolledNode)) return
                 val now = System.currentTimeMillis()
                 if (now - lastScrollEventTime < 400) return
                 lastScrollEventTime = now
@@ -4686,11 +4688,19 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
                 // SHOW_ON_SCREEN could scroll the page again, which sent another scroll event: a chain. Now focus
                 // moves only when it is gone or off screen, not within 1.5 s of a focus move, and without
                 // SHOW_ON_SCREEN, so it cannot start another scroll.
+                // 5.15.22 (Shinji, on 5.15.20: typing in Gmail's search, the focus went back to the keyboard's
+                // "open the features menu" key every few seconds): the keyboard's suggestion strip scrolls each
+                // time the suggestions change. While the finger is between keys the focus is briefly gone, so this
+                // moved it to the first item on screen, often that key. A scroll inside the keyboard, or any scroll
+                // while the keyboard is up, no longer moves the focus, and a key is never picked.
+                val scrolledInIme = scrolledNode != null && isInImeWindow(scrolledNode)
                 android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
                     if (System.currentTimeMillis() - lastFocusTimeMs < 1500) return@postDelayed
+                    if (System.currentTimeMillis() - lastHoverAtMs < 1500) return@postDelayed
+                    if (scrolledInIme || isImeWindowShowing()) return@postDelayed
                     val current = getAccessibilityFocusedNode()
                     if (current != null && focusStillOnScreen(current)) return@postDelayed
-                    val nodes = collectAccessibleNodes()
+                    val nodes = collectAccessibleNodes().filter { !isInImeWindow(it) }
                     val target = findBestVisibleNodeAfterScroll(nodes, forward = true, horizontal = true)
                     if (target != null && (current == null || !isSameNode(target, current))) {
                         focusNavigator?.lastFocusedNodeIndex = focusNavigator?.findCurrentNodeIndex(nodes, target) ?: 0
