@@ -1625,4 +1625,5 @@ Het delen van dit logboek met ontwikkelaar Shinji helpt het probleem snel op te 
     <string name="lock_style_heavy">Zware klik (opgenomen)</string>
     <string name="lock_style_light">Lichte klik (opgenomen)</string>
     <string name="lock_style_made">Het eerdere geluid (gemaakt in code)</string>
+    <string name="speech_cut_rest">Ik stop hier; er volgen nog %1$d tekens.</string>
 </resources>

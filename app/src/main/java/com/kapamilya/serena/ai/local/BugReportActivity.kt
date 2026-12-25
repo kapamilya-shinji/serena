@@ -111,10 +111,10 @@ class BugReportActivity : Activity() {
             appendLine().appendLine("How Serena last closed:").appendLine(it)
         }
         com.kapamilya.serena.SerenaApp.getLastCrashReport(this@BugReportActivity)?.let {
-            appendLine().appendLine("Last crash:").appendLine(it.take(3000))
+            appendLine().appendLine("Last crash:").appendLine(it.take(1500))
         }
         if (includeScreen.isChecked) {
-            intent.getStringExtra(EXTRA_SCREEN_TEXT)?.let { appendLine().appendLine("Screen text:").appendLine(it.take(4000)) }
+            intent.getStringExtra(EXTRA_SCREEN_TEXT)?.let { appendLine().appendLine("Screen text:").appendLine(it.take(1500)) }
         }
     }
 

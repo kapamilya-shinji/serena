@@ -73,6 +73,8 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
         const val KEY_DISTANCE_FEET = "distance_unit_feet"
         /** 5.15.15: keyboard sounds while typing, and the lock and unlock sounds; both on at first. */
         const val KEY_TYPING_SOUNDS = "typing_sounds"
+        /** 5.15.37: the longest text sent to a voice engine at once (engines get stuck above about 4000). */
+        const val MAX_SPOKEN_CHARS = 2500
         const val KEY_LOCK_SOUNDS = "lock_unlock_sounds"
         /** 5.15.14: how much the camera's live commentary says: 0 people only, 1 people and one word on the
          *  background (default), 2 people and what matters nearby, 3 everything. */
@@ -2301,8 +2303,10 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
         val announceText = if (cleanText.isNotEmpty()) getString(R.string.gesture_execute_named_fmt, cleanText) else getString(R.string.gesture_execute)
 
         // 1. 直近ノードの ACTION_CLICK
+        // 5.15.37: a keyboard or PIN key gets only its key sound, not the kris click on top.
+        val isKeyPress = isKeyboardNode(focusNode) || isPinPadKey(focusNode)
         if (focusNode.performAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_CLICK)) {
-            soundHelper?.playClick()
+            if (!isKeyPress) soundHelper?.playClick()
             if (isOperationActionsAnnounceEnabled(this)) {
                 speak(announceText, TextToSpeech.QUEUE_FLUSH)
             }
@@ -4185,6 +4189,19 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
         lastSilentNotifRecordMs = n
         com.kapamilya.serena.speech.SerenaDiagnostics.record(this, "Notification", null, "not read: $pkg, $why")
     }
+    private fun isPinPadKey(n: AccessibilityNodeInfo): Boolean {
+        val id = n.viewIdResourceName?.lowercase() ?: return false
+        return id.contains("systemui:id/key") || id.contains("pin_key") || id.contains("numpad") || id.contains("pin_pad")
+    }
+
+    @Volatile private var lastIgnoredFocusRecordMs = 0L
+    private fun noteIgnoredAppFocus(event: AccessibilityEvent) {
+        val n = System.currentTimeMillis()
+        if (n - lastIgnoredFocusRecordMs < 10_000L) return
+        lastIgnoredFocusRecordMs = n
+        val kind = when (event.eventType) { AccessibilityEvent.TYPE_VIEW_FOCUSED -> "input focus"; AccessibilityEvent.TYPE_VIEW_SELECTED -> "selected"; else -> "focus burst" }
+        com.kapamilya.serena.speech.SerenaDiagnostics.record(this, "Focus", null, "not read: app's own $kind event (${event.packageName}), no touch")
+    }
     private fun noteQuiet(what: String) {
         val n = System.currentTimeMillis()
         if (n - lastQuietRecordMs < 10_000L) return
@@ -4735,6 +4752,20 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
                 val node = event.source ?: return
                 // 5.14.2: a moving progress bar gets a rising tone instead of being read again and again.
                 if (com.kapamilya.serena.progress.ProgressSounds.handleViewSelected(this, event, node)) return
+                // 5.15.37 (Shinji, again: "フォーカスが暴走中", and Serena's voice went silent in Gmail's compose screen
+                // while its sounds still played): apps send "input focus" and "selected" events by themselves (a
+                // carousel turning, a compose screen moving its cursor, auto-play), and Serena read each one with
+                // a flush, so the voice was cut again and again and the reading seemed to run. Those two events are
+                // now read only right after his own touch, flick, tap or typing; on their own they are ignored.
+                if (event.eventType != AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUSED && !userActedRecently(2000L)) {
+                    noteIgnoredAppFocus(event)
+                    return
+                }
+                // 5.15.37: the last guard. Many focus changes in a moment with no touch: keep reading what is being read.
+                if (event.eventType == AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUSED && focusStormTimes.size >= 5 && !userActedRecently(1500L)) {
+                    noteIgnoredAppFocus(event)
+                    return
+                }
                 selectedCustomActionIndex = 0
                 val now = System.currentTimeMillis()
                 lastFocusTimeMs = now
@@ -4757,7 +4788,11 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
 
             AccessibilityEvent.TYPE_VIEW_CLICKED -> {
                 lastActivateAtMs = System.currentTimeMillis()
-                soundHelper?.playClick()
+                // 5.15.37 (Shinji: a metal "clang" on the PIN keys after a restart): on keyboard and PIN keys only the
+                // key sound plays; the kris click no longer rings on top of it. Other double taps keep it.
+                val clickedNode = try { event.source } catch (_: Exception) { null }
+                val clickedKey = clickedNode != null && (isKeyboardNode(clickedNode) || isPinPadKey(clickedNode))
+                if (!clickedKey) soundHelper?.playClick()
             }
 
             AccessibilityEvent.TYPE_VIEW_SCROLLED -> {
@@ -6248,6 +6283,18 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
         forcedLocale: Locale? = null
     ) {
         if (text.isBlank() || isMuted) return
+        // 5.15.37 (Shinji: opening the bug report in the mail app made every voice go silent, TalkBack's too, while
+        // sounds still played): a compose screen with thousands of characters was sent to the voice engine in one
+        // piece, over what engines take (the phone's own takes about 4000), and the engine got stuck. Very long text
+        // is now cut at a sentence end, and Serena says that it stopped there.
+        if (text.length > MAX_SPOKEN_CHARS) {
+            val cut = text.take(MAX_SPOKEN_CHARS)
+            val end = maxOf(cut.lastIndexOf('。'), cut.lastIndexOf(". "), cut.lastIndexOf('\n')).takeIf { it > MAX_SPOKEN_CHARS / 2 } ?: cut.length
+            val rest = text.length - end
+            try { com.kapamilya.serena.speech.SerenaDiagnostics.record(this, "Speech", null, "long text cut: ${text.length} chars") } catch (_: Throwable) {}
+            speak(text.substring(0, end).trim() + " " + getString(R.string.speech_cut_rest, rest), queueMode, pan, forcedLocale)
+            return
+        }
         if (!RAW_FORMAT_SPECIFIER.containsMatchIn(text)) noteSpeechQueued(text, queueMode == TextToSpeech.QUEUE_FLUSH)
         // 書式テンプレート生読み防止シールド: 未展開の %1$s 等が混入していたら、
         // 記号だけを取り除いて読み直し、元テキストをログに残す（発生源の特定用）。

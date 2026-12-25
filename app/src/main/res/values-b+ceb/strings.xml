@@ -1809,4 +1809,5 @@ Ang pagbabahagi sa log nga kini sa developer nga si Shinji kay makakatulong aron
     <string name="lock_style_heavy">Bug-at nga kalabog (recorded)</string>
     <string name="lock_style_light">Gaan nga klik (recorded)</string>
     <string name="lock_style_made">Ang kanhing tingog (gihimo sa code)</string>
+    <string name="speech_cut_rest">Diri ko mihunong; naa pay %1$d ka karakter.</string>
 </resources>
