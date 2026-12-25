@@ -1838,4 +1838,5 @@ Compartir este registro con el desarrollador Shinji ayuda a diagnosticar y soluc
     <string name="lock_style_light">Clic ligero (grabado)</string>
     <string name="lock_style_made">El sonido anterior (hecho por código)</string>
     <string name="speech_cut_rest">Me detuve aquí; quedan %1$d caracteres más.</string>
+    <string name="lai_steps_partial">De %1$d pasos terminé %2$d. No pude hacer el siguiente: %3$s.</string>
 </resources>

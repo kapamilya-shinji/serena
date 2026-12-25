@@ -1827,4 +1827,5 @@
     <string name="lock_style_light">軽いカチッ（録音）</string>
     <string name="lock_style_made">今までの音（作った音）</string>
     <string name="speech_cut_rest">ここで止めました。残り%1$d文字あります。</string>
+    <string name="lai_steps_partial">%1$d個の手順のうち、%2$d個までできました。次の「%3$s」はできませんでした。</string>
 </resources>

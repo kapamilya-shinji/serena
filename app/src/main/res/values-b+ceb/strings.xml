@@ -1810,4 +1810,5 @@ Ang pagbabahagi sa log nga kini sa developer nga si Shinji kay makakatulong aron
     <string name="lock_style_light">Gaan nga klik (recorded)</string>
     <string name="lock_style_made">Ang kanhing tingog (gihimo sa code)</string>
     <string name="speech_cut_rest">Diri ko mihunong; naa pay %1$d ka karakter.</string>
+    <string name="lai_steps_partial">Sa %1$d ka lakang, nahuman nako ang %2$d. Wala nako mahimo ang sunod: %3$s.</string>
 </resources>
