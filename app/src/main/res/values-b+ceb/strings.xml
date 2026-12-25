@@ -1799,4 +1799,14 @@ Ang pagbabahagi sa log nga kini sa developer nga si Shinji kay makakatulong aron
     <string name="care_hotline_us">ang 988 Suicide and Crisis Lifeline</string>
     <string name="call_test_start">Test sa tawag: ablihan nako ang phone screen nga walay numero, pangitaon ang call button, ug sirhan dayon. Ayaw sa hikapa ang screen.</string>
     <string name="lai_looking_up">Pangitaon nako.</string>
+    <string name="typing_style_setting">Tingog sa key: %1$s</string>
+    <string name="typing_style_title">Tingog sa key (motingog kung pilion)</string>
+    <string name="typing_style_high">Taas nga kalansing sa key (recorded)</string>
+    <string name="typing_style_low">Ubos nga hinay nga key (recorded)</string>
+    <string name="typing_style_made">Ang kanhing tingog (gihimo sa code)</string>
+    <string name="lock_style_setting">Tingog sa lock: %1$s</string>
+    <string name="lock_style_title">Tingog sa lock (motingog ang pag-lock ug pag-unlock)</string>
+    <string name="lock_style_heavy">Bug-at nga kalabog (recorded)</string>
+    <string name="lock_style_light">Gaan nga klik (recorded)</string>
+    <string name="lock_style_made">Ang kanhing tingog (gihimo sa code)</string>
 </resources>

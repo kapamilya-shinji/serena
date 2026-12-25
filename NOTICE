@@ -77,6 +77,19 @@ The same list is shown in the app under Settings > Voice and component credits.
 
 Companion apps: Serena Maps uses map data © OpenStreetMap contributors (ODbL). Serena Guide's models and their licences are listed in docs/serena-guide.md.
 
+14. Recorded keyboard sounds (5.15.36)
+   "Single Key Press Sounds" by eklee, qubodup.
+   Copyright 2012 eklee http://freesound.org/people/eklee/
+   Copyright 2012 qubodup http://freesound.org/people/qubodup/ (extraction of single sounds)
+   License: CC Attribution 3.0 http://creativecommons.org/licenses/by/3.0/
+   https://opengameart.org/content/single-key-press-sounds
+   Changes: trimmed to single presses, made mono and normalized; delete plays them lower.
+
+15. Recorded lock sounds (5.15.36)
+   "metalClick" and "metalLatch" from RPG Audio by Kenney (www.kenney.nl), CC0 1.0.
+   http://creativecommons.org/publicdomain/zero/1.0/
+   Changes: trimmed, made mono, pitched lower for locking and higher for unlocking.
+
 ================================================================================
 Trademark & Copyright Compliance Notice
 ================================================================================

@@ -1816,4 +1816,14 @@
     <string name="care_hotline_us">988の相談窓口</string>
     <string name="call_test_start">発信のテストです。番号を何も入れずに電話の画面を開いて、発信ボタンを探して、すぐに閉じます。画面には触らないでください。</string>
     <string name="lai_looking_up">調べます。</string>
+    <string name="typing_style_setting">キーの音: %1$s</string>
+    <string name="typing_style_title">キーの音（選ぶとその場で鳴ります）</string>
+    <string name="typing_style_high">高いカチャカチャ（録音）</string>
+    <string name="typing_style_low">低いコトコト（録音）</string>
+    <string name="typing_style_made">今までの音（作った音）</string>
+    <string name="lock_style_setting">鍵の音: %1$s</string>
+    <string name="lock_style_title">鍵の音（選ぶと、閉める音と開ける音が鳴ります）</string>
+    <string name="lock_style_heavy">重いガチャッ（録音）</string>
+    <string name="lock_style_light">軽いカチッ（録音）</string>
+    <string name="lock_style_made">今までの音（作った音）</string>
 </resources>

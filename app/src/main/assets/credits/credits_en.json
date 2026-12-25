@@ -1,58 +1,66 @@
 [
- {
-  "title": "Voices and components this app uses",
-  "body": "The voices, dictionaries, models and engines Kapamilya Serena uses, with their licences. Thank you to everyone who made them. Downloaded ones are used only once downloaded."
- },
- {
-  "title": "Tsukuyomi-chan (Style-Bert-VITS2 mode)",
-  "body": "The speech synthesis in this software uses voice data that the free character \"Tsukuyomi-chan\" (© Rei Yumesaki) offers for free.\n■ Tsukuyomi-chan Corpus (CV. Rei Yumesaki)\nhttps://tyc.rei-yumesaki.net/material/corpus/\n© Rei Yumesaki\nCredit: Kapamilya Serena: Tsukuyomi-chan\nThis voice must not be used to attack or criticize people, to call for support of or opposition to political, religious or ideological positions, for strong content without zoning, or published in a way that lets others reuse it. The voice model is downloaded (googlefan/sbv2_onnx_models)."
- },
- {
-  "title": "Style-Bert-VITS2 language model",
-  "body": "ku-nlp/deberta-v2-large-japanese-char-wwm (Kurohashi-Chu-Murawaki Lab, Kyoto University). Licence: CC BY-SA 4.0. Downloaded."
- },
- {
-  "title": "VOICEVOX Nemo (VOICEVOX mode)",
-  "body": "Voice: VOICEVOX Nemo. Engine: VOICEVOX (VOICEVOX CORE, VOICEVOX ONNX Runtime). VOICEVOX Nemo audio may be used commercially or not, with credit. Use for machine learning and use against public order are not allowed. https://voicevox.hiroshiba.jp/nemo/term/"
- },
- {
-  "title": "Kokoro",
-  "body": "Kokoro-82M (hexgrad) and its voices (Japanese jf_alpha, jf_gongitsune, jf_nezumi, jf_tebukuro, jm_kumo; English af_heart and others; Spanish ef_dora). Licence: Apache License 2.0. Pronunciation rules follow misaki (hexgrad, Apache License 2.0; its Japanese part from polm/cutlet, MIT License). Downloaded."
- },
- {
-  "title": "sherpa-onnx",
-  "body": "The engine that runs the Kokoro, Piper and Meta MMS voices. k2-fsa/sherpa-onnx. Licence: Apache License 2.0."
- },
- {
-  "title": "Open JTalk and HTS Engine",
-  "body": "Open JTalk, HTS Engine API: Nagoya Institute of Technology. Licence: Modified BSD. Dictionary: NAIST Japanese Dictionary (Nara Institute of Science and Technology), BSD licence."
- },
- {
-  "title": "Open JTalk voices",
-  "body": "Tohoku University F01 (tohoku-f01-neutral, happy, angry, sad): Ito-Nose Laboratory, Tohoku University, CC BY 4.0.\nMMDAgent \"Mei\" (mei_normal, mei_happy): Nagoya Institute of Technology, CC BY 3.0.\nnitech_jp_atr503_m001 (m001): Nagoya Institute of Technology, CC BY 3.0."
- },
- {
-  "title": "Meta MMS",
-  "body": "Voices from Meta's Massively Multilingual Speech (MMS). Licence: CC BY-NC 4.0 (no commercial use). Downloaded (willwade/mms-tts-multilingual-models-onnx)."
- },
- {
-  "title": "Piper voices",
-  "body": "Downloaded. en_GB alba: CC BY 4.0 (University of Edinburgh). es_ES sharvard: CC BY 3.0. fr_FR siwis: CC BY 4.0. en_US amy: Mycroft mimic3-voices (see the source for terms). de_DE eva_k: M-AILABS speech dataset (see the source for terms). ru_RU dmitri: CC0 (NabuCasa voice-datasets). Replaced irina, whose licence could not be confirmed, in 5.15.20."
- },
- {
-  "title": "Chibi components",
-  "body": "Chibi TTS runtime. Licence: Apache License 2.0."
- },
- {
-  "title": "Gemma and LiteRT",
-  "body": "AI components: Gemma (Google, Gemma Terms of Use), LiteRT and LiteRT-LM (Google, Apache License 2.0), MediaPipe (Google, Apache License 2.0), ML Kit (Google, Google APIs Terms of Service)."
- },
- {
-  "title": "ONNX Runtime",
-  "body": "Microsoft ONNX Runtime. Licence: MIT License."
- },
- {
-  "title": "Google TalkBack",
-  "body": "Parts of how focus moves in system screens and dialogs follow Google TalkBack (Apache License 2.0)."
- }
+  {
+    "title": "Voices and components this app uses",
+    "body": "The voices, dictionaries, models and engines Kapamilya Serena uses, with their licences. Thank you to everyone who made them. Downloaded ones are used only once downloaded."
+  },
+  {
+    "title": "Tsukuyomi-chan (Style-Bert-VITS2 mode)",
+    "body": "The speech synthesis in this software uses voice data that the free character \"Tsukuyomi-chan\" (© Rei Yumesaki) offers for free.\n■ Tsukuyomi-chan Corpus (CV. Rei Yumesaki)\nhttps://tyc.rei-yumesaki.net/material/corpus/\n© Rei Yumesaki\nCredit: Kapamilya Serena: Tsukuyomi-chan\nThis voice must not be used to attack or criticize people, to call for support of or opposition to political, religious or ideological positions, for strong content without zoning, or published in a way that lets others reuse it. The voice model is downloaded (googlefan/sbv2_onnx_models)."
+  },
+  {
+    "title": "Style-Bert-VITS2 language model",
+    "body": "ku-nlp/deberta-v2-large-japanese-char-wwm (Kurohashi-Chu-Murawaki Lab, Kyoto University). Licence: CC BY-SA 4.0. Downloaded."
+  },
+  {
+    "title": "VOICEVOX Nemo (VOICEVOX mode)",
+    "body": "Voice: VOICEVOX Nemo. Engine: VOICEVOX (VOICEVOX CORE, VOICEVOX ONNX Runtime). VOICEVOX Nemo audio may be used commercially or not, with credit. Use for machine learning and use against public order are not allowed. https://voicevox.hiroshiba.jp/nemo/term/"
+  },
+  {
+    "title": "Kokoro",
+    "body": "Kokoro-82M (hexgrad) and its voices (Japanese jf_alpha, jf_gongitsune, jf_nezumi, jf_tebukuro, jm_kumo; English af_heart and others; Spanish ef_dora). Licence: Apache License 2.0. Pronunciation rules follow misaki (hexgrad, Apache License 2.0; its Japanese part from polm/cutlet, MIT License). Downloaded."
+  },
+  {
+    "title": "sherpa-onnx",
+    "body": "The engine that runs the Kokoro, Piper and Meta MMS voices. k2-fsa/sherpa-onnx. Licence: Apache License 2.0."
+  },
+  {
+    "title": "Open JTalk and HTS Engine",
+    "body": "Open JTalk, HTS Engine API: Nagoya Institute of Technology. Licence: Modified BSD. Dictionary: NAIST Japanese Dictionary (Nara Institute of Science and Technology), BSD licence."
+  },
+  {
+    "title": "Open JTalk voices",
+    "body": "Tohoku University F01 (tohoku-f01-neutral, happy, angry, sad): Ito-Nose Laboratory, Tohoku University, CC BY 4.0.\nMMDAgent \"Mei\" (mei_normal, mei_happy): Nagoya Institute of Technology, CC BY 3.0.\nnitech_jp_atr503_m001 (m001): Nagoya Institute of Technology, CC BY 3.0."
+  },
+  {
+    "title": "Meta MMS",
+    "body": "Voices from Meta's Massively Multilingual Speech (MMS). Licence: CC BY-NC 4.0 (no commercial use). Downloaded (willwade/mms-tts-multilingual-models-onnx)."
+  },
+  {
+    "title": "Piper voices",
+    "body": "Downloaded. en_GB alba: CC BY 4.0 (University of Edinburgh). es_ES sharvard: CC BY 3.0. fr_FR siwis: CC BY 4.0. en_US amy: Mycroft mimic3-voices (see the source for terms). de_DE eva_k: M-AILABS speech dataset (see the source for terms). ru_RU dmitri: CC0 (NabuCasa voice-datasets). Replaced irina, whose licence could not be confirmed, in 5.15.20."
+  },
+  {
+    "title": "Chibi components",
+    "body": "Chibi TTS runtime. Licence: Apache License 2.0."
+  },
+  {
+    "title": "Gemma and LiteRT",
+    "body": "AI components: Gemma (Google, Gemma Terms of Use), LiteRT and LiteRT-LM (Google, Apache License 2.0), MediaPipe (Google, Apache License 2.0), ML Kit (Google, Google APIs Terms of Service)."
+  },
+  {
+    "title": "ONNX Runtime",
+    "body": "Microsoft ONNX Runtime. Licence: MIT License."
+  },
+  {
+    "title": "Google TalkBack",
+    "body": "Parts of how focus moves in system screens and dialogs follow Google TalkBack (Apache License 2.0)."
+  },
+  {
+    "title": "Keyboard sounds (recorded)",
+    "body": "\"Single Key Press Sounds\" by eklee, qubodup. CC BY 3.0. Trimmed to single presses and made mono. opengameart.org/content/single-key-press-sounds"
+  },
+  {
+    "title": "Lock sounds (recorded)",
+    "body": "\"metalClick\" and \"metalLatch\" from RPG Audio by Kenney (www.kenney.nl), CC0. Pitched lower to lock and higher to unlock."
+  }
 ]

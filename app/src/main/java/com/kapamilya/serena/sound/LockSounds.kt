@@ -61,11 +61,13 @@ object LockSounds {
 
     /** Loads both sounds early, so the first lock already plays from the pool. */
     fun prepare(ctx: android.content.Context) {
+        RecordedSounds.prepare(ctx)
         SynthSoundPool.prepare(ctx, "lock", lock, RATE)
         SynthSoundPool.prepare(ctx, "unlock", unlock, RATE)
     }
 
     // 5.15.22: through SynthSoundPool (the accessibility sound path that Serena's other sounds use).
-    fun playLock(ctx: android.content.Context? = null) = SynthSoundPool.play(ctx, "lock", lock, RATE)
-    fun playUnlock(ctx: android.content.Context? = null) = SynthSoundPool.play(ctx, "unlock", unlock, RATE)
+    // 5.15.36: the recorded lock he picked, when one is chosen; the made sounds otherwise.
+    fun playLock(ctx: android.content.Context? = null) { if (!RecordedSounds.playLock(ctx, unlock = false)) SynthSoundPool.play(ctx, "lock", lock, RATE) }
+    fun playUnlock(ctx: android.content.Context? = null) { if (!RecordedSounds.playLock(ctx, unlock = true)) SynthSoundPool.play(ctx, "unlock", unlock, RATE) }
 }

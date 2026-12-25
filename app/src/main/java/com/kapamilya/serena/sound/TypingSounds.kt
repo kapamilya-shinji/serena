@@ -81,6 +81,7 @@ object TypingSounds {
     }
 
     fun prepare(ctx: android.content.Context) {
+        RecordedSounds.prepare(ctx)
         keys.forEachIndexed { i, k -> SynthSoundPool.prepare(ctx, "key$i", k, RATE) }
         SynthSoundPool.prepare(ctx, "key_delete", delete, RATE)
     }
@@ -94,6 +95,8 @@ object TypingSounds {
         val now = android.os.SystemClock.uptimeMillis()
         if (now - lastAt < 25) return
         lastAt = now
+        // 5.15.36: the recorded keyboard he picked, when one is chosen; the made sounds otherwise.
+        if (RecordedSounds.playKey(ctx, isDelete)) return
         if (isDelete) { SynthSoundPool.play(ctx, "key_delete", delete, RATE); return }
         val i = rnd.nextInt(keys.size)
         SynthSoundPool.play(ctx, "key$i", keys[i], RATE)

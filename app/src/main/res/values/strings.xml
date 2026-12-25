@@ -1815,4 +1815,14 @@ Sharing this log with developer Shinji helps diagnose and fix the issue quickly.
     <string name="care_hotline_us">the 988 Suicide and Crisis Lifeline</string>
     <string name="call_test_start">Call test: I\'ll open the phone screen with no number in it, look for the call button, and close it again at once. Please don\'t touch the screen.</string>
     <string name="lai_looking_up">Let me look that up.</string>
+    <string name="typing_style_setting">Key sound: %1$s</string>
+    <string name="typing_style_title">Key sound (plays when you pick it)</string>
+    <string name="typing_style_high">High clicky keys (recorded)</string>
+    <string name="typing_style_low">Low soft keys (recorded)</string>
+    <string name="typing_style_made">The earlier sound (made in code)</string>
+    <string name="lock_style_setting">Lock sound: %1$s</string>
+    <string name="lock_style_title">Lock sound (plays lock, then unlock)</string>
+    <string name="lock_style_heavy">Heavy clunk (recorded)</string>
+    <string name="lock_style_light">Light click (recorded)</string>
+    <string name="lock_style_made">The earlier sound (made in code)</string>
 </resources>
