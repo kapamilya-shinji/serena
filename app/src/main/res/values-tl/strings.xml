@@ -1747,4 +1747,11 @@ Ang pagbabahagi ng log na ito sa developer na si Shinji ay makakatulong upang ma
     <string name="coexist_paused">Tumatakbo ang %1$s, kaya pansamantala kong itinigil ang touch controls ko para hindi magbanggaan ang mga gesture. Ibabalik ko kapag tumigil na ito.</string>
     <string name="coexist_resumed">Bumalik na ang touch controls.</string>
     <string name="battery_opt_why">Para hindi ako ihinto ng Android sa background, ipapakita ko ngayon ang tanong tungkol sa palaging pagtakbo sa background. Piliin ang Allow. Puwede rin mamaya sa Settings, Apps, Kapamilya Serena, Battery, Unrestricted.</string>
+    <string name="med_emergency">Kung emergency ito, tumawag agad sa emergency number: 911 sa Pilipinas, 119 sa Japan. Humingi rin ng tulong sa malapit na tao.</string>
+    <string name="med_no_dose">Hindi ko matutukoy kung gaano karaming gamot ang iinumin. Sundin ang label, o magtanong sa doktor o parmasyutiko.</string>
+    <string name="med_looking">Hinahanap ko sa MedlinePlus, mula sa US National Library of Medicine.</string>
+    <string name="med_intro">Ayon sa MedlinePlus:</string>
+    <string name="med_intro_english">Ayon sa MedlinePlus, babasahin ko sa Ingles:</string>
+    <string name="med_not_found">Hindi ko ito nakita sa MedlinePlus.</string>
+    <string name="med_footer">Pangkalahatang impormasyon lang ito, hindi diagnosis. Para sa sarili mong kalusugan o gamot, magtanong sa doktor o parmasyutiko.</string>
 </resources>
