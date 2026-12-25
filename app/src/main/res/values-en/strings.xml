@@ -1688,8 +1688,9 @@ Sharing this log with developer Shinji helps diagnose and fix the issue quickly.
     <string name="call_pressed">I pressed the call button. Please listen to check that it is ringing; I can\'t tell if it connected.</string>
     <string name="call_focus">The call button is in focus. Double tap to call.</string>
     <string name="call_button_missing">I opened the phone screen with the number, but couldn\'t find the call button. It is usually at the bottom.</string>
-    <string name="call_test_ok">Test only: the phone screen opened with %1$s and I found the call button. I did not press it.</string>
-    <string name="call_test_missing">Test only: the phone screen opened with %1$s, but I couldn\'t find the call button. Please send a bug report from this screen.</string>
+    <string name="call_test_ok">Test done: I found the call button and closed the phone screen. Nothing was called.</string>
+    <string name="call_test_missing">Test done: I couldn\'t find the call button, and closed the phone screen. Nothing was called. Please send a bug report.</string>
     <string name="care_hotline_jp">Yorisoi Hotline</string>
     <string name="care_hotline_us">the 988 Suicide and Crisis Lifeline</string>
+    <string name="call_test_start">Call test: I\'ll open the phone screen with no number in it, look for the call button, and close it again at once. Please don\'t touch the screen.</string>
 </resources>

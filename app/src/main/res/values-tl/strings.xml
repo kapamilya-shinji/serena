@@ -1788,8 +1788,9 @@ Ang pagbabahagi ng log na ito sa developer na si Shinji ay makakatulong upang ma
     <string name="call_pressed">Pinindot ko ang call button. Pakinggan kung nagri-ring; hindi ko alam kung kumonekta.</string>
     <string name="call_focus">Naka-focus ang call button. I-double tap para tumawag.</string>
     <string name="call_button_missing">Binuksan ko ang phone screen na may numero, pero hindi ko nahanap ang call button. Karaniwan itong nasa ibaba.</string>
-    <string name="call_test_ok">Test lang: bumukas ang phone screen na may %1$s at nahanap ko ang call button. Hindi ko ito pinindot.</string>
-    <string name="call_test_missing">Test lang: bumukas ang phone screen na may %1$s, pero hindi ko nahanap ang call button. Magpadala ng bug report mula sa screen na ito.</string>
+    <string name="call_test_ok">Tapos ang test: nahanap ko ang call button at isinara ang phone screen. Walang tinawagan.</string>
+    <string name="call_test_missing">Tapos ang test: hindi ko nahanap ang call button, at isinara ang phone screen. Walang tinawagan. Magpadala ng bug report.</string>
     <string name="care_hotline_jp">Yorisoi Hotline</string>
     <string name="care_hotline_us">ang 988 Suicide and Crisis Lifeline</string>
+    <string name="call_test_start">Test ng tawag: bubuksan ko ang phone screen nang walang numero, hahanapin ang call button, at isasara agad. Huwag munang hawakan ang screen.</string>
 </resources>

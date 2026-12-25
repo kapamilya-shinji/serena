@@ -412,12 +412,21 @@ class SerenaLocalAiFeatures(private val service: SerenaScreenReaderService) {
             if (VoiceInput.isNo(answer)) { assistantLog("call offer: declined"); speak(service.getString(R.string.lai_agent_declined)); return }
             if (!VoiceInput.isYes(answer)) { assistantLog("call offer: no clear yes"); speak(service.getString(R.string.call_offer_repeat, spoken)); return }
         }
-        assistantLog(if (test) "call offer: test" else "call offer: yes, opening the phone screen")
-        withContext(Dispatchers.Main) { openDialer(number) }
+        assistantLog(if (test) "call offer: test (no number)" else "call offer: yes, opening the phone screen")
+        // 5.15.34: the test never puts any number in, and closes the phone screen at once after looking, so no
+        // double tap can call anyone (an empty dial pad can redial the last number on some phones).
+        if (test) { speak(service.getString(R.string.call_test_start)); waitUntilQuiet(10000L) }
+        withContext(Dispatchers.Main) { openDialer(if (test) null else number) }
         var button: android.view.accessibility.AccessibilityNodeInfo? = null
         repeat(8) { if (button == null) { delay(500); button = findCallButton() } }
         val b = button
-        if (test) { speak(service.getString(if (b != null) R.string.call_test_ok else R.string.call_test_missing, spoken)); return }
+        if (test) {
+            withContext(Dispatchers.Main) { service.performGlobalAction(AccessibilityService.GLOBAL_ACTION_BACK) }
+            delay(400)
+            withContext(Dispatchers.Main) { service.performGlobalAction(AccessibilityService.GLOBAL_ACTION_BACK) }
+            speak(service.getString(if (b != null) R.string.call_test_ok else R.string.call_test_missing))
+            return
+        }
         if (b == null) { assistantLog("call offer: call button not found"); speak(service.getString(R.string.call_button_missing)); return }
         val pressed = withContext(Dispatchers.Main) { try { b.performAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_CLICK) } catch (_: Exception) { false } }
         if (pressed) { assistantLog("call offer: call button pressed"); speak(service.getString(R.string.call_pressed)) }
@@ -546,7 +555,7 @@ class SerenaLocalAiFeatures(private val service: SerenaScreenReaderService) {
         // 5.15.29 (Shinji): the assistant's own memory on the phone: remember, recall, forget.
         if (handleMemory(request)) return
         // 5.15.32 (Shinji: "テグレトールって何" got no explanation): a medicine named by itself, by brand or ingredient.
-        if (MedicalInfo.asksCallTest(request)) { offerCall(MedicalInfo.emergencyNumber(country()), "", test = true); return }
+        if (MedicalInfo.asksCallTest(request)) { offerCall("", "", test = true); return }
         if (MedicalInfo.asksNotice(request)) { speak(service.getString(R.string.med_notice_body)); return }
         if (namedApp(request) == null && answerDrug(request)) return
         // 5.15.28 (Shinji: medical information, only from trustworthy free sources, never deciding a dose).

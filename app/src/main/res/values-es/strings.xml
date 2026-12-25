@@ -1821,8 +1821,9 @@ Compartir este registro con el desarrollador Shinji ayuda a diagnosticar y soluc
     <string name="call_pressed">Pulsé el botón de llamar. Escucha si suena; no puedo saber si conectó.</string>
     <string name="call_focus">El botón de llamar tiene el foco. Toca dos veces para llamar.</string>
     <string name="call_button_missing">Abrí la pantalla del teléfono con el número, pero no encontré el botón de llamar. Suele estar abajo.</string>
-    <string name="call_test_ok">Solo una prueba: se abrió la pantalla con el %1$s y encontré el botón de llamar. No lo pulsé.</string>
-    <string name="call_test_missing">Solo una prueba: se abrió la pantalla con el %1$s, pero no encontré el botón de llamar. Envía un informe de error desde esta pantalla.</string>
+    <string name="call_test_ok">Prueba terminada: encontré el botón de llamar y cerré la pantalla. No se llamó a nadie.</string>
+    <string name="call_test_missing">Prueba terminada: no encontré el botón de llamar y cerré la pantalla. No se llamó a nadie. Envía un informe de error.</string>
     <string name="care_hotline_jp">Yorisoi Hotline</string>
     <string name="care_hotline_us">la línea 988 de prevención del suicidio y crisis</string>
+    <string name="call_test_start">Prueba de llamada: abriré la pantalla del teléfono sin ningún número, buscaré el botón de llamar y la cerraré enseguida. No toques la pantalla.</string>
 </resources>

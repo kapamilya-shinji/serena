@@ -1810,8 +1810,9 @@
     <string name="call_pressed">発信ボタンを押しました。つながったかは、私には分からないので、耳で確かめてください。</string>
     <string name="call_focus">発信ボタンに合わせました。ダブルタップで発信します。</string>
     <string name="call_button_missing">番号を入れた電話の画面を開きましたが、発信ボタンが見つかりませんでした。たいてい画面の下にあります。</string>
-    <string name="call_test_ok">テストです。%1$sを入れた電話の画面が開いて、発信ボタンも見つかりました。テストなので押していません。</string>
-    <string name="call_test_missing">テストです。%1$sを入れた電話の画面は開きましたが、発信ボタンが見つかりませんでした。この画面のまま不具合報告を送ってください。</string>
+    <string name="call_test_ok">テストが終わりました。発信ボタンは見つかりました。電話の画面は閉じました。どこにもかけていません。</string>
+    <string name="call_test_missing">テストが終わりました。発信ボタンが見つかりませんでした。電話の画面は閉じました。どこにもかけていません。不具合報告を送ってください。</string>
     <string name="care_hotline_jp">よりそいホットライン</string>
     <string name="care_hotline_us">988の相談窓口</string>
+    <string name="call_test_start">発信のテストです。番号を何も入れずに電話の画面を開いて、発信ボタンを探して、すぐに閉じます。画面には触らないでください。</string>
 </resources>
