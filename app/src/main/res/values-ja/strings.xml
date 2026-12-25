@@ -1985,4 +1985,19 @@ AI: アシスタントのAI（Gemma）と文字の読み取り（ML Kit）は、
     <string name="news_list_intro">%1$s、最新%2$d件。気になる見出しをダブルタップすると、広告をカットして記事の全文を最初から最後まで読み上げます。1番、%3$s</string>
     <string name="news_full_story">%1$sより、「%2$s」の全文を読み上げます。 %3$s 以上、記事の全文でした。</string>
     <string name="chat_installing_model">選択されたモデルファイルをインストールしています。少々お待ちください。</string>
+    <string name="edit_nothing_selected">何も選択されていません。</string>
+    <string name="edit_failed">この欄ではできませんでした。</string>
+    <string name="edit_copied">コピーしました。%1$s</string>
+    <string name="edit_cut">切り取りました。%1$s</string>
+    <string name="edit_selected_all">全部選択しました。</string>
+    <string name="edit_selecting_on">選択を始めます。下か上にフリックして、選ぶ範囲を広げたり縮めたりします。</string>
+    <string name="edit_selecting_off">選択を終えました。</string>
+    <string name="edit_selection_now">選択中: %1$s</string>
+    <string name="edit_menu">編集</string>
+    <string name="edit_menu_select_all">全選択</string>
+    <string name="edit_menu_copy">コピー</string>
+    <string name="edit_menu_cut">切り取り</string>
+    <string name="edit_menu_paste">貼り付け</string>
+    <string name="edit_menu_selecting_on">選択を始める</string>
+    <string name="edit_menu_selecting_off">選択を終える</string>
 </resources>

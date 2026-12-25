@@ -1984,4 +1984,19 @@ Saved words (%1$d):</string>
     <string name="news_list_intro">%1$s, latest %2$d. Double-tap a headline to hear the whole story without ads. 1, %3$s</string>
     <string name="news_full_story">From %1$s: %2$s. %3$s That\'s the whole story.</string>
     <string name="chat_installing_model">Installing the chosen model file. Please wait.</string>
+    <string name="edit_nothing_selected">Nothing is selected.</string>
+    <string name="edit_failed">That didn\'t work in this field.</string>
+    <string name="edit_copied">Copied. %1$s</string>
+    <string name="edit_cut">Cut. %1$s</string>
+    <string name="edit_selected_all">Selected all.</string>
+    <string name="edit_selecting_on">Selecting. Flick down or up to select more or less.</string>
+    <string name="edit_selecting_off">Stopped selecting.</string>
+    <string name="edit_selection_now">Selected: %1$s</string>
+    <string name="edit_menu">Edit</string>
+    <string name="edit_menu_select_all">Select all</string>
+    <string name="edit_menu_copy">Copy</string>
+    <string name="edit_menu_cut">Cut</string>
+    <string name="edit_menu_paste">Paste</string>
+    <string name="edit_menu_selecting_on">Start selecting</string>
+    <string name="edit_menu_selecting_off">Stop selecting</string>
 </resources>
