@@ -1,0 +1,25 @@
+## Serena has been updated (version 5.15.54)
+What came in from 5.15.30 to 5.15.54.
+## What you can ask the assistant
+- "Set a timer for 5 minutes", "wake me up at 7:30": sets timers and alarms in the clock app.
+- "What's on my calendar today?", "tomorrow": reads your events. First press "Let the assistant read the calendar" in the settings.
+- "Reply", "reply saying on my way": replies to the last message notification. Serena reads back who it goes to and the words, and sends only when you say yes.
+- "What did you say?": reads the last five things Serena said, newest first. Right after an answer, "say that again" repeats it.
+- "Read the captcha": describes an image puzzle picture by picture. You press them yourself.
+- "Check this photo": before you send it, says what the photo on screen shows and whether it seems to show something private.
+- A medicine name alone, like "what is carbamazepine": reads what it's for and its side effects from Wikipedia. "Tell me more" reads the rest.
+- Long requests like "go home, open Gmail and mark all as read" are done step by step, each one checked. If a step can't be done, Serena says how far it got.
+- The first time, Serena asks once what to call you. Say "My name is" and the name.
+## Gestures
+- A two-finger tap pauses any of Serena's voices; tap again to go on.
+- In edit fields only: three-finger double tap copies, triple tap cuts, double tap and hold pastes. Two-finger double tap and hold starts selecting; flick up or down to change it. The Kapamilya menu shows "Edit" first in an edit field.
+- "Gesture practice" in the settings: every gesture is named with what it does, and nothing happens. Three-finger tap twice to end.
+## Also
+- Focus moves only with your fingers or when a new screen opens; it no longer runs by itself. Home screens and lists go to the very last item.
+- Weather, earthquakes and tsunamis, exchange rates, world time and news are spoken in your phone's language.
+- The camera's people description adds facial movements (smiling, eyes closed, eyebrows raised...). You can turn it off in the settings.
+- Key and lock sounds can be real recordings.
+- Bug reports get a number, three questions (you can choose not to answer), and the log as an attached file.
+- Settings can be saved to a file and restored. Passwords and the assistant's memory are not included.
+This is still a test version and hasn't been checked on a real phone yet. Please tell us if something doesn't work.
+Developer Shinji Sakiyama

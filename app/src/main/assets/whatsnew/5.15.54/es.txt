@@ -1,0 +1,25 @@
+## Serena se ha actualizado (versión 5.15.54)
+Lo que llegó de la 5.15.30 a la 5.15.54.
+## Lo que puedes pedir a la asistente
+- "Pon un temporizador de 5 minutos", "alarma a las 7:30": temporizadores y alarmas en la app de reloj.
+- "¿Qué tengo hoy?", "mañana": lee tu calendario. Primero pulsa "Permitir que la asistente lea el calendario" en los ajustes.
+- "Responde", "responde diciendo ya voy": responde a la última notificación de mensaje. Serena lee a quién va y el texto, y solo envía si dices que sí.
+- "¿Qué dijiste?": lee lo último que dijo Serena, lo más reciente primero.
+- "Lee el captcha": describe cada imagen del rompecabezas. Pulsas tú.
+- "Revisa la foto": antes de enviarla, dice qué muestra y si parece mostrar algo privado.
+- Solo el nombre de un medicamento: lee para qué sirve y sus efectos secundarios desde Wikipedia.
+- Las peticiones largas se hacen paso a paso, y Serena dice hasta dónde llegó.
+- La primera vez, pregunta cómo llamarte. Di "Me llamo" y el nombre.
+## Gestos
+- Toque con dos dedos: pausa y sigue cualquier voz de Serena.
+- Solo en campos de texto: doble toque con tres dedos copia, triple toque corta, doble toque y mantener pega. Doble toque y mantener con dos dedos empieza a seleccionar.
+- "Práctica de gestos" en los ajustes: cada gesto se nombra y no pasa nada.
+## Además
+- El foco se mueve solo con tus dedos o al abrir una pantalla nueva. Las pantallas de inicio y las listas llegan hasta el último elemento.
+- Tiempo, terremotos, tipos de cambio, hora mundial y noticias en el idioma del teléfono.
+- Movimientos faciales en las descripciones de cámara (se puede apagar).
+- Sonidos grabados de teclas y bloqueo.
+- Los informes de error tienen número, tres preguntas y el registro adjunto.
+- Los ajustes se pueden guardar en un archivo y restaurar.
+Esta versión aún es de prueba y no se ha comprobado en un teléfono real. Avísanos si algo no funciona.
+Desarrollador Shinji Sakiyama

@@ -1,0 +1,25 @@
+## Na-update si Serena (bersyon 5.15.54)
+Ang mga misulod gikan 5.15.30 hangtod 5.15.54.
+## Mga mahangyo sa assistant
+- "Timer og 5 minutos", "pukawa ko sa alas 7": mag-set og timer ug alarm sa clock app.
+- "Unsa akong iskedyul karon?", "ugma": basahon ang kalendaryo. Pindota una ang "Tugoti ang assistant nga mobasa sa kalendaryo" sa settings.
+- "Tubaga", "tubaga nga padulong na ko": motubag sa katapusang notification sa mensahe. Basahon ang padad-an ug ang mensahe, ug ipadala lang kon motubag ka og oo.
+- "Unsa imong giingon?": basahon ang katapusang lima nga nasulti, pinakabag-o una.
+- "Basaha ang captcha": hulagwayon ang matag hulagway sa puzzle. Ikaw ang mopindot.
+- "Susiha ang hulagway": sa dili pa ipadala, isulti kon unsa ang naa sa hulagway ug kon adunay pribado.
+- Ngalan lang sa tambal: basahon ang gamit ug side effect gikan sa Wikipedia.
+- Ang tag-as nga hangyo buhaton lakang-lakang, ug isulti kon hangtod asa naabot.
+- Sa unang higayon, pangutan-on kon unsa ang itawag nimo.
+## Mga gesture
+- Tap sa duha ka tudlo: hunong ug padayon sa bisan unsang tingog ni Serena.
+- Sa edit field lang: double tap sa tulo ka tudlo = kopya, triple tap = cut, double tap ug pugngi = paste. Double tap ug pugngi sa duha ka tudlo = sugdi ang pagpili.
+- "Pagbansay sa gesture" sa settings: isulti lang ang ngalan ug gamit, walay mahitabo.
+## Uban pa
+- Molihok lang ang focus sa imong tudlo o sa bag-ong screen. Moabot hangtod katapusang butang ang home screen ug lista.
+- Panahon, linog, palitan, oras sa kalibutan ug balita sa pinulongan sa imong phone.
+- Lihok sa nawong sa paghulagway sa camera (mapalong sa settings).
+- Tinuod nga recording para sa tingog sa key ug lock.
+- Adunay numero, tulo ka pangutana ug attached log ang bug report.
+- Ma-save ug mabalik ang settings sa file.
+Test version pa kini ug wala pa nasusi sa tinuod nga phone. Isulti kanamo kon adunay dili molihok.
+Developer Shinji Sakiyama

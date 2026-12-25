@@ -21,7 +21,7 @@ import java.util.Locale
  * so it never gets in the way of setup or of permission dialogs.
  */
 object WhatsNewManager {
-    const val NOTICE_VERSION = "5.15.0"
+    const val NOTICE_VERSION = "5.15.54"
     private const val PREFS = "serena_whats_new"
     private const val KEY_SEEN = "seen_notice"
 
