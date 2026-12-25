@@ -1639,4 +1639,9 @@ Sharing this log with developer Shinji helps diagnose and fix the issue quickly.
     <string name="lai_marked_read">Marked %1$s as read.</string>
     <string name="lai_markread_no_button">I selected the unread ones but couldn\'t find a mark-as-read button, so I left the selection and changed nothing.</string>
     <string name="lai_markread_failed">The mark-as-read button didn\'t respond. Nothing was changed.</string>
+    <string name="lai_play_opening_sheet">This app costs %1$s. I\'ll press the price only to bring up Google Play\'s purchase screen. Nothing is bought yet.</string>
+    <string name="lai_play_sheet_stop">Google Play\'s purchase screen is open. The price is %1$s. I won\'t press the buy button; the buy button and the fingerprint are yours.</string>
+    <string name="lai_play_no_sheet">Google Play\'s purchase screen didn\'t come up, so I stopped here. Nothing was bought.</string>
+    <string name="lai_purchase_ask">\"%1$s\" shows an amount. Is it a button that buys or pays for something?</string>
+    <string name="lai_card_field_yours">I\'ve put the focus on the card field. Please enter the number yourself, for example with autofill. I don\'t type, read or keep card details.</string>
 </resources>

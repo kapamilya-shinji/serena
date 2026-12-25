@@ -1772,4 +1772,9 @@ Compartir este registro con el desarrollador Shinji ayuda a diagnosticar y soluc
     <string name="lai_marked_read">He marcado %1$s como leídos.</string>
     <string name="lai_markread_no_button">Seleccioné los no leídos, pero no encontré el botón para marcarlos como leídos, así que quité la selección y no cambié nada.</string>
     <string name="lai_markread_failed">El botón de marcar como leído no respondió. No se cambió nada.</string>
+    <string name="lai_play_opening_sheet">Esta app cuesta %1$s. Solo pulsaré el precio para abrir la pantalla de compra de Google Play. Todavía no se compra nada.</string>
+    <string name="lai_play_sheet_stop">Se abrió la pantalla de compra de Google Play. El precio es %1$s. No pulsaré el botón de compra; el botón y la huella son tuyos.</string>
+    <string name="lai_play_no_sheet">No apareció la pantalla de compra de Google Play, así que me detuve aquí. No se compró nada.</string>
+    <string name="lai_purchase_ask">\"%1$s\" muestra un importe. ¿Es un botón para comprar o pagar?</string>
+    <string name="lai_card_field_yours">Puse el foco en el campo de la tarjeta. Escribe el número tú, por ejemplo con el autocompletado. No escribo, leo ni guardo los datos de la tarjeta.</string>
 </resources>

@@ -96,6 +96,70 @@ object AgentShield {
         return false
     }
 
+    // 5.15.24 (Shinji: subscription mails have a "Resubscribe" button, watch out for it): renewing or restarting a
+    // paid plan. Only counted with money around it (a price, or words about a plan or membership), so an app's
+    // "更新" or a page's "再開" stays an ordinary button.
+    private val RENEW_WORDS = listOf(
+        // ja
+        "再登録", "更新する", "契約を更新", "プランを更新", "再開する", "再加入", "延長する", "継続する",
+        // en
+        "renew", "resubscribe", "re-subscribe", "reactivate", "re-activate", "rejoin", "restart membership", "restart subscription", "extend",
+        // tl
+        "i-renew", "mag-renew", "muling mag-subscribe",
+        // ceb
+        "pag-renew", "usab nga mo-subscribe",
+        // es
+        "renovar", "reactivar", "volver a suscribirte", "volver a suscribirse"
+    )
+    private val MONEY_CONTEXT = listOf(
+        "会員", "メンバーシップ", "プラン", "サブスク", "定期", "プレミアム", "有料", "料金", "請求", "契約",
+        "membership", "member", "plan", "subscription", "premium", "billing", "trial",
+        "miyembro", "subskripsyon", "suskrisyon",
+        "suscripción", "membresía", "facturación"
+    )
+
+    enum class PurchaseKind { NONE, UNSURE, SURE }
+
+    /**
+     * 5.15.24: SURE for a button that buys, pays, subscribes or renews (never pressed, even with a yes); UNSURE when
+     * the button only shows an amount outside a store, so the user is asked once; NONE otherwise.
+     */
+    fun purchaseKind(label: String, packageName: String?, screenText: String): PurchaseKind {
+        val l = label.lowercase(Locale.ROOT)
+        val screenHasPrice = containsPrice(label) || containsPrice(screenText)
+        if (containsPrice(label) && !isStorePackage(packageName) && PURCHASE_WORDS.none { (" $l ").contains(it) }) return PurchaseKind.UNSURE
+        if (isPurchaseButton(label, packageName, screenHasPrice)) return PurchaseKind.SURE
+        if (RENEW_WORDS.any { l.contains(it) }) {
+            val around = l + " " + screenText.lowercase(Locale.ROOT)
+            if (screenHasPrice || MONEY_CONTEXT.any { around.contains(it) }) return PurchaseKind.SURE
+        }
+        return PurchaseKind.NONE
+    }
+
+    private val PRICE_ONLY = Regex("^\\s*(([¥￥\$€£₱]\\s?\\d[\\d,.]*)|(\\d[\\d,.]*\\s?(円|ドル|ペソ|php|usd|eur|jpy)))\\s*$", RegexOption.IGNORE_CASE)
+
+    /** 5.15.24: the price button on a paid app's page in Google Play, which only opens Play's purchase sheet. */
+    fun isPlayPriceButton(label: String, packageName: String?): Boolean =
+        packageName == "com.android.vending" && PRICE_ONLY.matches(label)
+
+    /** 5.15.24: Google Play's purchase sheet is up: its buy button or its words are on the screen. */
+    fun purchaseSheetShowing(screenText: String): Boolean {
+        val t = " " + screenText.lowercase(Locale.ROOT) + " "
+        return listOf("1-tap buy", "one-tap buy", "ワンタップで購入", "購入", "buy", "bilhin", "paliton", "comprar").any { t.contains(it) }
+    }
+
+    private val CARD_FIELD_WORDS = listOf(
+        "カード番号", "クレジットカード", "有効期限", "セキュリティコード", "card number", "credit card", "debit card", "cardnumber", "card_number",
+        "cc-number", "cc_number", "cc-exp", "expiry", "expiration", "cvc", "cvv", "security code",
+        "numero ng card", "numero sa card", "número de tarjeta", "tarjeta de crédito", "fecha de vencimiento", "código de seguridad"
+    )
+
+    /** 5.15.24: a field for a card number, expiry date or security code. The assistant never types into it. */
+    fun isCardFieldText(text: String): Boolean {
+        val t = text.lowercase(Locale.ROOT)
+        return CARD_FIELD_WORDS.any { t.contains(it) }
+    }
+
     /** 5.15.23: a store or payment app, where every price on screen stays guarded. */
     fun isStorePackage(packageName: String?): Boolean {
         val p = packageName?.lowercase(Locale.ROOT) ?: return false

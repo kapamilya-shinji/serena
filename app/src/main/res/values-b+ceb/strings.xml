@@ -1744,4 +1744,9 @@ Ang pagbabahagi sa log nga kini sa developer nga si Shinji kay makakatulong aron
     <string name="lai_marked_read">Gimarkahan nga nabasa na ang %1$s.</string>
     <string name="lai_markread_no_button">Napili nako ang wala pa mabasa apan walay nakit-an nga button aron markahan nga nabasa, busa gibiyaan nako ang pagpili ug walay giusab.</string>
     <string name="lai_markread_failed">Wala mi-gana ang button aron markahan nga nabasa. Walay nausab.</string>
+    <string name="lai_play_opening_sheet">Kini nga app kay %1$s. Pislitun ra nako ang presyo aron mogawas ang purchase screen sa Google Play. Wala pay gipalit.</string>
+    <string name="lai_play_sheet_stop">Abli na ang purchase screen sa Google Play. Ang presyo kay %1$s. Dili nako pislitun ang buy button; ikaw ang mopislit niini ug sa fingerprint.</string>
+    <string name="lai_play_no_sheet">Wala mogawas ang purchase screen sa Google Play, busa mihunong ko diri. Walay gipalit.</string>
+    <string name="lai_purchase_ask">Naay kantidad ang \"%1$s\". Button ba ni para mopalit o mobayad?</string>
+    <string name="lai_card_field_yours">Naa na sa card field ang focus. Ikaw na ang mobutang sa numero, pananglitan pinaagi sa autofill. Dili ko mo-type, mobasa o motipig sa detalye sa card.</string>
 </resources>

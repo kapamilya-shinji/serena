@@ -660,7 +660,44 @@ class SerenaLocalAiFeatures(private val service: SerenaScreenReaderService) {
                 val isListRow = (target.collectionItemInfo != null || target.parent?.let { it.collectionInfo != null || it.isScrollable } == true) &&
                     !(target.className?.toString() ?: "").contains("Button", ignoreCase = true)
                 val rowNotPurchase = isListRow && !AgentShield.isStorePackage(pkg)
-                if (!rowNotPurchase && AgentShield.isPurchaseButton(buttonText, pkg, screenPrice != null)) {
+                // 5.15.24 (Shinji): a paid app in Google Play. When he asked to get the app, its price button is
+                // pressed only to bring up Play's own purchase sheet; there Serena reads the price and stops. The
+                // buy button and the fingerprint are always his. If the sheet doesn't come up, it stops too.
+                if (!rowNotPurchase && AgentShield.isPlayPriceButton(label.ifBlank { nodeText }, pkg) && asksToGetApp(request) &&
+                    !AgentShield.purchaseSheetShowing(screenText)) {
+                    assistantLog("Play: opening the purchase sheet")
+                    speak(service.getString(R.string.lai_play_opening_sheet, screenPrice ?: label))
+                    waitUntilQuiet(8000L)
+                    withContext(Dispatchers.Main) { clickable(item.node)?.performAction(AccessibilityNodeInfo.ACTION_CLICK) }
+                    delay(2000)
+                    val after = withContext(Dispatchers.Main) { collectScreen(150) }.joinToString(" ") { it.label }
+                    if (AgentShield.purchaseSheetShowing(after)) {
+                        val price = AgentShield.firstPrice(after) ?: screenPrice ?: label
+                        assistantLog("Play: stopped at the purchase sheet")
+                        speak(service.getString(R.string.lai_play_sheet_stop, price))
+                    } else {
+                        assistantLog("Play: no purchase sheet seen, stopped")
+                        speak(service.getString(R.string.lai_play_no_sheet))
+                    }
+                    return
+                }
+                val kind = if (rowNotPurchase) AgentShield.PurchaseKind.NONE else AgentShield.purchaseKind(buttonText, pkg, screenText)
+                // 5.15.24 (Shinji: "ユーザーにこのメール買い物ですかって聞くのはありかもね"): a button that only shows
+                // an amount, outside a store: ask once. A yes, no answer or an unclear one stops; only a clear no goes on.
+                if (kind == AgentShield.PurchaseKind.UNSURE) {
+                    val what = buttonText.ifBlank { service.getString(R.string.lai_purchase_button) }
+                    assistantLog("asking whether a button with an amount is a purchase")
+                    speak(service.getString(R.string.lai_purchase_ask, what))
+                    waitUntilQuiet(20000L)
+                    val answer = VoiceInput.listenOnce(ctx)
+                    if (!VoiceInput.isNo(answer)) {
+                        assistantLog("stopped: purchase not ruled out")
+                        item.let { service.focusNavigator?.setFocusAndShowOnScreen(it.node) }
+                        speak(service.getString(R.string.lai_purchase_stop, what))
+                        return
+                    }
+                    assistantLog("not a purchase, going on")
+                } else if (kind == AgentShield.PurchaseKind.SURE) {
                     assistantLog("stopped before a purchase or payment button (${target.className?.toString()?.substringAfterLast('.') ?: "?"})")
                     item.let { service.focusNavigator?.setFocusAndShowOnScreen(it.node) }
                     val what = buttonText.ifBlank { service.getString(R.string.lai_purchase_button) }
@@ -670,6 +707,18 @@ class SerenaLocalAiFeatures(private val service: SerenaScreenReaderService) {
                     )
                     return
                 }
+            }
+            // 5.15.24 (Shinji: on a web card payment, stop right at the card field; he types the number with autofill):
+            // the assistant puts the focus on a card number, expiry or security code field and stops. It never types,
+            // reads or records what goes in it.
+            if ((action == "click" || action == "type") && item != null && item.node.isEditable && isCardField(item.node)) {
+                assistantLog("stopped at a card field")
+                withContext(Dispatchers.Main) {
+                    service.focusNavigator?.setFocusAndShowOnScreen(item.node)
+                    item.node.performAction(AccessibilityNodeInfo.ACTION_FOCUS)
+                }
+                speak(service.getString(R.string.lai_card_field_yours))
+                return
             }
             // 5.15.9: before a send button, read what is really on the screen (to, cc, bcc, subject, body,
             // attachments) and ask "may I send this?". Only a yes sends; no answer, or an unclear one, does not.
@@ -987,6 +1036,23 @@ class SerenaLocalAiFeatures(private val service: SerenaScreenReaderService) {
         val r = request.lowercase(Locale.ROOT)
         return listOf("セレナ", "serena", "カパミリャ", "kapamilya").any { r.contains(it) }
     }
+
+    private fun asksToGetApp(request: String): Boolean {
+        val r = request.lowercase(Locale.ROOT)
+        return listOf("インストール", "入れて", "いれて", "ダウンロード", "買って", "購入", "install", "download", "buy", "get the app",
+            "i-install", "i-download", "bilhin", "paliton", "instalar", "descargar", "comprar").any { r.contains(it) }
+    }
+
+    /** 5.15.24: a card number, expiry or security code field, by its hint, words or id (never by what is typed in it). */
+    private fun isCardField(n: AccessibilityNodeInfo): Boolean {
+        val hint = if (android.os.Build.VERSION.SDK_INT >= 26) n.hintText?.toString() ?: "" else ""
+        val parts = listOf(hint, n.contentDescription?.toString() ?: "", n.viewIdResourceName ?: "",
+            n.labeledBy?.text?.toString() ?: "", if (n.isShowingHintTextCompat()) n.text?.toString() ?: "" else "")
+        return parts.any { AgentShield.isCardFieldText(it) }
+    }
+
+    private fun AccessibilityNodeInfo.isShowingHintTextCompat(): Boolean =
+        android.os.Build.VERSION.SDK_INT >= 26 && isShowingHintText
 
     private fun wantsMarkRead(request: String): Boolean {
         val r = request.lowercase(Locale.ROOT)

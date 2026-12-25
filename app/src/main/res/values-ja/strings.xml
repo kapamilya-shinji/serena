@@ -1761,4 +1761,9 @@
     <string name="lai_marked_read">%1$sを既読にしました。</string>
     <string name="lai_markread_no_button">未読を選んだけど、既読にするボタンが見つからんかったので、選ぶのをやめて何も変えていません。</string>
     <string name="lai_markread_failed">既読にするボタンが反応しませんでした。何も変わっていません。</string>
+    <string name="lai_play_opening_sheet">このアプリは%1$sです。Google Playの購入の確認画面を出すために、値段のボタンだけ押します。まだ何も買いません。</string>
+    <string name="lai_play_sheet_stop">Google Playの購入の確認画面が出ました。値段は%1$sです。購入のボタンは私は押しません。購入のボタンと指紋は、ご自分でお願いします。</string>
+    <string name="lai_play_no_sheet">Google Playの購入の確認画面が出んかったので、ここで止めました。何も買っていません。</string>
+    <string name="lai_purchase_ask">「%1$s」には金額があります。これは、買い物や支払いのボタンですか？</string>
+    <string name="lai_card_field_yours">カード番号の欄にフォーカスを合わせました。番号は、オートフィルなどでご自分で入れてください。カードの番号や期限は、私は入れんし、読まんし、残しません。</string>
 </resources>
