@@ -1,0 +1,28 @@
+package com.kapamilya.serena.navigation
+
+/**
+ * 5.15.30: reading order (top to bottom, then left to right within a row) that never contradicts itself, so the
+ * same screen always gives the same order. Pure, for tests. Returns the indexes of [boxes] in reading order.
+ */
+object ReadingOrder {
+    data class Box(val left: Int, val top: Int, val right: Int, val bottom: Int) {
+        val height get() = bottom - top
+    }
+
+    private fun sameRow(a: Box, b: Box): Boolean {
+        val overlap = minOf(a.bottom, b.bottom) - maxOf(a.top, b.top)
+        return overlap > minOf(a.height, b.height) * 0.4f || kotlin.math.abs(a.top - b.top) < 30
+    }
+
+    fun sort(boxes: List<Box>): List<Int> {
+        val byTop = boxes.indices.sortedWith(compareBy<Int>({ boxes[it].top }, { boxes[it].left }, { boxes[it].bottom }, { it }))
+        val out = ArrayList<Int>(boxes.size)
+        var row = ArrayList<Int>()
+        for (i in byTop) {
+            if (row.isEmpty() || sameRow(boxes[row[0]], boxes[i])) row.add(i)
+            else { out.addAll(row.sortedWith(compareBy<Int>({ boxes[it].left }, { boxes[it].top }, { it }))); row = arrayListOf(i) }
+        }
+        out.addAll(row.sortedWith(compareBy<Int>({ boxes[it].left }, { boxes[it].top }, { it })))
+        return out
+    }
+}

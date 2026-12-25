@@ -215,6 +215,7 @@ class SerenaLocalAiFeatures(private val service: SerenaScreenReaderService) {
     /** Stops the assistant at once (touching the screen also stops it). */
     fun stopAgent(announce: Boolean = true) {
         val j = agentJob ?: return
+        assistantLog("assistant stopped (${if (announce) "by the user" else "restarted"})")
         agentJob = null
         // 5.15.30: close the microphone at once too, not only when the conversation loop notices.
         listenJob?.cancel()
@@ -237,6 +238,7 @@ class SerenaLocalAiFeatures(private val service: SerenaScreenReaderService) {
         if (!GemmaOnDevice.isModelInstalled(ctx)) { sayNotInstalled(); return }
         stopAgent(announce = false)
         convo.clear()
+        assistantLog("assistant started (${if (answerOnly) "question" else "operate"})")
         agentJob = scope.launch {
             speak(service.getString(if (answerOnly) R.string.lai_ask_prompt else R.string.lai_assistant_prompt))
             var first = true
@@ -247,6 +249,7 @@ class SerenaLocalAiFeatures(private val service: SerenaScreenReaderService) {
                     assistantLog("conversation ended: phone call, other audio or screen off")
                     speak(service.getString(R.string.lai_convo_mic_busy)); break
                 }
+                assistantLog("listening")
                 val heard = listenTurn()
                 if (heard == touchedMarker) {
                     // The user is moving around the screen: wait until the hand rests and Serena is quiet.
@@ -255,6 +258,7 @@ class SerenaLocalAiFeatures(private val service: SerenaScreenReaderService) {
                     continue
                 }
                 if (heard.isNullOrBlank()) {
+                    assistantLog("conversation ended: heard nothing")
                     speak(service.getString(if (first) R.string.lai_heard_nothing else R.string.lai_convo_end_quiet)); break
                 }
                 if (isStopWords(heard)) { assistantLog("conversation ended by the user"); speak(service.getString(R.string.lai_convo_end)); break }

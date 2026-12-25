@@ -27,6 +27,8 @@ object SynthSoundPool {
     @Volatile private var pool: SoundPool? = null
     private val ids = ConcurrentHashMap<String, Int>()
     private val ready = ConcurrentHashMap.newKeySet<Int>()
+    private val failed = ConcurrentHashMap.newKeySet<String>()
+    @Volatile private var tracksPlaying = 0
     @Volatile private var appCtx: Context? = null
     @Volatile private var reported = 0
 
@@ -49,10 +51,19 @@ object SynthSoundPool {
         if (ids.containsKey(name)) return
         val p = pool(ctx) ?: return
         try {
-            val f = File(ctx.cacheDir, "synth_$name.wav")
-            if (!f.isFile || f.length() != 44L + data.size * 2) writeWav(f, data, rate)
+            // 5.15.30 (Shinji's report: "synth_key4.wav ENOENT", the cache folder was missing): make the folder,
+            // write to a temporary name and rename, so the pool never reads a half-written or vanished file.
+            // A key that failed once is not tried again on every keystroke; the AudioTrack plays it meanwhile.
+            if (name in failed) return
+            val dir = ctx.cacheDir.also { it.mkdirs() }
+            val f = File(dir, "synth_$name.wav")
+            if (!f.isFile || f.length() != 44L + data.size * 2) {
+                val tmp = File(dir, "synth_$name.tmp")
+                writeWav(tmp, data, rate)
+                if (!tmp.renameTo(f)) { f.delete(); tmp.renameTo(f) }
+            }
             ids[name] = p.load(f.absolutePath, 1)
-        } catch (t: Throwable) { report("could not prepare $name", t) }
+        } catch (t: Throwable) { failed.add(name); report("could not prepare $name", t) }
     }
 
     /** Plays [name]; falls back to an AudioTrack with [data] while the pool is not ready. */
@@ -68,6 +79,9 @@ object SynthSoundPool {
     }
 
     private fun playTrack(name: String, data: ShortArray, rate: Int) {
+        // 5.15.30: never more than 3 fallback players at once, so fast typing can't use up the phone's players.
+        if (tracksPlaying >= 3) return
+        tracksPlaying++
         Thread {
             try {
                 val track = AudioTrack.Builder()
@@ -77,12 +91,13 @@ object SynthSoundPool {
                     .setTransferMode(AudioTrack.MODE_STATIC)
                     .setBufferSizeInBytes(maxOf(data.size * 2, 4096))
                     .build()
-                if (track.state != AudioTrack.STATE_INITIALIZED) { report("AudioTrack not ready for $name", null); track.release(); return@Thread }
-                track.write(data, 0, data.size)
-                track.play()
-                Thread.sleep(data.size * 1000L / rate + 200)
-                track.release()
-            } catch (t: Throwable) { report("AudioTrack failed for $name", t) }
+                try {
+                    if (track.state != AudioTrack.STATE_INITIALIZED) { report("AudioTrack not ready for $name", null); return@Thread }
+                    track.write(data, 0, data.size)
+                    track.play()
+                    Thread.sleep(data.size * 1000L / rate + 200)
+                } finally { try { track.release() } catch (_: Throwable) {} }
+            } catch (t: Throwable) { report("AudioTrack failed for $name", t) } finally { tracksPlaying-- }
         }.start()
     }
 

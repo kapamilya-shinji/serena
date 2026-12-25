@@ -222,6 +222,8 @@ class SerenaFocusNavigator(
     fun collectAccessibleNodes(root: AccessibilityNodeInfo? = null): List<AccessibilityNodeInfo> {
         val roots = if (root != null) listOf(root) else getAllRoots()
         val list = mutableListOf<AccessibilityNodeInfo>()
+        dedup.clear(); dedupIds.clear()
+        val startedAt = android.os.SystemClock.elapsedRealtime()
         // 5.15.3: while a drawer (like Gmail's navigation drawer) or a bottom sheet is open on top of the
         // screen, swiping stays inside it, as with TalkBack. Before, the swipe left the drawer and went on
         // to the mails behind it. Such panes name themselves with a pane title; full-screen panes are ignored.
@@ -238,6 +240,8 @@ class SerenaFocusNavigator(
             }
         }
 
+        lastCollectMs = android.os.SystemClock.elapsedRealtime() - startedAt
+        lastCollectCount = list.size
         val dm = service.resources.displayMetrics
         val screenW = dm.widthPixels
         val screenH = dm.heightPixels
@@ -306,20 +310,18 @@ class SerenaFocusNavigator(
         }
 
         // 通常画面: TalkBack標準 読書順序ソート (上から下、左から右)
-        return visibleList.sortedWith(Comparator { n1, n2 ->
-            val r1 = android.graphics.Rect()
-            val r2 = android.graphics.Rect()
-            n1.getBoundsInScreen(r1)
-            n2.getBoundsInScreen(r2)
-            val rowOverlap = kotlin.math.min(r1.bottom, r2.bottom) - kotlin.math.max(r1.top, r2.top)
-            if (rowOverlap > (kotlin.math.min(r1.height(), r2.height()) * 0.4f) || kotlin.math.abs(r1.top - r2.top) < 30) {
-                r1.left.compareTo(r2.left)
-            } else {
-                r1.top.compareTo(r2.top)
-            }
-        })
+        return readingOrder(visibleList.map { n -> android.graphics.Rect().also { n.getBoundsInScreen(it) } to n })
     }
 
+    /**
+     * 5.15.30 (Shinji: on screens with many items, like YouTube, the focus got lost): the old comparator was not
+     * consistent (A before B and B before C, yet C before A), so with 32 or more items Java's sort could throw or give
+     * a different order each time. Now the items are sorted by their top, grouped into rows by the same test as before
+     * (overlapping by 40% of the smaller height, or tops less than 30 px apart from the row's first item), and each
+     * row is read left to right. Every call gives the same order.
+     */
+    private fun readingOrder(items: List<Pair<android.graphics.Rect, AccessibilityNodeInfo>>): List<AccessibilityNodeInfo> =
+        ReadingOrder.sort(items.map { ReadingOrder.Box(it.first.left, it.first.top, it.first.right, it.first.bottom) }).map { items[it].second }
     /** The topmost visible pane with a pane title that covers part, not all, of the screen, or null. */
     private fun findOpenOverlayPane(roots: List<AccessibilityNodeInfo>): AccessibilityNodeInfo? {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) return null
@@ -403,6 +405,25 @@ class SerenaFocusNavigator(
         }
     }
 
+    // 5.15.30: the duplicate check was a scan of the whole list for every item (slow with hundreds of items). Now an
+    // index by window and bounds, plus unique ids; isSameNode still decides within the same window and bounds.
+    private val dedup = HashMap<String, MutableList<AccessibilityNodeInfo>>()
+    private val dedupIds = HashSet<String>()
+    @Volatile var lastCollectMs = 0L; private set
+    @Volatile var lastCollectCount = 0; private set
+
+    private fun isNew(node: AccessibilityNodeInfo): Boolean {
+        val uid = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) node.uniqueId else null
+        if (!uid.isNullOrEmpty() && uid in dedupIds) return false
+        val r = android.graphics.Rect(); node.getBoundsInScreen(r)
+        val key = "${node.windowId}|${r.left},${r.top},${r.right},${r.bottom}"
+        val bucket = dedup.getOrPut(key) { mutableListOf() }
+        if (bucket.any { it == node || evaluator.isSameNode(it, node) }) return false
+        bucket.add(node)
+        if (!uid.isNullOrEmpty()) dedupIds.add(uid)
+        return true
+    }
+
     private fun traverseTree(node: AccessibilityNodeInfo, list: MutableList<AccessibilityNodeInfo>) {
         val viewId = node.viewIdResourceName?.lowercase() ?: ""
         val className = node.className?.toString() ?: ""
@@ -435,7 +456,7 @@ class SerenaFocusNavigator(
 
         // 0. 自己充足コントロール（自身がクリック可能でラベルを持つアカウントボタン、各種アクション、スライダー、プログレスバー等）なら子要素に潜らず即時登録！
         if (evaluator.isSelfContainedControl(node)) {
-            if (list.none { it == node || (it.windowId == node.windowId && evaluator.isSameNode(it, node)) }) {
+            if (isNew(node)) {
                 list.add(node)
             }
             return
@@ -446,7 +467,7 @@ class SerenaFocusNavigator(
         // 1. 子要素を持たない末端ノード（単一ボタン、テキストラベル、PINキー、入力欄等）なら直接登録して終了
         if (node.childCount == 0) {
             if (isTarget) {
-                if (list.none { it == node || (it.windowId == node.windowId && evaluator.isSameNode(it, node)) }) {
+                if (isNew(node)) {
                     list.add(node)
                 }
             }
@@ -464,7 +485,7 @@ class SerenaFocusNavigator(
                 evaluator.iconLabelsInRow(node).isNotEmpty()) &&
             evaluator.hasInteractiveChild(node)
         ) {
-            if (list.none { it == node || (it.windowId == node.windowId && evaluator.isSameNode(it, node)) }) {
+            if (isNew(node)) {
                 list.add(node)
             }
             traverseControlsOnly(node, list)
@@ -474,7 +495,7 @@ class SerenaFocusNavigator(
         // 2. Jetpack Compose等のクリック可能ボタンで、配下に別のボタンを含まない単一操作要素の場合：
         // 子要素をバラバラに登録せず、ボタン全体を1つのフォーカス対象として登録！（深層テキスト抽出により完全なラベルを読み上げ）
         if (node.isClickable && !evaluator.hasInteractiveChild(node)) {
-            if (list.none { it == node || (it.windowId == node.windowId && evaluator.isSameNode(it, node)) }) {
+            if (isNew(node)) {
                 list.add(node)
             }
             return
@@ -493,7 +514,7 @@ class SerenaFocusNavigator(
 
         // 4. 子要素から1つもターゲットが取れなかったが、このノード自体がターゲット（クリック可能行など）ならフォールバック登録
         if (!addedAnyChild && isTarget) {
-            if (list.none { it == node || (it.windowId == node.windowId && evaluator.isSameNode(it, node)) }) {
+            if (isNew(node)) {
                 list.add(node)
             }
         }
