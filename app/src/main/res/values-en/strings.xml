@@ -1963,4 +1963,9 @@ Saved words (%1$d):</string>
     <string name="backup_import_yes">Restore</string>
     <string name="backup_imported">Restored %1$d settings. Turn Serena off and on again for all of them to take effect.</string>
     <string name="backup_not_serena">That file isn\'t a Serena settings file.</string>
+    <string name="reply_nothing">There\'s no message notification to reply to in the last 30 minutes.</string>
+    <string name="reply_what">Replying to %1$s. What should I send?</string>
+    <string name="reply_confirm">To %1$s in %2$s: \"%3$s\".</string>
+    <string name="reply_sent">Reply handed to %1$s.</string>
+    <string name="reply_failed">%1$s didn\'t take the reply. Please reply in the app.</string>
 </resources>

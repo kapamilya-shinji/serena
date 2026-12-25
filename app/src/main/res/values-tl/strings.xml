@@ -2063,4 +2063,9 @@ Mga naka-save na salita (%1$d):</string>
     <string name="backup_import_yes">Ibalik</string>
     <string name="backup_imported">Naibalik ang %1$d na setting. I-off at i-on muli ang Serena para gumana lahat.</string>
     <string name="backup_not_serena">Hindi file ng settings ng Serena iyan.</string>
+    <string name="reply_nothing">Walang notification na pwedeng sagutin sa nakaraang 30 minuto.</string>
+    <string name="reply_what">Sasagot kay %1$s. Ano ang ipapadala ko?</string>
+    <string name="reply_confirm">Para kay %1$s sa %2$s: \"%3$s\".</string>
+    <string name="reply_sent">Naipasa ang sagot sa %1$s.</string>
+    <string name="reply_failed">Hindi tinanggap ng %1$s ang sagot. Sumagot sa app.</string>
 </resources>

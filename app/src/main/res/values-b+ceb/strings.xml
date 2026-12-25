@@ -2068,4 +2068,9 @@ Mga na-save nga pulong (%1$d):</string>
     <string name="backup_import_yes">Ibalik</string>
     <string name="backup_imported">Naibalik ang %1$d ka setting. I-off ug i-on pag-usab si Serena aron molihok tanan.</string>
     <string name="backup_not_serena">Dili kana file sa settings ni Serena.</string>
+    <string name="reply_nothing">Walay notification nga matubag sulod sa miaging 30 minutos.</string>
+    <string name="reply_what">Motubag kang %1$s. Unsa ang ipadala nako?</string>
+    <string name="reply_confirm">Para kang %1$s sa %2$s: \"%3$s\".</string>
+    <string name="reply_sent">Gihatag ang tubag sa %1$s.</string>
+    <string name="reply_failed">Wala gidawat sa %1$s ang tubag. Tubag sa app.</string>
 </resources>

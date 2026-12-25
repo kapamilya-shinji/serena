@@ -647,6 +647,34 @@ class SerenaLocalAiFeatures(private val service: SerenaScreenReaderService) {
         } catch (_: Exception) {}
     }
 
+    /** 5.15.51: replies by voice to the last notification with a reply box. Sends only after a clear yes. */
+    private suspend fun replyToNotification(request: String): Boolean {
+        var body = NotificationReply.parse(request) ?: return false
+        val p = NotificationReply.pending()
+        if (p == null) { speak(service.getString(R.string.reply_nothing)); stepDone = false; return true }
+        val to = p.title.ifBlank { appLabel(p.pkg) }
+        if (body.isBlank()) {
+            speak(service.getString(R.string.reply_what, to))
+            waitUntilQuiet(30000L)
+            body = VoiceInput.listenOnce(ctx)?.trim().orEmpty()
+            if (body.isBlank() || isStopWords(body)) { speak(service.getString(R.string.lai_agent_declined)); stepDone = false; return true }
+        }
+        assistantLog("reply: asking before send")
+        speak(service.getString(R.string.reply_confirm, to, appLabel(p.pkg), body) + " " + service.getString(R.string.lai_send_ask))
+        waitUntilQuiet(60000L)
+        val answer = VoiceInput.listenOnce(ctx)
+        if (!VoiceInput.isYes(answer)) { assistantLog("reply declined or no clear yes"); speak(service.getString(R.string.lai_agent_declined)); stepDone = false; return true }
+        val ok = NotificationReply.send(ctx, p, body)
+        assistantLog(if (ok) "reply handed to the app" else "reply failed")
+        speak(service.getString(if (ok) R.string.reply_sent else R.string.reply_failed, appLabel(p.pkg)))
+        stepDone = ok
+        return true
+    }
+
+    private fun appLabel(pkg: String): String = try {
+        ctx.packageManager.getApplicationLabel(ctx.packageManager.getApplicationInfo(pkg, 0)).toString()
+    } catch (_: Exception) { pkg }
+
     /** 5.15.48: reads the day's events from the phone's calendar (all calendars on the phone). */
     private fun readCalendar(request: String): Boolean {
         val day = AssistantCalendar.parse(request) ?: return false
@@ -733,6 +761,8 @@ class SerenaLocalAiFeatures(private val service: SerenaScreenReaderService) {
         if (!answerOnlyAsked && setAlarmOrTimer(request)) return
         // 5.15.48 (five extras: calendar): today's or tomorrow's events, read only.
         if (readCalendar(request)) return
+        // 5.15.51 (five extras: voice replies): reply to the last message notification, after a read-back and a yes.
+        if (!answerOnlyAsked && namedApp(request) == null && replyToNotification(request)) return
         // 5.15.21 (Shinji: "足しとくか"): "ホームに戻って" / "ホームに行って" on its own goes home at once, without the AI.
         if (!answerOnlyAsked && AssistantHome.isOnlyGoHome(request)) {
             assistantLog("go home")
