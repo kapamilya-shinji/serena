@@ -2103,4 +2103,13 @@ Palabras guardadas (%1$d):</string>
     <string name="reply_failed">%1$s no aceptó la respuesta. Responde en la app.</string>
     <string name="history_empty">No se dijo nada justo antes.</string>
     <string name="history_list">Justo antes, de lo más reciente: %1$s</string>
+    <string name="captcha_audio_first">Esta página tiene un reto de audio. Suele ser más fácil: busca el botón de audio.</string>
+    <string name="captcha_hcaptcha_first">Parece hCaptcha. Ofrece una opción de accesibilidad para personas ciegas en su web.</string>
+    <string name="captcha_not_found">No encuentro un rompecabezas de imágenes en esta pantalla.</string>
+    <string name="captcha_start">El rompecabezas dice: %1$s. %2$d imágenes. Describiré cada una; tú eliges y pulsas.</string>
+    <string name="captcha_tile">Imagen %1$d, fila %2$d, columna %3$d: %4$s. %5$s</string>
+    <string name="captcha_likely">Probablemente coincide.</string>
+    <string name="captcha_unlikely">Probablemente no.</string>
+    <string name="captcha_unsure">No se sabe.</string>
+    <string name="captcha_end">Esas son todas. Mis suposiciones pueden fallar, así que decide tú.</string>
 </resources>

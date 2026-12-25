@@ -660,6 +660,57 @@ class SerenaLocalAiFeatures(private val service: SerenaScreenReaderService) {
             "say that again", "repeat that", "ano ang sinabi mo", "ulitin mo", "unsa imong giingon", "usba", "qué dijiste", "que dijiste", "repite").any { l.contains(it) }
     }
 
+    /**
+     * 5.15.53: reads an image CAPTCHA: the instruction, the audio or accessibility way if the page offers one,
+     * then each picture in the grid with its row and column. Serena never touches the tiles or the button.
+     */
+    private suspend fun readCaptcha() {
+        val nodes = ArrayList<AccessibilityNodeInfo>()
+        val roots = try { service.windows.mapNotNull { it.root } } catch (_: Exception) { emptyList() }.ifEmpty { listOfNotNull(service.rootInActiveWindow) }
+        fun visit(n: AccessibilityNodeInfo?, depth: Int) {
+            if (n == null || depth > 40 || nodes.size > 600) return
+            if (n.isVisibleToUser) nodes += n
+            for (i in 0 until n.childCount) visit(n.getChild(i), depth + 1)
+        }
+        roots.forEach { visit(it, 0) }
+        fun label(n: AccessibilityNodeInfo) = (n.text ?: n.contentDescription)?.toString()?.trim().orEmpty()
+        val instruction = nodes.map { label(it) }.firstOrNull { CaptchaReader.isInstruction(it) }
+        val audio = nodes.any { CaptchaReader.isAudioOption(label(it)) }
+        val hcaptcha = nodes.any { CaptchaReader.isHCaptcha(label(it)) }
+        if (audio) speak(service.getString(R.string.captcha_audio_first), TextToSpeech.QUEUE_ADD)
+        else if (hcaptcha) speak(service.getString(R.string.captcha_hcaptcha_first), TextToSpeech.QUEUE_ADD)
+        val candidates = nodes.filter { n -> n.isClickable || n.isCheckable || n.className?.toString()?.contains("Image") == true }
+        val boxes = candidates.map { n -> val r = android.graphics.Rect(); n.getBoundsInScreen(r); CaptchaReader.Box(r.left, r.top, r.right, r.bottom) }
+        val tiles = CaptchaReader.grid(boxes)
+        if (instruction == null || tiles.isEmpty()) {
+            assistantLog("captcha: instruction=${instruction != null}, tiles=${tiles.size}")
+            speak(service.getString(R.string.captcha_not_found)); stepDone = false; return
+        }
+        speak(service.getString(R.string.captcha_start, instruction, tiles.size))
+        if (!GemmaOnDevice.isModelInstalled(ctx)) { sayNotInstalled(); return }
+        assistantLog("captcha: ${tiles.size} tiles")
+        for (t in tiles) {
+            if (!scope.isActive || agentJob?.isActive != true) return
+            val crop = ScreenCapture.captureNode(service, candidates[t.index])
+            if (crop == null) { speak(service.getString(if (ScreenCapture.lastFailureWasSecure) R.string.lai_secure_screen else R.string.lai_failed)); return }
+            val prompt = "This is one picture from an image puzzle. The puzzle says: \"$instruction\". " +
+                "Answer in this form only: first YES, NO or UNSURE for whether this picture shows what the puzzle asks for, then a dash, then what is in the picture in at most eight words. " +
+                LocalAiSettings.answerLanguageInstruction()
+            val answer = GemmaOnDevice.describeImage(ctx, crop, prompt)?.trim().orEmpty()
+            crop.recycle()
+            val head = answer.substringBefore('-').trim().uppercase(Locale.ROOT)
+            val what = answer.substringAfter('-', answer).trim()
+            val verdict = service.getString(when {
+                head.startsWith("YES") -> R.string.captcha_likely
+                head.startsWith("NO") -> R.string.captcha_unlikely
+                else -> R.string.captcha_unsure
+            })
+            speak(service.getString(R.string.captcha_tile, t.index.let { tiles.indexOf(t) + 1 }, t.row, t.col, what, verdict), TextToSpeech.QUEUE_ADD)
+            waitUntilQuiet(30000L)
+        }
+        speak(service.getString(R.string.captcha_end), TextToSpeech.QUEUE_ADD)
+    }
+
     /** 5.15.51: replies by voice to the last notification with a reply box. Sends only after a clear yes. */
     private suspend fun replyToNotification(request: String): Boolean {
         var body = NotificationReply.parse(request) ?: return false
@@ -780,6 +831,8 @@ class SerenaLocalAiFeatures(private val service: SerenaScreenReaderService) {
             speak(if (said.isEmpty()) service.getString(R.string.history_empty) else service.getString(R.string.history_list, said.joinToString(" 。 ")))
             return
         }
+        // 5.15.53 (Shinji's yes on Dec 25: image CAPTCHAs): describe each picture; he chooses and presses.
+        if (CaptchaReader.asks(request)) { readCaptcha(); return }
         // 5.15.48 (five extras: calendar): today's or tomorrow's events, read only.
         if (readCalendar(request)) return
         // 5.15.51 (five extras: voice replies): reply to the last message notification, after a read-back and a yes.

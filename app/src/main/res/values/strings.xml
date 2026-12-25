@@ -2091,4 +2091,13 @@ Saved words (%1$d):</string>
     <string name="reply_failed">%1$s didn\'t take the reply. Please reply in the app.</string>
     <string name="history_empty">Nothing was said just before.</string>
     <string name="history_list">Just before, newest first: %1$s</string>
+    <string name="captcha_audio_first">This page has an audio challenge. That way is usually easier: find the audio button.</string>
+    <string name="captcha_hcaptcha_first">This looks like hCaptcha. It offers an accessibility option for blind users on its own website; once set up, many puzzles are skipped.</string>
+    <string name="captcha_not_found">I can\'t find an image puzzle on this screen.</string>
+    <string name="captcha_start">The puzzle says: %1$s. %2$d pictures. I\'ll describe each one; you choose and press them yourself.</string>
+    <string name="captcha_tile">Picture %1$d, row %2$d, column %3$d: %4$s. %5$s</string>
+    <string name="captcha_likely">Probably a match.</string>
+    <string name="captcha_unlikely">Probably not.</string>
+    <string name="captcha_unsure">Can\'t tell.</string>
+    <string name="captcha_end">That\'s all the pictures. My guesses can be wrong, so please decide yourself.</string>
 </resources>
