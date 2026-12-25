@@ -480,6 +480,10 @@ class SerenaLocalAiFeatures(private val service: SerenaScreenReaderService) {
             speak(service.getString(R.string.lai_went_home))
             return
         }
+        // 5.15.27 (Shinji: "今日のニュース" must never get "I don't know"): news, weather, sports, earthquakes,
+        // exchange rates and "who/what is" go to free sources on the web (no sign-up, nothing paid), through
+        // Serena's own news, weather and Wikipedia features. Not when the request names an app to operate.
+        if (namedApp(request) == null && answerFromWeb(request)) return
         val answerOnly = answerOnlyAsked || !asksForAction(request)
         assistantLog(if (answerOnly) "answer only" else "operate the phone")
         operating = !answerOnly
@@ -1035,6 +1039,55 @@ class SerenaLocalAiFeatures(private val service: SerenaScreenReaderService) {
     private fun mentionsSerena(request: String): Boolean {
         val r = request.lowercase(Locale.ROOT)
         return listOf("セレナ", "serena", "カパミリャ", "kapamilya").any { r.contains(it) }
+    }
+
+    private suspend fun answerFromWeb(request: String): Boolean {
+        val hub = service.dailyLifeHub ?: return false
+        val kind = AssistantWeb.kind(request) ?: return false
+        assistantLog("web: $kind")
+        return when (kind) {
+            "weather" -> { withContext(Dispatchers.Main) { hub.announceDetailedWeatherAndAdvice() }; true }
+            "earthquake" -> { withContext(Dispatchers.Main) { hub.announceLatestEarthquakeInfo() }; true }
+            "currency" -> { withContext(Dispatchers.Main) { hub.announceCurrencyConversion(request) }; true }
+            "news", "sports" -> {
+                val topic = AssistantWeb.topic(request)
+                withContext(Dispatchers.Main) {
+                    val loc = AssistantWeb.newsLocale(service.resources.configuration.locales[0])
+                    if (kind == "news" && (AssistantWeb.namesNewsSource(request) || (topic.isBlank() && loc.first == "ja-JP"))) hub.handleVoiceNewsRequest(request)
+                    else if (kind == "news" && topic.isBlank()) {
+                        // Not in Japanese: the top stories in the phone's own language.
+                        hub.fetchAndShowChannelHeadlines("Google News", listOf(AssistantWeb.googleNewsTopUrl(loc)), loc.first)
+                    } else {
+                        val q = topic.ifBlank { request }
+                        hub.fetchAndShowChannelHeadlines(
+                            sourceName = "Google News: $q",
+                            rssUrls = listOf(AssistantWeb.googleNewsSearchUrl(q, loc)),
+                            localeTag = loc.first
+                        )
+                    }
+                }
+                true
+            }
+            "who_what" -> {
+                val keyword = AssistantWeb.wikiKeyword(request)
+                val found = kotlinx.coroutines.suspendCancellableCoroutine<Boolean> { cont ->
+                    val h = service.dailyLifeHub
+                    if (h == null) cont.resumeWith(Result.success(false))
+                    else h.lookupWikipediaAndExplain(keyword) { ok -> if (cont.isActive) cont.resumeWith(Result.success(ok)) }
+                }
+                if (found) true
+                else {
+                    // Nothing on Wikipedia: try the news for it before letting the AI answer from what it knows.
+                    assistantLog("web: no Wikipedia page, trying the news")
+                    val loc = AssistantWeb.newsLocale(service.resources.configuration.locales[0])
+                    withContext(Dispatchers.Main) {
+                        hub.fetchAndShowChannelHeadlines("Google News: $keyword", listOf(AssistantWeb.googleNewsSearchUrl(keyword, loc)), loc.first)
+                    }
+                    true
+                }
+            }
+            else -> false
+        }
     }
 
     private fun asksToGetApp(request: String): Boolean {
