@@ -4145,6 +4145,29 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
     @Volatile private var lastAutoMoveAtMs = 0L
     @Volatile private var lastAutoMoveWindowId = -1
     @Volatile private var lastRefusedRecordMs = 0L
+    // 5.15.31 (Shinji: the phone buzzed "tap, tap, tap" for five minutes while he touched nothing): when his finger
+    // was last on the screen. Scrolls and progress that he didn't cause no longer buzz or speak.
+    @Volatile private var lastTouchAtMs = 0L
+    @Volatile private var lastQuietRecordMs = 0L
+    @Volatile private var lastSilentNotifRecordMs = 0L
+    private fun userActedRecently(windowMs: Long = 3000L): Boolean {
+        val n = System.currentTimeMillis()
+        return n - lastTouchAtMs < windowMs || n - lastHoverAtMs < windowMs || n - lastScrollTime < windowMs ||
+            n - (focusNavigator?.lastFlickAtMs ?: 0L) < windowMs || n - lastActivateAtMs < windowMs
+    }
+    /** 5.15.31: a notification Serena didn't read: time, app and why, never its words. */
+    private fun noteSilentNotification(pkg: String, why: String) {
+        val n = System.currentTimeMillis()
+        if (n - lastSilentNotifRecordMs < 5000L) return
+        lastSilentNotifRecordMs = n
+        com.kapamilya.serena.speech.SerenaDiagnostics.record(this, "Notification", null, "not read: $pkg, $why")
+    }
+    private fun noteQuiet(what: String) {
+        val n = System.currentTimeMillis()
+        if (n - lastQuietRecordMs < 10_000L) return
+        lastQuietRecordMs = n
+        com.kapamilya.serena.speech.SerenaDiagnostics.record(this, "Haptic", null, "stayed quiet: $what (no touch)")
+    }
     private var lastSameScreenRecordMs = 0L
     private var lastMoveRecordMs = 0L
 
@@ -4360,7 +4383,10 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
         when (event.eventType) {
             AccessibilityEvent.TYPE_NOTIFICATION_STATE_CHANGED -> {
                 // 5.14.2: progress notifications (app updates, system update downloads) get a tone, not speech.
-                if (com.kapamilya.serena.progress.ProgressSounds.handleNotification(this, event, event.packageName?.toString() ?: "")) return
+                if (com.kapamilya.serena.progress.ProgressSounds.handleNotification(this, event, event.packageName?.toString() ?: "")) {
+                    noteSilentNotification(event.packageName?.toString() ?: "?", "progress shown by tone and buzz")
+                    return
+                }
                 val rawNotifText = event.text.joinToString(" ").trim()
                 if (rawNotifText.isNotEmpty()) {
                     fivePillarAiEngine?.onNotificationOrTextObservedForOtp(rawNotifText)
@@ -4368,6 +4394,7 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
                 val result = notificationFilterHelper?.analyzeEvent(event)?.also {
                     if (it.shouldAnnounce) notificationFilterHelper?.recordNotification(it)
                 }
+                if (result != null && !result.shouldAnnounce) noteSilentNotification(event.packageName?.toString() ?: "?", "filtered (ad-like words or empty)")
                 if (result != null && result.shouldAnnounce) {
                     fivePillarAiEngine?.onNotificationOrTextObservedForOtp(result.formattedAnnouncement)
                     if (result.isIncomingCall) {
@@ -4557,6 +4584,7 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
             }
 
             AccessibilityEvent.TYPE_TOUCH_INTERACTION_START -> {
+                lastTouchAtMs = System.currentTimeMillis()
                 // 画面に触れたら、音声アシスタントの操作はすぐに止める
                 // 5.15.12: touching stops the assistant's own operation of the phone, but a conversation goes on
                 // (it listens again once the hand rests), so moving to the home screen no longer ends it.
@@ -4665,6 +4693,7 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
             }
 
             AccessibilityEvent.TYPE_TOUCH_INTERACTION_END -> {
+                lastTouchAtMs = System.currentTimeMillis()
                 fingerprintGuidanceHelper?.onTouchEnd()
                 val now = System.currentTimeMillis()
                 val targetKey = lastKeyboardHoverNode
@@ -4717,6 +4746,9 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
                     scrolledClass.contains("Slider", ignoreCase = true) ||
                     scrolledNode?.rangeInfo != null
                 ) {
+                    // 5.15.31: a video's seek bar or slider moving by itself (playback) never buzzes; only one he moves.
+                    val isSeek = scrolledClass.contains("SeekBar", ignoreCase = true) || scrolledClass.contains("Slider", ignoreCase = true)
+                    if (isSeek && !userActedRecently()) { noteQuiet("seek bar moved (${event.packageName})"); return }
                     handleProgressBarProgressChanged(event)
                     return
                 }
@@ -4731,6 +4763,8 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
                 if (now - lastScrollTime < 700 || now - lastFocusTimeMs < 800) {
                     return
                 }
+                // 5.15.31: a list that scrolls by itself (feeds, carousels, auto-play) makes no sound, no buzz, no speech.
+                if (!userActedRecently()) { noteQuiet("screen scrolled by itself (${event.packageName})"); return }
 
                 soundHelper?.playScroll()
 

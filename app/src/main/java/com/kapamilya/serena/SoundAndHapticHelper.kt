@@ -396,7 +396,18 @@ class SoundAndHapticHelper(private val context: Context) {
         vibrate(15)
     }
 
+    // 5.15.31: which of Serena's sounds made the phone buzz, at most once every 3 s, for the bug report.
+    @Volatile private var lastHapticRecordMs = 0L
+    private fun noteHaptic(ms: Long) {
+        val n = System.currentTimeMillis()
+        if (n - lastHapticRecordMs < 3000L) return
+        lastHapticRecordMs = n
+        val caller = try { Throwable().stackTrace.drop(2).firstOrNull { !it.methodName.startsWith("vibrate") && !it.methodName.startsWith("noteHaptic") }?.methodName } catch (_: Throwable) { null }
+        try { com.kapamilya.serena.speech.SerenaDiagnostics.record(context, "Haptic", null, "buzz ${ms} ms from ${caller ?: "?"}") } catch (_: Throwable) {}
+    }
+
     private fun vibrate(milliseconds: Long) {
+        noteHaptic(milliseconds)
         try {
             vibrator?.let {
                 if (!it.hasVibrator()) return
@@ -413,6 +424,7 @@ class SoundAndHapticHelper(private val context: Context) {
     }
 
     private fun vibratePattern(pattern: LongArray) {
+        noteHaptic(pattern.sum())
         try {
             vibrator?.let {
                 if (!it.hasVibrator()) return
