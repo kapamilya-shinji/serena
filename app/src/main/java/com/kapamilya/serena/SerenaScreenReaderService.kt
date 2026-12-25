@@ -849,6 +849,7 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
                 }
                 soundHelper?.playClick()
                 speak(getString(R.string.gesture_back), TextToSpeech.QUEUE_FLUSH)
+                lastUserBackAtMs = System.currentTimeMillis()
                 performGlobalAction(GLOBAL_ACTION_BACK)
                 return true
             }
@@ -4136,6 +4137,14 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
     /** 5.15.26: where the accessibility focus last was, to tell a lost focus in the same screen from a new screen. */
     @Volatile private var lastA11yFocusWindowId = -1
     @Volatile private var lastA11yFocusText = ""
+    // 5.15.30 (Shinji, YouTube: the focus ran around by itself, 10 moves in 1.5 s, then was lost; his decision:
+    // "そもそも走り出さねえようにしてやれ"): Serena moves the focus on its own only for a screen that is really new.
+    @Volatile private var lastA11yFocusPkg = ""
+    @Volatile private var lastStateTitle = ""
+    @Volatile private var lastUserBackAtMs = 0L
+    @Volatile private var lastAutoMoveAtMs = 0L
+    @Volatile private var lastAutoMoveWindowId = -1
+    @Volatile private var lastRefusedRecordMs = 0L
     private var lastSameScreenRecordMs = 0L
     private var lastMoveRecordMs = 0L
 
@@ -4258,6 +4267,31 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
                             "window event while moving in the same screen: focus kept (${if (same != null) "same row" else "left alone"})")
                     }
                     return@postDelayed
+                }
+                // 5.15.30: the one gate for moving the focus after a window event. Serena moves it only for a dialog,
+                // a window it hasn't been in, another app, a screen with a new title, or right after he tapped or went
+                // back. The same screen changing its contents (videos loading, auto-play, a list rebuilt) never moves
+                // it: the focus stays where it is, or where it was, and his next flick goes on from there.
+                if (!isDialog && (isDifferentWindow || isFocusLost)) {
+                    val targetWin = nodes[0].windowId
+                    val targetPkg = nodes[0].packageName?.toString() ?: ""
+                    val titleChanged = windowTitle.isNotBlank() && windowTitle != lastStateTitle
+                    val reallyNew = lastA11yFocusWindowId == -1 || targetWin != lastA11yFocusWindowId ||
+                        (targetPkg.isNotEmpty() && targetPkg != lastA11yFocusPkg) || titleChanged ||
+                        nowMs - lastActivateAtMs < 2500L || nowMs - lastUserBackAtMs < 2500L
+                    // Never twice in a row for the same window within 3 s, whatever the reason: that is a run, not a screen.
+                    val tooSoon = targetWin == lastAutoMoveWindowId && nowMs - lastAutoMoveAtMs < 3000L
+                    if (windowTitle.isNotBlank()) lastStateTitle = windowTitle
+                    if (!reallyNew || tooSoon) {
+                        if (nowMs - lastRefusedRecordMs > 10_000L) {
+                            lastRefusedRecordMs = nowMs
+                            com.kapamilya.serena.speech.SerenaDiagnostics.record(this, "Focus", null,
+                                "window event in the same screen: focus not moved (${if (tooSoon) "moved just before" else if (isFocusLost) "focus lost, kept place" else "same window"}, items ${nodes.size}, collected in ${focusNavigator?.lastCollectMs ?: -1} ms)")
+                        }
+                        return@postDelayed
+                    }
+                    lastAutoMoveAtMs = nowMs
+                    lastAutoMoveWindowId = targetWin
                 }
                 if (isDifferentWindow || isFocusLost) {
                     if (!isDialog && nowMs - lastMoveRecordMs > 10_000L) { lastMoveRecordMs = nowMs; com.kapamilya.serena.speech.SerenaDiagnostics.record(this, "Focus", null,
@@ -4656,6 +4690,7 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
                 if (event.eventType == AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUSED) {
                     lastA11yFocusWindowId = node.windowId
                     lastA11yFocusText = try { getNodeText(node) } catch (_: Exception) { "" }
+                    lastA11yFocusPkg = node.packageName?.toString() ?: ""
                 }
                 lastHoveredNode = node
                 if (event.eventType == AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUSED) {
