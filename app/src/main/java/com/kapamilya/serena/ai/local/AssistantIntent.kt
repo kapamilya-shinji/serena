@@ -80,4 +80,14 @@ object AssistantIntent {
         val fill = (if (wantsApp) lastApp ?: lastTopic else lastTopic ?: lastApp) ?: return request
         return request.replaceRange(hit.range, if (hit.value.equals("its", true)) "$fill's" else fill)
     }
+
+    /** 5.15.43: what the assistant does with what it heard: the request with references filled, and its steps. */
+    data class Plan(val request: String, val steps: List<String>)
+
+    /** The same path runAssistant takes (after the safety checks), so tests go through the real entry. */
+    fun plan(heard: String, lastApp: String?, lastTopic: String?, answerOnly: Boolean): Plan {
+        val request = resolve(heard, lastApp, lastTopic)
+        val steps = if (answerOnly) listOf(request) else split(request).take(StepRunner.MAX_STEPS)
+        return Plan(request, steps)
+    }
 }

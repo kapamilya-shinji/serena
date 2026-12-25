@@ -113,4 +113,36 @@ class StepRunnerTest {
             if (k in StepRunner.RETRYABLE) assert(k == AssistantIntent.Kind.GO_HOME || k == AssistantIntent.Kind.OPEN_APP)
         }
     }
+
+    /** Through the same entry as the assistant (plan, then steps), counting how often each part is called. */
+    @Test fun throughTheRealEntryEachPartRunsOnce() = runBlocking {
+        val phone = FakePhone()
+        val plan = AssistantIntent.plan("ホームに戻って Gmail を開いて既読にしてくれ", lastApp = null, lastTopic = null, answerOnly = false)
+        assertEquals(3, plan.steps.size)
+        StepRunner(phone).run(plan.steps)
+        assertEquals(1, phone.did.count { it == "home" })
+        assertEquals(1, phone.did.count { it == "open" })
+        assertEquals(1, phone.did.count { it == "markRead" })
+        val one = AssistantIntent.plan("テグレトールってなーに？", null, null, answerOnly = false)
+        assertEquals(1, one.steps.size)
+    }
+
+    /** What crashed 5.15.42: a step that calls itself. The guard stops it instead of running out of stack. */
+    @Test fun aStepCallingItselfIsStopped() = runBlocking {
+        val guard = ReentryGuard()
+        var calls = 0
+        lateinit var open: suspend () -> Boolean
+        open = { guard.run { calls++; open() } }
+        assertEquals(false, open())
+        assertEquals(2, calls)
+        assertEquals(1, guard.refused)
+    }
+
+    @Test fun neverMoreThanSixSteps() = runBlocking {
+        val phone = FakePhone()
+        val many = (1..10).map { "ホームに戻って" }
+        val r = StepRunner(phone).run(many)
+        assertEquals(StepRunner.MAX_STEPS, r.total)
+        assertEquals(StepRunner.MAX_STEPS, phone.did.count { it == "home" })
+    }
 }
