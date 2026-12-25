@@ -1,58 +1,66 @@
 [
- {
-  "title": "このアプリが使っている声と部品",
-  "body": "カパミリャ・セレナが使っている声、辞書、モデル、エンジンと、それぞれのライセンスです。作った方々に感謝します。ダウンロードして使うものは、ダウンロードしたときだけ使います。"
- },
- {
-  "title": "つくよみちゃん（Style-Bert-VITS2 のモード）",
-  "body": "本ソフトウェアの音声合成には、フリー素材キャラクター「つくよみちゃん」（© Rei Yumesaki）が無料公開している音声データを使用しています。\n■つくよみちゃんコーパス（CV.夢前黎）\nhttps://tyc.rei-yumesaki.net/material/corpus/\n© Rei Yumesaki\nご利用の際には、次のようにクレジット表記をお願いいたします。\n■カパミリャ・セレナ:つくよみちゃん\nこの声を、人の批判や攻撃、政治・宗教・思想への賛同や反対の呼びかけ、ゾーニングのない刺激の強い表現、他の人が二次利用できる形での公開に使うことは禁止です。声のモデルはダウンロードして使います（googlefan/sbv2_onnx_models）。"
- },
- {
-  "title": "Style-Bert-VITS2 の言葉の部品",
-  "body": "ku-nlp/deberta-v2-large-japanese-char-wwm（京都大学 黒橋・褚・村脇研究室）。ライセンス: CC BY-SA 4.0。ダウンロードして使います。"
- },
- {
-  "title": "VOICEVOX Nemo（VOICEVOX のモード）",
-  "body": "音声: VOICEVOX Nemo。エンジン: VOICEVOX（VOICEVOX CORE、VOICEVOX ONNX Runtime）。VOICEVOX Nemo の音声は、クレジットを表記すれば商用・非商用を問わず使えます。機械学習への利用、公序良俗に反する利用などは禁止です。https://voicevox.hiroshiba.jp/nemo/term/"
- },
- {
-  "title": "Kokoro",
-  "body": "Kokoro-82M（hexgrad）と、その声（日本語 jf_alpha、jf_gongitsune、jf_nezumi、jf_tebukuro、jm_kumo、英語 af_heart ほか、スペイン語 ef_dora）。ライセンス: Apache License 2.0。読みの決まりは misaki（hexgrad、Apache License 2.0、日本語の部分は polm/cutlet、MIT License）をもとにしています。ダウンロードして使います。"
- },
- {
-  "title": "sherpa-onnx",
-  "body": "Kokoro、Piper、Meta MMS の声を動かすエンジン。k2-fsa/sherpa-onnx。ライセンス: Apache License 2.0。"
- },
- {
-  "title": "Open JTalk と HTS Engine",
-  "body": "Open JTalk、HTS Engine API: 名古屋工業大学。ライセンス: 修正BSDライセンス。辞書: NAIST Japanese Dictionary（奈良先端科学技術大学院大学）、BSDライセンス。"
- },
- {
-  "title": "Open JTalk の声",
-  "body": "東北大学 F01（tohoku-f01-neutral、happy、angry、sad）: 東北大学 伊藤・能勢研究室、CC BY 4.0。\nMMDAgent「メイ」（mei_normal、mei_happy）: 名古屋工業大学 国際音声技術研究所、CC BY 3.0。\nnitech_jp_atr503_m001（m001）: 名古屋工業大学、CC BY 3.0。"
- },
- {
-  "title": "Meta MMS",
-  "body": "Meta の Massively Multilingual Speech（MMS）の声。ライセンス: CC BY-NC 4.0（営利目的の利用は禁止）。ダウンロードして使います（willwade/mms-tts-multilingual-models-onnx）。"
- },
- {
-  "title": "Piper の声",
-  "body": "ダウンロードして使います。en_GB alba: CC BY 4.0（エディンバラ大学）。es_ES sharvard: CC BY 3.0。fr_FR siwis: CC BY 4.0。en_US amy: Mycroft mimic3-voices（条件は配布元を参照）。de_DE eva_k: M-AILABS 音声データセット（条件は配布元を参照）。ru_RU dmitri: CC0（NabuCasa voice-datasets）。5.15.20 で、ライセンスが確かめられなかった irina から替えました。"
- },
- {
-  "title": "Chibi の部品",
-  "body": "Chibi TTS の実行部品。ライセンス: Apache License 2.0。"
- },
- {
-  "title": "Gemma と LiteRT",
-  "body": "AI の部品: Gemma（Google、Gemma 利用規約）、LiteRT と LiteRT-LM（Google、Apache License 2.0）、MediaPipe（Google、Apache License 2.0）、ML Kit（Google、Google API 利用規約）。"
- },
- {
-  "title": "ONNX Runtime",
-  "body": "Microsoft ONNX Runtime。ライセンス: MIT License。"
- },
- {
-  "title": "Google TalkBack",
-  "body": "システムの画面やダイアログでのフォーカスの動きの一部は、Google TalkBack（Apache License 2.0）の仕組みをもとにしています。"
- }
+  {
+    "title": "このアプリが使っている声と部品",
+    "body": "カパミリャ・セレナが使っている声、辞書、モデル、エンジンと、それぞれのライセンスです。作った方々に感謝します。ダウンロードして使うものは、ダウンロードしたときだけ使います。"
+  },
+  {
+    "title": "つくよみちゃん（Style-Bert-VITS2 のモード）",
+    "body": "本ソフトウェアの音声合成には、フリー素材キャラクター「つくよみちゃん」（© Rei Yumesaki）が無料公開している音声データを使用しています。\n■つくよみちゃんコーパス（CV.夢前黎）\nhttps://tyc.rei-yumesaki.net/material/corpus/\n© Rei Yumesaki\nご利用の際には、次のようにクレジット表記をお願いいたします。\n■カパミリャ・セレナ:つくよみちゃん\nこの声を、人の批判や攻撃、政治・宗教・思想への賛同や反対の呼びかけ、ゾーニングのない刺激の強い表現、他の人が二次利用できる形での公開に使うことは禁止です。声のモデルはダウンロードして使います（googlefan/sbv2_onnx_models）。"
+  },
+  {
+    "title": "Style-Bert-VITS2 の言葉の部品",
+    "body": "ku-nlp/deberta-v2-large-japanese-char-wwm（京都大学 黒橋・褚・村脇研究室）。ライセンス: CC BY-SA 4.0。ダウンロードして使います。"
+  },
+  {
+    "title": "VOICEVOX Nemo（VOICEVOX のモード）",
+    "body": "音声: VOICEVOX Nemo。エンジン: VOICEVOX（VOICEVOX CORE、VOICEVOX ONNX Runtime）。VOICEVOX Nemo の音声は、クレジットを表記すれば商用・非商用を問わず使えます。機械学習への利用、公序良俗に反する利用などは禁止です。https://voicevox.hiroshiba.jp/nemo/term/"
+  },
+  {
+    "title": "Kokoro",
+    "body": "Kokoro-82M（hexgrad）と、その声（日本語 jf_alpha、jf_gongitsune、jf_nezumi、jf_tebukuro、jm_kumo、英語 af_heart ほか、スペイン語 ef_dora）。ライセンス: Apache License 2.0。読みの決まりは misaki（hexgrad、Apache License 2.0、日本語の部分は polm/cutlet、MIT License）をもとにしています。ダウンロードして使います。"
+  },
+  {
+    "title": "sherpa-onnx",
+    "body": "Kokoro、Piper、Meta MMS の声を動かすエンジン。k2-fsa/sherpa-onnx。ライセンス: Apache License 2.0。"
+  },
+  {
+    "title": "Open JTalk と HTS Engine",
+    "body": "Open JTalk、HTS Engine API: 名古屋工業大学。ライセンス: 修正BSDライセンス。辞書: NAIST Japanese Dictionary（奈良先端科学技術大学院大学）、BSDライセンス。"
+  },
+  {
+    "title": "Open JTalk の声",
+    "body": "東北大学 F01（tohoku-f01-neutral、happy、angry、sad）: 東北大学 伊藤・能勢研究室、CC BY 4.0。\nMMDAgent「メイ」（mei_normal、mei_happy）: 名古屋工業大学 国際音声技術研究所、CC BY 3.0。\nnitech_jp_atr503_m001（m001）: 名古屋工業大学、CC BY 3.0。"
+  },
+  {
+    "title": "Meta MMS",
+    "body": "Meta の Massively Multilingual Speech（MMS）の声。ライセンス: CC BY-NC 4.0（営利目的の利用は禁止）。ダウンロードして使います（willwade/mms-tts-multilingual-models-onnx）。"
+  },
+  {
+    "title": "Piper の声",
+    "body": "ダウンロードして使います。en_GB alba: CC BY 4.0（エディンバラ大学）。es_ES sharvard: CC BY 3.0。fr_FR siwis: CC BY 4.0。en_US amy: Mycroft mimic3-voices（条件は配布元を参照）。de_DE eva_k: M-AILABS 音声データセット（条件は配布元を参照）。ru_RU dmitri: CC0（NabuCasa voice-datasets）。5.15.20 で、ライセンスが確かめられなかった irina から替えました。"
+  },
+  {
+    "title": "Chibi の部品",
+    "body": "Chibi TTS の実行部品。ライセンス: Apache License 2.0。"
+  },
+  {
+    "title": "Gemma と LiteRT",
+    "body": "AI の部品: Gemma（Google、Gemma 利用規約）、LiteRT と LiteRT-LM（Google、Apache License 2.0）、MediaPipe（Google、Apache License 2.0）、ML Kit（Google、Google API 利用規約）。"
+  },
+  {
+    "title": "ONNX Runtime",
+    "body": "Microsoft ONNX Runtime。ライセンス: MIT License。"
+  },
+  {
+    "title": "Google TalkBack",
+    "body": "システムの画面やダイアログでのフォーカスの動きの一部は、Google TalkBack（Apache License 2.0）の仕組みをもとにしています。"
+  },
+  {
+    "title": "キーの音（録音）",
+    "body": "「Single Key Press Sounds」eklee、qubodup 作。CC BY 3.0。1回ずつの打鍵に切り出して、モノラルにしています。opengameart.org/content/single-key-press-sounds"
+  },
+  {
+    "title": "鍵の音（録音）",
+    "body": "Kenney（www.kenney.nl）の RPG Audio の「metalClick」と「metalLatch」。CC0。閉める音は低く、開ける音は高くしています。"
+  }
 ]

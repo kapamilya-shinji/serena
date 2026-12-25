@@ -1827,4 +1827,14 @@ Compartir este registro con el desarrollador Shinji ayuda a diagnosticar y soluc
     <string name="care_hotline_us">la línea 988 de prevención del suicidio y crisis</string>
     <string name="call_test_start">Prueba de llamada: abriré la pantalla del teléfono sin ningún número, buscaré el botón de llamar y la cerraré enseguida. No toques la pantalla.</string>
     <string name="lai_looking_up">Lo busco.</string>
+    <string name="typing_style_setting">Sonido de teclas: %1$s</string>
+    <string name="typing_style_title">Sonido de teclas (suena al elegirlo)</string>
+    <string name="typing_style_high">Teclas agudas y ruidosas (grabadas)</string>
+    <string name="typing_style_low">Teclas graves y suaves (grabadas)</string>
+    <string name="typing_style_made">El sonido anterior (hecho por código)</string>
+    <string name="lock_style_setting">Sonido de bloqueo: %1$s</string>
+    <string name="lock_style_title">Sonido de bloqueo (suena bloquear y luego desbloquear)</string>
+    <string name="lock_style_heavy">Golpe pesado (grabado)</string>
+    <string name="lock_style_light">Clic ligero (grabado)</string>
+    <string name="lock_style_made">El sonido anterior (hecho por código)</string>
 </resources>

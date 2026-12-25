@@ -66,6 +66,21 @@ object SynthSoundPool {
         } catch (t: Throwable) { failed.add(name); report("could not prepare $name", t) }
     }
 
+    /** 5.15.36: loads a recorded sound from res/raw under [name]. Cheap to call again. */
+    fun prepareRaw(ctx: Context, name: String, resId: Int) {
+        if (ids.containsKey(name)) return
+        val p = pool(ctx) ?: return
+        try { ids[name] = p.load(ctx.applicationContext ?: ctx, resId, 1) } catch (t: Throwable) { report("could not load $name", t) }
+    }
+
+    /** Plays a recorded sound at [rate] (0.5 to 2); false when it isn't loaded yet. */
+    fun playRaw(name: String, rate: Float = 1f, volume: Float = 1f): Boolean {
+        val id = ids[name] ?: return false
+        val p = pool ?: return false
+        if (id !in ready) return false
+        return p.play(id, volume, volume, 1, 0, rate.coerceIn(0.5f, 2f)) != 0
+    }
+
     /** Plays [name]; falls back to an AudioTrack with [data] while the pool is not ready. */
     fun play(ctx: Context?, name: String, data: ShortArray, rate: Int, volume: Float = 1f) {
         val id = ids[name]

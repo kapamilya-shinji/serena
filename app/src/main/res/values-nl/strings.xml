@@ -1615,4 +1615,14 @@ Het delen van dit logboek met ontwikkelaar Shinji helpt het probleem snel op te 
     <string name="care_hotline_us">de 988 Suicide and Crisis Lifeline</string>
     <string name="call_test_start">Beltest: ik open het belscherm zonder nummer, zoek de belknop en sluit het meteen weer. Raak het scherm niet aan.</string>
     <string name="lai_looking_up">Ik zoek het op.</string>
+    <string name="typing_style_setting">Toetsgeluid: %1$s</string>
+    <string name="typing_style_title">Toetsgeluid (speelt bij kiezen)</string>
+    <string name="typing_style_high">Hoge klikkende toetsen (opgenomen)</string>
+    <string name="typing_style_low">Lage zachte toetsen (opgenomen)</string>
+    <string name="typing_style_made">Het eerdere geluid (gemaakt in code)</string>
+    <string name="lock_style_setting">Vergrendelgeluid: %1$s</string>
+    <string name="lock_style_title">Vergrendelgeluid (speelt vergrendelen, dan ontgrendelen)</string>
+    <string name="lock_style_heavy">Zware klik (opgenomen)</string>
+    <string name="lock_style_light">Lichte klik (opgenomen)</string>
+    <string name="lock_style_made">Het eerdere geluid (gemaakt in code)</string>
 </resources>

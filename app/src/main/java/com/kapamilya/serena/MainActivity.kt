@@ -699,6 +699,40 @@ class MainActivity : AppCompatActivity() {
         binding.switchLockSounds.setOnCheckedChangeListener { _, on ->
             prefs.edit().putBoolean(SerenaScreenReaderService.KEY_LOCK_SOUNDS, on).apply()
         }
+        // 5.15.36 (Shinji: "4つとも入れとけ。で、選べるようにしといてくれ。自分で確かめる"): which recorded or made
+        // sound plays for keys and for locking. Picking one plays it at once (the lock: lock, then unlock).
+        com.kapamilya.serena.sound.RecordedSounds.prepare(this)
+        val typingNames = intArrayOf(R.string.typing_style_high, R.string.typing_style_low, R.string.typing_style_made)
+        val lockNames = intArrayOf(R.string.lock_style_heavy, R.string.lock_style_light, R.string.lock_style_made)
+        fun showSoundStyles() {
+            binding.btnTypingSoundStyle.text = getString(R.string.typing_style_setting, getString(typingNames[com.kapamilya.serena.sound.RecordedSounds.typingStyle(this)]))
+            binding.btnLockSoundStyle.text = getString(R.string.lock_style_setting, getString(lockNames[com.kapamilya.serena.sound.RecordedSounds.lockStyle(this)]))
+        }
+        showSoundStyles()
+        val handler = android.os.Handler(android.os.Looper.getMainLooper())
+        binding.btnTypingSoundStyle.setOnClickListener {
+            androidx.appcompat.app.AlertDialog.Builder(this)
+                .setTitle(R.string.typing_style_title)
+                .setSingleChoiceItems(typingNames.map { getString(it) }.toTypedArray(), com.kapamilya.serena.sound.RecordedSounds.typingStyle(this)) { _, which ->
+                    com.kapamilya.serena.sound.RecordedSounds.setTypingStyle(this, which)
+                    showSoundStyles()
+                    listOf(0L, 180L, 360L).forEachIndexed { i, t -> handler.postDelayed({ com.kapamilya.serena.sound.TypingSounds.play(isDelete = i == 2, ctx = this) }, t + 150L) }
+                }
+                .setPositiveButton(android.R.string.ok, null)
+                .show()
+        }
+        binding.btnLockSoundStyle.setOnClickListener {
+            androidx.appcompat.app.AlertDialog.Builder(this)
+                .setTitle(R.string.lock_style_title)
+                .setSingleChoiceItems(lockNames.map { getString(it) }.toTypedArray(), com.kapamilya.serena.sound.RecordedSounds.lockStyle(this)) { _, which ->
+                    com.kapamilya.serena.sound.RecordedSounds.setLockStyle(this, which)
+                    showSoundStyles()
+                    handler.postDelayed({ com.kapamilya.serena.sound.LockSounds.playLock(this) }, 150L)
+                    handler.postDelayed({ com.kapamilya.serena.sound.LockSounds.playUnlock(this) }, 900L)
+                }
+                .setPositiveButton(android.R.string.ok, null)
+                .show()
+        }
         // 5.15.16: the voices' and components' credits and licences.
         binding.btnCredits.setOnClickListener { startActivity(android.content.Intent(this, CreditsActivity::class.java)) }
         // 5.15.14: how much the camera's live commentary says.
