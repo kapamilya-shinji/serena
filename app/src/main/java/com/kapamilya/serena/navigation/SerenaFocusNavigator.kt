@@ -592,6 +592,18 @@ class SerenaFocusNavigator(
             if (currentIndex < 0) nodes.size - 1 else currentIndex - 1
         }
 
+        // 5.15.22 (Shinji: in Gmail's Drafts or All mail, with more mails than fit, moving on didn't scroll): when
+        // the next item is outside the list the focus is in (the compose button or the tabs below it), and that
+        // list can still scroll that way, scroll the list and go to its next row. At the list's real end, focus
+        // moves on to the button as before. Not on the home screen, which has its own page turning below.
+        if (currentFocus != null && !isWorkspaceNode(currentFocus) && !isHotseatNode(currentFocus)) {
+            val list = scrollableListOf(currentFocus, forward)
+            val target = if (forward) nodes.getOrNull(currentIndex + 1) else nodes.getOrNull(currentIndex - 1)
+            if (list != null && (target == null || !isInside(target, list))) {
+                if (scrollListAndMoveOn(list, currentFocus, forward)) return
+            }
+        }
+
         // ホーム画面のページ境界判定: ワークスペースの末尾アイコン（YouTube等）から右フリックした際、ドック（電話）に行かずに次ページへ進む！
         val isCurrentInWorkspace = currentFocus != null && isWorkspaceNode(currentFocus)
         val isTargetInHotseat = targetIndex in nodes.indices && isHotseatNode(nodes[targetIndex])
@@ -689,6 +701,63 @@ class SerenaFocusNavigator(
         service.soundHelper?.playHapticTexture(texture)
 
         service.announceNode(targetNode)
+    }
+
+    /** 5.15.22: the vertical list around [node] that can still scroll [forward], or null. */
+    private fun scrollableListOf(node: AccessibilityNodeInfo, forward: Boolean): AccessibilityNodeInfo? {
+        val std = if (forward) AccessibilityNodeInfo.ACTION_SCROLL_FORWARD else AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD
+        val alt = if (forward) AccessibilityNodeInfo.AccessibilityAction.ACTION_SCROLL_DOWN.id else AccessibilityNodeInfo.AccessibilityAction.ACTION_SCROLL_UP.id
+        var p = node.parent
+        var depth = 0
+        while (p != null && depth < 12) {
+            if (canScrollHorizontal(p, forward) && !p.actionList.any { it.id == alt }) return null
+            if (p.isScrollable && p.actionList.any { it.id == std || it.id == alt }) return p
+            p = p.parent; depth++
+        }
+        return null
+    }
+
+    private fun isInside(node: AccessibilityNodeInfo, container: AccessibilityNodeInfo): Boolean {
+        var p: AccessibilityNodeInfo? = node
+        var depth = 0
+        while (p != null && depth < 15) {
+            if (evaluator.isSameNode(p, container)) return true
+            p = p.parent; depth++
+        }
+        return false
+    }
+
+    /** Scrolls [list] one page and focuses the row after (or before) [from]. False when it couldn't scroll. */
+    private fun scrollListAndMoveOn(list: AccessibilityNodeInfo, from: AccessibilityNodeInfo, forward: Boolean): Boolean {
+        val fromText = evaluator.getNodeText(from)
+        val before = collectAccessibleNodes().filter { isInside(it, list) }.map { evaluator.getNodeText(it) }.toSet()
+        val std = if (forward) AccessibilityNodeInfo.ACTION_SCROLL_FORWARD else AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD
+        val alt = if (forward) AccessibilityNodeInfo.AccessibilityAction.ACTION_SCROLL_DOWN.id else AccessibilityNodeInfo.AccessibilityAction.ACTION_SCROLL_UP.id
+        val scrolled = try { list.performAction(std) || list.performAction(alt) } catch (_: Exception) { false }
+        if (!scrolled) return false
+        service.soundHelper?.playScroll()
+        android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
+            try {
+                list.refresh()
+                val rows = collectAccessibleNodes().filter { isInside(it, list) }
+                if (rows.isEmpty()) return@postDelayed
+                val texts = rows.map { evaluator.getNodeText(it) }
+                val at = texts.indexOf(fromText)
+                val target = when {
+                    at >= 0 && forward -> rows.getOrNull(at + 1)
+                    at >= 0 && !forward -> rows.getOrNull(at - 1)
+                    else -> null
+                } ?: (if (forward) rows.firstOrNull { evaluator.getNodeText(it) !in before } ?: rows.first()
+                      else rows.lastOrNull { evaluator.getNodeText(it) !in before } ?: rows.last())
+                val all = collectAccessibleNodes()
+                lastFocusedNodeIndex = findCurrentNodeIndex(all, target).coerceAtLeast(0)
+                setFocusAndShowOnScreen(target, showOnScreen = false)
+                service.announceNode(target)
+            } catch (e: Exception) {
+                Log.w(TAG, "focus after list scroll failed: ${e.message}")
+            }
+        }, 450)
+        return true
     }
 
     fun setFocusAndShowOnScreen(targetNode: AccessibilityNodeInfo, showOnScreen: Boolean = true) {
