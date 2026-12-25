@@ -216,6 +216,8 @@ class SerenaLocalAiFeatures(private val service: SerenaScreenReaderService) {
     fun stopAgent(announce: Boolean = true) {
         val j = agentJob ?: return
         agentJob = null
+        // 5.15.30: close the microphone at once too, not only when the conversation loop notices.
+        listenJob?.cancel()
         j.cancel()
         if (announce) speak(service.getString(R.string.lai_agent_stopped))
     }
