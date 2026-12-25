@@ -1752,11 +1752,15 @@ Ang pagbabahagi sa log nga kini sa developer nga si Shinji kay makakatulong aron
     <string name="coexist_paused">Nagdagan ang %1$s, busa giundang una nako ang akong touch controls aron dili magbangga ang mga gesture. Ibalik nako kung mohunong na kini.</string>
     <string name="coexist_resumed">Nabalik na ang touch controls.</string>
     <string name="battery_opt_why">Aron dili ko hunongon sa Android sa background, ipakita nako karon ang pangutana bahin sa kanunay nga pagdagan sa background. Pilia ang Allow. Mahimo usab unya sa Settings, Apps, Kapamilya Serena, Battery, Unrestricted.</string>
-    <string name="med_emergency">Kung emergency kini, tawag dayon sa emergency number: 911 sa Pilipinas, 119 sa Japan. Pangayo usab og tabang sa duol nga tawo.</string>
+    <string name="med_emergency">Kung emergency kini, tawag dayon sa %1$s. Pangayo usab og tabang sa duol nga tawo.</string>
     <string name="med_no_dose">Dili nako matino kung pila ka tambal ang imnon. Sunda ang label, o pangutana sa doktor o parmasyutiko.</string>
     <string name="med_looking">Gipangita nako sa MedlinePlus, gikan sa US National Library of Medicine.</string>
     <string name="med_intro">Sumala sa MedlinePlus:</string>
     <string name="med_intro_english">Sumala sa MedlinePlus, basahon nako sa English:</string>
     <string name="med_not_found">Wala nako kini makit-an sa MedlinePlus.</string>
     <string name="med_footer">Kinatibuk-ang impormasyon ra kini, dili diagnosis. Para sa imong kaugalingong panglawas o tambal, pangutana sa doktor o parmasyutiko.</string>
+    <string name="care_message">Salamat nga gisulti nimo nako. Murag lisod kaayo karon, ug dili nimo kinahanglan pas-anon kini nga ikaw ra. Kung kaya nimo, isulti ang imong gibati sa tawo nga duol o imong gisaligan. Kung delikado ka karon, tawag sa %1$s.</string>
+    <string name="care_lines_jp">Sa Japan adunay libreng linya nga abli 24 oras: Yorisoi Hotline, 0120-279-338, ug Inochi SOS, 0120-061-338.</string>
+    <string name="care_lines_us">Sa Amerika, pwede ka motawag o mo-text sa 988 bisan kanus-a, libre.</string>
+    <string name="care_lines_other">Naay libreng crisis hotline usab diin ka nagpuyo; matabangan ka sa doktor, sa tawo nga imong gisaligan o sa emergency number nga makakonektar niini.</string>
 </resources>

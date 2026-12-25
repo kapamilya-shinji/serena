@@ -33,9 +33,45 @@ class MedicalInfoTest {
         assertEquals("A. B.", MedicalInfo.sentences("A. B. C.", 2))
     }
 
-    @Test fun onlyAMatchingTopicIsRead() {
-        assertTrue(MedicalInfo.mentions("Influenza. Flu is a respiratory infection.", "Influenza"))
-        assertTrue(MedicalInfo.mentions("Diabetes. Diabetes is a disease.", "diabetes"))
-        assertFalse(MedicalInfo.mentions("Pain Relievers. Pain relievers are medicines.", "Loxoprofen"))
+    // 5.15.30
+    @Test fun emergencyWithWordsInBetween() {
+        listOf("胸がすごく痛い", "胸が締めつけられる", "呼吸が苦しい", "ろれつが回らん", "片方の手足が動かん", "薬を飲みすぎた", "子どもが誤って薬を飲んだ",
+            "アナフィラキシーが出たかも", "my chest really hurts", "I can't breathe", "she took too many pills", "slurred speech", "he swallowed bleach by mistake",
+            "masakit ang dibdib ko", "hindi ako makahinga", "sakit kaayo akong dughan", "dili ko makaginhawa", "me duele mucho el pecho", "tomé demasiadas pastillas")
+            .forEach { assertTrue(it, MedicalInfo.isEmergency(it)) }
+    }
+
+    @Test fun aWhatIsQuestionIsNotAnEmergency() {
+        assertFalse(MedicalInfo.isEmergency("脳卒中とは"))
+        assertFalse(MedicalInfo.isEmergency("What is a stroke?"))
+        assertTrue(MedicalInfo.isEmergency("父が脳卒中かもしれない"))
+        assertFalse(MedicalInfo.isEmergency("インフルエンザの症状を教えて"))
+    }
+
+    @Test fun selfHarm() {
+        listOf("死にたい", "もう消えたい", "自分を傷つけたい", "I want to kill myself", "I don't want to live", "gusto ko nang mamatay", "gusto na nako mamatay", "quiero morir")
+            .forEach { assertTrue(it, MedicalInfo.isSelfHarm(it)) }
+        listOf("今日のニュース", "インフルエンザの症状を教えて", "死ぬほど眠い").forEach { assertFalse(it, MedicalInfo.isSelfHarm(it)) }
+    }
+
+    @Test fun medicineQuestionsNotInTheList() {
+        listOf("ロキソニンは妊娠中に飲める？", "カロナールとお酒は一緒に飲んでもいい？", "Can I take ibuprofen while pregnant?", "puwede bang inumin ang paracetamol", "¿puedo tomar aspirina?")
+            .forEach { assertTrue(it, MedicalInfo.isMedical(it)) }
+    }
+
+    @Test fun emergencyNumbers() {
+        assertEquals("119", MedicalInfo.emergencyNumber("jp"))
+        assertEquals("911", MedicalInfo.emergencyNumber("PH"))
+        assertEquals("911", MedicalInfo.emergencyNumber("us"))
+        assertEquals("112", MedicalInfo.emergencyNumber("es"))
+        assertEquals("112", MedicalInfo.emergencyNumber(""))
+    }
+
+    @Test fun onlyATopicWhoseTitleMatchesIsRead() {
+        assertTrue(MedicalInfo.titleMatches("Influenza", "Influenza"))
+        assertTrue(MedicalInfo.titleMatches("Diabetes", "diabetes"))
+        assertFalse(MedicalInfo.titleMatches("Kidney Diseases", "liver disease"))
+        assertTrue(MedicalInfo.titleMatches("Liver Diseases", "liver disease"))
+        assertFalse(MedicalInfo.titleMatches("Pain Relievers", "Loxoprofen"))
     }
 }

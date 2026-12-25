@@ -1769,11 +1769,15 @@
     <string name="coexist_paused">%1$sが動いとるので、ジェスチャーがぶつからんように、私のタッチ操作を一時停止しました。止まったら戻します。</string>
     <string name="coexist_resumed">タッチ操作を再開しました。</string>
     <string name="battery_opt_why">Androidに後ろで止められんように、このあと「バックグラウンドでの常時実行」を許可するかの画面を出します。「許可」を選んでください。あとからでも、設定、アプリ、カパミリャ・セレナ、バッテリーで「制限なし」にできます。</string>
-    <string name="med_emergency">急ぎのときは、今すぐ119番に電話してください。近くの人にも助けを呼んでください。</string>
+    <string name="med_emergency">急ぎのときは、今すぐ%1$s番に電話してください。近くの人にも助けを呼んでください。</string>
     <string name="med_no_dose">薬の量は、私には決められません。説明書のとおりにするか、医師か薬剤師に聞いてください。</string>
     <string name="med_looking">アメリカ国立医学図書館のMedlinePlusで調べています。</string>
     <string name="med_intro">MedlinePlusの説明です。</string>
     <string name="med_intro_english">MedlinePlusの説明です。英語で読みます。</string>
     <string name="med_not_found">MedlinePlusでは見つかりませんでした。</string>
     <string name="med_footer">これは一般的な説明で、診断ではありません。ご自分の体や薬のことは、医師か薬剤師に聞いてください。</string>
+    <string name="care_message">話してくれてありがとう。今とてもつらいんですね。ひとりで抱えなくて大丈夫です。できたら、そばにいる人か信頼できる人に、今の気持ちを伝えてください。今すぐ危ないときは、%1$s番に電話してください。</string>
+    <string name="care_lines_jp">無料で24時間、話を聞いてくれる窓口があります。よりそいホットライン、0120-279-338。#いのちSOS、0120-061-338。</string>
+    <string name="care_lines_us">アメリカでは、988に電話かメッセージで、いつでも無料で相談できます。</string>
+    <string name="care_lines_other">お住まいの国にも、無料の相談窓口があります。医師や信頼できる人、緊急の番号から、つないでもらうこともできます。</string>
 </resources>

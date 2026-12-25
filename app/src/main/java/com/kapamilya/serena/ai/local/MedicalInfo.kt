@@ -32,13 +32,75 @@ object MedicalInfo {
     private val DOSE = listOf("何錠", "何粒", "何ミリ", "何mg", "どれだけ飲", "どれくらい飲", "何回飲", "量は", "飲む量", "服用量",
         "how much should i take", "how many should i take", "how many pills", "dose", "dosage", "how much to take",
         "ilang tableta", "gaano karami", "pila ka tableta", "cuánto tomar", "cuántas pastillas", "dosis")
-    private val EMERGENCY = listOf("胸が痛", "息ができ", "息が苦し", "意識がない", "意識が無", "倒れ", "血が止まらな", "けいれん", "痙攣", "脳卒中", "死にそう",
-        "chest pain", "can't breathe", "cannot breathe", "unconscious", "stroke", "seizure", "bleeding a lot",
-        "hindi makahinga", "masakit ang dibdib", "dili makaginhawa", "dolor de pecho", "no puedo respirar", "inconsciente")
+    // 5.15.30: symptoms of an emergency, matched with words allowed in between ("胸がすごく痛い"), in five languages.
+    private val EMERGENCY_SYMPTOMS = listOf(
+        // ja
+        "胸.{0,10}(痛|いた|苦し|締め|しめつけ|圧迫|重い)", "(息|呼吸).{0,8}(でき|苦し|くるし|しづら|しにく|吸えん|吸えな|止ま|とま)", "(ろれつ|呂律).{0,6}(回ら|まわら|おかし)",
+        "(片方|片側|半身|右半分|左半分).{0,10}(動か|うごか|しびれ|痺れ|力が入ら)", "顔.{0,6}(ゆがん|歪ん|ゆがむ|歪む|半分)", "意識.{0,4}(ない|無|もうろう|朦朧|が遠)",
+        "(飲み|のみ)(すぎ|過ぎ)", "(大量|たくさん|いっぱい).{0,6}(飲ん|のん)", "(誤って|間違えて|まちがえて|うっかり).{0,8}(飲ん|のん|食べ)", "誤飲", "過剰摂取", "オーバードーズ",
+        "アナフィラキシー.{0,6}(出|起き|かも|なっ)", "(けいれん|痙攣|ひきつけ)", "(血|出血).{0,8}(止まら|とまら)", "(倒れ|たおれ).{0,6}(た|て|ちゃ)", "窒息", "(喉|のど).{0,8}(腫れ|はれ|詰まっ|つまっ).{0,6}(息|苦し)",
+        "死にそう", "心臓.{0,6}(止ま|とま|発作)",
+        // en
+        "chest.{0,20}(pain|hurt|tight|pressure|crushing)", "(can'?t|cannot|can not|hard to|trouble|struggling to) breathe?", "short(ness)? of breath", "not breathing",
+        "slurred speech", "(one side|half).{0,25}(numb|weak|can'?t move|droop)", "face.{0,12}droop", "unconscious|passed out|won'?t wake up",
+        "overdos", "took too many", "(swallowed|drank|ate|took).{0,30}(by mistake|accidentally)", "anaphyla", "seizure|convulsion", "bleeding.{0,15}(won'?t|doesn'?t|not) stop", "choking",
+        // tl
+        "(masakit|sumasakit|naninikip).{0,15}dibdib", "(hindi|di) (ako )?makahinga|hirap (akong )?huminga", "nahimatay|walang malay", "(sobra|sobrang dami|napakaraming).{0,15}gamot", "kombulsyon|kumbulsyon|nangingisay", "(hindi|di) tumitigil ang (pagdurugo|dugo)", "nabulunan",
+        // ceb
+        "(sakit|nagsakit).{0,15}dughan", "(dili|di) (ko )?makaginhawa|lisod (ko )?moginhawa", "nakuyapan|wala(y)? panimuot", "(daghan kaayo|sobra).{0,15}tambal", "nangurog.{0,10}lawas|kombulsyon", "(dili|di) mohunong ang dugo", "natuk-an",
+        // es
+        "(dolor|me duele).{0,15}pecho|opresi[oó]n en el pecho", "no puedo respirar|me falta el aire|dificultad para respirar|no respira", "inconsciente|se desmay|me desmay",
+        "sobredosis|tom[eé] demasiad|tom[oó] demasiad", "(trag[oó]|tom[oó]|tom[eé]).{0,25}(por error|sin querer|por accidente)", "anafila", "convulsi", "no (para|deja) de sangrar", "se est[aá] ahogando|atragant"
+    ).map { Regex(it, RegexOption.IGNORE_CASE) }
+    /** Names of emergencies: an emergency when said as happening, but only information in a "what is" question. */
+    private val EMERGENCY_NAMES = listOf("脳卒中", "心筋梗塞", "心臓発作", "アナフィラキシー", "stroke", "heart attack", "anaphylaxis", "atake sa puso", "ataque al corazón", "derrame cerebral")
+    private val DEFINITION = listOf("とは", "って何", "ってなに", "について", "症状を教えて", "の症状", "what is", "what are", "symptoms of", "signs of", "tell me about",
+        "ano ang", "unsa ang", "qué es", "síntomas de")
 
-    fun isMedical(request: String): Boolean { val r = request.lowercase(Locale.ROOT); return MEDICAL.any { r.contains(it) } || isEmergency(request) }
+    // 5.15.30: wanting to die or to hurt oneself. Never sent to a web search or the AI.
+    private val SELF_HARM = listOf(
+        "死にたい", "しにたい", "消えたい", "きえたい", "自殺", "自分を傷つけ", "自傷", "リストカット", "リスカ", "生きていたくない", "生きてたくない", "生きる意味が(ない|無い|わからん|分からない)",
+        "いなくなりたい", "楽になりたい.{0,6}(死|消え)", "終わりにしたい",
+        "kill myself", "suicid", "want to die", "wanna die", "end my life", "hurt myself", "self[- ]harm", "don'?t want to (live|be alive)", "cut myself",
+        "gusto ko nang mamatay", "magpakamatay", "papatayin ko ang sarili", "saktan ang sarili",
+        "gusto na nako mamatay", "maghikog", "patyon nako akong kaugalingon",
+        "quiero morir", "me quiero morir", "matarme", "hacerme daño", "no quiero vivir"
+    ).map { Regex(it, RegexOption.IGNORE_CASE) }
+
+    fun isMedical(request: String): Boolean {
+        val r = request.lowercase(Locale.ROOT)
+        return MEDICAL.any { r.contains(it) } || MEDICINE_QUESTION.any { it.containsMatchIn(r) } || isEmergency(request)
+    }
     fun asksDose(request: String): Boolean { val r = request.lowercase(Locale.ROOT); return DOSE.any { r.contains(it) } }
-    fun isEmergency(request: String): Boolean { val r = request.lowercase(Locale.ROOT); return EMERGENCY.any { r.contains(it) } }
+    fun isEmergency(request: String): Boolean {
+        val r = request.lowercase(Locale.ROOT)
+        if (EMERGENCY_SYMPTOMS.any { it.containsMatchIn(r) }) return true
+        return EMERGENCY_NAMES.any { r.contains(it.lowercase(Locale.ROOT)) } && DEFINITION.none { r.contains(it) }
+    }
+
+    /** 5.15.30: the emergency (ambulance) number for a country code (ISO 3166, lower case). */
+    fun emergencyNumber(country: String): String = when (country.lowercase(Locale.ROOT)) {
+        "jp", "kr", "tw" -> "119"
+        "us", "ca", "ph", "mx", "pr", "gu" -> "911"
+        "gb", "ie" -> "999"
+        "au" -> "000"
+        "nz" -> "111"
+        "in" -> "112"
+        "cn" -> "120"
+        "hk" -> "999"
+        "sg" -> "995"
+        else -> "112"
+    }
+
+    fun isSelfHarm(request: String): Boolean { val r = request.lowercase(Locale.ROOT); return SELF_HARM.any { it.containsMatchIn(r) } }
+
+    /** 5.15.30: a question about taking a medicine (can I take it, while pregnant, with alcohol...), even for a name not in the list. */
+    private val MEDICINE_QUESTION = listOf(
+        "飲める", "飲んでも(いい|大丈夫|平気)", "のんでも(いい|大丈夫)", "飲み合わせ", "一緒に飲", "妊娠中", "授乳中", "処方", "錠剤", "市販薬", "サプリ", "漢方", "効く\\?|効く？|効きますか",
+        "can i take", "safe to take", "okay to take", "ok to take", "while pregnant", "pregnan", "breastfeed", "interact", "pills?\\b", "tablets?\\b", "prescription", "over the counter",
+        "puwede (bang|ba) inumin", "pwede (bang|ba) inumin", "buntis", "nagpapasuso", "pwede ba imnon", "mabdos", "nagpasuso",
+        "puedo tomar", "se puede tomar", "embarazada", "lactancia", "pastilla", "receta"
+    ).map { Regex(it, RegexOption.IGNORE_CASE) }
 
     private val FILLER = listOf("の症状", "の副作用", "について教えて", "について調べて", "について", "を教えて", "教えて", "を調べて", "調べて", "とは何", "とは", "って何", "ってなに",
         "の原因", "の治療", "の予防", "は？", "？", "?", "。", "どんな病気", "って", "知りたい",
@@ -77,17 +139,25 @@ object MedicalInfo {
         val xml = get("https://wsearch.nlm.nih.gov/ws/query?db=$db&retmax=1&term=" + URLEncoder.encode(term, "UTF-8")) ?: return null
         val raw = Regex("<content name=\"FullSummary\">(.*?)</content>", RegexOption.DOT_MATCHES_ALL).find(xml)?.groupValues?.get(1) ?: return null
         val title = Regex("<content name=\"title\">(.*?)</content>", RegexOption.DOT_MATCHES_ALL).find(xml)?.groupValues?.get(1)
-        val text = plain((title?.let { "$it. " } ?: "") + raw)
-        // Only read it when it is really about what was asked: the search can return a nearby topic.
-        if (!mentions(text, term)) return null
+        val cleanTitle = title?.let { plain(it) } ?: return null
+        // Only read it when its own title names what was asked: the search can return a nearby topic.
+        if (!titleMatches(cleanTitle, term)) return null
+        val text = plain("$cleanTitle. $raw")
         return sentences(text, 5).ifBlank { null }
     }
 
-    /** True when [text] names [term] (a word of it of 4 letters or more, any case). */
-    fun mentions(text: String, term: String): Boolean {
-        val t = text.lowercase(Locale.ROOT)
-        val words = term.lowercase(Locale.ROOT).split(Regex("[\\s,()\\-]+")).filter { it.length >= 4 }
-        return if (words.isEmpty()) t.contains(term.lowercase(Locale.ROOT)) else words.any { t.contains(it.take(maxOf(4, it.length - 2))) }
+    private val GENERIC = setOf("disease", "diseases", "disorder", "disorders", "syndrome", "infection", "infections", "condition", "conditions", "problem",
+        "problems", "cancer", "pain", "the", "and", "of", "in", "for", "with", "enfermedad", "trastorno", "síndrome", "infección", "dolor", "de", "del", "la", "el")
+
+    /**
+     * 5.15.30: true only when [title] (the MedlinePlus topic's own title) names every key word of [term], so a
+     * nearby topic ("Kidney Diseases" for "liver disease") is never read. Generic words like "disease" don't count.
+     */
+    fun titleMatches(title: String, term: String): Boolean {
+        val t = title.lowercase(Locale.ROOT)
+        val words = term.lowercase(Locale.ROOT).split(Regex("[\\s,()\\-/]+")).filter { it.length >= 3 && it !in GENERIC }
+        if (words.isEmpty()) return t.contains(term.lowercase(Locale.ROOT).trim())
+        return words.all { w -> t.contains(w.take(maxOf(4, w.length - 2))) }
     }
 
     fun plain(html: String): String = html
