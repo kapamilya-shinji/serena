@@ -1627,4 +1627,12 @@ Het delen van dit logboek met ontwikkelaar Shinji helpt het probleem snel op te 
     <string name="lock_style_made">Het eerdere geluid (gemaakt in code)</string>
     <string name="speech_cut_rest">Ik stop hier; er volgen nog %1$d tekens.</string>
     <string name="lai_steps_partial">Van %1$d stappen heb ik er %2$d gedaan. De volgende lukte niet: %3$s.</string>
+    <string name="report_q_doing">Wat was je aan het doen?</string>
+    <string name="report_q_happened">Wat gebeurde er?</string>
+    <string name="report_q_wanted">Wat had er moeten gebeuren?</string>
+    <string name="report_rather_not">Liever geen antwoord</string>
+    <string name="report_what_is_sent">Rapport %1$s bevat je drie antwoorden, de versie van Serena en het telefoonmodel, en een log van de laatste stappen als bijlage. Getypte tekst, wachtwoorden en mails zitten er niet in.%2$s De mail-app opent; druk daar op Verzenden.</string>
+    <string name="report_with_screen"> De woorden op het scherm zitten erbij, omdat je dat aanvinkte.</string>
+    <string name="report_history_title">Rapporten doorgegeven aan de mail-app</string>
+    <string name="report_history_line">%1$s, %2$s, versie %3$s: doorgegeven aan de mail-app</string>
 </resources>

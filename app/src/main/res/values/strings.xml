@@ -1827,4 +1827,12 @@ Sharing this log with developer Shinji helps diagnose and fix the issue quickly.
     <string name="lock_style_made">The earlier sound (made in code)</string>
     <string name="speech_cut_rest">I stopped here; %1$d more characters follow.</string>
     <string name="lai_steps_partial">Of %1$d steps I finished %2$d. I couldn\'t do the next one: %3$s.</string>
+    <string name="report_q_doing">What were you doing?</string>
+    <string name="report_q_happened">What happened?</string>
+    <string name="report_q_wanted">What should have happened?</string>
+    <string name="report_rather_not">I\'d rather not answer</string>
+    <string name="report_what_is_sent">Report %1$s will have your three answers, Serena\'s version and phone model, and a log of the last steps as an attached file. Typed text, passwords and mail are not included.%2$s The mail app opens; you press Send there.</string>
+    <string name="report_with_screen"> The words on the screen are included, as you ticked.</string>
+    <string name="report_history_title">Reports handed to the mail app</string>
+    <string name="report_history_line">%1$s, %2$s, version %3$s: handed to the mail app</string>
 </resources>

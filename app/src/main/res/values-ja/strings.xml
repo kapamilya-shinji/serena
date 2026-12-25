@@ -1828,4 +1828,12 @@
     <string name="lock_style_made">今までの音（作った音）</string>
     <string name="speech_cut_rest">ここで止めました。残り%1$d文字あります。</string>
     <string name="lai_steps_partial">%1$d個の手順のうち、%2$d個までできました。次の「%3$s」はできませんでした。</string>
+    <string name="report_q_doing">何をしていましたか？</string>
+    <string name="report_q_happened">どうなりましたか？</string>
+    <string name="report_q_wanted">どうなってほしかったですか？</string>
+    <string name="report_rather_not">答えたくない</string>
+    <string name="report_what_is_sent">報告%1$sには、3つの答え、セレナの版とスマホの機種、直前の動きの記録が入ります。記録は添付ファイルです。打った文字、パスワード、メールの中身は入りません。%2$sメールアプリが開くので、送信はそこで押してください。</string>
+    <string name="report_with_screen"> チェックを入れたので、画面の文字も入ります。</string>
+    <string name="report_history_title">メールアプリに渡した報告</string>
+    <string name="report_history_line">%1$s、%2$s、版%3$s: メールアプリに渡しました</string>
 </resources>

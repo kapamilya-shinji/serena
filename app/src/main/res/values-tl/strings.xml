@@ -1806,4 +1806,12 @@ Ang pagbabahagi ng log na ito sa developer na si Shinji ay makakatulong upang ma
     <string name="lock_style_made">Ang dating tunog (ginawa sa code)</string>
     <string name="speech_cut_rest">Dito ako huminto; may %1$d pang karakter.</string>
     <string name="lai_steps_partial">Sa %1$d na hakbang, natapos ko ang %2$d. Hindi ko nagawa ang susunod: %3$s.</string>
+    <string name="report_q_doing">Ano ang ginagawa mo?</string>
+    <string name="report_q_happened">Ano ang nangyari?</string>
+    <string name="report_q_wanted">Ano sana ang dapat nangyari?</string>
+    <string name="report_rather_not">Ayokong sumagot</string>
+    <string name="report_what_is_sent">Ang report %1$s ay may tatlo mong sagot, bersyon ng Serena at modelo ng phone, at log ng mga huling hakbang bilang attached file. Hindi kasama ang tinype, password, at email.%2$s Bubukas ang mail app; doon pindutin ang Send.</string>
+    <string name="report_with_screen"> Kasama ang mga salita sa screen, dahil nilagyan mo ng tsek.</string>
+    <string name="report_history_title">Mga report na ipinasa sa mail app</string>
+    <string name="report_history_line">%1$s, %2$s, bersyon %3$s: ipinasa sa mail app</string>
 </resources>
