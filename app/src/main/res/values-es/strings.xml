@@ -2087,4 +2087,13 @@ Palabras guardadas (%1$d):</string>
     <string name="practice_3f_right">Deslizar con tres dedos a la derecha: empezar o parar la narración en vivo.</string>
     <string name="practice_button">Práctica de gestos</string>
     <string name="practice_needs_serena">Activa Serena primero para practicar gestos.</string>
+    <string name="backup_export_button">Guardar los ajustes en un archivo</string>
+    <string name="backup_import_button">Restaurar los ajustes desde un archivo</string>
+    <string name="backup_exported">Ajustes guardados. El archivo no incluye contraseñas, el historial del portapapeles ni la memoria de la asistente.</string>
+    <string name="backup_failed">No se pudieron guardar los ajustes.</string>
+    <string name="backup_import_title">Restaurar ajustes</string>
+    <string name="backup_import_confirm">Tus ajustes actuales se sustituirán por los del archivo. ¿Continuar?</string>
+    <string name="backup_import_yes">Restaurar</string>
+    <string name="backup_imported">Se restauraron %1$d ajustes. Apaga y enciende Serena para que se apliquen todos.</string>
+    <string name="backup_not_serena">Ese archivo no es de ajustes de Serena.</string>
 </resources>

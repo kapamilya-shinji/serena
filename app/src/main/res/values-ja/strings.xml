@@ -2076,4 +2076,13 @@ AI: アシスタントのAI（Gemma）と文字の読み取り（ML Kit）は、
     <string name="practice_3f_right">3本指右フリック: リアルタイム実況を始める・止める。</string>
     <string name="practice_button">ジェスチャーの練習</string>
     <string name="practice_needs_serena">ジェスチャーの練習は、セレナをオンにしてから使えます。</string>
+    <string name="backup_export_button">設定をファイルに書き出す</string>
+    <string name="backup_import_button">設定をファイルから読み込む</string>
+    <string name="backup_exported">設定を書き出しました。パスワード、クリップボードの履歴、アシスタントの覚えたことは入っていません。</string>
+    <string name="backup_failed">設定を書き出せませんでした。</string>
+    <string name="backup_import_title">設定の読み込み</string>
+    <string name="backup_import_confirm">今の設定を、ファイルの設定で置き換えます。よろしいですか？</string>
+    <string name="backup_import_yes">読み込む</string>
+    <string name="backup_imported">設定を%1$d件読み込みました。全部を反映するには、セレナを一度オフにしてからオンにしてください。</string>
+    <string name="backup_not_serena">このファイルはセレナの設定ファイルではありません。</string>
 </resources>

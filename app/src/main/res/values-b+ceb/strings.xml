@@ -2059,4 +2059,13 @@ Mga na-save nga pulong (%1$d):</string>
     <string name="practice_3f_right">Flick sa tuo sa tulo ka tudlo: sugdi o hunonga ang live commentary.</string>
     <string name="practice_button">Pagbansay sa gesture</string>
     <string name="practice_needs_serena">I-on una si Serena aron mobansay sa gesture.</string>
+    <string name="backup_export_button">I-save ang settings sa file</string>
+    <string name="backup_import_button">Ibalik ang settings gikan sa file</string>
+    <string name="backup_exported">Na-save ang settings. Wala sa file ang password, clipboard history ug memorya sa assistant.</string>
+    <string name="backup_failed">Dili ma-save ang settings.</string>
+    <string name="backup_import_title">Ibalik ang settings</string>
+    <string name="backup_import_confirm">Ilisan ang karon nga settings sa naa sa file. Padayon?</string>
+    <string name="backup_import_yes">Ibalik</string>
+    <string name="backup_imported">Naibalik ang %1$d ka setting. I-off ug i-on pag-usab si Serena aron molihok tanan.</string>
+    <string name="backup_not_serena">Dili kana file sa settings ni Serena.</string>
 </resources>

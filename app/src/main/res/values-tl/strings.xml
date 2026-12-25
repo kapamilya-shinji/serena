@@ -2054,4 +2054,13 @@ Mga naka-save na salita (%1$d):</string>
     <string name="practice_3f_right">Flick pakanan ng tatlong daliri: simulan o ihinto ang live commentary.</string>
     <string name="practice_button">Pagsasanay ng gesture</string>
     <string name="practice_needs_serena">I-on muna ang Serena para magsanay ng gesture.</string>
+    <string name="backup_export_button">I-save ang settings sa file</string>
+    <string name="backup_import_button">Ibalik ang settings mula sa file</string>
+    <string name="backup_exported">Na-save ang settings. Wala sa file ang password, clipboard history at memorya ng assistant.</string>
+    <string name="backup_failed">Hindi ma-save ang settings.</string>
+    <string name="backup_import_title">Ibalik ang settings</string>
+    <string name="backup_import_confirm">Papalitan ang kasalukuyang settings ng nasa file. Ituloy?</string>
+    <string name="backup_import_yes">Ibalik</string>
+    <string name="backup_imported">Naibalik ang %1$d na setting. I-off at i-on muli ang Serena para gumana lahat.</string>
+    <string name="backup_not_serena">Hindi file ng settings ng Serena iyan.</string>
 </resources>

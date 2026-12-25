@@ -2075,4 +2075,13 @@ Saved words (%1$d):</string>
     <string name="practice_3f_right">Three-finger flick right: start or stop live commentary.</string>
     <string name="practice_button">Gesture practice</string>
     <string name="practice_needs_serena">Turn Serena on first to practise gestures.</string>
+    <string name="backup_export_button">Save settings to a file</string>
+    <string name="backup_import_button">Restore settings from a file</string>
+    <string name="backup_exported">Settings saved. Passwords, the clipboard history and the assistant\'s memory are not in the file.</string>
+    <string name="backup_failed">Couldn\'t save the settings.</string>
+    <string name="backup_import_title">Restore settings</string>
+    <string name="backup_import_confirm">Your current settings will be replaced by the ones in the file. Go ahead?</string>
+    <string name="backup_import_yes">Restore</string>
+    <string name="backup_imported">Restored %1$d settings. Turn Serena off and on again for all of them to take effect.</string>
+    <string name="backup_not_serena">That file isn\'t a Serena settings file.</string>
 </resources>
