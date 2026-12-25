@@ -472,6 +472,9 @@ class SerenaLocalAiFeatures(private val service: SerenaScreenReaderService) {
     }
 
     private suspend fun runAssistant(request: String, answerOnlyAsked: Boolean) {
+        // 5.15.30: before anything else (app names, Serena's features, web lookups): someone in danger.
+        if (MedicalInfo.isSelfHarm(request)) { answerSelfHarm(); return }
+        if (MedicalInfo.isEmergency(request)) { answerMedical(request); return }
         if (startSerenaFeatureByName(request)) return
         // 5.15.21 (Shinji: "足しとくか"): "ホームに戻って" / "ホームに行って" on its own goes home at once, without the AI.
         if (!answerOnlyAsked && AssistantHome.isOnlyGoHome(request)) {
@@ -1045,13 +1048,36 @@ class SerenaLocalAiFeatures(private val service: SerenaScreenReaderService) {
         return listOf("セレナ", "serena", "カパミリャ", "kapamilya").any { r.contains(it) }
     }
 
+    /** 5.15.30: the country the phone is in (network, then SIM, then the language setting), for the emergency number. */
+    private fun country(): String = try {
+        val tm = ctx.getSystemService(android.content.Context.TELEPHONY_SERVICE) as? android.telephony.TelephonyManager
+        (tm?.networkCountryIso?.takeIf { it.isNotBlank() } ?: tm?.simCountryIso?.takeIf { it.isNotBlank() }
+            ?: service.resources.configuration.locales[0].country).lowercase(Locale.ROOT)
+    } catch (_: Exception) { service.resources.configuration.locales[0].country.lowercase(Locale.ROOT) }
+
+    /**
+     * 5.15.30: someone says they want to die or to hurt themselves. Never sent to a web search or the AI: Serena
+     * answers with care, asks them not to stay alone, gives the emergency number if they are in danger now and
+     * the free 24-hour support lines (Japan's checked on the health ministry's page), and says nothing about ways.
+     */
+    private suspend fun answerSelfHarm() {
+        assistantLog("care: words about wanting to die or self-harm")
+        val c = country()
+        val lines = when (c) {
+            "jp" -> service.getString(R.string.care_lines_jp)
+            "us" -> service.getString(R.string.care_lines_us)
+            else -> service.getString(R.string.care_lines_other)
+        }
+        speak(service.getString(R.string.care_message, MedicalInfo.emergencyNumber(c)) + " " + lines)
+    }
+
     private suspend fun answerMedical(request: String) {
         assistantLog("medical: ${if (MedicalInfo.isEmergency(request)) "emergency words" else if (MedicalInfo.asksDose(request)) "dose asked" else "topic"}")
         if (MedicalInfo.isEmergency(request)) {
-            speak(service.getString(R.string.med_emergency))
+            speak(service.getString(R.string.med_emergency, MedicalInfo.emergencyNumber(country())))
             waitUntilQuiet(15000L)
         }
-        if (MedicalInfo.asksDose(request)) speak(service.getString(R.string.med_no_dose), TextToSpeech.QUEUE_ADD)
+        if (MedicalInfo.asksDose(request) && !MedicalInfo.isEmergency(request)) speak(service.getString(R.string.med_no_dose), TextToSpeech.QUEUE_ADD)
         val lang = service.resources.configuration.locales[0].language
         val term = MedicalInfo.term(request)
         speak(service.getString(R.string.med_looking), TextToSpeech.QUEUE_ADD)

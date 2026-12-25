@@ -1780,11 +1780,15 @@ Compartir este registro con el desarrollador Shinji ayuda a diagnosticar y soluc
     <string name="coexist_paused">%1$s está activo, así que pausé mis controles táctiles para que los gestos no choquen. Los recupero cuando se detenga.</string>
     <string name="coexist_resumed">Volvieron los controles táctiles.</string>
     <string name="battery_opt_why">Para que Android no me detenga en segundo plano, ahora mostraré la pregunta sobre ejecutarme siempre en segundo plano. Elige Permitir. También puedes hacerlo luego en Ajustes, Aplicaciones, Kapamilya Serena, Batería, Sin restricciones.</string>
-    <string name="med_emergency">Si es una emergencia, llama ahora al número de emergencias: 119 en Japón, 911 en EE. UU. y Filipinas. Pide ayuda también a alguien cercano.</string>
+    <string name="med_emergency">Si es una emergencia, llama ahora al %1$s. Pide ayuda también a alguien cercano.</string>
     <string name="med_no_dose">No puedo decidir cuánto medicamento tomar. Sigue la etiqueta o pregunta a un médico o farmacéutico.</string>
     <string name="med_looking">Lo busco en MedlinePlus, de la Biblioteca Nacional de Medicina de EE. UU.</string>
     <string name="med_intro">MedlinePlus dice:</string>
     <string name="med_intro_english">MedlinePlus dice, lo leo en inglés:</string>
     <string name="med_not_found">No lo encontré en MedlinePlus.</string>
     <string name="med_footer">Esto es información general, no un diagnóstico. Para tu salud o tus medicamentos, pregunta a un médico o farmacéutico.</string>
+    <string name="care_message">Gracias por contármelo. Parece que ahora es muy difícil, y no tienes que cargarlo solo. Si puedes, cuéntale cómo te sientes a alguien cercano o de confianza. Si estás en peligro ahora mismo, llama al %1$s.</string>
+    <string name="care_lines_jp">En Japón hay líneas gratuitas abiertas las 24 horas: Yorisoi Hotline, 0120-279-338, e Inochi SOS, 0120-061-338.</string>
+    <string name="care_lines_us">En EE. UU. puedes llamar o enviar un mensaje al 988 a cualquier hora, gratis.</string>
+    <string name="care_lines_other">Donde vives también hay líneas gratuitas de apoyo en crisis; un médico, alguien de confianza o el número de emergencias pueden conectarte.</string>
 </resources>

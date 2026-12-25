@@ -1647,11 +1647,15 @@ Sharing this log with developer Shinji helps diagnose and fix the issue quickly.
     <string name="coexist_paused">%1$s is running, so I\'ve paused my touch controls to avoid clashing gestures. I\'ll take them back when it stops.</string>
     <string name="coexist_resumed">Touch controls are back.</string>
     <string name="battery_opt_why">So Android doesn\'t stop me in the background, I\'ll now show the question about running in the background all the time. Please choose Allow. You can also do it later in Settings, Apps, Kapamilya Serena, Battery, Unrestricted.</string>
-    <string name="med_emergency">If this is an emergency, call the emergency number now: 119 in Japan, 911 in the US and the Philippines. Ask someone nearby for help too.</string>
+    <string name="med_emergency">If this is an emergency, call %1$s now. Ask someone nearby for help too.</string>
     <string name="med_no_dose">I can\'t decide how much medicine to take. Please follow the label, or ask a doctor or pharmacist.</string>
     <string name="med_looking">Looking it up on MedlinePlus, from the US National Library of Medicine.</string>
     <string name="med_intro">MedlinePlus says:</string>
     <string name="med_intro_english">MedlinePlus says:</string>
     <string name="med_not_found">I couldn\'t find that on MedlinePlus.</string>
     <string name="med_footer">This is general information, not a diagnosis. For your own health or medicine, please ask a doctor or pharmacist.</string>
+    <string name="care_message">Thank you for telling me. It sounds really hard right now, and you don\'t have to carry it alone. If you can, tell someone near you or someone you trust how you feel. If you are in danger right now, call %1$s.</string>
+    <string name="care_lines_jp">In Japan there are free lines open 24 hours: Yorisoi Hotline, 0120-279-338, and Inochi SOS, 0120-061-338.</string>
+    <string name="care_lines_us">You can call or text 988, the Suicide and Crisis Lifeline, any time, for free.</string>
+    <string name="care_lines_other">There are free crisis support lines where you live too; a doctor, someone you trust or the emergency number can connect you.</string>
 </resources>
