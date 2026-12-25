@@ -1775,7 +1775,7 @@
     <string name="med_intro">MedlinePlusの説明です。</string>
     <string name="med_intro_english">MedlinePlusの説明です。英語で読みます。</string>
     <string name="med_not_found">MedlinePlusでは見つかりませんでした。</string>
-    <string name="med_footer">これは一般的な説明で、診断ではありません。ご自分の体や薬のことは、医師か薬剤師に聞いてください。</string>
+    <string name="med_footer">私は医師でも薬剤師でもありません。調べた説明を読むだけです。ご自分の体や薬のことは、医師か薬剤師に聞いてください。</string>
     <string name="care_message">話してくれてありがとう。今とてもつらいんですね。ひとりで抱えなくて大丈夫です。できたら、そばにいる人か信頼できる人に、今の気持ちを伝えてください。今すぐ危ないときは、%1$s番に電話してください。</string>
     <string name="care_lines_jp">無料で24時間、話を聞いてくれる窓口があります。よりそいホットライン、0120-279-338。#いのちSOS、0120-061-338。</string>
     <string name="care_lines_us">アメリカでは、988に電話かメッセージで、いつでも無料で相談できます。</string>
@@ -1791,4 +1791,17 @@
     <string name="mem_forgot_all">全部忘れました。</string>
     <string name="mem_forgot">「%1$s」を忘れました。</string>
     <string name="mem_nothing_to_forget">「%1$s」については、何も覚えていません。</string>
+    <string name="drug_intro">ウィキペディアの「%1$s」の記事から読みます。</string>
+    <string name="drug_intro_english">ウィキペディアの「%1$s」の記事から、英語で読みます。</string>
+    <string name="drug_side">よくある副作用。</string>
+    <string name="drug_serious">すぐ病院へ行くべきサイン。</string>
+    <string name="drug_avoid">避けるもの、気をつけること。</string>
+    <string name="drug_stopping">やめるときのこと。</string>
+    <string name="drug_more_hint">副作用を全部聞くときは、「もっと詳しく」と言ってください。</string>
+    <string name="drug_more_intro">「%1$s」の記事にある副作用を全部読みます。</string>
+    <string name="drug_no_side">この記事には、副作用の項目がありませんでした。</string>
+    <string name="drug_not_found">「%1$s」という薬は、ウィキペディアで見つかりませんでした。推測では答えません。</string>
+    <string name="med_footer_short">医師か薬剤師に確かめてください。</string>
+    <string name="med_notice_title">医療と薬についての注意</string>
+    <string name="med_notice_body">セレナは医師でも薬剤師でもありません。病気や薬について聞かれたとき、セレナは無料の公開情報で見つけた説明を読むだけです。調べる先は、アメリカ国立医学図書館のMedlinePlusと、ウィキペディアです。診断はしません。薬の量を決めることもしません。セレナが読んだことを理由に、自分の判断で薬をやめたり変えたりしないでください。先に医師か薬剤師に聞いてください。情報は古かったり、あなたに当てはまらなかったりします。急ぎのときは、セレナを待たずに、すぐにその国の緊急番号に電話してください。日本では119番です。</string>
 </resources>

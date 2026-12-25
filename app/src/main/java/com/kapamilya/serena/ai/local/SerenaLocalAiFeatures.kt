@@ -494,6 +494,9 @@ class SerenaLocalAiFeatures(private val service: SerenaScreenReaderService) {
         // Serena's own news, weather and Wikipedia features. Not when the request names an app to operate.
         // 5.15.29 (Shinji): the assistant's own memory on the phone: remember, recall, forget.
         if (handleMemory(request)) return
+        // 5.15.32 (Shinji: "テグレトールって何" got no explanation): a medicine named by itself, by brand or ingredient.
+        if (MedicalInfo.asksNotice(request)) { speak(service.getString(R.string.med_notice_body)); return }
+        if (namedApp(request) == null && answerDrug(request)) return
         // 5.15.28 (Shinji: medical information, only from trustworthy free sources, never deciding a dose).
         if (namedApp(request) == null && MedicalInfo.isMedical(request) && AssistantWeb.kind(request).let { it == null || it == "who_what" }) {
             answerMedical(request); return
@@ -1171,7 +1174,69 @@ class SerenaLocalAiFeatures(private val service: SerenaScreenReaderService) {
             val intro = if (lang == "en" || lang == "es") service.getString(R.string.med_intro) else service.getString(R.string.med_intro_english)
             speak("$intro $summary", TextToSpeech.QUEUE_ADD)
         }
-        speak(service.getString(R.string.med_footer), TextToSpeech.QUEUE_ADD)
+        speak(medFooter(), TextToSpeech.QUEUE_ADD)
+    }
+
+    // 5.15.32: the full "I'm not a doctor or a pharmacist" line the first time, a short one for follow-ups within 10 minutes.
+    @Volatile private var lastMedFooterAtMs = 0L
+    private fun medFooter(): String {
+        val n = System.currentTimeMillis()
+        val short = n - lastMedFooterAtMs < 10 * 60_000L
+        lastMedFooterAtMs = n
+        return service.getString(if (short) R.string.med_footer_short else R.string.med_footer)
+    }
+
+    @Volatile private var lastDrug: DrugInfo.Answer? = null
+    @Volatile private var lastDrugAtMs = 0L
+
+    /**
+     * 5.15.32: "テグレトールって何" / "テグレトールの副作用を細かく教えて" / "もっと詳しく". True when it answered. A plain
+     * "what is" about something that isn't a medicine goes on to the usual routes; a side-effect question about
+     * something not found says so and never lets the AI fill it in from memory.
+     */
+    private suspend fun answerDrug(request: String): Boolean {
+        val more = DrugInfo.asksMore(request) && !DrugInfo.asksWhatIs(request)
+        val recent = lastDrug?.takeIf { System.currentTimeMillis() - lastDrugAtMs < 10 * 60_000L }
+        if (more && recent != null) {
+            assistantLog("medicine: more detail")
+            if (recent.sideFull.isBlank()) speak(service.getString(R.string.drug_no_side))
+            else speak(service.getString(R.string.drug_more_intro, recent.title) + " " + recent.sideFull)
+            speak(medFooter(), TextToSpeech.QUEUE_ADD)
+            lastAnswer = recent.sideFull.take(300)
+            return true
+        }
+        val side = DrugInfo.asksSideEffects(request)
+        if (!side && !DrugInfo.asksWhatIs(request) && !MedicalInfo.isMedical(request)) return false
+        val term = DrugInfo.term(request)
+        if (term.isBlank() || term.length > 40) return false
+        val lang = service.resources.configuration.locales[0].language
+        val wikiLang = when (lang) { "ja" -> "ja"; "es" -> "es"; else -> "en" }
+        val article = withContext(Dispatchers.IO) {
+            DrugInfo.fetch(term, wikiLang)?.takeIf { DrugInfo.isDrug(it) }
+                ?: if (wikiLang != "en") MedicalInfo.englishName(term, wikiLang)?.let { en -> DrugInfo.fetch(en, "en") }?.takeIf { DrugInfo.isDrug(it) } else null
+        }
+        val ans = article?.let { DrugInfo.answer(it) }
+        if (ans == null) {
+            if (!side) return false
+            assistantLog("medicine: not found")
+            speak(service.getString(R.string.drug_not_found, term))
+            speak(medFooter(), TextToSpeech.QUEUE_ADD)
+            return true
+        }
+        assistantLog("medicine: found (${article.lang})")
+        if (MedicalInfo.asksDose(request)) speak(service.getString(R.string.med_no_dose))
+        val english = article.lang == "en" && lang != "en"
+        val parts = mutableListOf(service.getString(if (english) R.string.drug_intro_english else R.string.drug_intro, ans.title), ans.what)
+        if (ans.side.isNotBlank()) parts += service.getString(R.string.drug_side) + " " + ans.side
+        if (ans.serious.isNotBlank()) parts += service.getString(R.string.drug_serious) + " " + ans.serious
+        if (ans.avoid.isNotBlank()) parts += service.getString(R.string.drug_avoid) + " " + ans.avoid
+        if (ans.stopping.isNotBlank()) parts += service.getString(R.string.drug_stopping) + " " + ans.stopping
+        speak(parts.joinToString(" "), TextToSpeech.QUEUE_ADD)
+        if (ans.sideFull.length > ans.side.length + ans.serious.length + 20) speak(service.getString(R.string.drug_more_hint), TextToSpeech.QUEUE_ADD)
+        speak(medFooter(), TextToSpeech.QUEUE_ADD)
+        lastDrug = ans; lastDrugAtMs = System.currentTimeMillis()
+        lastAnswer = (ans.what + " " + ans.side).take(300)
+        return true
     }
 
     private suspend fun answerFromWeb(request: String): Boolean {

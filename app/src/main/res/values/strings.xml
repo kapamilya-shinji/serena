@@ -1774,7 +1774,7 @@ Sharing this log with developer Shinji helps diagnose and fix the issue quickly.
     <string name="med_intro">MedlinePlus says:</string>
     <string name="med_intro_english">MedlinePlus says:</string>
     <string name="med_not_found">I couldn\'t find that on MedlinePlus.</string>
-    <string name="med_footer">This is general information, not a diagnosis. For your own health or medicine, please ask a doctor or pharmacist.</string>
+    <string name="med_footer">I\'m not a doctor or a pharmacist. I only read out what I looked up. For your own health or medicine, please ask a doctor or pharmacist.</string>
     <string name="care_message">Thank you for telling me. It sounds really hard right now, and you don\'t have to carry it alone. If you can, tell someone near you or someone you trust how you feel. If you are in danger right now, call %1$s.</string>
     <string name="care_lines_jp">In Japan there are free lines open 24 hours: Yorisoi Hotline, 0120-279-338, and Inochi SOS, 0120-061-338.</string>
     <string name="care_lines_us">You can call or text 988, the Suicide and Crisis Lifeline, any time, for free.</string>
@@ -1790,4 +1790,17 @@ Sharing this log with developer Shinji helps diagnose and fix the issue quickly.
     <string name="mem_forgot_all">Done. I\'ve forgotten everything I remembered about you.</string>
     <string name="mem_forgot">I\'ve forgotten %1$s.</string>
     <string name="mem_nothing_to_forget">I don\'t remember anything about %1$s.</string>
+    <string name="drug_intro">From Wikipedia\'s article on %1$s.</string>
+    <string name="drug_intro_english">From Wikipedia\'s article on %1$s, in English.</string>
+    <string name="drug_side">Common side effects:</string>
+    <string name="drug_serious">Signs to see a doctor at once:</string>
+    <string name="drug_avoid">Things to avoid or watch out for:</string>
+    <string name="drug_stopping">About stopping it:</string>
+    <string name="drug_more_hint">Say \"more detail\" to hear all the side effects.</string>
+    <string name="drug_more_intro">All the side effects in the article on %1$s:</string>
+    <string name="drug_no_side">The article doesn\'t have a part on side effects.</string>
+    <string name="drug_not_found">I couldn\'t find %1$s as a medicine on Wikipedia, so I won\'t guess.</string>
+    <string name="med_footer_short">Please check with a doctor or pharmacist.</string>
+    <string name="med_notice_title">Health and medicine notice</string>
+    <string name="med_notice_body">Serena is not a doctor or a pharmacist. When you ask about an illness or a medicine, Serena reads what it finds in free public sources: MedlinePlus from the US National Library of Medicine, and Wikipedia. It does not diagnose, and it never decides how much medicine to take. Don\'t stop or change a medicine on your own because of what Serena reads; ask your doctor or pharmacist first. The sources can be out of date or wrong for you. In an emergency, call your country\'s emergency number right away, without waiting for Serena.</string>
 </resources>
