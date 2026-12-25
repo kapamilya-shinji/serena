@@ -1693,4 +1693,5 @@ Sharing this log with developer Shinji helps diagnose and fix the issue quickly.
     <string name="care_hotline_jp">Yorisoi Hotline</string>
     <string name="care_hotline_us">the 988 Suicide and Crisis Lifeline</string>
     <string name="call_test_start">Call test: I\'ll open the phone screen with no number in it, look for the call button, and close it again at once. Please don\'t touch the screen.</string>
+    <string name="lai_looking_up">Let me look that up.</string>
 </resources>
