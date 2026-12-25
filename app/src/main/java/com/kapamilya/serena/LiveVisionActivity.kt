@@ -456,7 +456,7 @@ class LiveVisionActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
             }
             "FACE" -> {
                 // 5.15.46: facial movements from MediaPipe (every 1.5 s at most, if on and the model is there).
-                val moves = try {
+                val moves = if (!com.kapamilya.serena.ai.FaceLandmarkerBridge.wantsFrame(this)) "" else try {
                     val bmp = imageProxy.toBitmap()
                     val rot = imageProxy.imageInfo.rotationDegrees
                     val upright = if (rot != 0) android.graphics.Bitmap.createBitmap(bmp, 0, 0, bmp.width, bmp.height,

@@ -32,5 +32,6 @@ class CaptchaReaderTest {
         assertEquals(true, CaptchaReader.isAudioOption("Get an audio challenge"))
         assertEquals(true, CaptchaReader.asks("この画像認証を読んで"))
         assertEquals(false, CaptchaReader.asks("今日のニュース"))
+        assertEquals(false, CaptchaReader.asks("スクリーンキャプチャを撮って"))
     }
 }

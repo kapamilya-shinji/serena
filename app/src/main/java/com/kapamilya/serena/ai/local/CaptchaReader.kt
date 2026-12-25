@@ -50,6 +50,6 @@ object CaptchaReader {
     }
 
     // What the user asks the assistant.
-    private val ASK = listOf("画像認証", "キャプチャ", "captcha", "ロボットではありません", "not a robot", "i'm not a robot")
+    private val ASK = listOf("画像認証", "キャプチャ認証", "captcha", "ロボットではありません", "not a robot", "i'm not a robot")
     fun asks(request: String): Boolean { val r = request.lowercase(Locale.ROOT); return ASK.any { r.contains(it) } }
 }
