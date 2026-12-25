@@ -1878,4 +1878,19 @@ Saved words (%1$d):</string>
     <string name="edit_menu_paste">Paste</string>
     <string name="edit_menu_selecting_on">Start selecting</string>
     <string name="edit_menu_selecting_off">Stop selecting</string>
+    <string name="face_moves_setting">Facial movements in camera descriptions (MediaPipe): %1$s</string>
+    <string name="face_moves_fmt">Face: %1$s.</string>
+    <string name="face_moves_sep">, </string>
+    <string name="face_eyes_closed">eyes closed</string>
+    <string name="face_wink_left">winking with the left eye</string>
+    <string name="face_wink_right">winking with the right eye</string>
+    <string name="face_eyes_wide">eyes wide open</string>
+    <string name="face_brows_up">eyebrows raised</string>
+    <string name="face_brows_down">frowning brows</string>
+    <string name="face_mouth_open">mouth open</string>
+    <string name="face_smile">smiling</string>
+    <string name="face_frown">corners of the mouth turned down</string>
+    <string name="face_pucker">lips pursed</string>
+    <string name="face_cheeks_puffed">cheeks puffed</string>
+    <string name="face_tongue_out">tongue out</string>
 </resources>

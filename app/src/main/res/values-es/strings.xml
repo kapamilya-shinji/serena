@@ -2011,4 +2011,19 @@ Palabras guardadas (%1$d):</string>
     <string name="edit_menu_paste">Pegar</string>
     <string name="edit_menu_selecting_on">Empezar a seleccionar</string>
     <string name="edit_menu_selecting_off">Terminar de seleccionar</string>
+    <string name="face_moves_setting">Movimientos faciales en las descripciones de cámara (MediaPipe): %1$s</string>
+    <string name="face_moves_fmt">Cara: %1$s.</string>
+    <string name="face_moves_sep">, </string>
+    <string name="face_eyes_closed">ojos cerrados</string>
+    <string name="face_wink_left">guiñando el ojo izquierdo</string>
+    <string name="face_wink_right">guiñando el ojo derecho</string>
+    <string name="face_eyes_wide">ojos muy abiertos</string>
+    <string name="face_brows_up">cejas levantadas</string>
+    <string name="face_brows_down">ceño fruncido</string>
+    <string name="face_mouth_open">boca abierta</string>
+    <string name="face_smile">sonriendo</string>
+    <string name="face_frown">comisuras hacia abajo</string>
+    <string name="face_pucker">labios fruncidos</string>
+    <string name="face_cheeks_puffed">mejillas infladas</string>
+    <string name="face_tongue_out">sacando la lengua</string>
 </resources>

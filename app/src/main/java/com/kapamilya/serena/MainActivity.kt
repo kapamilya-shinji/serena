@@ -731,6 +731,25 @@ class MainActivity : AppCompatActivity() {
             binding.btnCommentaryLevel.text = getString(R.string.commentary_level_setting, name)
         }
         showCommentaryLevel()
+        // 5.15.46: facial movements (MediaPipe) in the camera's people description, on or off.
+        try {
+            val parent = binding.btnCommentaryLevel.parent as? android.view.ViewGroup
+            if (parent != null && parent.findViewWithTag<android.widget.Button>("btn_face_movements") == null) {
+                val btn = android.widget.Button(this)
+                btn.tag = "btn_face_movements"
+                btn.isAllCaps = false
+                val label = {
+                    btn.text = getString(R.string.face_moves_setting, getString(if (com.kapamilya.serena.ai.FaceLandmarkerBridge.isOn(this)) R.string.state_on else R.string.state_off))
+                }
+                label()
+                btn.setOnClickListener {
+                    com.kapamilya.serena.ai.FaceLandmarkerBridge.setOn(this, !com.kapamilya.serena.ai.FaceLandmarkerBridge.isOn(this))
+                    label()
+                    btn.announceForAccessibility(btn.text)
+                }
+                parent.addView(btn, parent.indexOfChild(binding.btnCommentaryLevel) + 1)
+            }
+        } catch (_: Exception) {}
         binding.btnCommentaryLevel.setOnClickListener {
             val names = (0..3).map { SerenaScreenReaderService.commentaryLevelName(this, it) }.toTypedArray()
             androidx.appcompat.app.AlertDialog.Builder(this)

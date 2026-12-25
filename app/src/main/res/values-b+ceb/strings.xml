@@ -1983,4 +1983,19 @@ Mga na-save nga pulong (%1$d):</string>
     <string name="edit_menu_paste">I-paste</string>
     <string name="edit_menu_selecting_on">Sugdi ang pagpili</string>
     <string name="edit_menu_selecting_off">Humana ang pagpili</string>
+    <string name="face_moves_setting">Lihok sa nawong sa paghulagway sa camera (MediaPipe): %1$s</string>
+    <string name="face_moves_fmt">Nawong: %1$s.</string>
+    <string name="face_moves_sep">, </string>
+    <string name="face_eyes_closed">nakapiyong</string>
+    <string name="face_wink_left">nagkidhat sa wala nga mata</string>
+    <string name="face_wink_right">nagkidhat sa tuo nga mata</string>
+    <string name="face_eyes_wide">dako kaayo ang mata</string>
+    <string name="face_brows_up">gipataas ang kilay</string>
+    <string name="face_brows_down">nagkunot ang agtang</string>
+    <string name="face_mouth_open">nakabuka ang baba</string>
+    <string name="face_smile">nagpahiyom</string>
+    <string name="face_frown">nanaog ang kilid sa baba</string>
+    <string name="face_pucker">nakanguso</string>
+    <string name="face_cheeks_puffed">gibusog ang aping</string>
+    <string name="face_tongue_out">nakagawas ang dila</string>
 </resources>

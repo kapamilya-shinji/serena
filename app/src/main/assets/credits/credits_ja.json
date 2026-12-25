@@ -62,5 +62,9 @@
   {
     "title": "鍵の音（録音）",
     "body": "Kenney（www.kenney.nl）の RPG Audio の「metalClick」と「metalLatch」。CC0。閉める音は低く、開ける音は高くしています。"
+  },
+  {
+    "title": "顔の動きのモデル",
+    "body": "Google の MediaPipe Face Landmarker のモデル。Apache License 2.0。「カメラの人の説明に顔の動き」がオンのとき、Wi-Fi で1回だけダウンロードします。"
   }
 ]
