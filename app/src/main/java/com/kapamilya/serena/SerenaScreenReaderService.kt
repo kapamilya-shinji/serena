@@ -116,6 +116,8 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
     var contextualActionHintHelper: com.kapamilya.serena.navigation.ContextualActionHintHelper? = null
     var callManager: com.kapamilya.serena.telephony.SerenaCallManager? = null
     var lastHoveredNode: AccessibilityNodeInfo? = null
+    /** 5.15.22: when a finger last touched an item (touch exploration), so a flick goes on from there. */
+    @Volatile var lastHoverAtMs: Long = 0L
     var gestureDispatcher: com.kapamilya.serena.gesture.SerenaGestureDispatcher? = null
     var activeMenuDialog: serenaMenuDialog? = null
 
@@ -4122,6 +4124,14 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
 
     private var lastPipSkipRecordMs = 0L
 
+    private fun isImeWindowShowing(): Boolean = try {
+        windows?.any { it.type == android.view.accessibility.AccessibilityWindowInfo.TYPE_INPUT_METHOD } == true
+    } catch (_: Exception) { false }
+
+    private fun isInImeWindow(node: AccessibilityNodeInfo): Boolean = try {
+        windows?.firstOrNull { it.id == node.windowId }?.type == android.view.accessibility.AccessibilityWindowInfo.TYPE_INPUT_METHOD
+    } catch (_: Exception) { false }
+
     /**
      * 5.15.22 (Shinji: after opening a mail in Gmail and going back, focus went to the first item, the drawer
      * button, not to the mail he had opened): the list rows he was on, newest last, so that coming back to a
@@ -4174,8 +4184,16 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
             val now = System.currentTimeMillis()
             if (now - com.kapamilya.serena.navigation.SystemDialogHelper.lastHandledTimeMs < 2500L) return@postDelayed
             if (com.kapamilya.serena.navigation.SystemDialogHelper.isDialogHandlingActive()) return@postDelayed
+            // 5.15.22 (Shinji: typing in Gmail's search, the focus kept jumping to the keyboard's "open the
+            // features menu" key; and a touched place and the next flick didn't match): the keyboard, its
+            // suggestions and its pop-ups change windows all the time. Never move the focus away from a finger
+            // that is exploring, from a key, or from the field being typed in.
+            if (now - lastHoverAtMs < 1500L) return@postDelayed
+            val focusedNow = getAccessibilityFocusedNode()
+            if (focusedNow != null && (isKeyboardNode(focusedNow) || focusedNow.isEditable)) return@postDelayed
+            if (isImeWindowShowing() && (focusedNow == null || isInImeWindow(focusedNow))) return@postDelayed
 
-            val nodes = collectAccessibleNodes()
+            val nodes = collectAccessibleNodes().filter { !isInImeWindow(it) }
             if (nodes.isNotEmpty()) {
                 val currentFocus = getAccessibilityFocusedNode()
                 val isDifferentWindow = currentFocus == null || currentFocus.windowId != nodes[0].windowId
@@ -4525,6 +4543,7 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
                 val now = System.currentTimeMillis()
                 lastFocusTimeMs = now
                 lastHoveredNode = node
+                lastHoverAtMs = now
                 if (isKeyboardNode(node)) {
                     lastKeyboardHoverNode = node
                     lastKeyboardHoverTimeMs = now
@@ -4534,7 +4553,16 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
                 }
                 val dm = resources.displayMetrics
                 spatialHapticTouchMapHelper?.processNodeBounds(rect, dm.widthPixels, dm.heightPixels, node.isClickable)
-                node.performAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS)
+                // 5.15.22: when the item itself won't take the focus (a text inside a row), give it to the row,
+                // so the focus really is where the finger is and a flick goes on from there.
+                if (!node.performAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS)) {
+                    var p = node.parent
+                    var depth = 0
+                    while (p != null && depth < 4) {
+                        if ((p.isClickable || p.isFocusable) && p.performAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS)) break
+                        p = p.parent; depth++
+                    }
+                }
                 if (isTtsReady) {
                     val queueMode = if (now - lastScrollTime < 900) TextToSpeech.QUEUE_ADD else TextToSpeech.QUEUE_FLUSH
                     announceNode(node, queueMode, includeFingerPosition = true)

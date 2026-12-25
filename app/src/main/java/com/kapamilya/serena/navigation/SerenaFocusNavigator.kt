@@ -567,8 +567,16 @@ class SerenaFocusNavigator(
         return !isHotseatNode(node)
     }
 
+    /** 5.15.22: when the last flick was made, to tell whether a touch came after it. */
+    private var lastFlickAtMs = 0L
+
     fun navigateLinearFocus(forward: Boolean) {
-        val currentFocus = service.getAccessibilityFocusedNode()
+        // 5.15.22 (Shinji: the place he touched and the place a flick went on from didn't match): when a finger
+        // touched an item after the last flick, go on from that item, even if the focus didn't stick to it.
+        val focused = service.getAccessibilityFocusedNode()
+        val touched = service.lastHoveredNode?.takeIf { service.lastHoverAtMs > lastFlickAtMs && try { it.refresh() } catch (_: Exception) { false } }
+        lastFlickAtMs = System.currentTimeMillis()
+        val currentFocus = if (touched != null && (focused == null || !isWithin(focused, touched))) touched else focused
         focusWindowHint = currentFocus?.windowId?.takeIf { it != -1 }
         val nodes = try { collectAccessibleNodes() } finally { focusWindowHint = null }
 
@@ -702,6 +710,9 @@ class SerenaFocusNavigator(
 
         service.announceNode(targetNode)
     }
+
+    /** True when [a] is [b] or inside it, or [b] is inside [a] (a row and the text in it). */
+    private fun isWithin(a: AccessibilityNodeInfo, b: AccessibilityNodeInfo): Boolean = isInside(a, b) || isInside(b, a)
 
     /** 5.15.22: the vertical list around [node] that can still scroll [forward], or null. */
     private fun scrollableListOf(node: AccessibilityNodeInfo, forward: Boolean): AccessibilityNodeInfo? {
