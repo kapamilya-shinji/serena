@@ -799,6 +799,8 @@ class SerenaFocusNavigator(
     }
 
     fun setFocusAndShowOnScreen(targetNode: AccessibilityNodeInfo, showOnScreen: Boolean = true) {
+        // 5.15.38: remember which path moved the focus (the method that called this), for the bug report.
+        try { service.lastSerenaFocusCaller = Throwable().stackTrace.getOrNull(1)?.let { "${it.methodName}:${it.lineNumber}" } ?: "?" } catch (_: Throwable) {}
         if (showOnScreen) try {
             // 親ノードを遡ってSHOW_ON_SCREENを連打すると、画面外のタブバーやルート全体がスクロールして誤作動するため、
             // targetNode自身にのみSHOW_ON_SCREENを実行する！
