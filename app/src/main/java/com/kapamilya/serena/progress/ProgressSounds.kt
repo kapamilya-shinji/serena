@@ -65,8 +65,9 @@ object ProgressSounds {
         if (soundOn(ctx)) beep(pct)
         if (hapticOn(ctx)) {
             val tenth = pct / 10
-            if (finished) vibrate(ctx, done = true)
-            else if (tenth > t.lastTenth) { t.lastTenth = tenth; vibrate(ctx, done = false, strong = tenth % 5 == 0) }
+            val src = key.split(":").getOrNull(1) ?: "?"
+            if (finished) vibrate(ctx, done = true, src = src)
+            else if (tenth > t.lastTenth) { t.lastTenth = tenth; vibrate(ctx, done = false, strong = tenth % 5 == 0, src = src) }
         }
         if (speakOn(ctx)) {
             val m = when { pct >= 100 -> 100; pct >= 75 -> 75; pct >= 50 -> 50; pct >= 25 -> 25; else -> 0 }
@@ -111,7 +112,14 @@ object ProgressSounds {
      * Haptics: a light tick every 10 %, a firmer one at 50 %, and a double "thud" on completion.
      * Uses the phone's rich haptic primitives when it has them (Android 11+), else a short buzz.
      */
-    private fun vibrate(ctx: Context, done: Boolean, strong: Boolean = false) {
+    @Volatile private var lastRecordMs = 0L
+    private fun vibrate(ctx: Context, done: Boolean, strong: Boolean = false, src: String = "?") {
+        // 5.15.31: note the progress buzz in the bug report (at most every 10 s), so an unexplained buzz can be traced.
+        val n = System.currentTimeMillis()
+        if (n - lastRecordMs > 10_000L) {
+            lastRecordMs = n
+            try { com.kapamilya.serena.speech.SerenaDiagnostics.record(ctx, "Haptic", null, "progress ${if (done) "done" else "tick"} ($src)") } catch (_: Throwable) {}
+        }
         try {
             val vib: android.os.Vibrator = if (android.os.Build.VERSION.SDK_INT >= 31) {
                 (ctx.getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as android.os.VibratorManager).defaultVibrator
