@@ -2014,4 +2014,19 @@ Saved words (%1$d):</string>
     <string name="face_pucker">lips pursed</string>
     <string name="face_cheeks_puffed">cheeks puffed</string>
     <string name="face_tongue_out">tongue out</string>
+    <string name="lai_timer_set">Timer set for %1$s.</string>
+    <string name="lai_alarm_set">Alarm set for %1$s.</string>
+    <string name="lai_clock_failed">The phone\'s clock app didn\'t take it. Please open the clock app.</string>
+    <plurals name="lai_hours">
+        <item quantity="one">%d hour</item>
+        <item quantity="other">%d hours</item>
+    </plurals>
+    <plurals name="lai_minutes">
+        <item quantity="one">%d minute</item>
+        <item quantity="other">%d minutes</item>
+    </plurals>
+    <plurals name="lai_seconds">
+        <item quantity="one">%d second</item>
+        <item quantity="other">%d seconds</item>
+    </plurals>
 </resources>
