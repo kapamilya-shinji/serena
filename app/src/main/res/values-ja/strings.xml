@@ -1755,4 +1755,6 @@
     <string name="lai_agent_opening_app">まず%1$sを開きます。</string>
     <string name="lai_agent_wrong_app">セレナ自身の画面のボタンは押しません。どのアプリでやるか、アプリの名前を入れてもう一度言ってください。</string>
     <string name="lai_bulk_read_confirm">%1$sを既読にします。まとめて変わるので、元に戻すのは手間がかかります。いいですか？</string>
+    <string name="lai_went_home">ホーム画面に戻りました。</string>
+    <string name="lai_step_hold">%1$sを長押しします。</string>
 </resources>

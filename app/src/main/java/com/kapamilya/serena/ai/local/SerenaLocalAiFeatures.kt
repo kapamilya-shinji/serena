@@ -437,6 +437,7 @@ class SerenaLocalAiFeatures(private val service: SerenaScreenReaderService) {
      */
     private fun asksForAction(request: String): Boolean {
         val r = request.lowercase(Locale.ROOT)
+        if (AssistantHome.mentionsGoHome(request)) return true
         val ja = listOf("開い", "開け", "ひらい", "起動", "既読", "未読に", "押し", "押せ", "押して", "タップ", "送っ", "送信", "送れ", "入力", "書いて", "打って",
             "消して", "削除", "戻っ", "戻して", "戻る", "スクロール", "探して", "検索", "再生", "止めて", "とめて", "閉じ", "電話", "かけて",
             "選んで", "切り替", "設定して", "オンに", "オフに", "つけて", "撮って", "撮影", "進んで", "下げて", "上げて", "見せて", "読んで")
@@ -469,6 +470,13 @@ class SerenaLocalAiFeatures(private val service: SerenaScreenReaderService) {
 
     private suspend fun runAssistant(request: String, answerOnlyAsked: Boolean) {
         if (startSerenaFeatureByName(request)) return
+        // 5.15.21 (Shinji: "足しとくか"): "ホームに戻って" / "ホームに行って" on its own goes home at once, without the AI.
+        if (!answerOnlyAsked && AssistantHome.isOnlyGoHome(request)) {
+            assistantLog("go home")
+            withContext(Dispatchers.Main) { service.performGlobalAction(AccessibilityService.GLOBAL_ACTION_HOME) }
+            speak(service.getString(R.string.lai_went_home))
+            return
+        }
         val answerOnly = answerOnlyAsked || !asksForAction(request)
         assistantLog(if (answerOnly) "answer only" else "operate the phone")
         operating = !answerOnly
@@ -509,7 +517,7 @@ class SerenaLocalAiFeatures(private val service: SerenaScreenReaderService) {
             val actions = if (answerOnly) {
                 "answer (say the answer), focus (move the screen reader focus to item index, together with say)"
             } else {
-                "answer, focus, click (index), type (index, text), scroll_forward (index or -1), scroll_backward (index or -1), " +
+                "answer, focus, click (index), long_click (index: press and hold, e.g. to start selecting in a list), type (index, text), scroll_forward (index or -1), scroll_backward (index or -1), " +
                     "back, home, open_app (app: the app name), done (say: what was done), handoff (say: why the user must do it)"
             }
             val prompt = buildString {
@@ -525,6 +533,7 @@ class SerenaLocalAiFeatures(private val service: SerenaScreenReaderService) {
                 }
                 if (!answerOnly) appendLine("Carry the request through to the end yourself, one step at a time. Say in a few words what you are doing in \"say\".")
                 if (!answerOnly) appendLine("Work inside the app the user named. Never press items on Kapamilya Serena's own screens unless the user asked about Serena itself. If you can't find a way to do it, use handoff and say why, instead of doing something else.")
+                if (!answerOnly) appendLine("To act on many items in a list app such as Gmail: you can search first (for example is:unread), then long_click one item to start selecting, then choose Select all, then the action in the toolbar. Only say it can't be done when no such way is on the screen.")
                 if (aboutScreen) {
                     appendLine("Current app: ${pkg ?: "unknown"}. The image is the current screen. The screen items are:")
                     appendLine("<screen>")
@@ -596,7 +605,7 @@ class SerenaLocalAiFeatures(private val service: SerenaScreenReaderService) {
                 speak(service.getString(R.string.lai_agent_no_photo)); return
             }
             // 5.15.21: never press something on Serena's own screens for a request that isn't about Serena.
-            if (action == "click" && pkg == service.packageName && !mentionsSerena(request)) {
+            if ((action == "click" || action == "long_click") && pkg == service.packageName && !mentionsSerena(request)) {
                 assistantLog("blocked: a button on Serena's own screen, not asked for")
                 speak(service.getString(R.string.lai_agent_wrong_app)); return
             }
@@ -714,7 +723,7 @@ class SerenaLocalAiFeatures(private val service: SerenaScreenReaderService) {
             val ok = perform(action, item, json)
             delay(1500)
             // 5.15.13: notice when a step changed nothing, so the next step tries another way.
-            val changed = ok && (action !in setOf("click", "scroll_forward", "scroll_backward", "back", "home", "open_app") || screenSignature() != before)
+            val changed = ok && (action !in setOf("click", "long_click", "scroll_forward", "scroll_backward", "back", "home", "open_app") || screenSignature() != before)
             val shown = label.ifBlank { json.optString("app") }
             history.add("$action ${if (shown.isNotBlank()) "\"$shown\"" else ""}" +
                 (if (!ok) " (failed)" else if (!changed) " (nothing changed)" else ""))
@@ -831,6 +840,7 @@ class SerenaLocalAiFeatures(private val service: SerenaScreenReaderService) {
 
     private fun describeStep(action: String, label: String, json: JSONObject): String = when (action) {
         "click" -> if (label.isNotBlank()) service.getString(R.string.lai_step_press, label) else ""
+        "long_click" -> if (label.isNotBlank()) service.getString(R.string.lai_step_hold, label) else ""
         "type" -> service.getString(R.string.lai_step_type)
         "scroll_forward", "scroll_backward" -> service.getString(R.string.lai_step_scroll)
         "back" -> service.getString(R.string.lai_step_back)
@@ -884,10 +894,22 @@ class SerenaLocalAiFeatures(private val service: SerenaScreenReaderService) {
         return try { JSONObject(raw.substring(start, end + 1)) } catch (_: Exception) { null }
     }
 
+    private fun longClickable(node: AccessibilityNodeInfo): AccessibilityNodeInfo? {
+        var n: AccessibilityNodeInfo? = node
+        var depth = 0
+        while (n != null && depth < 6) {
+            if (n.isLongClickable) return n
+            n = n.parent; depth++
+        }
+        return node
+    }
+
     private suspend fun perform(action: String, item: ScreenItem?, json: JSONObject): Boolean = withContext(Dispatchers.Main) {
         try {
             when (action) {
                 "click" -> item?.let { clickable(it.node)?.performAction(AccessibilityNodeInfo.ACTION_CLICK) } ?: false
+                // 5.15.21: press and hold, to start selecting in a list (Gmail and others).
+                "long_click" -> item?.let { longClickable(it.node)?.performAction(AccessibilityNodeInfo.ACTION_LONG_CLICK) } ?: false
                 "type" -> {
                     val text = json.optString("text")
                     val node = item?.node
