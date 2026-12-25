@@ -1963,4 +1963,19 @@ Mga naka-save na salita (%1$d):</string>
     <string name="news_list_intro">%1$s, pinakabagong %2$d. I-double tap ang headline para marinig ang buong balita nang walang ads. 1, %3$s</string>
     <string name="news_full_story">Mula sa %1$s: %2$s. %3$s Iyan ang buong balita.</string>
     <string name="chat_installing_model">Ini-install ang napiling model file. Pakihintay.</string>
+    <string name="edit_nothing_selected">Walang napili.</string>
+    <string name="edit_failed">Hindi ito gumana sa field na ito.</string>
+    <string name="edit_copied">Nakopya. %1$s</string>
+    <string name="edit_cut">Na-cut. %1$s</string>
+    <string name="edit_selected_all">Napili ang lahat.</string>
+    <string name="edit_selecting_on">Pumipili. Mag-flick pababa o pataas para dagdagan o bawasan.</string>
+    <string name="edit_selecting_off">Tapos nang pumili.</string>
+    <string name="edit_selection_now">Napili: %1$s</string>
+    <string name="edit_menu">I-edit</string>
+    <string name="edit_menu_select_all">Piliin lahat</string>
+    <string name="edit_menu_copy">Kopyahin</string>
+    <string name="edit_menu_cut">I-cut</string>
+    <string name="edit_menu_paste">I-paste</string>
+    <string name="edit_menu_selecting_on">Simulan ang pagpili</string>
+    <string name="edit_menu_selecting_off">Tapusin ang pagpili</string>
 </resources>

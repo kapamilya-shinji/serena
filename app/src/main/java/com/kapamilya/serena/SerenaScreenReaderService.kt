@@ -920,6 +920,16 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
         return false
     }
 
+    /** 5.15.45: the reading unit as a text movement, for extending a selection in an edit field. */
+    fun editingGranularity(): Int = when (currentGranularity) {
+        GranularityMode.WORDS -> AccessibilityNodeInfo.MOVEMENT_GRANULARITY_WORD
+        GranularityMode.LINES -> AccessibilityNodeInfo.MOVEMENT_GRANULARITY_LINE
+        GranularityMode.PARAGRAPHS -> AccessibilityNodeInfo.MOVEMENT_GRANULARITY_PARAGRAPH
+        else -> AccessibilityNodeInfo.MOVEMENT_GRANULARITY_CHARACTER
+    }
+
+    val editGestures by lazy { com.kapamilya.serena.gesture.EditFieldGestures(this) }
+
     fun cycleGranularity(forward: Boolean) {
         val values = GranularityMode.values()
         val currentIndex = currentGranularity.ordinal
@@ -2681,7 +2691,10 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
             }
         )
         // 5.15.19: five favorites and the genres on top; every item is still inside its genre.
-        val items = com.kapamilya.serena.menu.MenuGenres.build(this, allItems)
+        val genreItems = com.kapamilya.serena.menu.MenuGenres.build(this, allItems)
+        // 5.15.45: in an edit field, 編集 (select all, copy, cut, paste, selecting) comes first.
+        val editField = try { snapshotFocused?.takeIf { it.isEditable } ?: editGestures.field() } catch (_: Exception) { null }
+        val items = if (editField != null) listOf(editGestures.menuEntry(editField)) + genreItems else genreItems
         val totalCount = items.size
         val firstTitle = items.firstOrNull()?.title?.replace(Regex("[\\p{So}\\p{Cn}\\p{Cs}\\p{Extended_Pictographic}\uD83C-\uDBFF\uDC00-\uDFFF\u2600-\u26FF\u2700-\u27BF]"), "")?.replace(Regex("\\s+"), " ")?.trim() ?: ""
         soundHelper?.playMenuOpen()
@@ -6396,10 +6409,12 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
     }
 
     fun toggleSpeechPauseResume() {
-        if (tts?.isSpeaking == true) {
+        // 5.15.45 (Shinji, Dec 24: two-finger tap didn't pause): only the phone's own engine was checked, so
+        // Serena's own voices (Open JTalk, Kokoro, MMS, Style-Bert) kept talking. Now any voice is paused.
+        if (isAnySpeaking()) {
             isSpeechPaused = true
             soundHelper?.playActionDone()
-            tts?.stop()
+            stopSpeech()
         } else if (isSpeechPaused && !currentSpeakingUtterance.isNullOrBlank()) {
             isSpeechPaused = false
             soundHelper?.playActionDone()

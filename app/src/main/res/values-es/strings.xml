@@ -1996,4 +1996,19 @@ Palabras guardadas (%1$d):</string>
     <string name="news_list_intro">%1$s, últimas %2$d. Toca dos veces un titular para oír la noticia completa sin anuncios. 1, %3$s</string>
     <string name="news_full_story">De %1$s: %2$s. %3$s Esa es la noticia completa.</string>
     <string name="chat_installing_model">Instalando el archivo de modelo elegido. Espera, por favor.</string>
+    <string name="edit_nothing_selected">No hay nada seleccionado.</string>
+    <string name="edit_failed">No funcionó en este campo.</string>
+    <string name="edit_copied">Copiado. %1$s</string>
+    <string name="edit_cut">Cortado. %1$s</string>
+    <string name="edit_selected_all">Todo seleccionado.</string>
+    <string name="edit_selecting_on">Seleccionando. Desliza abajo o arriba para seleccionar más o menos.</string>
+    <string name="edit_selecting_off">Selección terminada.</string>
+    <string name="edit_selection_now">Seleccionado: %1$s</string>
+    <string name="edit_menu">Editar</string>
+    <string name="edit_menu_select_all">Seleccionar todo</string>
+    <string name="edit_menu_copy">Copiar</string>
+    <string name="edit_menu_cut">Cortar</string>
+    <string name="edit_menu_paste">Pegar</string>
+    <string name="edit_menu_selecting_on">Empezar a seleccionar</string>
+    <string name="edit_menu_selecting_off">Terminar de seleccionar</string>
 </resources>

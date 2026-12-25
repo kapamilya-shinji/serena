@@ -1968,4 +1968,19 @@ Mga na-save nga pulong (%1$d):</string>
     <string name="news_list_intro">%1$s, pinakabag-ong %2$d. I-double tap ang ulohan aron madungog ang tibuok balita nga walay ads. 1, %3$s</string>
     <string name="news_full_story">Gikan sa %1$s: %2$s. %3$s Mao kana ang tibuok balita.</string>
     <string name="chat_installing_model">Gi-install ang napili nga model file. Palihug paghulat.</string>
+    <string name="edit_nothing_selected">Walay napili.</string>
+    <string name="edit_failed">Wala kini molihok niini nga field.</string>
+    <string name="edit_copied">Nakopya. %1$s</string>
+    <string name="edit_cut">Na-cut. %1$s</string>
+    <string name="edit_selected_all">Napili ang tanan.</string>
+    <string name="edit_selecting_on">Nagpili. I-flick paubos o pataas aron dugangan o kuhaan.</string>
+    <string name="edit_selecting_off">Nahuman na pagpili.</string>
+    <string name="edit_selection_now">Napili: %1$s</string>
+    <string name="edit_menu">I-edit</string>
+    <string name="edit_menu_select_all">Pilia tanan</string>
+    <string name="edit_menu_copy">Kopyaha</string>
+    <string name="edit_menu_cut">I-cut</string>
+    <string name="edit_menu_paste">I-paste</string>
+    <string name="edit_menu_selecting_on">Sugdi ang pagpili</string>
+    <string name="edit_menu_selecting_off">Humana ang pagpili</string>
 </resources>

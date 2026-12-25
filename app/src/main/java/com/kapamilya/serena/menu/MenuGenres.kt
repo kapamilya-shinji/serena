@@ -103,7 +103,7 @@ object MenuGenres {
         return top
     }
 
-    private fun open(service: SerenaScreenReaderService, name: String, items: List<serenaMenuItem>) {
+    fun open(service: SerenaScreenReaderService, name: String, items: List<serenaMenuItem>) {
         val withBack = items + serenaMenuItem("⬅️", service.getString(R.string.menu_back)) { service.showNormalSerenaMenu() }
         Handler(Looper.getMainLooper()).postDelayed({
             try {
