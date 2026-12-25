@@ -1816,4 +1816,13 @@ Compartir este registro con el desarrollador Shinji ayuda a diagnosticar y soluc
     <string name="med_notice_title">Aviso sobre salud, medicamentos y asuntos legales</string>
     <string name="med_notice_body">Serena no es médico, farmacéutico ni abogado. Cuando preguntas por una enfermedad o un medicamento, Serena solo lee lo que encuentra en fuentes públicas gratuitas: MedlinePlus, de la Biblioteca Nacional de Medicina de EE. UU., y Wikipedia. No diagnostica, nunca dice cuánto medicamento tomar y nunca predice cómo terminará un asunto legal. No dejes ni cambies un medicamento por tu cuenta por lo que lea Serena. Para consultas de salud o medicamentos, pregunta a un médico o farmacéutico. Para consultas legales, pregunta a un abogado. La información puede estar desactualizada o no aplicarse a tu caso. En caso de urgencia, contacta de inmediato con los servicios de emergencia de tu país, sin esperar a Serena.</string>
     <string name="legal_footer">No soy abogado. Solo leo lo que busqué. Para consultas, pregunta a un abogado.</string>
+    <string name="call_offer">¿Quieres que llame al %1$s? Di sí para llamar.</string>
+    <string name="call_offer_repeat">El número es %1$s. No llamaré a menos que digas sí.</string>
+    <string name="call_pressed">Pulsé el botón de llamar. Escucha si suena; no puedo saber si conectó.</string>
+    <string name="call_focus">El botón de llamar tiene el foco. Toca dos veces para llamar.</string>
+    <string name="call_button_missing">Abrí la pantalla del teléfono con el número, pero no encontré el botón de llamar. Suele estar abajo.</string>
+    <string name="call_test_ok">Solo una prueba: se abrió la pantalla con el %1$s y encontré el botón de llamar. No lo pulsé.</string>
+    <string name="call_test_missing">Solo una prueba: se abrió la pantalla con el %1$s, pero no encontré el botón de llamar. Envía un informe de error desde esta pantalla.</string>
+    <string name="care_hotline_jp">Yorisoi Hotline</string>
+    <string name="care_hotline_us">la línea 988 de prevención del suicidio y crisis</string>
 </resources>

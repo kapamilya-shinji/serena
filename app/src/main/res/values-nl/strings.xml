@@ -1604,4 +1604,13 @@ Het delen van dit logboek met ontwikkelaar Shinji helpt het probleem snel op te 
     <string name="med_notice_title">Over gezondheid, medicijnen en juridische zaken</string>
     <string name="med_notice_body">Serena is geen arts, apotheker of advocaat. Als je vraagt naar een ziekte of medicijn, leest Serena alleen voor wat het vindt in gratis openbare bronnen: MedlinePlus van de Amerikaanse National Library of Medicine, en Wikipedia. Serena stelt geen diagnose, zegt nooit hoeveel medicijn je neemt en voorspelt nooit hoe een juridische kwestie afloopt. Stop of verander geen medicijn op eigen houtje door wat Serena voorleest. Voor advies over gezondheid of medicijnen: vraag een arts of apotheker. Voor juridisch advies: vraag een advocaat. De informatie kan verouderd zijn of niet op jou van toepassing. Neem bij nood meteen contact op met de hulpdiensten in je land, zonder op Serena te wachten.</string>
     <string name="legal_footer">Ik ben geen advocaat. Ik lees alleen voor wat ik heb opgezocht. Voor advies: vraag een advocaat.</string>
+    <string name="call_offer">Zal ik %1$s voor je bellen? Zeg ja om te bellen.</string>
+    <string name="call_offer_repeat">Het nummer is %1$s. Ik bel niet tenzij je ja zegt.</string>
+    <string name="call_pressed">Ik heb op de belknop gedrukt. Luister of het overgaat; ik kan niet zien of er verbinding is.</string>
+    <string name="call_focus">De belknop heeft de focus. Dubbeltik om te bellen.</string>
+    <string name="call_button_missing">Ik heb het belscherm met het nummer geopend, maar kon de belknop niet vinden. Die zit meestal onderaan.</string>
+    <string name="call_test_ok">Alleen een test: het belscherm opende met %1$s en ik vond de belknop. Ik heb er niet op gedrukt.</string>
+    <string name="call_test_missing">Alleen een test: het belscherm opende met %1$s, maar ik vond de belknop niet. Stuur een foutrapport vanaf dit scherm.</string>
+    <string name="care_hotline_jp">Yorisoi Hotline</string>
+    <string name="care_hotline_us">de 988 Suicide and Crisis Lifeline</string>
 </resources>

@@ -1788,4 +1788,13 @@ Ang pagbabahagi sa log nga kini sa developer nga si Shinji kay makakatulong aron
     <string name="med_notice_title">Pahinumdom bahin sa panglawas, tambal, ug balaod</string>
     <string name="med_notice_body">Dili doktor, parmasyutiko, o abogado si Serena. Kung mangutana ka bahin sa sakit o tambal, gibasa ra ni Serena ang nakit-an niini sa libreng publikong tinubdan: MedlinePlus gikan sa US National Library of Medicine, ug Wikipedia. Dili kini modiagnose, dili gyud moingon kung pila ka tambal ang imnon, ug dili motag-an kung unsa ang mahitabo sa usa ka legal nga butang. Ayaw hunonga o usba ang tambal nga ikaw ra tungod sa gibasa ni Serena. Para sa tambag bahin sa panglawas o tambal, pangutana sa doktor o parmasyutiko. Para sa legal nga tambag, pangutana sa abogado. Ang impormasyon mahimong daan na o dili angay kanimo. Kung emerhensya, kontaka dayon ang mga serbisyo sa emerhensya sa imong nasud, ayaw na hulata si Serena.</string>
     <string name="legal_footer">Dili ko abogado. Gibasa ra nako ang akong nakit-an. Para sa tambag, pangutana sa abogado.</string>
+    <string name="call_offer">Tawagan ba nako ang %1$s para nimo? Isulti ang oo aron motawag.</string>
+    <string name="call_offer_repeat">Ang numero kay %1$s. Dili ko motawag gawas kung moingon ka og oo.</string>
+    <string name="call_pressed">Gipindot nako ang call button. Paminaw kung nag-ring; dili nako mahibal-an kung nakonektar.</string>
+    <string name="call_focus">Naka-focus ang call button. I-double tap aron motawag.</string>
+    <string name="call_button_missing">Giablihan nako ang phone screen nga naay numero, pero wala nako makit-i ang call button. Kasagaran naa kini sa ubos.</string>
+    <string name="call_test_ok">Test ra: naabli ang phone screen nga naay %1$s ug nakit-an nako ang call button. Wala nako kini pindota.</string>
+    <string name="call_test_missing">Test ra: naabli ang phone screen nga naay %1$s, pero wala nako makit-i ang call button. Palihug ipadala ang bug report gikan niini nga screen.</string>
+    <string name="care_hotline_jp">Yorisoi Hotline</string>
+    <string name="care_hotline_us">ang 988 Suicide and Crisis Lifeline</string>
 </resources>

@@ -51,3 +51,15 @@ class DrugInfoTest {
         assertFalse(DrugInfo.isDrug(app))
     }
 }
+
+/** 5.15.33: the call test and notice phrases, and legal questions. No real number is ever dialled in a test. */
+class CallOfferPhrasesTest {
+    @Test fun phrases() {
+        assertTrue(MedicalInfo.asksCallTest("発信のテスト"))
+        assertTrue(MedicalInfo.asksCallTest("call test"))
+        assertFalse(MedicalInfo.asksCallTest("胸がすごく痛い"))
+        assertTrue(MedicalInfo.asksNotice("医療の注意書きを読んで"))
+        assertTrue(MedicalInfo.isLegal("慰謝料はもらえる？"))
+        assertFalse(MedicalInfo.isLegal("今日の天気"))
+    }
+}
