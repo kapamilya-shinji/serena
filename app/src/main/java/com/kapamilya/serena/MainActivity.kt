@@ -35,6 +35,33 @@ class MainActivity : AppCompatActivity() {
         updateServiceStatusDisplay()
     }
 
+    // 5.15.50: settings backup to a file the user picks, and back.
+    private val exportSettingsLauncher = registerForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
+        if (uri == null) return@registerForActivityResult
+        val msg = try {
+            contentResolver.openOutputStream(uri)?.use { it.write(SettingsBackup.export(this).toByteArray()) }
+            getString(R.string.backup_exported)
+        } catch (e: Exception) { getString(R.string.backup_failed) }
+        Toast.makeText(this, msg, Toast.LENGTH_LONG).show()
+        SerenaScreenReaderService.instance?.speak(msg, TextToSpeech.QUEUE_FLUSH)
+    }
+    private val importSettingsLauncher = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri == null) return@registerForActivityResult
+        AlertDialog.Builder(this)
+            .setTitle(getString(R.string.backup_import_title))
+            .setMessage(getString(R.string.backup_import_confirm))
+            .setPositiveButton(getString(R.string.backup_import_yes)) { _, _ ->
+                val msg = try {
+                    val text = contentResolver.openInputStream(uri)?.use { it.readBytes().toString(Charsets.UTF_8) } ?: ""
+                    getString(R.string.backup_imported, SettingsBackup.import(this, text))
+                } catch (e: Exception) { getString(R.string.backup_not_serena) }
+                Toast.makeText(this, msg, Toast.LENGTH_LONG).show()
+                SerenaScreenReaderService.instance?.speak(msg, TextToSpeech.QUEUE_FLUSH)
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
+
     // 5.15.48: reading the calendar for the assistant's "今日の予定は？".
     private val requestCalendarLauncher = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         val msg = getString(if (granted) R.string.calendar_permission_granted else R.string.calendar_permission_denied)
@@ -738,6 +765,18 @@ class MainActivity : AppCompatActivity() {
             binding.btnCommentaryLevel.text = getString(R.string.commentary_level_setting, name)
         }
         showCommentaryLevel()
+        // 5.15.50: settings backup buttons.
+        try {
+            val parent = binding.btnCommentaryLevel.parent as? android.view.ViewGroup
+            if (parent != null && parent.findViewWithTag<android.widget.Button>("btn_settings_export") == null) {
+                val exp = android.widget.Button(this).apply { tag = "btn_settings_export"; isAllCaps = false; text = getString(R.string.backup_export_button) }
+                exp.setOnClickListener { exportSettingsLauncher.launch("serena-settings.json") }
+                val imp = android.widget.Button(this).apply { tag = "btn_settings_import"; isAllCaps = false; text = getString(R.string.backup_import_button) }
+                imp.setOnClickListener { importSettingsLauncher.launch(arrayOf("application/json", "text/plain", "application/octet-stream")) }
+                val at = parent.indexOfChild(binding.btnCommentaryLevel) + 1
+                parent.addView(imp, at); parent.addView(exp, at)
+            }
+        } catch (_: Exception) {}
         // 5.15.49: gesture practice (each gesture is named, nothing happens).
         try {
             val parent = binding.btnCommentaryLevel.parent as? android.view.ViewGroup
