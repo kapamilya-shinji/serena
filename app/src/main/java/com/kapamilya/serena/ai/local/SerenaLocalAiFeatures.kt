@@ -486,12 +486,17 @@ class SerenaLocalAiFeatures(private val service: SerenaScreenReaderService) {
         // 5.15.27 (Shinji: "今日のニュース" must never get "I don't know"): news, weather, sports, earthquakes,
         // exchange rates and "who/what is" go to free sources on the web (no sign-up, nothing paid), through
         // Serena's own news, weather and Wikipedia features. Not when the request names an app to operate.
+        // 5.15.29 (Shinji): the assistant's own memory on the phone: remember, recall, forget.
+        if (handleMemory(request)) return
         // 5.15.28 (Shinji: medical information, only from trustworthy free sources, never deciding a dose).
         if (namedApp(request) == null && MedicalInfo.isMedical(request) && AssistantWeb.kind(request).let { it == null || it == "who_what" }) {
             answerMedical(request); return
         }
         if (namedApp(request) == null && answerFromWeb(request)) return
-        val answerOnly = answerOnlyAsked || !asksForAction(request)
+        val markRead = !answerOnlyAsked && wantsMarkRead(request)
+        // 5.15.30: which way the request went, for the bug report (never the words themselves).
+        assistantLog("route: mark read ${if (markRead) "yes" else "no"}, web ${AssistantWeb.kind(request) ?: "none"}")
+        val answerOnly = !markRead && (answerOnlyAsked || !asksForAction(request))
         assistantLog(if (answerOnly) "answer only" else "operate the phone")
         operating = !answerOnly
         try { runAssistantSteps(request, answerOnly) } finally { operating = false }
@@ -507,7 +512,16 @@ class SerenaLocalAiFeatures(private val service: SerenaScreenReaderService) {
         // AI pressed a button there instead of opening Gmail): when the request names an installed app that is
         // not in front, open it first, by itself, before the AI sees any screen.
         val named = if (answerOnly) null else namedApp(request)
-        if (named != null && service.rootInActiveWindow?.packageName?.toString() != named.second) {
+        // 5.15.30 (Shinji: "ホームに戻って Gmail を開いて既読にしてくれ"): steps in the order he said them: home first,
+        // then the app, then the rest.
+        val homeFirst = named != null && AssistantHome.mentionsGoHome(request)
+        if (homeFirst) {
+            assistantLog("going home first, as asked")
+            withContext(Dispatchers.Main) { service.performGlobalAction(AccessibilityService.GLOBAL_ACTION_HOME) }
+            history.add("home")
+            delay(1200)
+        }
+        if (named != null && (homeFirst || service.rootInActiveWindow?.packageName?.toString() != named.second)) {
             assistantLog("opening the app named in the request")
             speak(service.getString(R.string.lai_agent_opening_app, named.first), TextToSpeech.QUEUE_ADD)
             if (openApp(named.first)) {
@@ -518,7 +532,7 @@ class SerenaLocalAiFeatures(private val service: SerenaScreenReaderService) {
         // 5.15.23 (Shinji asked to mark his unread mails as read and it didn't happen): this one job no longer
         // depends on the AI finding "Select all". Serena picks the unread rows itself, says how many, asks once,
         // and presses the app's own "mark as read". When it can't (no unread rows, no such button), the AI tries.
-        if (!answerOnly && wantsMarkRead(request) && markUnreadAsRead()) return
+        if (!answerOnly && wantsMarkRead(request) && !AssistantMarkRead.justThisOne(request) && markUnreadAsRead()) return
         for (step in 0 until maxSteps) {
             if (!scope.isActive || agentJob?.isActive != true) return
             val root = service.rootInActiveWindow
@@ -540,6 +554,7 @@ class SerenaLocalAiFeatures(private val service: SerenaScreenReaderService) {
             }
             val prompt = buildString {
                 appendLine("You are the voice assistant inside the Kapamilya Serena screen reader, helping a blind user.")
+                AssistantMemory.promptLines(ctx).forEach { appendLine(it) }
                 if (convo.isNotEmpty()) {
                     appendLine("Earlier in this spoken conversation (most recent last; for context only):")
                     convo.forEach { (u, a) -> appendLine("User: $u"); if (a.isNotBlank()) appendLine("You: $a") }
@@ -651,9 +666,17 @@ class SerenaLocalAiFeatures(private val service: SerenaScreenReaderService) {
             val stepKey = "$action|$index|$label|${json.optString("app")}"
             repeats = if (stepKey == lastStep) repeats + 1 else 0
             lastStep = stepKey
-            if (repeats >= 1) {
+            // 5.15.30 (Shinji's test: it pressed a box once, nothing changed, and it gave up on the second try):
+            // the same step again is not pressed again; the AI is told it changed nothing and gets two more tries to
+            // find another way before Serena stops.
+            if (repeats >= 3) {
                 assistantLog("stopped: same step repeated")
                 speak(service.getString(R.string.lai_agent_repeating)); return
+            }
+            if (repeats >= 1) {
+                assistantLog("same step chosen again, asking the AI for another way ($repeats)")
+                history.add("$action ${if (label.isNotBlank()) "\"$label\"" else "the same item"} again (skipped: it changed nothing before; pick a different item, scroll, or open the app's menu)")
+                continue
             }
             // 5.15.9: never press the last button of a purchase or payment, even with a yes. Stop before it,
             // say what it is and the price, and leave the press to the user's own finger. Checked here, where the
@@ -1071,6 +1094,49 @@ class SerenaLocalAiFeatures(private val service: SerenaScreenReaderService) {
         speak(service.getString(R.string.care_message, MedicalInfo.emergencyNumber(c)) + " " + lines)
     }
 
+    private suspend fun handleMemory(request: String): Boolean {
+        val ask = AssistantMemory.understand(request) ?: return false
+        when (ask) {
+            is AssistantMemory.Ask.Name -> {
+                if (AssistantMemory.isSecret(ask.name)) { speak(service.getString(R.string.mem_no_secrets)); return true }
+                AssistantMemory.setName(ctx, ask.name)
+                assistantLog("memory: name saved")
+                speak(service.getString(R.string.mem_name_saved, ask.name))
+            }
+            is AssistantMemory.Ask.Remember -> {
+                if (AssistantMemory.isSecret(ask.fact)) { assistantLog("memory: refused a secret"); speak(service.getString(R.string.mem_no_secrets)); return true }
+                AssistantMemory.addFact(ctx, ask.fact)
+                assistantLog("memory: fact saved")
+                speak(service.getString(R.string.mem_saved, ask.fact))
+            }
+            AssistantMemory.Ask.Recall -> {
+                val m = AssistantMemory.load(ctx)
+                assistantLog("memory: recall")
+                if (m.name == null && m.facts.isEmpty()) speak(service.getString(R.string.mem_empty))
+                else {
+                    val parts = mutableListOf<String>()
+                    m.name?.let { parts.add(service.getString(R.string.mem_recall_name, it)) }
+                    if (m.facts.isNotEmpty()) parts.add(service.getString(R.string.mem_recall_facts, m.facts.joinToString("、 ")))
+                    speak(parts.joinToString(" ") + " " + service.getString(R.string.mem_recall_hint))
+                }
+            }
+            AssistantMemory.Ask.ForgetAll -> {
+                // Can't be undone: ask once.
+                speak(service.getString(R.string.mem_forget_all_ask))
+                waitUntilQuiet(15000L)
+                val answer = VoiceInput.listenOnce(ctx)
+                if (VoiceInput.isYes(answer)) { AssistantMemory.forgetAll(ctx); assistantLog("memory: all forgotten"); speak(service.getString(R.string.mem_forgot_all)) }
+                else speak(service.getString(R.string.lai_agent_declined))
+            }
+            is AssistantMemory.Ask.Forget -> {
+                val n = AssistantMemory.forget(ctx, ask.what)
+                assistantLog("memory: forget ($n)")
+                speak(if (n > 0) service.getString(R.string.mem_forgot, ask.what) else service.getString(R.string.mem_nothing_to_forget, ask.what))
+            }
+        }
+        return true
+    }
+
     private suspend fun answerMedical(request: String) {
         assistantLog("medical: ${if (MedicalInfo.isEmergency(request)) "emergency words" else if (MedicalInfo.asksDose(request)) "dose asked" else "topic"}")
         if (MedicalInfo.isEmergency(request)) {
@@ -1168,14 +1234,7 @@ class SerenaLocalAiFeatures(private val service: SerenaScreenReaderService) {
     private fun AccessibilityNodeInfo.isShowingHintTextCompat(): Boolean =
         android.os.Build.VERSION.SDK_INT >= 26 && isShowingHintText
 
-    private fun wantsMarkRead(request: String): Boolean {
-        val r = request.lowercase(Locale.ROOT)
-        val read = r.contains("既読") || Regex("mark\\b.*\\bread|read\\b.*\\ball").containsMatchIn(r) ||
-            r.contains("nabasa") || r.contains("leído") || r.contains("leídos") || r.contains("leidos")
-        val notUnread = !r.contains("未読にして") && !r.contains("未読に戻") && !r.contains("as unread")
-        return read && notUnread && (asksForAll(r) || r.contains("未読") || r.contains("unread") ||
-            r.contains("hindi pa nababasa") || r.contains("no leíd"))
-    }
+    private fun wantsMarkRead(request: String): Boolean = AssistantMarkRead.wants(request)
 
     /** The visible rows of the main list in the app in front (rows of a collection, or children of a scrolling list). */
     private fun listRows(): List<AccessibilityNodeInfo> {

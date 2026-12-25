@@ -84,7 +84,7 @@ class BugReportActivity : Activity() {
         // 5.15.15: the shape of the item in focus (class names and yes/no marks only, no words from the screen).
         intent.getStringExtra(EXTRA_FOCUS_SHAPE)?.takeIf { it.isNotBlank() }?.let { appendLine().appendLine("Item in focus:").appendLine(it) }
         com.kapamilya.serena.speech.SerenaDiagnostics.recent(this@BugReportActivity).takeIf { it.isNotEmpty() }?.let {
-            appendLine().appendLine("Voice engine errors:").appendLine(it.lines().takeLast(10).joinToString("\n"))
+            appendLine().appendLine("Voice engine errors:").appendLine(it.lines().takeLast(40).joinToString("\n"))
         }
         com.kapamilya.serena.speech.SerenaDiagnostics.lastExits(this@BugReportActivity).takeIf { it.isNotEmpty() }?.let {
             appendLine().appendLine("How Serena last closed:").appendLine(it)

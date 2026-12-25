@@ -1658,4 +1658,15 @@ Sharing this log with developer Shinji helps diagnose and fix the issue quickly.
     <string name="care_lines_jp">In Japan there are free lines open 24 hours: Yorisoi Hotline, 0120-279-338, and Inochi SOS, 0120-061-338.</string>
     <string name="care_lines_us">You can call or text 988, the Suicide and Crisis Lifeline, any time, for free.</string>
     <string name="care_lines_other">There are free crisis support lines where you live too; a doctor, someone you trust or the emergency number can connect you.</string>
+    <string name="mem_no_secrets">I don\'t keep passwords, codes or card and account numbers, so I didn\'t save that.</string>
+    <string name="mem_name_saved">Got it. I\'ll call you %1$s. It stays only on this phone.</string>
+    <string name="mem_saved">I\'ll remember: %1$s. It stays only on this phone.</string>
+    <string name="mem_empty">I don\'t remember anything about you yet. Say \"remember\" and what to keep.</string>
+    <string name="mem_recall_name">Your name: %1$s.</string>
+    <string name="mem_recall_facts">I remember: %1$s.</string>
+    <string name="mem_recall_hint">To remove something, say \"forget\" and what it is.</string>
+    <string name="mem_forget_all_ask">Shall I forget everything I remember about you? This can\'t be undone.</string>
+    <string name="mem_forgot_all">Done. I\'ve forgotten everything I remembered about you.</string>
+    <string name="mem_forgot">I\'ve forgotten %1$s.</string>
+    <string name="mem_nothing_to_forget">I don\'t remember anything about %1$s.</string>
 </resources>
