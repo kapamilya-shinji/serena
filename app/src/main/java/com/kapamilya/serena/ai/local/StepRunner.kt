@@ -28,11 +28,22 @@ class StepRunner(private val doer: Doer) {
         /** Steps that change nothing outside the phone's screen, so a second try can't send, buy or delete twice. */
         val RETRYABLE = setOf(AssistantIntent.Kind.GO_HOME, AssistantIntent.Kind.OPEN_APP)
         const val MAX_OTHER_WAYS = 2
+        const val MAX_STEPS = 6
     }
 
     data class Result(val done: Int, val total: Int, val failedStep: String?)
 
-    suspend fun run(steps: List<String>): Result {
+    private var running = false
+
+    suspend fun run(stepsIn: List<String>): Result {
+        // Never more than MAX_STEPS steps, and never a second chain inside a running one.
+        if (running) { doer.log("step chain refused: one is already running"); return Result(0, stepsIn.size, stepsIn.firstOrNull()) }
+        val steps = stepsIn.take(MAX_STEPS)
+        running = true
+        try { return runInner(steps) } finally { running = false }
+    }
+
+    private suspend fun runInner(steps: List<String>): Result {
         doer.log("request in ${steps.size} steps: ${steps.joinToString(" | ") { AssistantIntent.kind(it).name }}")
         for ((i, step) in steps.withIndex()) {
             if (!doer.stillRunning()) return Result(i, steps.size, null)
@@ -57,5 +68,20 @@ class StepRunner(private val doer: Doer) {
             if (!ok) return Result(i, steps.size, step)
         }
         return Result(steps.size, steps.size, null)
+    }
+}
+
+/**
+ * 5.15.43: stops a step from calling itself again and again (what crashed 5.15.42). A step that is already
+ * [limit] calls deep returns false instead of going on, so the chain stops and Serena says how far it got.
+ */
+class ReentryGuard(private val limit: Int = 2) {
+    private var depth = 0
+    var refused = 0
+        private set
+    suspend fun run(block: suspend () -> Boolean): Boolean {
+        if (depth >= limit) { refused++; return false }
+        depth++
+        try { return block() } finally { depth-- }
     }
 }

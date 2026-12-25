@@ -552,12 +552,10 @@ class SerenaLocalAiFeatures(private val service: SerenaScreenReaderService) {
         if (MedicalInfo.isEmergency(requestHeard)) { answerMedical(requestHeard); return }
         // 5.15.40 (Shinji: "アシスタントを今のクロードができる最上位まで持ってけ"): "それ" / "さっきの" / "it" refer to
         // the last request's app or topic; a request with several steps is done step by step, each checked.
-        val request = AssistantIntent.resolve(requestHeard, lastAppLabel, lastTopic)
+        val plan = AssistantIntent.plan(requestHeard, lastAppLabel, lastTopic, answerOnlyAsked)
+        val request = plan.request
         if (request != requestHeard) assistantLog("reference filled from the last request")
-        if (!answerOnlyAsked) {
-            val steps = AssistantIntent.split(request)
-            if (steps.size > 1) { runSteps(steps); return }
-        }
+        if (plan.steps.size > 1) { runSteps(plan.steps); return }
         runOneRequest(request, answerOnlyAsked)
     }
 
@@ -567,6 +565,7 @@ class SerenaLocalAiFeatures(private val service: SerenaScreenReaderService) {
      * When a step can't be done, Serena says how far it got and stops there.
      */
     private suspend fun runSteps(steps: List<String>) {
+        val guard = ReentryGuard()
         val r = StepRunner(object : StepRunner.Doer {
             override suspend fun goHome(): Boolean {
                 withContext(Dispatchers.Main) { service.performGlobalAction(AccessibilityService.GLOBAL_ACTION_HOME) }
@@ -579,7 +578,8 @@ class SerenaLocalAiFeatures(private val service: SerenaScreenReaderService) {
                 delay(900)
                 return stepScreenSignature() != before
             }
-            override suspend fun openApp(step: String): Boolean {
+            override suspend fun openApp(step: String): Boolean = guard.run { openAppStep(step) }
+            private suspend fun openAppStep(step: String): Boolean {
                 val named = namedApp(step) ?: return false
                 speak(service.getString(R.string.lai_agent_opening_app, named.first), TextToSpeech.QUEUE_ADD)
                 lastAppLabel = named.first
@@ -597,7 +597,8 @@ class SerenaLocalAiFeatures(private val service: SerenaScreenReaderService) {
                 CALL_HANDLED -> false
                 else -> { runOneRequest(step, false); stepDone }
             }
-            override suspend fun tryAnotherWay(step: String, kind: AssistantIntent.Kind, attempt: Int): Boolean = when (kind) {
+            override suspend fun tryAnotherWay(step: String, kind: AssistantIntent.Kind, attempt: Int): Boolean = guard.run { anotherWay(step, kind, attempt) }
+            private suspend fun anotherWay(step: String, kind: AssistantIntent.Kind, attempt: Int): Boolean = when (kind) {
                 AssistantIntent.Kind.GO_HOME -> {
                     // Some launchers need a back first (a folder or a search is open), then home again.
                     withContext(Dispatchers.Main) {
@@ -621,6 +622,7 @@ class SerenaLocalAiFeatures(private val service: SerenaScreenReaderService) {
             override fun stillRunning() = scope.isActive && agentJob?.isActive == true
             override fun log(what: String) = assistantLog(what)
         }).run(steps)
+        if (guard.refused > 0) assistantLog("step guard stopped a step calling itself (${guard.refused})")
         if (r.failedStep != null) speak(service.getString(R.string.lai_steps_partial, r.total, r.done, r.failedStep))
     }
 
