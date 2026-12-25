@@ -40,6 +40,8 @@ class SerenaGestureDispatcher(
         lastGestureTime = now
 
         Log.i(TAG, "onGesture detected: $gestureId")
+        // 5.15.49: while practising, gestures are only named.
+        try { if (service.gesturePractice.handle(gestureId)) return true } catch (e: Exception) { Log.w(TAG, "practice failed: ${e.message}") }
         // 5.15.45: copy, cut, paste and selecting, only while in an edit field.
         try { if (service.editGestures.handle(gestureId)) return true } catch (e: Exception) { Log.w(TAG, "edit gesture failed: ${e.message}") }
         return dispatchGestureId(gestureId)

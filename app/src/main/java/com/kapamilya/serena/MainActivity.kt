@@ -738,6 +738,22 @@ class MainActivity : AppCompatActivity() {
             binding.btnCommentaryLevel.text = getString(R.string.commentary_level_setting, name)
         }
         showCommentaryLevel()
+        // 5.15.49: gesture practice (each gesture is named, nothing happens).
+        try {
+            val parent = binding.btnCommentaryLevel.parent as? android.view.ViewGroup
+            if (parent != null && parent.findViewWithTag<android.widget.Button>("btn_gesture_practice") == null) {
+                val btn = android.widget.Button(this)
+                btn.tag = "btn_gesture_practice"
+                btn.isAllCaps = false
+                btn.text = getString(R.string.practice_button)
+                btn.setOnClickListener {
+                    val svc = SerenaScreenReaderService.instance
+                    if (svc == null) Toast.makeText(this, getString(R.string.practice_needs_serena), Toast.LENGTH_LONG).show()
+                    else svc.gesturePractice.start()
+                }
+                parent.addView(btn, parent.indexOfChild(binding.btnCommentaryLevel) + 1)
+            }
+        } catch (_: Exception) {}
         // 5.15.48: a button to let the assistant read the calendar.
         try {
             val parent = binding.btnCommentaryLevel.parent as? android.view.ViewGroup

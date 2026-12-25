@@ -929,6 +929,7 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
     }
 
     val editGestures by lazy { com.kapamilya.serena.gesture.EditFieldGestures(this) }
+    val gesturePractice by lazy { com.kapamilya.serena.gesture.GesturePractice(this) }
 
     fun cycleGranularity(forward: Boolean) {
         val values = GranularityMode.values()
