@@ -4453,6 +4453,8 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
                     noteSilentNotification(event.packageName?.toString() ?: "?", "progress shown by tone and buzz")
                     return
                 }
+                // 5.15.51: keep the last message notification with a reply box, for voice replies (memory only).
+                com.kapamilya.serena.ai.local.NotificationReply.capture(event)
                 val rawNotifText = event.text.joinToString(" ").trim()
                 if (rawNotifText.isNotEmpty()) {
                     fivePillarAiEngine?.onNotificationOrTextObservedForOtp(rawNotifText)

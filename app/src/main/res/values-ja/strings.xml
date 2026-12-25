@@ -2085,4 +2085,9 @@ AI: アシスタントのAI（Gemma）と文字の読み取り（ML Kit）は、
     <string name="backup_import_yes">読み込む</string>
     <string name="backup_imported">設定を%1$d件読み込みました。全部を反映するには、セレナを一度オフにしてからオンにしてください。</string>
     <string name="backup_not_serena">このファイルはセレナの設定ファイルではありません。</string>
+    <string name="reply_nothing">この30分に、返信できる通知はありません。</string>
+    <string name="reply_what">%1$sへの返信です。何と送りますか？</string>
+    <string name="reply_confirm">宛先は%1$s（%2$s）、本文は「%3$s」。</string>
+    <string name="reply_sent">返信を%1$sに渡しました。</string>
+    <string name="reply_failed">%1$sが返信を受け付けませんでした。アプリで返信してください。</string>
 </resources>
