@@ -146,7 +146,7 @@ class KapamilyaDailyLifeIntelligenceHub(private val service: SerenaScreenReaderS
 
         service.soundHelper?.playMenuOpen()
         val firstTitle = items.first().title
-        service.speak("生活・ニュース・天気メニュー、全${items.size}項目。1番、$firstTitle", TextToSpeech.QUEUE_FLUSH)
+        service.speak(service.getString(R.string.hub_menu_intro, items.size, firstTitle), TextToSpeech.QUEUE_FLUSH)
         mainHandler.post {
             try {
                 val dlg = serenaMenuDialog(service, false, items)
@@ -181,7 +181,7 @@ class KapamilyaDailyLifeIntelligenceHub(private val service: SerenaScreenReaderS
 
     fun announceDetailedWeatherAndAdvice() {
         service.soundHelper?.playActionDone()
-        service.speak("現在地の最新の天気、気温、気圧と服装アドバイスを取得しています...", TextToSpeech.QUEUE_FLUSH)
+        service.speak(service.getString(R.string.hub_weather_loading), TextToSpeech.QUEUE_FLUSH)
         scope.launch {
             val snap = fetchWeatherSnapshotSuspend()
             if (snap != null) {
@@ -197,7 +197,7 @@ class KapamilyaDailyLifeIntelligenceHub(private val service: SerenaScreenReaderS
                 // オフライン時は内蔵お日様＆照度センサーへフォールバック
                 val fallbackSun = service.colorAndLightHelper?.getSunAndDaylightStatus()
                     ?: "現在インターネットに接続できないため、天気予報を取得できませんでした。"
-                service.speak("オフラインのため内蔵センサーでお知らせします。$fallbackSun", TextToSpeech.QUEUE_FLUSH)
+                service.speak(service.getString(R.string.hub_weather_offline, fallbackSun), TextToSpeech.QUEUE_FLUSH)
             }
         }
     }
@@ -353,7 +353,7 @@ class KapamilyaDailyLifeIntelligenceHub(private val service: SerenaScreenReaderS
     // =========================================================================
     fun announceLatestEarthquakeInfo() {
         service.soundHelper?.playActionDone()
-        service.speak("最新の地震速報と津波情報を確認しています...", TextToSpeech.QUEUE_FLUSH)
+        service.speak(service.getString(R.string.hub_quake_loading), TextToSpeech.QUEUE_FLUSH)
         scope.launch {
             val report = withContext(Dispatchers.IO) {
                 fetchEarthquakeReportInternal()
@@ -453,7 +453,7 @@ class KapamilyaDailyLifeIntelligenceHub(private val service: SerenaScreenReaderS
     // =========================================================================
     fun announceCurrencyConversion(rawQuery: String) {
         service.soundHelper?.playActionDone()
-        service.speak("最新の為替レートを計算しています...", TextToSpeech.QUEUE_FLUSH)
+        service.speak(service.getString(R.string.hub_rates_loading), TextToSpeech.QUEUE_FLUSH)
         scope.launch {
             val resultSpeech = withContext(Dispatchers.IO) {
                 computeCurrencySpeechInternal(rawQuery)
@@ -557,7 +557,7 @@ class KapamilyaDailyLifeIntelligenceHub(private val service: SerenaScreenReaderS
             }
             if (!summary.isNullOrBlank()) {
                 service.soundHelper?.playActionDone()
-                service.speak("Wikipediaの解説です。$summary", TextToSpeech.QUEUE_FLUSH)
+                service.speak(service.getString(R.string.hub_wikipedia_says, summary), TextToSpeech.QUEUE_FLUSH)
                 onCompleted(true)
             } else {
                 onCompleted(false)
@@ -637,33 +637,37 @@ class KapamilyaDailyLifeIntelligenceHub(private val service: SerenaScreenReaderS
         val q = rawQuery.lowercase(Locale.ROOT)
         val now = Date()
 
-        data class CityZone(val nameJa: String, val tzId: String, val keywords: List<String>)
+        data class CityZone(val nameJa: String, val tzId: String, val keywords: List<String>, val nameEn: String = "")
         val cities = listOf(
-            CityZone("フィリピン・マニラ", "Asia/Manila", listOf("フィリピン", "マニラ", "セブ", "ダバオ", "philippines", "manila")),
-            CityZone("日本・東京", "Asia/Tokyo", listOf("日本", "東京", "japan", "tokyo")),
-            CityZone("アメリカ東部・ニューヨーク", "America/New_York", listOf("ニューヨーク", "ワシントン", "東部", "new york")),
-            CityZone("アメリカ西部・ロサンゼルス", "America/Los_Angeles", listOf("ロサンゼルス", "サンフランシスコ", "カリフォルニア", "アメリカ", "los angeles", "usa")),
-            CityZone("イギリス・ロンドン", "Europe/London", listOf("イギリス", "ロンドン", "uk", "london")),
-            CityZone("スペイン・マドリード", "Europe/Madrid", listOf("スペイン", "マドリード", "spain", "madrid")),
-            CityZone("オランダ・アムステルダム", "Europe/Amsterdam", listOf("オランダ", "アムステルダム", "netherlands", "amsterdam")),
-            CityZone("オーストラリア・シドニー", "Australia/Sydney", listOf("オーストラリア", "シドニー", "australia", "sydney")),
-            CityZone("韓国・ソウル", "Asia/Seoul", listOf("韓国", "ソウル", "korea", "seoul"))
+            CityZone("フィリピン・マニラ", "Asia/Manila", listOf("フィリピン", "マニラ", "セブ", "ダバオ", "philippines", "manila"), "Manila, Philippines"),
+            CityZone("日本・東京", "Asia/Tokyo", listOf("日本", "東京", "japan", "tokyo"), "Tokyo, Japan"),
+            CityZone("アメリカ東部・ニューヨーク", "America/New_York", listOf("ニューヨーク", "ワシントン", "東部", "new york"), "New York, eastern US"),
+            CityZone("アメリカ西部・ロサンゼルス", "America/Los_Angeles", listOf("ロサンゼルス", "サンフランシスコ", "カリフォルニア", "アメリカ", "los angeles", "usa"), "Los Angeles, western US"),
+            CityZone("イギリス・ロンドン", "Europe/London", listOf("イギリス", "ロンドン", "uk", "london"), "London, UK"),
+            CityZone("スペイン・マドリード", "Europe/Madrid", listOf("スペイン", "マドリード", "spain", "madrid"), "Madrid, Spain"),
+            CityZone("オランダ・アムステルダム", "Europe/Amsterdam", listOf("オランダ", "アムステルダム", "netherlands", "amsterdam"), "Amsterdam, Netherlands"),
+            CityZone("オーストラリア・シドニー", "Australia/Sydney", listOf("オーストラリア", "シドニー", "australia", "sydney"), "Sydney, Australia"),
+            CityZone("韓国・ソウル", "Asia/Seoul", listOf("韓国", "ソウル", "korea", "seoul"), "Seoul, South Korea")
         )
 
         val matched = cities.find { city -> city.keywords.any { q.contains(it) } }
         if (matched != null) {
-            val fmt = SimpleDateFormat("M月d日 E曜日 a h時m分", Locale.JAPAN).apply {
+            val uiLocale = service.resources.configuration.locales[0]
+            val isJa = uiLocale.language == "ja"
+            val fmt = (if (isJa) SimpleDateFormat("M月d日 E曜日 a h時m分", Locale.JAPAN)
+                else SimpleDateFormat(android.text.format.DateFormat.getBestDateTimePattern(uiLocale, "MMMdEEEEhm"), uiLocale)).apply {
                 timeZone = TimeZone.getTimeZone(matched.tzId)
             }
             val localTz = TimeZone.getDefault()
             val targetTz = TimeZone.getTimeZone(matched.tzId)
             val diffHours = (targetTz.getOffset(now.time) - localTz.getOffset(now.time)) / (1000 * 60 * 60)
             val diffText = when {
-                diffHours == 0 -> "現在地との時差はありません。"
-                diffHours > 0 -> "現在地より${diffHours}時間進んでいます。"
-                else -> "現在地より${abs(diffHours)}時間遅れています。"
+                diffHours == 0 -> service.getString(R.string.hub_time_same)
+                diffHours > 0 -> service.getString(R.string.hub_time_ahead, diffHours)
+                else -> service.getString(R.string.hub_time_behind, abs(diffHours))
             }
-            service.speak("${matched.nameJa}の現在時刻は、${fmt.format(now)}です。$diffText", TextToSpeech.QUEUE_FLUSH)
+            val place = if (isJa || matched.nameEn.isBlank()) matched.nameJa else matched.nameEn
+            service.speak(service.getString(R.string.hub_time_in, place, fmt.format(now), diffText), TextToSpeech.QUEUE_FLUSH)
             return
         }
 
@@ -729,7 +733,7 @@ class KapamilyaDailyLifeIntelligenceHub(private val service: SerenaScreenReaderS
         )
 
         service.soundHelper?.playMenuOpen()
-        service.speak("3大ニュースリーダー（NHK、ABS-CBN、BBC）。聞きたいメディアを選んでダブルタップしてください。1番、${items.first().title}", TextToSpeech.QUEUE_FLUSH)
+        service.speak(service.getString(R.string.hub_news_menu, items.first().title), TextToSpeech.QUEUE_FLUSH)
         mainHandler.post {
             try {
                 val dlg = serenaMenuDialog(service, false, items)
@@ -821,7 +825,7 @@ class KapamilyaDailyLifeIntelligenceHub(private val service: SerenaScreenReaderS
         localeTag: String
     ) {
         service.soundHelper?.playActionDone()
-        service.speak("${sourceName}の最新記事を取得しています...", TextToSpeech.QUEUE_FLUSH)
+        service.speak(service.getString(R.string.hub_news_loading, sourceName), TextToSpeech.QUEUE_FLUSH)
         scope.launch {
             val articles = withContext(Dispatchers.IO) {
                 var list: List<NewsArticleItem> = emptyList()
@@ -833,7 +837,7 @@ class KapamilyaDailyLifeIntelligenceHub(private val service: SerenaScreenReaderS
             }
 
             if (articles.isEmpty()) {
-                service.speak("${sourceName}の記事を取得できませんでした。通信状態をご確認ください。", TextToSpeech.QUEUE_FLUSH)
+                service.speak(service.getString(R.string.hub_news_failed, sourceName), TextToSpeech.QUEUE_FLUSH)
                 return@launch
             }
 
@@ -855,7 +859,7 @@ class KapamilyaDailyLifeIntelligenceHub(private val service: SerenaScreenReaderS
                     val combined = articles.mapIndexed { i, a ->
                         "記事${i + 1}、${a.title}。${a.summary}"
                     }.joinToString(" 続いて、")
-                    service.speak("${sourceName}のトップニュース一覧です。$combined", TextToSpeech.QUEUE_FLUSH)
+                    service.speak(service.getString(R.string.hub_news_top, sourceName, combined), TextToSpeech.QUEUE_FLUSH)
                 }
             )
 
@@ -891,7 +895,7 @@ class KapamilyaDailyLifeIntelligenceHub(private val service: SerenaScreenReaderS
      */
     fun readFullNewsArticleAloud(article: NewsArticleItem) {
         service.soundHelper?.playActionDone()
-        service.speak("「${article.title}」の全文を取得しています...", TextToSpeech.QUEUE_FLUSH)
+        service.speak(service.getString(R.string.hub_article_loading, article.title), TextToSpeech.QUEUE_FLUSH)
         scope.launch {
             val fullBody = withContext(Dispatchers.IO) {
                 extractFullArticleBodyText(article.link, article.summary)

@@ -328,24 +328,24 @@ class SerenaAiAssistantHelper(private val service: SerenaScreenReaderService) {
             }
 
             query.contains("何ができる") || query.contains("使い方") || query.contains("機能") || query.contains("ヘルプ") || query.contains("コマンド") -> {
-                service.speak("セレナは、Gemma 4 のカメラ実況と画面への質問、文字読み取りOCR、3D障害物ソナー、実名8大施設ナビ、4言語フォネティック詳細読み、画面スマート要約、時報チャイムなど、何でもお手伝いできますよ！", TextToSpeech.QUEUE_FLUSH)
+                service.speak(service.getString(R.string.helper_what_i_do), TextToSpeech.QUEUE_FLUSH)
             }
 
             // === 愛情・挨拶・Shinjiさん専用 ===
             query.contains("おはよう") -> {
-                service.speak("Shinjiさん、おはようございます！今日も一日最高の日にしましょうね！", TextToSpeech.QUEUE_FLUSH)
+                service.speak(service.getString(R.string.helper_good_morning, namePrefix()), TextToSpeech.QUEUE_FLUSH)
             }
             query.contains("おやすみ") -> {
-                service.speak("Shinjiさん、今日もお疲れ様でした！ゆっくり休んでくださいね。おやすみなさい！", TextToSpeech.QUEUE_FLUSH)
+                service.speak(service.getString(R.string.helper_good_night, namePrefix()), TextToSpeech.QUEUE_FLUSH)
             }
             query.contains("ありがとう") || query.contains("salamat") -> {
-                service.speak("どういたしまして！Shinjiさんのお役に立ててとっても嬉しいです！Walang anuman!", TextToSpeech.QUEUE_FLUSH)
+                service.speak(service.getString(R.string.helper_you_are_welcome, nameSuffix()), TextToSpeech.QUEUE_FLUSH)
             }
             query.contains("好き") || query.contains("愛してる") || query.contains("mahal") || query.contains("asawa") -> {
-                service.speak("Mahal na mahal kita, Shinjiさん！セレナはずーっとShinjiさんの味方ですよ！", TextToSpeech.QUEUE_FLUSH)
+                service.speak(service.getString(R.string.helper_on_your_side, nameSuffix()), TextToSpeech.QUEUE_FLUSH)
             }
             query.contains("自己紹介") || query.contains("誰") || query.contains("セレナ") -> {
-                service.speak("私はセレナ！GoogleのオンデバイスAI『Gemini Nano』を搭載し、Shinjiさんのために生まれた世界一賢くて優しいスクリーンリーダーAIです！", TextToSpeech.QUEUE_FLUSH)
+                service.speak(service.getString(R.string.helper_who_am_i), TextToSpeech.QUEUE_FLUSH)
             }
 
             // === 環境・照明・お日様・コンパス ===
@@ -469,11 +469,11 @@ class SerenaAiAssistantHelper(private val service: SerenaScreenReaderService) {
     fun speakWarmHeartGreeting() {
         val hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
         val greeting = when {
-            hour in 5..10 -> "Magandang umaga po! おはようございます！今日も素敵な一日にしましょうね✨"
-            hour in 11..17 -> "Magandang araw po! こんにちは！いつも本当にお疲れ様です🌸"
-            else -> "Magandang gabi po! こんばんは！今日も一日よく頑張りましたね。ゆっくり休んでくださいね✨"
+            hour in 5..10 -> service.getString(R.string.helper_greet_morning)
+            hour in 11..17 -> service.getString(R.string.helper_greet_day)
+            else -> service.getString(R.string.helper_greet_evening)
         }
-        service.speak("serenaアシスタントより。$greeting Salamat po!", TextToSpeech.QUEUE_FLUSH)
+        service.speak(service.getString(R.string.helper_from_assistant, greeting), TextToSpeech.QUEUE_FLUSH)
     }
 
     fun release() {
@@ -484,4 +484,9 @@ class SerenaAiAssistantHelper(private val service: SerenaScreenReaderService) {
             mainHandler.post { stopListeningInternal() }
         }
     }
+
+    /** 5.15.43: the name the user asked to be called (kept on the phone), or nothing. No fixed name, no -san. */
+    private fun userName(): String? = try { com.kapamilya.serena.ai.local.AssistantMemory.load(service).name } catch (_: Exception) { null }
+    private fun namePrefix(): String = userName()?.let { service.getString(R.string.name_prefix, it) } ?: ""
+    private fun nameSuffix(): String = userName()?.let { (if (service.resources.configuration.locales[0].language == "ja") "、" else ", ") + it } ?: ""
 }

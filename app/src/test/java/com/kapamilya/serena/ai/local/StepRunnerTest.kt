@@ -9,9 +9,21 @@ import org.junit.Test
  * not a real screen (that is tried on the phone).
  */
 class StepRunnerTest {
-    private class FakePhone(val gmailInstalled: Boolean = true, val unread: Int = 3) : StepRunner.Doer {
+    private class FakePhone(val gmailInstalled: Boolean = true, val unread: Int = 3, val homeWorksOnTry: Int = 1,
+                            val userSaysYesToCall: Boolean = false, val online: Boolean = true) : StepRunner.Doer {
         var front = "some.app"; var unreadLeft = unread; val did = mutableListOf<String>()
-        override suspend fun goHome(): Boolean { front = "launcher"; did += "home"; return front == "launcher" }
+        var homeTries = 0; val spoken = mutableListOf<String>(); var dialedNumber: String? = null
+        override suspend fun goHome(): Boolean { did += "home"; homeTries++; if (homeTries >= homeWorksOnTry) front = "launcher"; return front == "launcher" }
+        override suspend fun tryAnotherWay(step: String, kind: AssistantIntent.Kind, attempt: Int): Boolean {
+            did += "again:${kind.name}"
+            if (kind == AssistantIntent.Kind.GO_HOME) { homeTries++; if (homeTries >= homeWorksOnTry) front = "launcher"; return front == "launcher" }
+            return false
+        }
+        override suspend fun call(step: String): Boolean {
+            did += "call"
+            // Like the real one: asks first, and dials only on yes. The test never has a real number.
+            return if (userSaysYesToCall) { dialedNumber = "test"; true } else false
+        }
         override suspend fun goBack(): Boolean { val before = front; front = "previous"; did += "back"; return front != before }
         override suspend fun openApp(step: String): Boolean {
             did += "open"
@@ -23,7 +35,11 @@ class StepRunnerTest {
             if (front != "gmail" || unreadLeft == 0) return false
             unreadLeft = 0; return true
         }
-        override suspend fun other(step: String): Boolean { did += "other"; return true }
+        override suspend fun other(step: String): Boolean {
+            did += "other:${AssistantIntent.kind(step).name}"
+            if (!online && AssistantIntent.kind(step) in setOf(AssistantIntent.Kind.WEB, AssistantIntent.Kind.DRUG, AssistantIntent.Kind.ANSWER)) { spoken += "offline"; return false }
+            spoken += "answer"; return true
+        }
         override fun stillRunning() = true
         override fun log(what: String) {}
     }
@@ -39,7 +55,7 @@ class StepRunnerTest {
     @Test fun stopsWhereItCouldNot() = runBlocking {
         val phone = FakePhone(gmailInstalled = false)
         val r = StepRunner(phone).run(AssistantIntent.split("ホームに戻って Gmail を開いて既読にしてくれ"))
-        assertEquals(listOf("home", "open"), phone.did) // never marks mail read in the wrong app
+        assertEquals(listOf("home", "open", "again:OPEN_APP", "again:OPEN_APP"), phone.did) // tries twice more, never marks mail read in the wrong app
         assertEquals(1, r.done)
         assertEquals("Gmail を開いて", r.failedStep)
     }
@@ -48,5 +64,53 @@ class StepRunnerTest {
         val phone = FakePhone(unread = 0)
         val r = StepRunner(phone).run(AssistantIntent.split("open Gmail and then mark all as read"))
         assertEquals(1, r.done)
+    }
+
+    @Test fun todaysNewsIsAnswered() = runBlocking {
+        val phone = FakePhone()
+        val r = StepRunner(phone).run(AssistantIntent.split("今日のニュース"))
+        assertEquals(StepRunner.Result(1, 1, null), r)
+        assertEquals(listOf("answer"), phone.spoken)
+    }
+
+    @Test fun medicineOfflineIsNotCalledDone() = runBlocking {
+        val phone = FakePhone(online = false)
+        val r = StepRunner(phone).run(AssistantIntent.split("テグレトールってなーに？"))
+        assertEquals(0, r.done) // says it couldn't, never "done"
+        assertEquals(listOf("offline"), phone.spoken)
+    }
+
+    @Test fun callNeedsYes() = runBlocking {
+        val no = FakePhone(userSaysYesToCall = false)
+        val r1 = StepRunner(no).run(AssistantIntent.split("ホームに戻ってお母さんに電話して"))
+        assertEquals(null, no.dialedNumber)
+        assertEquals(1, r1.done)
+        val yes = FakePhone(userSaysYesToCall = true)
+        val r2 = StepRunner(yes).run(AssistantIntent.split("ホームに戻ってお母さんに電話して"))
+        assertEquals(2, r2.done)
+    }
+
+    @Test fun searchInsideAnAppRunsAfterOpening() = runBlocking {
+        val phone = FakePhone()
+        val r = StepRunner(phone).run(AssistantIntent.split("Gmail を開いて Amazon のメールを検索して"))
+        assertEquals("open", phone.did.first())
+        assertEquals(2, r.done)
+    }
+
+    @Test fun homeIsTriedAnotherWayThenStops() = runBlocking {
+        val ok = FakePhone(homeWorksOnTry = 2)
+        val r1 = StepRunner(ok).run(AssistantIntent.split("ホームに戻って Gmail を開いて既読にしてくれ"))
+        assertEquals(listOf("home", "again:GO_HOME", "open", "markRead"), ok.did)
+        assertEquals(3, r1.done)
+        val never = FakePhone(homeWorksOnTry = 99)
+        val r2 = StepRunner(never).run(AssistantIntent.split("ホームに戻って Gmail を開いて既読にしてくれ"))
+        assertEquals(listOf("home", "again:GO_HOME", "again:GO_HOME"), never.did) // two other ways at most, then stops
+        assertEquals(0, r2.done)
+    }
+
+    @Test fun riskyStepsAreNeverRetried() {
+        for (k in AssistantIntent.Kind.values()) {
+            if (k in StepRunner.RETRYABLE) assert(k == AssistantIntent.Kind.GO_HOME || k == AssistantIntent.Kind.OPEN_APP)
+        }
     }
 }
