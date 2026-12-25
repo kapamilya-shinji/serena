@@ -2272,6 +2272,7 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
             if (isOperationActionsAnnounceEnabled(this)) {
                 speak(announceText, TextToSpeech.QUEUE_FLUSH)
             }
+            speakStateAfterAction(focusNode)
             return true
         }
 
@@ -2282,6 +2283,7 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
                 if (parent.performAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_CLICK)) {
                     soundHelper?.playClick()
                     speak(announceText, TextToSpeech.QUEUE_FLUSH)
+                    speakStateAfterAction(focusNode)
                     return true
                 }
             }
@@ -2293,6 +2295,28 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
         soundHelper?.playClick()
         speak(announceText, TextToSpeech.QUEUE_FLUSH)
         return true
+    }
+
+    /**
+     * 5.15.22 (Shinji: "選択したのか未選択か、チェックしたのかしてないのか、数値が変わったのか…それも読む"): after a
+     * double tap on something with a state (radio button, check box, switch, tab, a value), read its state as
+     * it is now, once the app has had a moment to change it. Read fresh, never from the node as it was.
+     * Nothing is said for an ordinary button. There is no other place that reads a state change, so nothing
+     * is said twice.
+     */
+    fun speakStateAfterAction(node: AccessibilityNodeInfo) {
+        val hasState = try {
+            findCheckableOrSwitchNode(node) != null || findProgressOrRangeNode(node) != null ||
+                node.isSelected || (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && !node.stateDescription.isNullOrBlank())
+        } catch (_: Exception) { false }
+        if (!hasState) return
+        android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
+            try {
+                node.refresh()
+                val state = getNodeState(node)
+                if (state.isNotBlank()) speak(state, TextToSpeech.QUEUE_ADD)
+            } catch (_: Exception) {}
+        }, 350)
     }
 
     fun clickNodeByGesture(node: AccessibilityNodeInfo) {
@@ -4098,6 +4122,43 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
 
     private var lastPipSkipRecordMs = 0L
 
+    /**
+     * 5.15.22 (Shinji: after opening a mail in Gmail and going back, focus went to the first item, the drawer
+     * button, not to the mail he had opened): the list rows he was on, newest last, so that coming back to a
+     * list puts focus on the row he left. Only rows of lists are kept (a mail, a message, a setting), never a
+     * password field, only the row's id and words, in memory, for ten minutes.
+     */
+    private data class ListFocus(val pkg: String, val viewId: String, val text: String, val at: Long)
+    private val recentListFocus = ArrayDeque<ListFocus>()
+
+    private fun rememberListFocus(node: AccessibilityNodeInfo) {
+        try {
+            if (node.isPassword || node.isEditable) return
+            val inList = node.collectionItemInfo != null || node.parent?.collectionInfo != null
+            if (!inList) return
+            val text = getNodeText(node).trim()
+            if (text.length < 2) return
+            val f = ListFocus(node.packageName?.toString() ?: return, node.viewIdResourceName ?: "", text.take(300), System.currentTimeMillis())
+            recentListFocus.removeAll { it.pkg == f.pkg && it.viewId == f.viewId && it.text == f.text }
+            recentListFocus.addLast(f)
+            while (recentListFocus.size > 30) recentListFocus.removeFirst()
+        } catch (_: Exception) {}
+    }
+
+    /** The row he was last on in this list, if it is on the new screen. */
+    private fun findRememberedRow(nodes: List<AccessibilityNodeInfo>): AccessibilityNodeInfo? {
+        val pkg = nodes.firstOrNull()?.packageName?.toString() ?: return null
+        val now = System.currentTimeMillis()
+        for (f in recentListFocus.reversed()) {
+            if (f.pkg != pkg || now - f.at > 10 * 60_000L) continue
+            val hit = nodes.firstOrNull { n ->
+                (n.viewIdResourceName ?: "") == f.viewId && try { getNodeText(n).trim().take(300) == f.text } catch (_: Exception) { false }
+            }
+            if (hit != null) return hit
+        }
+        return null
+    }
+
     private fun handleWindowFocusTransition(windowTitle: String, isDialog: Boolean, delayMs: Long = 150L) {
         android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
             // 最前面にダイアログが存在する場合、または直近にダイアログ処理が行われた場合は背景へのフォーカス遷移を中断
@@ -4139,7 +4200,8 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
                             ?: nodes.find { it.isClickable }
                             ?: nodes[0]
                     } else {
-                        nodes[0]
+                        // 5.15.22: back on a list, go to the row he left; otherwise the first item, as before.
+                        findRememberedRow(nodes) ?: nodes[0]
                     }
 
                     focusNavigator?.setFocusAndShowOnScreen(targetNode)
@@ -4513,6 +4575,7 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
                 selectedCustomActionIndex = 0
                 val now = System.currentTimeMillis()
                 lastFocusTimeMs = now
+                if (event.eventType == AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUSED) rememberListFocus(node)
                 lastHoveredNode = node
                 if (event.eventType == AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUSED) {
                     localAiFeatures?.onNodeFocused(node)
@@ -5132,7 +5195,13 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
         lastSpokenTime = currentTime
         soundHelper?.playFocusMovePanned(normalizedX, normalizedY)
 
-        val targetLocale = detectLanguage(rawAnnouncement, contextPackage = currentActivePackage, isKeyboard = isKb)
+        val detectedLocale = detectLanguage(rawAnnouncement, contextPackage = currentActivePackage, isKeyboard = isKb)
+        // 5.15.22 (Shinji: an icon name in roman letters should go to the English voice): when the item is
+        // read as Japanese, Chinese or Korean but holds a word in roman letters ("Gmail、アイコン"), don't fix one
+        // language for the whole line; the voice bridge then reads each part in its own language, as elsewhere.
+        // Keyboard keys keep their fixed language.
+        val targetLocale: Locale? = if (!isKb && detectedLocale.language in setOf("ja", "zh", "ko") &&
+            LATIN_WORD.containsMatchIn(rawAnnouncement)) null else detectedLocale
         speak(announcement, queueMode, pan = 0.0f, forcedLocale = targetLocale)
 
         // 外国語テキストのリアルタイム日本語翻訳読み上げ（原文の直後にキュー追加）
@@ -5327,12 +5396,16 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
         ) {
             return node
         }
+        // 5.15.22: a row or group holding several radio buttons or check boxes has no single state; before,
+        // the first one's state was read, which could be a different button from the one he chose.
+        var found: AccessibilityNodeInfo? = null
         for (i in 0 until node.childCount) {
             val child = node.getChild(i) ?: continue
-            val found = findCheckableOrSwitchNode(child)
-            if (found != null) return found
+            val f = findCheckableOrSwitchNode(child) ?: continue
+            if (found != null) return null
+            found = f
         }
-        return null
+        return found
     }
 
     private fun findProgressOrRangeNode(node: AccessibilityNodeInfo, depth: Int = 0): AccessibilityNodeInfo? {
@@ -5665,7 +5738,10 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
 
     @Suppress("DEPRECATION")
     private fun getNodeState(node: AccessibilityNodeInfo): String {
+        // 5.15.22: read the state as it is now, not as the node was when it was found.
+        try { node.refresh() } catch (_: Exception) {}
         val target = findCheckableOrSwitchNode(node) ?: findProgressOrRangeNode(node) ?: node
+        if (target !== node) try { target.refresh() } catch (_: Exception) {}
         val states = mutableListOf<String>()
         val className = target.className?.toString() ?: ""
         val isSwitch = className.contains("Switch", ignoreCase = true) || className.contains("ToggleButton", ignoreCase = true)
@@ -5696,7 +5772,10 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
             } else if (isCheckBox) {
                 states.add(if (target.isChecked) getString(R.string.state_checked) else getString(R.string.state_not_checked))
             } else if (isRadio) {
-                states.add(if (target.isChecked) getString(R.string.state_selected) else getString(R.string.state_not_selected))
+                // 5.15.22 (Shinji: SenseShot read a chosen radio button as not selected): some apps mark the
+                // chosen one only as selected, not checked; either counts. An app's own state words win.
+                val chosen = target.isChecked || target.isSelected || node.isSelected
+                states.add(explicitStateDesc ?: if (chosen) getString(R.string.state_selected) else getString(R.string.state_not_selected))
             } else {
                 states.add(if (target.isChecked) getString(R.string.state_on) else getString(R.string.state_off))
             }
@@ -5867,6 +5946,8 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
             ""
         }
     }
+
+    private val LATIN_WORD = Regex("[A-Za-z]{2,}")
 
     private fun detectLanguage(
         text: String,

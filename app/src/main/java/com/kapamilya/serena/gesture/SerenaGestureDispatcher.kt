@@ -127,6 +127,7 @@ class SerenaGestureDispatcher(
                         if (SerenaScreenReaderService.isOperationActionsAnnounceEnabled(service)) {
                             service.speak(announceText, TextToSpeech.QUEUE_FLUSH)
                         }
+                        service.speakStateAfterAction(focusNode)
                         return true
                     }
 
@@ -139,6 +140,7 @@ class SerenaGestureDispatcher(
                                 if (SerenaScreenReaderService.isOperationActionsAnnounceEnabled(service)) {
                                     service.speak(announceText, TextToSpeech.QUEUE_FLUSH)
                                 }
+                                service.speakStateAfterAction(focusNode)
                                 return true
                             }
                         }
@@ -149,6 +151,7 @@ class SerenaGestureDispatcher(
                     if (focusNode.performAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_SELECT)) {
                         service.soundHelper?.playClick()
                         service.speak(announceText, TextToSpeech.QUEUE_FLUSH)
+                        service.speakStateAfterAction(focusNode)
                         return true
                     }
 
@@ -156,6 +159,7 @@ class SerenaGestureDispatcher(
                     service.clickNodeByGesture(focusNode)
                     service.soundHelper?.playClick()
                     service.speak(announceText, TextToSpeech.QUEUE_FLUSH)
+                    service.speakStateAfterAction(focusNode)
                     return true
                 }
 
