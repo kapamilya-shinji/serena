@@ -228,8 +228,8 @@ class MainActivity : AppCompatActivity() {
             if (parentLayout != null && parentLayout.findViewWithTag<android.widget.Button>("btn_launch_kapamilya_shield") == null) {
                 val btnShield = android.widget.Button(this).apply {
                     tag = "btn_launch_kapamilya_shield"
-                    text = "🛡️ Kapamilya Serena Shield（AI防犯・通話スクリーニング・ウイルス対策）を開く"
-                    contentDescription = "Kapamilya Serena Shield AI防犯・迷惑電話スクリーニング・ウイルス対策アプリを起動"
+                    text = getString(R.string.shield_open_button)
+                    contentDescription = getString(R.string.shield_open_button)
                     isAllCaps = false
                     textSize = 16f
                     setTextColor(android.graphics.Color.parseColor("#FFD700"))
@@ -265,21 +265,11 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun showTermsAndAiEthicsDialog() {
+        // 5.15.44: in the phone's language, and only what is true (web lookups and downloads do go online).
         AlertDialog.Builder(this)
-            .setTitle("🛡️ Googleセキュリティ規約 ＆ 責任あるAI倫理ガイドライン")
-            .setMessage(
-                "【開発者公式署名 ＆ Google Play App Signing】\n" +
-                "本アプリの公式署名権限および著作権は開発者 Shinji に単独帰属し、AES-256暗号化により保護されています。第三者による自己署名バイナリの偽装配布は利用規約および国際法により固く禁じられています。\n\n" +
-                "【ユーザー主導の権限同意 (User-Driven Consent)】\n" +
-                "アクセシビリティ、カメラ、マイク、位置情報のすべての権限は、ユーザー本人の明示的な同意によってのみ有効化されます。\n\n" +
-                "【Google 責任あるAI倫理原則の完全準拠 (Responsible AI)】\n" +
-                "① 社会的価値と視覚障害者アクセシビリティ支援\n" +
-                "② 不公平なバイアスや差別の完全排除\n" +
-                "③ 安全性とフェイルセーフ設計の徹底\n" +
-                "④ 完全オンデバイス（Zero Cloud Architecture）による100%のプライバシー保護\n\n" +
-                "すべてのAI処理（Gemma 4 / ML Kit）はスマホの中で完結し、外部への画像・音声・テキスト送信は一切行いません。"
-            )
-            .setPositiveButton("確認・同意する", null)
+            .setTitle(getString(R.string.terms_title))
+            .setMessage(getString(R.string.terms_body))
+            .setPositiveButton(getString(R.string.terms_ok), null)
             .show()
     }
 
@@ -1138,19 +1128,19 @@ class MainActivity : AppCompatActivity() {
         }
 
         val etWord = android.widget.EditText(this).apply {
-            hint = "登録する単語または文字（例: 崎山、Serena）"
-            contentDescription = "登録する単語または文字の入力欄"
+            hint = getString(R.string.dict_word_hint)
+            contentDescription = getString(R.string.dict_word_desc)
         }
         val etReading = android.widget.EditText(this).apply {
-            hint = "読み方または詳細説明（例: さきやま、セレーナ）"
-            contentDescription = "読み方または詳細説明の入力欄"
+            hint = getString(R.string.dict_reading_hint)
+            contentDescription = getString(R.string.dict_reading_desc)
         }
         container.addView(etWord)
         container.addView(etReading)
 
         if (entries.isNotEmpty()) {
             val tvListTitle = android.widget.TextView(this).apply {
-                text = "\n登録済み辞書一覧（${entries.size}件）:"
+                text = getString(R.string.dict_list_title, entries.size)
                 textSize = 14f
             }
             container.addView(tvListTitle)
@@ -1161,12 +1151,12 @@ class MainActivity : AppCompatActivity() {
                     setPadding(0, 6, 0, 6)
                     isClickable = true
                     isFocusable = true
-                    contentDescription = "$k の読みは $v。ダブルタップで削除します"
+                    contentDescription = getString(R.string.dict_entry_desc, k, v)
                     setOnClickListener {
                         com.kapamilya.serena.ime.SerenaFullKanjiDetailDictionary.removeCustomDetail(this@MainActivity, k)
-                        val msg = "$k を辞書から削除しました"
+                        val msg = getString(R.string.dict_deleted, k)
                         Toast.makeText(this@MainActivity, msg, Toast.LENGTH_SHORT).show()
-                        SerenaScreenReaderService.instance?.speak(msg, TextToSpeech.QUEUE_FLUSH, forcedLocale = Locale.JAPANESE)
+                        SerenaScreenReaderService.instance?.speak(msg, TextToSpeech.QUEUE_FLUSH)
                     }
                 }
                 container.addView(tvItem)
@@ -1174,25 +1164,25 @@ class MainActivity : AppCompatActivity() {
         }
 
         AlertDialog.Builder(this)
-            .setTitle("📖 カスタム辞書（読み・詳細説明）の登録")
-            .setMessage("画面読み上げや1文字読み・詳細読みで使用する単語の読み方を登録できます。")
+            .setTitle(getString(R.string.dict_title))
+            .setMessage(getString(R.string.dict_message))
             .setView(container)
-            .setPositiveButton("登録・保存") { _, _ ->
+            .setPositiveButton(getString(R.string.dict_save)) { _, _ ->
                 val word = etWord.text?.toString()?.trim() ?: ""
                 val reading = etReading.text?.toString()?.trim() ?: ""
                 if (word.isNotEmpty() && reading.isNotEmpty()) {
                     com.kapamilya.serena.ime.SerenaFullKanjiDetailDictionary.setCustomDetail(this, word, reading)
-                    val msg = "辞書に「$word」の読み「$reading」を登録しました"
+                    val msg = getString(R.string.dict_added, word, reading)
                     Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
                     if (SerenaScreenReaderService.isServiceRunning()) {
-                        SerenaScreenReaderService.instance?.speak(msg, TextToSpeech.QUEUE_FLUSH, forcedLocale = Locale.JAPANESE)
+                        SerenaScreenReaderService.instance?.speak(msg, TextToSpeech.QUEUE_FLUSH)
                     } else {
                         localTts?.speak(msg, TextToSpeech.QUEUE_FLUSH, null, "dictSaved")
                     }
                 } else {
-                    val err = "単語と読み方の両方を入力してください"
+                    val err = getString(R.string.dict_need_both)
                     Toast.makeText(this, err, Toast.LENGTH_SHORT).show()
-                    SerenaScreenReaderService.instance?.speak(err, TextToSpeech.QUEUE_FLUSH, forcedLocale = Locale.JAPANESE)
+                    SerenaScreenReaderService.instance?.speak(err, TextToSpeech.QUEUE_FLUSH)
                 }
             }
             .setNegativeButton(android.R.string.cancel, null)

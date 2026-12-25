@@ -125,13 +125,13 @@ class ColorAndLightHelper(private val context: Context) : SensorEventListener {
         val value = hsv[2]      // 0..1
 
         // 無彩色（黒・白・グレー）の判定
-        if (value < 0.15f) return "漆黒・黒"
-        if (value < 0.30f && sat < 0.25f) return "チャコールグレー・黒に近い灰色"
+        if (value < 0.15f) return context.getString(R.string.color_jet_black)
+        if (value < 0.30f && sat < 0.25f) return context.getString(R.string.color_charcoal)
         if (sat < 0.12f) {
             return when {
-                value > 0.88f -> "真っ白・ホワイト"
-                value > 0.65f -> "明るい灰色・オフホワイト"
-                else -> "灰色・グレー"
+                value > 0.88f -> context.getString(R.string.color_pure_white)
+                value > 0.65f -> context.getString(R.string.color_light_grey)
+                else -> context.getString(R.string.color_grey)
             }
         }
 
@@ -140,62 +140,62 @@ class ColorAndLightHelper(private val context: Context) : SensorEventListener {
             // 赤〜ピンク系
             hue < 12 || hue >= 345 -> {
                 when {
-                    value < 0.40f -> "深紅・ワインレッド"
-                    sat < 0.45f -> "薄いピンク・桜色"
-                    sat > 0.70f && value > 0.75f -> "鮮やかな赤"
-                    else -> "赤"
+                    value < 0.40f -> context.getString(R.string.color_wine_red)
+                    sat < 0.45f -> context.getString(R.string.color_pale_pink_sakura)
+                    sat > 0.70f && value > 0.75f -> context.getString(R.string.color_bright_red)
+                    else -> context.getString(R.string.color_red)
                 }
             }
             // オレンジ・茶色系
             hue in 12.0..42.0 -> {
                 when {
-                    value < 0.45f -> if (sat > 0.5f) "焦げ茶色" else "茶色"
-                    sat < 0.35f -> "ベージュ・肌色"
-                    sat > 0.65f && value > 0.70f -> "明るいオレンジ色"
-                    else -> "キャメル・薄茶色"
+                    value < 0.45f -> if (sat > 0.5f) context.getString(R.string.color_dark_brown) else context.getString(R.string.color_brown)
+                    sat < 0.35f -> context.getString(R.string.color_beige)
+                    sat > 0.65f && value > 0.70f -> context.getString(R.string.color_bright_orange)
+                    else -> context.getString(R.string.color_camel)
                 }
             }
             // 黄色系
             hue in 42.0..68.0 -> {
                 when {
-                    sat < 0.35f -> "アイボリー・クリーム色"
-                    value < 0.50f -> "マスタード・黄土色"
-                    else -> "黄色・レモンイエロー"
+                    sat < 0.35f -> context.getString(R.string.color_ivory)
+                    value < 0.50f -> context.getString(R.string.color_mustard)
+                    else -> context.getString(R.string.color_yellow)
                 }
             }
             // 黄緑〜緑系
             hue in 68.0..155.0 -> {
                 when {
-                    hue < 95 -> "黄緑・ライムグリーン"
-                    value < 0.35f -> "深緑・ダークグリーン"
-                    sat < 0.40f -> "オリーブ・くすみグリーン"
-                    else -> "緑・エメラルドグリーン"
+                    hue < 95 -> context.getString(R.string.color_lime)
+                    value < 0.35f -> context.getString(R.string.color_dark_green)
+                    sat < 0.40f -> context.getString(R.string.color_olive)
+                    else -> context.getString(R.string.color_green)
                 }
             }
             // シアン〜水色〜青系
             hue in 155.0..255.0 -> {
                 when {
-                    hue < 190 -> "青緑・ターコイズ"
-                    value < 0.35f -> "濃紺・ダークネイビー"
-                    value < 0.55f -> "紺色・ネイビー"
-                    sat < 0.45f -> "水色・スカイブルー"
-                    else -> "青・ブルー"
+                    hue < 190 -> context.getString(R.string.color_turquoise)
+                    value < 0.35f -> context.getString(R.string.color_dark_navy)
+                    value < 0.55f -> context.getString(R.string.color_navy)
+                    sat < 0.45f -> context.getString(R.string.color_sky_blue)
+                    else -> context.getString(R.string.color_blue)
                 }
             }
             // 紫〜マゼンタ系
             hue in 255.0..320.0 -> {
                 when {
-                    value < 0.40f -> "濃い紫・ダークパープル"
-                    sat < 0.45f -> "薄紫・ラベンダー"
-                    else -> "紫・パープル"
+                    value < 0.40f -> context.getString(R.string.color_dark_purple)
+                    sat < 0.45f -> context.getString(R.string.color_lavender)
+                    else -> context.getString(R.string.color_purple)
                 }
             }
             // ピンク・ローズ系
             else -> {
                 when {
-                    sat < 0.50f -> "薄いピンク"
-                    value > 0.75f -> "鮮やかなピンク・マゼンタ"
-                    else -> "ローズ・ピンク"
+                    sat < 0.50f -> context.getString(R.string.color_pale_pink)
+                    value > 0.75f -> context.getString(R.string.color_magenta)
+                    else -> context.getString(R.string.color_rose)
                 }
             }
         }
