@@ -1,0 +1,25 @@
+## Na-update ang Serena (bersyon 5.15.54)
+Ang mga dumating mula 5.15.30 hanggang 5.15.54.
+## Mga mahihiling sa assistant
+- "Timer ng 5 minuto", "gisingin mo ako sa alas 7": nagse-set ng timer at alarm sa clock app.
+- "Ano ang iskedyul ko ngayon?", "bukas": binabasa ang kalendaryo. Pindutin muna ang "Payagan ang assistant na basahin ang kalendaryo" sa settings.
+- "Sagutin", "sagutin ng papunta na ako": sumasagot sa huling notification ng mensahe. Babasahin ang padadalhan at ang mensahe, at ipapadala lang kapag sumagot ka ng oo.
+- "Ano ang sinabi mo?": binabasa ang huling limang nasabi, pinakabago muna.
+- "Basahin ang captcha": inilalarawan ang bawat larawan ng puzzle. Ikaw ang pipindot.
+- "Suriin ang larawan": bago ipadala, sinasabi kung ano ang nasa larawan at kung may pribado.
+- Pangalan ng gamot lang: binabasa ang gamit at side effect mula sa Wikipedia.
+- Ang mahahabang hiling ay ginagawa nang hakbang-hakbang, at sinasabi kung hanggang saan umabot.
+- Sa unang beses, itatanong kung ano ang itatawag sa iyo.
+## Mga gesture
+- Tap ng dalawang daliri: hinto at tuloy ng anumang boses ng Serena.
+- Sa edit field lang: double tap ng tatlong daliri = kopya, triple tap = cut, double tap at diinan = paste. Double tap at diinan ng dalawang daliri = simulan ang pagpili.
+- "Pagsasanay ng gesture" sa settings: sinasabi lang ang pangalan at gamit, walang nangyayari.
+## Iba pa
+- Gumagalaw lang ang focus sa daliri mo o sa bagong screen. Umaabot hanggang huling item ang home screen at listahan.
+- Panahon, lindol, palitan, oras sa mundo at balita sa wika ng phone mo.
+- Galaw ng mukha sa paglalarawan ng camera (mapapatay sa settings).
+- Totoong recording para sa tunog ng key at lock.
+- May numero, tatlong tanong at attached log ang bug report.
+- Mase-save at maibabalik ang settings sa file.
+Test version pa ito at hindi pa nasusuri sa totoong phone. Sabihin sa amin kung may hindi gumagana.
+Developer Shinji Sakiyama
