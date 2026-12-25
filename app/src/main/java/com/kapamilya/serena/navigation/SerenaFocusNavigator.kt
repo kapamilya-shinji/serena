@@ -568,7 +568,8 @@ class SerenaFocusNavigator(
     }
 
     /** 5.15.22: when the last flick was made, to tell whether a touch came after it. */
-    private var lastFlickAtMs = 0L
+    var lastFlickAtMs = 0L
+        private set
 
     fun navigateLinearFocus(forward: Boolean) {
         // 5.15.22 (Shinji: the place he touched and the place a flick went on from didn't match): when a finger
@@ -586,8 +587,13 @@ class SerenaFocusNavigator(
             return
         }
 
+        // 5.15.26 (Shinji: in Settings the focus jumped back to the top while moving on): when the focus was
+        // lost (the row was rebuilt as the list moved), go on from the row that had it, found by its words.
+        val lostAt = if (currentFocus == null) service.lastFocusIndexIn(nodes) else -1
         val currentIndex = if (currentFocus != null) {
             findCurrentNodeIndex(nodes, currentFocus)
+        } else if (lostAt >= 0) {
+            lostAt
         } else if (lastFocusedNodeIndex in nodes.indices) {
             lastFocusedNodeIndex
         } else {

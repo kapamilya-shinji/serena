@@ -2315,6 +2315,7 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
      * is said twice.
      */
     fun speakStateAfterAction(node: AccessibilityNodeInfo) {
+        lastActivateAtMs = System.currentTimeMillis()
         val hasState = try {
             findCheckableOrSwitchNode(node) != null || findProgressOrRangeNode(node) != null ||
                 node.isSelected || (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && !node.stateDescription.isNullOrBlank())
@@ -4132,6 +4133,20 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
 
     private var lastPipSkipRecordMs = 0L
 
+    /** 5.15.26: where the accessibility focus last was, to tell a lost focus in the same screen from a new screen. */
+    @Volatile private var lastA11yFocusWindowId = -1
+    @Volatile private var lastA11yFocusText = ""
+    private var lastSameScreenRecordMs = 0L
+    private var lastMoveRecordMs = 0L
+
+    /** 5.15.26: where the row that last had the focus is in [nodes] (same window, same words), or -1. */
+    fun lastFocusIndexIn(nodes: List<AccessibilityNodeInfo>): Int {
+        if (lastA11yFocusText.isBlank()) return -1
+        return nodes.indexOfFirst { it.windowId == lastA11yFocusWindowId && (try { getNodeText(it) } catch (_: Exception) { "" }) == lastA11yFocusText }
+    }
+    /** 5.15.26: the last tap or double tap (any click), so a page opened by it is still treated as a new screen. */
+    @Volatile private var lastActivateAtMs = 0L
+
     private fun isImeWindowShowing(): Boolean = try {
         windows?.any { it.type == android.view.accessibility.AccessibilityWindowInfo.TYPE_INPUT_METHOD } == true
     } catch (_: Exception) { false }
@@ -4220,7 +4235,33 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
                     }
                     return@postDelayed
                 }
+                // 5.15.26 (Shinji: in Settings, moving on through the list, the focus jumped back to "Search
+                // settings"): scrolling a list can make the app send a window event while the row that had the
+                // focus is rebuilt, so the focus is briefly gone. When Serena itself has just moved or scrolled in
+                // this same window, that isn't a new screen: put the focus back on the same row if it is still
+                // there, and otherwise leave it alone. Never jump to the top for it.
+                val nowMs = System.currentTimeMillis()
+                // A tap or double tap in that time means a new page may have opened (even in the same window), so
+                // then the usual rule applies.
+                val justNavigated = (nowMs - (focusNavigator?.lastFlickAtMs ?: 0L) < 2500L || nowMs - lastScrollTime < 2500L) &&
+                    nowMs - lastActivateAtMs > 2500L
+                if (!isDialog && (isDifferentWindow || isFocusLost) && justNavigated &&
+                    lastA11yFocusWindowId != -1 && nodes.any { it.windowId == lastA11yFocusWindowId } &&
+                    (currentFocus == null || currentFocus.windowId == lastA11yFocusWindowId)) {
+                    val same = if (lastA11yFocusText.isNotBlank()) nodes.firstOrNull { it.windowId == lastA11yFocusWindowId && getNodeText(it) == lastA11yFocusText } else null
+                    if (same != null && (currentFocus == null || !isSameNode(same, currentFocus))) {
+                        focusNavigator?.setFocusAndShowOnScreen(same, showOnScreen = false)
+                    }
+                    if (nowMs - lastSameScreenRecordMs > 10_000L) {
+                        lastSameScreenRecordMs = nowMs
+                        com.kapamilya.serena.speech.SerenaDiagnostics.record(this, "Focus", null,
+                            "window event while moving in the same screen: focus kept (${if (same != null) "same row" else "left alone"})")
+                    }
+                    return@postDelayed
+                }
                 if (isDifferentWindow || isFocusLost) {
+                    if (!isDialog && nowMs - lastMoveRecordMs > 10_000L) { lastMoveRecordMs = nowMs; com.kapamilya.serena.speech.SerenaDiagnostics.record(this, "Focus", null,
+                        "window event moved the focus (${if (isDifferentWindow) "new window" else "focus lost"}, ${if (findRememberedRow(nodes) != null) "remembered row" else "first item"})") }
                     val targetNode = if (isDialog) {
                         nodes.find { it.isClickable && (it.className?.toString()?.contains("Button") == true || it.isCheckable) }
                             ?: nodes.find { it.isClickable }
@@ -4612,6 +4653,10 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
                 val now = System.currentTimeMillis()
                 lastFocusTimeMs = now
                 if (event.eventType == AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUSED) rememberListFocus(node)
+                if (event.eventType == AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUSED) {
+                    lastA11yFocusWindowId = node.windowId
+                    lastA11yFocusText = try { getNodeText(node) } catch (_: Exception) { "" }
+                }
                 lastHoveredNode = node
                 if (event.eventType == AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUSED) {
                     localAiFeatures?.onNodeFocused(node)
@@ -4624,6 +4669,7 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
             }
 
             AccessibilityEvent.TYPE_VIEW_CLICKED -> {
+                lastActivateAtMs = System.currentTimeMillis()
                 soundHelper?.playClick()
             }
 
