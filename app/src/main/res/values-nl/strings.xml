@@ -1551,4 +1551,7 @@ Het delen van dit logboek met ontwikkelaar Shinji helpt het probleem snel op te 
     <string name="piper_ru_female">Russisch: vrouwenstem (de spraakengine van de telefoon)</string>
     <string name="piper_phone_voices">Een stem van de spraakengine van de telefoon kiezen</string>
     <string name="piper_ru_set">Ingesteld op %1$s.</string>
+    <string name="lai_agent_opening_app">Eerst open ik %1$s.</string>
+    <string name="lai_agent_wrong_app">Hiervoor druk ik niet op knoppen in Serena zelf. Zeg in welke app ik het moet doen.</string>
+    <string name="lai_bulk_read_confirm">Ik ga %1$s als gelezen markeren. Er verandert veel tegelijk en dat is lastig terug te draaien. Zal ik doorgaan?</string>
 </resources>
