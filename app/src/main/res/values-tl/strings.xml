@@ -1805,4 +1805,5 @@ Ang pagbabahagi ng log na ito sa developer na si Shinji ay makakatulong upang ma
     <string name="lock_style_light">Magaan na klik (recorded)</string>
     <string name="lock_style_made">Ang dating tunog (ginawa sa code)</string>
     <string name="speech_cut_rest">Dito ako huminto; may %1$d pang karakter.</string>
+    <string name="lai_steps_partial">Sa %1$d na hakbang, natapos ko ang %2$d. Hindi ko nagawa ang susunod: %3$s.</string>
 </resources>

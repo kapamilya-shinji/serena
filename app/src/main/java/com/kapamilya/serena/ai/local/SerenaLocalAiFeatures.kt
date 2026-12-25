@@ -541,10 +541,75 @@ class SerenaLocalAiFeatures(private val service: SerenaScreenReaderService) {
         try { com.kapamilya.serena.speech.SerenaDiagnostics.record(ctx, "Assistant", null, what) } catch (_: Throwable) {}
     }
 
-    private suspend fun runAssistant(request: String, answerOnlyAsked: Boolean) {
+    // 5.15.40: what the last request was about, so "それ", "さっきの", "it" in the next one can be understood.
+    @Volatile private var lastAppLabel: String? = null
+    @Volatile private var lastTopic: String? = null
+
+    private suspend fun runAssistant(requestHeard: String, answerOnlyAsked: Boolean) {
         // 5.15.30: before anything else (app names, Serena's features, web lookups): someone in danger.
-        if (MedicalInfo.isSelfHarm(request)) { answerSelfHarm(); return }
-        if (MedicalInfo.isEmergency(request)) { answerMedical(request); return }
+        if (MedicalInfo.isSelfHarm(requestHeard)) { answerSelfHarm(); return }
+        if (MedicalInfo.isEmergency(requestHeard)) { answerMedical(requestHeard); return }
+        // 5.15.40 (Shinji: "アシスタントを今のクロードができる最上位まで持ってけ"): "それ" / "さっきの" / "it" refer to
+        // the last request's app or topic; a request with several steps is done step by step, each checked.
+        val request = AssistantIntent.resolve(requestHeard, lastAppLabel, lastTopic)
+        if (request != requestHeard) assistantLog("reference filled from the last request")
+        if (!answerOnlyAsked) {
+            val steps = AssistantIntent.split(request)
+            if (steps.size > 1) { runSteps(steps); return }
+        }
+        runOneRequest(request, answerOnlyAsked)
+    }
+
+    /**
+     * 5.15.40: does a request's steps in the order said. Going home, opening an app, going back and marking mails
+     * read are done by Serena itself and checked on screen; any other step goes to the usual route (with the AI).
+     * When a step can't be done, Serena says how far it got and stops there.
+     */
+    private suspend fun runSteps(steps: List<String>) {
+        assistantLog("request in ${steps.size} steps: ${steps.joinToString(" | ") { AssistantIntent.kind(it).name }}")
+        for ((i, step) in steps.withIndex()) {
+            if (!scope.isActive || agentJob?.isActive != true) return
+            val ok = when (AssistantIntent.kind(step)) {
+                AssistantIntent.Kind.GO_HOME -> {
+                    withContext(Dispatchers.Main) { service.performGlobalAction(AccessibilityService.GLOBAL_ACTION_HOME) }
+                    delay(1200); true
+                }
+                AssistantIntent.Kind.GO_BACK -> {
+                    withContext(Dispatchers.Main) { service.performGlobalAction(AccessibilityService.GLOBAL_ACTION_BACK) }
+                    delay(900); true
+                }
+                AssistantIntent.Kind.OPEN_APP -> {
+                    val named = namedApp(step)
+                    if (named == null) false else {
+                        speak(service.getString(R.string.lai_agent_opening_app, named.first), TextToSpeech.QUEUE_ADD)
+                        lastAppLabel = named.first
+                        openApp(named.first) && waitForPackage(named.second, 5000L)
+                    }
+                }
+                AssistantIntent.Kind.MARK_READ -> {
+                    if (!AssistantMarkRead.justThisOne(step) && markUnreadAsRead()) true
+                    else { operating = true; try { runAssistantSteps(step, false) } finally { operating = false }; true }
+                }
+                else -> { runOneRequest(step, false); true }
+            }
+            assistantLog("step ${i + 1} of ${steps.size}: ${if (ok) "done" else "not done"}")
+            if (!ok) {
+                speak(service.getString(R.string.lai_steps_partial, steps.size, i, step))
+                return
+            }
+        }
+    }
+
+    private suspend fun waitForPackage(pkg: String, maxMs: Long): Boolean {
+        val start = System.currentTimeMillis()
+        while (System.currentTimeMillis() - start < maxMs) {
+            if (service.rootInActiveWindow?.packageName?.toString() == pkg) { delay(800); return true }
+            delay(250)
+        }
+        return false
+    }
+
+    private suspend fun runOneRequest(request: String, answerOnlyAsked: Boolean) {
         if (startSerenaFeatureByName(request)) return
         // 5.15.21 (Shinji: "足しとくか"): "ホームに戻って" / "ホームに行って" on its own goes home at once, without the AI.
         if (!answerOnlyAsked && AssistantHome.isOnlyGoHome(request)) {
@@ -598,6 +663,7 @@ class SerenaLocalAiFeatures(private val service: SerenaScreenReaderService) {
         if (named != null && (homeFirst || service.rootInActiveWindow?.packageName?.toString() != named.second)) {
             assistantLog("opening the app named in the request")
             speak(service.getString(R.string.lai_agent_opening_app, named.first), TextToSpeech.QUEUE_ADD)
+            lastAppLabel = named.first
             if (openApp(named.first)) {
                 history.add("open_app \"${named.first}\"")
                 delay(2500)
@@ -666,6 +732,12 @@ class SerenaLocalAiFeatures(private val service: SerenaScreenReaderService) {
                 GemmaOnDevice.generate(ctx, prompt, screenshot, temperature = 0.1)
             }
             val took = android.os.SystemClock.elapsedRealtime() - t0
+            // 5.15.40: how fast each model answers on this phone, and how much memory is free (to compare E2B and E4B).
+            try {
+                val am = ctx.getSystemService(android.content.Context.ACTIVITY_SERVICE) as android.app.ActivityManager
+                val mi = android.app.ActivityManager.MemoryInfo().also { am.getMemoryInfo(it) }
+                assistantLog("AI ${GemmaOnDevice.selectedModelName(ctx)}: ${took} ms, free memory ${mi.availMem / 1_048_576} MB of ${mi.totalMem / 1_048_576} MB${if (mi.lowMemory) ", low" else ""}")
+            } catch (_: Throwable) {}
             screenshot?.recycle()
             if (raw == null) {
                 if (took >= 59_000L) {
@@ -1322,7 +1394,7 @@ class SerenaLocalAiFeatures(private val service: SerenaScreenReaderService) {
         speak(parts.joinToString(" "), TextToSpeech.QUEUE_ADD)
         if (ans.sideFull.length > ans.side.length + ans.serious.length + 20) speak(service.getString(R.string.drug_more_hint), TextToSpeech.QUEUE_ADD)
         speak(medFooter(), TextToSpeech.QUEUE_ADD)
-        lastDrug = ans; lastDrugAtMs = System.currentTimeMillis()
+        lastDrug = ans; lastDrugAtMs = System.currentTimeMillis(); lastTopic = term
         lastAnswer = (ans.what + " " + ans.side).take(300)
         return true
     }

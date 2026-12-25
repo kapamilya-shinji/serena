@@ -1826,4 +1826,5 @@ Sharing this log with developer Shinji helps diagnose and fix the issue quickly.
     <string name="lock_style_light">Light click (recorded)</string>
     <string name="lock_style_made">The earlier sound (made in code)</string>
     <string name="speech_cut_rest">I stopped here; %1$d more characters follow.</string>
+    <string name="lai_steps_partial">Of %1$d steps I finished %2$d. I couldn\'t do the next one: %3$s.</string>
 </resources>

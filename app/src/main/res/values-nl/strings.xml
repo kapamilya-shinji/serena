@@ -1626,4 +1626,5 @@ Het delen van dit logboek met ontwikkelaar Shinji helpt het probleem snel op te 
     <string name="lock_style_light">Lichte klik (opgenomen)</string>
     <string name="lock_style_made">Het eerdere geluid (gemaakt in code)</string>
     <string name="speech_cut_rest">Ik stop hier; er volgen nog %1$d tekens.</string>
+    <string name="lai_steps_partial">Van %1$d stappen heb ik er %2$d gedaan. De volgende lukte niet: %3$s.</string>
 </resources>
