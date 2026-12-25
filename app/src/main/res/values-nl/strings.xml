@@ -1574,7 +1574,7 @@ Het delen van dit logboek met ontwikkelaar Shinji helpt het probleem snel op te 
     <string name="med_intro">MedlinePlus zegt:</string>
     <string name="med_intro_english">MedlinePlus zegt, ik lees het in het Engels:</string>
     <string name="med_not_found">Ik kon dat niet vinden in MedlinePlus.</string>
-    <string name="med_footer">Ik ben geen arts of apotheker. Ik lees alleen voor wat ik heb opgezocht. Vraag voor je eigen gezondheid of medicijnen een arts of apotheker.</string>
+    <string name="med_footer">Ik ben geen arts of apotheker. Ik lees alleen voor wat ik heb opgezocht. Voor advies: vraag een arts of apotheker. Neem bij nood contact op met de hulpdiensten in je land.</string>
     <string name="care_message">Dank je dat je het me vertelt. Het klinkt nu heel zwaar, en je hoeft het niet alleen te dragen. Vertel als je kunt iemand in de buurt of iemand die je vertrouwt hoe je je voelt. Ben je nu in gevaar, bel dan %1$s.</string>
     <string name="care_lines_jp">In Japan zijn er gratis lijnen die 24 uur open zijn: Yorisoi Hotline, 0120-279-338, en Inochi SOS, 0120-061-338.</string>
     <string name="care_lines_us">In de VS kun je altijd gratis 988 bellen of sms\'en.</string>
@@ -1600,7 +1600,8 @@ Het delen van dit logboek met ontwikkelaar Shinji helpt het probleem snel op te 
     <string name="drug_more_intro">Alle bijwerkingen in het artikel over %1$s:</string>
     <string name="drug_no_side">Het artikel heeft geen deel over bijwerkingen.</string>
     <string name="drug_not_found">Ik kon %1$s niet als medicijn vinden op Wikipedia, dus ik ga niet gokken.</string>
-    <string name="med_footer_short">Overleg met een arts of apotheker.</string>
-    <string name="med_notice_title">Over gezondheid en medicijnen</string>
-    <string name="med_notice_body">Serena is geen arts of apotheker. Als je vraagt naar een ziekte of medicijn, leest Serena alleen voor wat het vindt in gratis openbare bronnen: MedlinePlus van de Amerikaanse National Library of Medicine, en Wikipedia. Serena stelt geen diagnose en bepaalt nooit hoeveel medicijn je neemt. Stop of verander geen medicijn op eigen houtje door wat Serena voorleest; vraag eerst je arts of apotheker. De informatie kan verouderd zijn of niet op jou van toepassing. Bel bij nood meteen het alarmnummer van je land, zonder op Serena te wachten.</string>
+    <string name="med_footer_short">Voor advies: vraag een arts of apotheker.</string>
+    <string name="med_notice_title">Over gezondheid, medicijnen en juridische zaken</string>
+    <string name="med_notice_body">Serena is geen arts, apotheker of advocaat. Als je vraagt naar een ziekte of medicijn, leest Serena alleen voor wat het vindt in gratis openbare bronnen: MedlinePlus van de Amerikaanse National Library of Medicine, en Wikipedia. Serena stelt geen diagnose, zegt nooit hoeveel medicijn je neemt en voorspelt nooit hoe een juridische kwestie afloopt. Stop of verander geen medicijn op eigen houtje door wat Serena voorleest. Voor advies over gezondheid of medicijnen: vraag een arts of apotheker. Voor juridisch advies: vraag een advocaat. De informatie kan verouderd zijn of niet op jou van toepassing. Neem bij nood meteen contact op met de hulpdiensten in je land, zonder op Serena te wachten.</string>
+    <string name="legal_footer">Ik ben geen advocaat. Ik lees alleen voor wat ik heb opgezocht. Voor advies: vraag een advocaat.</string>
 </resources>

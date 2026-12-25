@@ -1775,7 +1775,7 @@
     <string name="med_intro">MedlinePlusの説明です。</string>
     <string name="med_intro_english">MedlinePlusの説明です。英語で読みます。</string>
     <string name="med_not_found">MedlinePlusでは見つかりませんでした。</string>
-    <string name="med_footer">私は医師でも薬剤師でもありません。調べた説明を読むだけです。ご自分の体や薬のことは、医師か薬剤師に聞いてください。</string>
+    <string name="med_footer">私は医師でも薬剤師でもありません。調べた説明を読むだけです。相談は、医師または薬剤師へ。お急ぎの場合は、お住まいの国の緊急機関へお問い合わせください。</string>
     <string name="care_message">話してくれてありがとう。今とてもつらいんですね。ひとりで抱えなくて大丈夫です。できたら、そばにいる人か信頼できる人に、今の気持ちを伝えてください。今すぐ危ないときは、%1$s番に電話してください。</string>
     <string name="care_lines_jp">無料で24時間、話を聞いてくれる窓口があります。よりそいホットライン、0120-279-338。#いのちSOS、0120-061-338。</string>
     <string name="care_lines_us">アメリカでは、988に電話かメッセージで、いつでも無料で相談できます。</string>
@@ -1801,7 +1801,8 @@
     <string name="drug_more_intro">「%1$s」の記事にある副作用を全部読みます。</string>
     <string name="drug_no_side">この記事には、副作用の項目がありませんでした。</string>
     <string name="drug_not_found">「%1$s」という薬は、ウィキペディアで見つかりませんでした。推測では答えません。</string>
-    <string name="med_footer_short">医師か薬剤師に確かめてください。</string>
-    <string name="med_notice_title">医療と薬についての注意</string>
-    <string name="med_notice_body">セレナは医師でも薬剤師でもありません。病気や薬について聞かれたとき、セレナは無料の公開情報で見つけた説明を読むだけです。調べる先は、アメリカ国立医学図書館のMedlinePlusと、ウィキペディアです。診断はしません。薬の量を決めることもしません。セレナが読んだことを理由に、自分の判断で薬をやめたり変えたりしないでください。先に医師か薬剤師に聞いてください。情報は古かったり、あなたに当てはまらなかったりします。急ぎのときは、セレナを待たずに、すぐにその国の緊急番号に電話してください。日本では119番です。</string>
+    <string name="med_footer_short">相談は、医師または薬剤師へ。</string>
+    <string name="med_notice_title">医療、薬、法律についての注意</string>
+    <string name="med_notice_body">セレナは医師でも薬剤師でも弁護士でもありません。病気や薬について聞かれたとき、セレナは無料の公開情報で見つけた説明を読むだけです。調べる先は、アメリカ国立医学図書館のMedlinePlusと、ウィキペディアです。診断はしません。薬の量も言いません。法律の問題がどうなるかの見込みも言いません。セレナが読んだことを理由に、自分の判断で薬をやめたり変えたりしないでください。体や薬の相談は、医師または薬剤師へ。法律の相談は、弁護士へ。情報は古かったり、あなたに当てはまらなかったりします。お急ぎの場合は、セレナを待たずに、お住まいの国の緊急機関へお問い合わせください。</string>
+    <string name="legal_footer">私は弁護士ではありません。調べた説明を読むだけです。相談は、弁護士へ。</string>
 </resources>

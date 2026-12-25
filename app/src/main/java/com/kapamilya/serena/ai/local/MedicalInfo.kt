@@ -74,6 +74,11 @@ object MedicalInfo {
     /** 5.15.32: "医療の注意書きを読んで" / "medical notice": reads the health notice. */
     fun asksNotice(request: String): Boolean { val r = request.lowercase(Locale.ROOT)
         return listOf("医療の注意", "薬の注意書き", "医療についての注意", "medical notice", "health notice", "medical disclaimer", "paalala sa kalusugan", "pahinumdom sa panglawas", "aviso médico", "aviso de salud").any { r.contains(it) } }
+    private val LEGAL = listOf("法律", "弁護士", "裁判", "訴え", "訴訟", "違法", "合法", "契約書", "示談", "慰謝料", "損害賠償", "罰金", "逮捕", "相続", "遺言", "離婚",
+        "lawyer", "attorney", "lawsuit", "sue ", "legal", "illegal", "court", "contract", "inheritance", "divorce",
+        "abogado", "kaso", "korte", "demanda", "tribunal", "ilegal", "contrato", "herencia", "divorcio", "balaod")
+    /** 5.15.32 (Shinji): a legal question gets "I'm not a lawyer ... for advice, ask a lawyer" after the answer. */
+    fun isLegal(request: String): Boolean { val r = request.lowercase(Locale.ROOT) + " "; return LEGAL.any { r.contains(it) } }
     fun asksDose(request: String): Boolean { val r = request.lowercase(Locale.ROOT); return DOSE.any { r.contains(it) } }
     fun isEmergency(request: String): Boolean {
         val r = request.lowercase(Locale.ROOT)

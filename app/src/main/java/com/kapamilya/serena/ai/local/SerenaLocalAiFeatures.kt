@@ -569,6 +569,7 @@ class SerenaLocalAiFeatures(private val service: SerenaScreenReaderService) {
                     convo.forEach { (u, a) -> appendLine("User: $u"); if (a.isNotBlank()) appendLine("You: $a") }
                 }
                 appendLine("The user's request (spoken): \"$request\"")
+                if (MedicalInfo.isLegal(request)) appendLine("This is a legal question: give only general information, never predict whether a case will be won or lost, and never act as a lawyer.")
                 if (history.isNotEmpty()) {
                     appendLine("Steps already taken: ${history.joinToString("; ")}")
                     appendLine("If the last step failed or changed nothing, look at the screen again and try a different way (another item, scrolling, going back, or opening the app again); never repeat the same step.")
@@ -613,13 +614,13 @@ class SerenaLocalAiFeatures(private val service: SerenaScreenReaderService) {
             }
             assistantLog("answer ready after $took ms, ${raw.length} characters")
             val json = parseJson(raw)
-            if (json == null) { assistantLog("speaking the answer (plain text)"); lastAnswer = raw.take(400); speak(lastAnswer); return }
+            if (json == null) { assistantLog("speaking the answer (plain text)"); lastAnswer = raw.take(400); speak(lastAnswer); legalFooter(request); return }
             val action = json.optString("action")
             val say = json.optString("say")
             val index = json.optInt("index", -1)
             val item = items.getOrNull(index)
             when (action) {
-                "answer" -> { assistantLog("speaking the answer"); lastAnswer = say.ifBlank { raw }; speak(lastAnswer); return }
+                "answer" -> { assistantLog("speaking the answer"); lastAnswer = say.ifBlank { raw }; speak(lastAnswer); legalFooter(request); return }
                 "focus" -> {
                     item?.let { service.focusNavigator?.setFocusAndShowOnScreen(it.node) }
                     assistantLog("focus and speak")
@@ -632,7 +633,7 @@ class SerenaLocalAiFeatures(private val service: SerenaScreenReaderService) {
                 "done" -> { speak(say.ifBlank { service.getString(R.string.lai_agent_done) }); return }
                 "handoff" -> { speak(service.getString(R.string.lai_agent_handoff, say)); return }
             }
-            if (answerOnly) { assistantLog("speaking the answer"); lastAnswer = say.ifBlank { raw.take(300) }; speak(lastAnswer); return }
+            if (answerOnly) { assistantLog("speaking the answer"); lastAnswer = say.ifBlank { raw.take(300) }; speak(lastAnswer); legalFooter(request); return }
 
             // Kapamilya Serena Shield: confirm anything that may send, delete, pay or change something.
             val label = item?.label ?: ""
@@ -1184,6 +1185,10 @@ class SerenaLocalAiFeatures(private val service: SerenaScreenReaderService) {
         val short = n - lastMedFooterAtMs < 10 * 60_000L
         lastMedFooterAtMs = n
         return service.getString(if (short) R.string.med_footer_short else R.string.med_footer)
+    }
+
+    private fun legalFooter(request: String) {
+        if (MedicalInfo.isLegal(request)) speak(service.getString(R.string.legal_footer), TextToSpeech.QUEUE_ADD)
     }
 
     @Volatile private var lastDrug: DrugInfo.Answer? = null
