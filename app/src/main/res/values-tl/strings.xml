@@ -1739,4 +1739,9 @@ Ang pagbabahagi ng log na ito sa developer na si Shinji ay makakatulong upang ma
     <string name="lai_marked_read">Namarkahan nang nabasa ang %1$s.</string>
     <string name="lai_markread_no_button">Napili ko ang mga hindi pa nababasa pero walang nakitang button para markahang nabasa, kaya binitawan ko ang pagpili at walang binago.</string>
     <string name="lai_markread_failed">Hindi gumana ang button para markahang nabasa. Walang nabago.</string>
+    <string name="lai_play_opening_sheet">Ang app na ito ay %1$s. Pipindutin ko lang ang presyo para lumabas ang purchase screen ng Google Play. Wala pang binibili.</string>
+    <string name="lai_play_sheet_stop">Bukas na ang purchase screen ng Google Play. Ang presyo ay %1$s. Hindi ko pipindutin ang buy button; ikaw ang pipindot nito at ng fingerprint.</string>
+    <string name="lai_play_no_sheet">Hindi lumabas ang purchase screen ng Google Play, kaya tumigil ako rito. Walang binili.</string>
+    <string name="lai_purchase_ask">May halaga ang \"%1$s\". Button ba ito para bumili o magbayad?</string>
+    <string name="lai_card_field_yours">Nasa card field na ang focus. Ikaw na ang maglagay ng numero, halimbawa gamit ang autofill. Hindi ako nagta-type, nagbabasa o nagtatago ng detalye ng card.</string>
 </resources>

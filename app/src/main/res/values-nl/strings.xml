@@ -1560,4 +1560,9 @@ Het delen van dit logboek met ontwikkelaar Shinji helpt het probleem snel op te 
     <string name="lai_marked_read">%1$s als gelezen gemarkeerd.</string>
     <string name="lai_markread_no_button">Ik heb de ongelezen items geselecteerd, maar vond geen knop om ze als gelezen te markeren. Ik heb de selectie opgeheven en niets veranderd.</string>
     <string name="lai_markread_failed">De knop om als gelezen te markeren reageerde niet. Er is niets veranderd.</string>
+    <string name="lai_play_opening_sheet">Deze app kost %1$s. Ik druk alleen op de prijs om het aankoopscherm van Google Play te openen. Er wordt nog niets gekocht.</string>
+    <string name="lai_play_sheet_stop">Het aankoopscherm van Google Play is open. De prijs is %1$s. Ik druk niet op de koopknop; de koopknop en de vingerafdruk zijn aan jou.</string>
+    <string name="lai_play_no_sheet">Het aankoopscherm van Google Play verscheen niet, dus ik ben hier gestopt. Er is niets gekocht.</string>
+    <string name="lai_purchase_ask">\"%1$s\" toont een bedrag. Is het een knop om iets te kopen of te betalen?</string>
+    <string name="lai_card_field_yours">Ik heb de focus op het kaartveld gezet. Vul het nummer zelf in, bijvoorbeeld met automatisch invullen. Ik typ, lees of bewaar geen kaartgegevens.</string>
 </resources>
