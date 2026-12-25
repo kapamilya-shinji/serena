@@ -37,7 +37,7 @@
  },
  {
   "title": "Piper voices",
-  "body": "Downloaded. en_GB alba: CC BY 4.0 (University of Edinburgh). es_ES sharvard: CC BY 3.0. fr_FR siwis: CC BY 4.0. en_US amy: Mycroft mimic3-voices (see the source for terms). de_DE eva_k: M-AILABS speech dataset (see the source for terms). ru_RU irina: RHVoice (licence not confirmed)."
+  "body": "Downloaded. en_GB alba: CC BY 4.0 (University of Edinburgh). es_ES sharvard: CC BY 3.0. fr_FR siwis: CC BY 4.0. en_US amy: Mycroft mimic3-voices (see the source for terms). de_DE eva_k: M-AILABS speech dataset (see the source for terms). ru_RU dmitri: CC0 (NabuCasa voice-datasets). Replaced irina, whose licence could not be confirmed, in 5.15.20."
  },
  {
   "title": "Chibi components",

@@ -1546,4 +1546,5 @@ Het delen van dit logboek met ontwikkelaar Shinji helpt het probleem snel op te 
     <string name="menu_fav_slot">Favoriet %1$d: %2$s</string>
     <string name="menu_fav_set">Favoriet %1$d is nu %2$s</string>
     <string name="menu_back">Terug naar het begin van het menu</string>
+    <string name="piper_waits_for_wifi">De stem voor %1$s staat nog niet op de telefoon. Ik download hem via wifi, niet via mobiele data. Tot dan leest een andere stem.</string>
 </resources>

@@ -1747,4 +1747,5 @@
     <string name="menu_fav_slot">%1$d番目: %2$s</string>
     <string name="menu_fav_set">%1$d番目を「%2$s」にしました</string>
     <string name="menu_back">メニューの一番上に戻る</string>
+    <string name="piper_waits_for_wifi">%1$sの声はまだスマホに入っていません。モバイルデータでは落とさず、Wi-Fiのときにダウンロードします。それまでは別の声で読みます。</string>
 </resources>

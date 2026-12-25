@@ -1725,4 +1725,5 @@ Ang pagbabahagi ng log na ito sa developer na si Shinji ay makakatulong upang ma
     <string name="menu_fav_slot">Paborito %1$d: %2$s</string>
     <string name="menu_fav_set">Ang paborito %1$d ay %2$s na ngayon</string>
     <string name="menu_back">Bumalik sa itaas ng menu</string>
+    <string name="piper_waits_for_wifi">Wala pa sa phone ang boses na %1$s. Ida-download ko ito kapag naka-Wi-Fi, hindi sa mobile data. Hanggang doon, ibang boses muna ang magbabasa.</string>
 </resources>
