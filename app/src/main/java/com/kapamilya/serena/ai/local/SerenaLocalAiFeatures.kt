@@ -486,6 +486,8 @@ class SerenaLocalAiFeatures(private val service: SerenaScreenReaderService) {
         // 5.15.27 (Shinji: "今日のニュース" must never get "I don't know"): news, weather, sports, earthquakes,
         // exchange rates and "who/what is" go to free sources on the web (no sign-up, nothing paid), through
         // Serena's own news, weather and Wikipedia features. Not when the request names an app to operate.
+        // 5.15.29 (Shinji): the assistant's own memory on the phone: remember, recall, forget.
+        if (handleMemory(request)) return
         // 5.15.28 (Shinji: medical information, only from trustworthy free sources, never deciding a dose).
         if (namedApp(request) == null && MedicalInfo.isMedical(request) && AssistantWeb.kind(request).let { it == null || it == "who_what" }) {
             answerMedical(request); return
@@ -540,6 +542,7 @@ class SerenaLocalAiFeatures(private val service: SerenaScreenReaderService) {
             }
             val prompt = buildString {
                 appendLine("You are the voice assistant inside the Kapamilya Serena screen reader, helping a blind user.")
+                AssistantMemory.promptLines(ctx).forEach { appendLine(it) }
                 if (convo.isNotEmpty()) {
                     appendLine("Earlier in this spoken conversation (most recent last; for context only):")
                     convo.forEach { (u, a) -> appendLine("User: $u"); if (a.isNotBlank()) appendLine("You: $a") }
@@ -1069,6 +1072,49 @@ class SerenaLocalAiFeatures(private val service: SerenaScreenReaderService) {
             else -> service.getString(R.string.care_lines_other)
         }
         speak(service.getString(R.string.care_message, MedicalInfo.emergencyNumber(c)) + " " + lines)
+    }
+
+    private suspend fun handleMemory(request: String): Boolean {
+        val ask = AssistantMemory.understand(request) ?: return false
+        when (ask) {
+            is AssistantMemory.Ask.Name -> {
+                if (AssistantMemory.isSecret(ask.name)) { speak(service.getString(R.string.mem_no_secrets)); return true }
+                AssistantMemory.setName(ctx, ask.name)
+                assistantLog("memory: name saved")
+                speak(service.getString(R.string.mem_name_saved, ask.name))
+            }
+            is AssistantMemory.Ask.Remember -> {
+                if (AssistantMemory.isSecret(ask.fact)) { assistantLog("memory: refused a secret"); speak(service.getString(R.string.mem_no_secrets)); return true }
+                AssistantMemory.addFact(ctx, ask.fact)
+                assistantLog("memory: fact saved")
+                speak(service.getString(R.string.mem_saved, ask.fact))
+            }
+            AssistantMemory.Ask.Recall -> {
+                val m = AssistantMemory.load(ctx)
+                assistantLog("memory: recall")
+                if (m.name == null && m.facts.isEmpty()) speak(service.getString(R.string.mem_empty))
+                else {
+                    val parts = mutableListOf<String>()
+                    m.name?.let { parts.add(service.getString(R.string.mem_recall_name, it)) }
+                    if (m.facts.isNotEmpty()) parts.add(service.getString(R.string.mem_recall_facts, m.facts.joinToString("、 ")))
+                    speak(parts.joinToString(" ") + " " + service.getString(R.string.mem_recall_hint))
+                }
+            }
+            AssistantMemory.Ask.ForgetAll -> {
+                // Can't be undone: ask once.
+                speak(service.getString(R.string.mem_forget_all_ask))
+                waitUntilQuiet(15000L)
+                val answer = VoiceInput.listenOnce(ctx)
+                if (VoiceInput.isYes(answer)) { AssistantMemory.forgetAll(ctx); assistantLog("memory: all forgotten"); speak(service.getString(R.string.mem_forgot_all)) }
+                else speak(service.getString(R.string.lai_agent_declined))
+            }
+            is AssistantMemory.Ask.Forget -> {
+                val n = AssistantMemory.forget(ctx, ask.what)
+                assistantLog("memory: forget ($n)")
+                speak(if (n > 0) service.getString(R.string.mem_forgot, ask.what) else service.getString(R.string.mem_nothing_to_forget, ask.what))
+            }
+        }
+        return true
     }
 
     private suspend fun answerMedical(request: String) {
