@@ -1704,4 +1704,5 @@ Sharing this log with developer Shinji helps diagnose and fix the issue quickly.
     <string name="lock_style_heavy">Heavy clunk (recorded)</string>
     <string name="lock_style_light">Light click (recorded)</string>
     <string name="lock_style_made">The earlier sound (made in code)</string>
+    <string name="speech_cut_rest">I stopped here; %1$d more characters follow.</string>
 </resources>

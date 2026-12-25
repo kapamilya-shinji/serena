@@ -1837,4 +1837,5 @@ Compartir este registro con el desarrollador Shinji ayuda a diagnosticar y soluc
     <string name="lock_style_heavy">Golpe pesado (grabado)</string>
     <string name="lock_style_light">Clic ligero (grabado)</string>
     <string name="lock_style_made">El sonido anterior (hecho por código)</string>
+    <string name="speech_cut_rest">Me detuve aquí; quedan %1$d caracteres más.</string>
 </resources>
