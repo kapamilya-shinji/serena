@@ -1758,7 +1758,7 @@ Ang pagbabahagi sa log nga kini sa developer nga si Shinji kay makakatulong aron
     <string name="med_intro">Sumala sa MedlinePlus:</string>
     <string name="med_intro_english">Sumala sa MedlinePlus, basahon nako sa English:</string>
     <string name="med_not_found">Wala nako kini makit-an sa MedlinePlus.</string>
-    <string name="med_footer">Dili ko doktor o parmasyutiko. Gibasa ra nako ang akong nakit-an. Para sa imong kaugalingong panglawas o tambal, pangutana sa doktor o parmasyutiko.</string>
+    <string name="med_footer">Dili ko doktor o parmasyutiko. Gibasa ra nako ang akong nakit-an. Para sa tambag, pangutana sa doktor o parmasyutiko. Kung emerhensya, kontaka ang mga serbisyo sa emerhensya sa imong nasud.</string>
     <string name="care_message">Salamat nga gisulti nimo nako. Murag lisod kaayo karon, ug dili nimo kinahanglan pas-anon kini nga ikaw ra. Kung kaya nimo, isulti ang imong gibati sa tawo nga duol o imong gisaligan. Kung delikado ka karon, tawag sa %1$s.</string>
     <string name="care_lines_jp">Sa Japan adunay libreng linya nga abli 24 oras: Yorisoi Hotline, 0120-279-338, ug Inochi SOS, 0120-061-338.</string>
     <string name="care_lines_us">Sa Amerika, pwede ka motawag o mo-text sa 988 bisan kanus-a, libre.</string>
@@ -1784,7 +1784,8 @@ Ang pagbabahagi sa log nga kini sa developer nga si Shinji kay makakatulong aron
     <string name="drug_more_intro">Tanang side effect sa artikulo bahin sa %1$s:</string>
     <string name="drug_no_side">Walay bahin bahin sa side effect ang artikulo.</string>
     <string name="drug_not_found">Wala nako makit-i ang %1$s isip tambal sa Wikipedia, busa dili ko mangagpas.</string>
-    <string name="med_footer_short">Palihug susiha sa doktor o parmasyutiko.</string>
-    <string name="med_notice_title">Pahinumdom bahin sa panglawas ug tambal</string>
-    <string name="med_notice_body">Dili doktor o parmasyutiko si Serena. Kung mangutana ka bahin sa sakit o tambal, gibasa ra ni Serena ang nakit-an niini sa libreng publikong tinubdan: MedlinePlus gikan sa US National Library of Medicine, ug Wikipedia. Dili kini modiagnose ug dili gyud modesisyon kung pila ka tambal ang imnon. Ayaw hunonga o usba ang tambal nga ikaw ra tungod sa gibasa ni Serena; pangutana una sa doktor o parmasyutiko. Ang impormasyon mahimong daan na o dili angay kanimo. Sa emerhensya, tawag dayon sa emergency number sa imong nasud, ayaw na hulata si Serena.</string>
+    <string name="med_footer_short">Para sa tambag, pangutana sa doktor o parmasyutiko.</string>
+    <string name="med_notice_title">Pahinumdom bahin sa panglawas, tambal, ug balaod</string>
+    <string name="med_notice_body">Dili doktor, parmasyutiko, o abogado si Serena. Kung mangutana ka bahin sa sakit o tambal, gibasa ra ni Serena ang nakit-an niini sa libreng publikong tinubdan: MedlinePlus gikan sa US National Library of Medicine, ug Wikipedia. Dili kini modiagnose, dili gyud moingon kung pila ka tambal ang imnon, ug dili motag-an kung unsa ang mahitabo sa usa ka legal nga butang. Ayaw hunonga o usba ang tambal nga ikaw ra tungod sa gibasa ni Serena. Para sa tambag bahin sa panglawas o tambal, pangutana sa doktor o parmasyutiko. Para sa legal nga tambag, pangutana sa abogado. Ang impormasyon mahimong daan na o dili angay kanimo. Kung emerhensya, kontaka dayon ang mga serbisyo sa emerhensya sa imong nasud, ayaw na hulata si Serena.</string>
+    <string name="legal_footer">Dili ko abogado. Gibasa ra nako ang akong nakit-an. Para sa tambag, pangutana sa abogado.</string>
 </resources>
