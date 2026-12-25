@@ -204,7 +204,11 @@ class SpatialCompassHelper(private val context: Context) : SensorEventListener {
 
     private fun checkNorthHaptic(azimuth: Float) {
         // 北（0度/360度）の前後5度以内の時にカチッと触覚フィードバック
-        if (azimuth <= 5f || azimuth >= 355f) {
+        // 5.15.31 (Shinji: the phone went "tap, tap, tap" for minutes while he touched nothing, and moving it
+        // brought the taps back): the compass runs from start-up, and this tapped every 1.5 s whenever the phone
+        // pointed north, used or not. Now it taps only while he has the 3D compass sound turned on. The compass
+        // itself keeps running, so reading the direction and walking guidance work as before.
+        if (isSpatialAudioEnabled && (azimuth <= 5f || azimuth >= 355f)) {
             val now = System.currentTimeMillis()
             if (now - lastNorthHapticTime > 1500) {
                 lastNorthHapticTime = now
