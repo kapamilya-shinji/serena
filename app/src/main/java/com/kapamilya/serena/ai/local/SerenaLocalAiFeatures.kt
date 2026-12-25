@@ -440,9 +440,12 @@ class SerenaLocalAiFeatures(private val service: SerenaScreenReaderService) {
         if (AssistantHome.mentionsGoHome(request)) return true
         val ja = listOf("開い", "開け", "ひらい", "起動", "既読", "未読に", "押し", "押せ", "押して", "タップ", "送っ", "送信", "送れ", "入力", "書いて", "打って",
             "消して", "削除", "戻っ", "戻して", "戻る", "スクロール", "探して", "検索", "再生", "止めて", "とめて", "閉じ", "電話", "かけて",
-            "選んで", "切り替", "設定して", "オンに", "オフに", "つけて", "撮って", "撮影", "進んで", "下げて", "上げて", "見せて", "読んで")
+            "選んで", "切り替", "設定して", "オンに", "オフに", "つけて", "撮って", "撮影", "進んで", "下げて", "上げて", "見せて", "読んで",
+            // 5.15.23: a follow-up that asks it to carry on ("やって", "続けて") is an action too, not a question.
+            "やって", "しといて", "やっといて", "しろ", "やれ", "続けて", "もう一回", "もう一度", "やり直")
         val en = listOf("open", "mark as read", "mark read", "tap", "press", "click", "send", "type", "write", "delete", "go back", "scroll", "search", "play",
-            "stop", "close", "call", "select", "switch", "turn on", "turn off", "take a photo", "take a picture", "read")
+            "stop", "close", "call", "select", "switch", "turn on", "turn off", "take a photo", "take a picture", "read",
+            "do it", "go ahead", "try again", "carry on", "continue")
         return ja.any { r.contains(it) } || en.any { Regex("\\b" + Regex.escape(it) + "\\b").containsMatchIn(r) }
     }
 
@@ -501,6 +504,10 @@ class SerenaLocalAiFeatures(private val service: SerenaScreenReaderService) {
                 delay(2500)
             }
         }
+        // 5.15.23 (Shinji asked to mark his unread mails as read and it didn't happen): this one job no longer
+        // depends on the AI finding "Select all". Serena picks the unread rows itself, says how many, asks once,
+        // and presses the app's own "mark as read". When it can't (no unread rows, no such button), the AI tries.
+        if (!answerOnly && wantsMarkRead(request) && markUnreadAsRead()) return
         for (step in 0 until maxSteps) {
             if (!scope.isActive || agentJob?.isActive != true) return
             val root = service.rootInActiveWindow
@@ -645,8 +652,16 @@ class SerenaLocalAiFeatures(private val service: SerenaScreenReaderService) {
                 val buttonText = listOf(label, nodeText).filter { it.isNotBlank() }.joinToString(" ")
                 val screenText = items.joinToString(" ") { it.label }
                 val screenPrice = AgentShield.firstPrice(buttonText) ?: AgentShield.firstPrice(screenText)
-                if (AgentShield.isPurchaseButton(buttonText, pkg, screenPrice != null)) {
-                    assistantLog("stopped before a purchase or payment button")
+                // 5.15.23 (Shinji's bug report: asked to mark mails as read, it stopped "before a purchase button"):
+                // a row in a mail or message list shows the subject and the start of the text, and an advert's
+                // subject can hold an amount ("最大69,400円相当"). Opening or selecting such a row buys nothing,
+                // so it is not treated as a purchase button. In store and payment apps every price stays guarded.
+                val target = clickable(item.node) ?: item.node
+                val isListRow = (target.collectionItemInfo != null || target.parent?.let { it.collectionInfo != null || it.isScrollable } == true) &&
+                    !(target.className?.toString() ?: "").contains("Button", ignoreCase = true)
+                val rowNotPurchase = isListRow && !AgentShield.isStorePackage(pkg)
+                if (!rowNotPurchase && AgentShield.isPurchaseButton(buttonText, pkg, screenPrice != null)) {
+                    assistantLog("stopped before a purchase or payment button (${target.className?.toString()?.substringAfterLast('.') ?: "?"})")
                     item.let { service.focusNavigator?.setFocusAndShowOnScreen(it.node) }
                     val what = buttonText.ifBlank { service.getString(R.string.lai_purchase_button) }
                     speak(
@@ -971,6 +986,111 @@ class SerenaLocalAiFeatures(private val service: SerenaScreenReaderService) {
     private fun mentionsSerena(request: String): Boolean {
         val r = request.lowercase(Locale.ROOT)
         return listOf("セレナ", "serena", "カパミリャ", "kapamilya").any { r.contains(it) }
+    }
+
+    private fun wantsMarkRead(request: String): Boolean {
+        val r = request.lowercase(Locale.ROOT)
+        val read = r.contains("既読") || Regex("mark\\b.*\\bread|read\\b.*\\ball").containsMatchIn(r) ||
+            r.contains("nabasa") || r.contains("leído") || r.contains("leídos") || r.contains("leidos")
+        val notUnread = !r.contains("未読にして") && !r.contains("未読に戻") && !r.contains("as unread")
+        return read && notUnread && (asksForAll(r) || r.contains("未読") || r.contains("unread") ||
+            r.contains("hindi pa nababasa") || r.contains("no leíd"))
+    }
+
+    /** The visible rows of the main list in the app in front (rows of a collection, or children of a scrolling list). */
+    private fun listRows(): List<AccessibilityNodeInfo> {
+        val root = service.rootInActiveWindow ?: return emptyList()
+        val out = ArrayList<AccessibilityNodeInfo>()
+        fun visit(n: AccessibilityNodeInfo?, depth: Int) {
+            if (n == null || depth > 25 || out.size > 80) return
+            val inList = n.collectionItemInfo != null || (n.parent?.let { it.collectionInfo != null || it.isScrollable } == true && (n.isClickable || n.isLongClickable))
+            if (n.isVisibleToUser && inList && !n.isEditable) { out.add(n); return }
+            for (i in 0 until n.childCount) visit(n.getChild(i), depth + 1)
+        }
+        visit(root, 0)
+        return out
+    }
+
+    private fun rowKey(n: AccessibilityNodeInfo): String =
+        (try { service.getNodeText(n) } catch (_: Exception) { "" }).take(160)
+
+    private fun rowSelected(n: AccessibilityNodeInfo): Boolean = n.isSelected || n.isChecked ||
+        (0 until n.childCount).any { i -> n.getChild(i)?.let { c -> c.isCheckable && c.isChecked } == true }
+
+    private fun findMarkReadButton(): AccessibilityNodeInfo? =
+        collectScreen(150).firstOrNull { (it.node.isClickable || clickable(it.node) != null) &&
+            (isMarkReadLabel(it.label) || isMarkReadLabel(try { service.getNodeText(it.node) } catch (_: Exception) { "" })) }?.node
+
+    private suspend fun markUnreadAsRead(): Boolean {
+        delay(600)
+        val pkg = service.rootInActiveWindow?.packageName?.toString() ?: return false
+        if (pkg == service.packageName) return false
+        val done = HashSet<String>()
+        var selected = 0
+        var page = 0
+        assistantLog("mark as read: picking the unread rows")
+        while (page < 5 && selected < 60) {
+            if (!scope.isActive || agentJob?.isActive != true) return true
+            var progressed = false
+            for (row in withContext(Dispatchers.Main) { listRows() }) {
+                val key = rowKey(row)
+                if (key.isBlank() || key in done) continue
+                if (!service.isUnreadRow(row)) continue
+                done.add(key)
+                if (withContext(Dispatchers.Main) { rowSelected(row) }) { selected++; continue }
+                val ok = withContext(Dispatchers.Main) {
+                    if (selected == 0) longClickable(row)?.performAction(AccessibilityNodeInfo.ACTION_LONG_CLICK) == true
+                    else clickable(row)?.performAction(AccessibilityNodeInfo.ACTION_CLICK) == true
+                }
+                if (ok) { selected++; progressed = true; delay(if (selected == 1) 900 else 350) }
+            }
+            if (selected == 0) {
+                assistantLog("mark as read: no unread rows on screen, the AI tries")
+                return false
+            }
+            val list = withContext(Dispatchers.Main) { firstScrollable() }
+            val moved = withContext(Dispatchers.Main) { list?.performAction(AccessibilityNodeInfo.ACTION_SCROLL_FORWARD) == true }
+            if (!moved) break
+            delay(700)
+            page++
+            if (!progressed && page > 1) break
+        }
+        var button = withContext(Dispatchers.Main) { findMarkReadButton() }
+        if (button == null) {
+            // Some apps keep it in the "more options" menu.
+            val more = withContext(Dispatchers.Main) {
+                collectScreen(150).firstOrNull { val l = it.label.lowercase(Locale.ROOT)
+                    l.contains("その他のオプション") || l.contains("その他の操作") || l.contains("more options") || l == "more" }?.node
+            }
+            if (more != null) {
+                withContext(Dispatchers.Main) { clickable(more)?.performAction(AccessibilityNodeInfo.ACTION_CLICK) }
+                delay(800)
+                button = withContext(Dispatchers.Main) { findMarkReadButton() }
+            }
+        }
+        if (button == null) {
+            assistantLog("mark as read: no mark-as-read button after selecting $selected")
+            withContext(Dispatchers.Main) { service.performGlobalAction(AccessibilityService.GLOBAL_ACTION_BACK) }
+            speak(service.getString(R.string.lai_markread_no_button))
+            return true
+        }
+        val shown = withContext(Dispatchers.Main) { selectedCount(collectScreen(150)) }
+        val howMany = shown ?: service.getString(R.string.lai_unread_mail_count, selected)
+        assistantLog("asking before marking many as read")
+        speak(service.getString(R.string.lai_bulk_read_confirm, howMany))
+        waitUntilQuiet(30000L)
+        val answer = VoiceInput.listenOnce(ctx)
+        if (!VoiceInput.isYes(answer)) {
+            assistantLog("mark as read declined or no clear yes")
+            withContext(Dispatchers.Main) { service.performGlobalAction(AccessibilityService.GLOBAL_ACTION_BACK) }
+            speak(service.getString(R.string.lai_agent_declined)); return true
+        }
+        val pressed = withContext(Dispatchers.Main) {
+            button.refresh(); clickable(button)?.performAction(AccessibilityNodeInfo.ACTION_CLICK) == true
+        }
+        assistantLog("mark as read ${if (pressed) "pressed" else "press failed"} ($selected rows)")
+        speak(if (pressed) service.getString(R.string.lai_marked_read, howMany) else service.getString(R.string.lai_markread_failed))
+        return true
     }
 
     private fun asksForAll(request: String): Boolean {

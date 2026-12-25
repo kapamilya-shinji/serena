@@ -1556,4 +1556,8 @@ Het delen van dit logboek met ontwikkelaar Shinji helpt het probleem snel op te 
     <string name="lai_bulk_read_confirm">Ik ga %1$s als gelezen markeren. Er verandert veel tegelijk en dat is lastig terug te draaien. Zal ik doorgaan?</string>
     <string name="lai_went_home">Naar het startscherm gegaan.</string>
     <string name="lai_step_hold">%1$s ingedrukt houden.</string>
+    <string name="lai_unread_mail_count">%1$d ongelezen</string>
+    <string name="lai_marked_read">%1$s als gelezen gemarkeerd.</string>
+    <string name="lai_markread_no_button">Ik heb de ongelezen items geselecteerd, maar vond geen knop om ze als gelezen te markeren. Ik heb de selectie opgeheven en niets veranderd.</string>
+    <string name="lai_markread_failed">De knop om als gelezen te markeren reageerde niet. Er is niets veranderd.</string>
 </resources>

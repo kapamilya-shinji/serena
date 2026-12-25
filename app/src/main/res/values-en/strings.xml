@@ -1635,4 +1635,8 @@ Sharing this log with developer Shinji helps diagnose and fix the issue quickly.
     <string name="lai_bulk_read_confirm">I\'m about to mark %1$s as read. Many change at once and it\'s hard to undo. Shall I go ahead?</string>
     <string name="lai_went_home">Went to the home screen.</string>
     <string name="lai_step_hold">Pressing and holding %1$s.</string>
+    <string name="lai_unread_mail_count">%1$d unread items</string>
+    <string name="lai_marked_read">Marked %1$s as read.</string>
+    <string name="lai_markread_no_button">I selected the unread ones but couldn\'t find a mark-as-read button, so I left the selection and changed nothing.</string>
+    <string name="lai_markread_failed">The mark-as-read button didn\'t respond. Nothing was changed.</string>
 </resources>
