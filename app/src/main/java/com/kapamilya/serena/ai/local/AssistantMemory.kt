@@ -86,7 +86,7 @@ object AssistantMemory {
     private val FORGET = listOf(Regex("^(.+?)(?:を|は)?忘れて"), Regex("^forget\\s+(?:about\\s+)?(.+?)[.!]*$", RegexOption.IGNORE_CASE),
         Regex("^kalimutan mo (?:ang\\s+)?(.+?)[.!]*$", RegexOption.IGNORE_CASE), Regex("^kalimti (?:ang\\s+)?(.+?)[.!]*$", RegexOption.IGNORE_CASE),
         Regex("^olvida\\s+(.+?)[.!]*$", RegexOption.IGNORE_CASE))
-    private val REMEMBER = listOf(Regex("^(.+?)(?:って|と|を|、)?\\s*覚えて(?:おいて|といて|ね|ください|くれ)?[。！!]*$"),
+    private val REMEMBER = listOf(Regex("^(.+?)(?:って|と|を|、)?\\s*覚え(?:て|といて|ておいて|とって|てね|てください|てくれ|とけ)(?:ね|な|や)?[。！!]*$"),
         Regex("^remember(?: that)?\\s+(.+?)[.!]*$", RegexOption.IGNORE_CASE), Regex("^tandaan mo(?: na)?\\s+(.+?)[.!]*$", RegexOption.IGNORE_CASE),
         Regex("^hinumdumi(?: nga)?\\s+(.+?)[.!]*$", RegexOption.IGNORE_CASE), Regex("^recuerda(?: que)?\\s+(.+?)[.!]*$", RegexOption.IGNORE_CASE))
 
@@ -95,8 +95,12 @@ object AssistantMemory {
         val l = r.lowercase(Locale.ROOT)
         if (RECALL.any { l.contains(it) }) return Ask.Recall
         if (FORGET_ALL.any { l.contains(it) }) return Ask.ForgetAll
-        NAME_PATTERNS.forEach { p -> p.find(r)?.groupValues?.get(1)?.trim()?.takeIf { it.isNotBlank() && it.length <= 30 }?.let { return Ask.Name(it) } }
-        FORGET.forEach { p -> p.find(r)?.groupValues?.get(1)?.trim()?.takeIf { it.isNotBlank() }?.let { return Ask.Forget(it) } }
+        val isQuestion = request.trim().let { it.endsWith("?") || it.endsWith("？") }
+        if (!isQuestion) NAME_PATTERNS.forEach { p ->
+            p.find(r)?.groupValues?.get(1)?.trim()?.takeIf { it.isNotBlank() && it.length <= 30 &&
+                listOf("覚え", "知って", "何", "なに", "だれ", "誰").none { w -> it.contains(w) } }?.let { return Ask.Name(it) }
+        }
+        FORGET.forEach { p -> p.find(r)?.groupValues?.get(1)?.trim()?.removeSuffix("のこと")?.removeSuffix("の事")?.trim()?.takeIf { it.isNotBlank() }?.let { return Ask.Forget(it) } }
         REMEMBER.forEach { p -> p.find(r)?.groupValues?.get(1)?.trim()?.takeIf { it.length >= 2 }?.let { return Ask.Remember(it) } }
         return null
     }

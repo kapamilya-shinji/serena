@@ -1791,4 +1791,15 @@ Compartir este registro con el desarrollador Shinji ayuda a diagnosticar y soluc
     <string name="care_lines_jp">En Japón hay líneas gratuitas abiertas las 24 horas: Yorisoi Hotline, 0120-279-338, e Inochi SOS, 0120-061-338.</string>
     <string name="care_lines_us">En EE. UU. puedes llamar o enviar un mensaje al 988 a cualquier hora, gratis.</string>
     <string name="care_lines_other">Donde vives también hay líneas gratuitas de apoyo en crisis; un médico, alguien de confianza o el número de emergencias pueden conectarte.</string>
+    <string name="mem_no_secrets">No guardo contraseñas, códigos ni números de tarjeta o cuenta, así que no lo guardé.</string>
+    <string name="mem_name_saved">Entendido. Te llamaré %1$s. Se queda solo en este teléfono.</string>
+    <string name="mem_saved">Lo recordaré: %1$s. Se queda solo en este teléfono.</string>
+    <string name="mem_empty">Aún no recuerdo nada sobre ti. Di \"recuerda\" y lo que quieres que guarde.</string>
+    <string name="mem_recall_name">Tu nombre: %1$s.</string>
+    <string name="mem_recall_facts">Recuerdo: %1$s.</string>
+    <string name="mem_recall_hint">Para borrar algo, di \"olvida\" y qué es.</string>
+    <string name="mem_forget_all_ask">¿Olvido todo lo que recuerdo sobre ti? No se puede deshacer.</string>
+    <string name="mem_forgot_all">Listo. Olvidé todo lo que recordaba sobre ti.</string>
+    <string name="mem_forgot">Olvidé %1$s.</string>
+    <string name="mem_nothing_to_forget">No recuerdo nada sobre %1$s.</string>
 </resources>

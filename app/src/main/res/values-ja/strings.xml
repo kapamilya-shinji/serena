@@ -1780,4 +1780,15 @@
     <string name="care_lines_jp">無料で24時間、話を聞いてくれる窓口があります。よりそいホットライン、0120-279-338。#いのちSOS、0120-061-338。</string>
     <string name="care_lines_us">アメリカでは、988に電話かメッセージで、いつでも無料で相談できます。</string>
     <string name="care_lines_other">お住まいの国にも、無料の相談窓口があります。医師や信頼できる人、緊急の番号から、つないでもらうこともできます。</string>
+    <string name="mem_no_secrets">パスワードや暗証番号、カードや口座の番号は覚えないので、保存しませんでした。</string>
+    <string name="mem_name_saved">わかりました。%1$sさんとお呼びします。この情報はこのスマホの中だけに置いておきます。</string>
+    <string name="mem_saved">覚えました。「%1$s」。この情報はこのスマホの中だけに置いておきます。</string>
+    <string name="mem_empty">まだ何も覚えていません。「〇〇を覚えて」と言ってもらえれば覚えます。</string>
+    <string name="mem_recall_name">お名前は、%1$sさん。</string>
+    <string name="mem_recall_facts">覚えていること: %1$s。</string>
+    <string name="mem_recall_hint">消したいときは、「〇〇を忘れて」と言ってください。</string>
+    <string name="mem_forget_all_ask">覚えていることを全部忘れますか？元には戻せません。</string>
+    <string name="mem_forgot_all">全部忘れました。</string>
+    <string name="mem_forgot">「%1$s」を忘れました。</string>
+    <string name="mem_nothing_to_forget">「%1$s」については、何も覚えていません。</string>
 </resources>

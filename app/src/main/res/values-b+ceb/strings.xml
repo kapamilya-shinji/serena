@@ -1763,4 +1763,15 @@ Ang pagbabahagi sa log nga kini sa developer nga si Shinji kay makakatulong aron
     <string name="care_lines_jp">Sa Japan adunay libreng linya nga abli 24 oras: Yorisoi Hotline, 0120-279-338, ug Inochi SOS, 0120-061-338.</string>
     <string name="care_lines_us">Sa Amerika, pwede ka motawag o mo-text sa 988 bisan kanus-a, libre.</string>
     <string name="care_lines_other">Naay libreng crisis hotline usab diin ka nagpuyo; matabangan ka sa doktor, sa tawo nga imong gisaligan o sa emergency number nga makakonektar niini.</string>
+    <string name="mem_no_secrets">Dili ko motipig og password, code, o numero sa card ug account, busa wala nako kana i-save.</string>
+    <string name="mem_name_saved">Sige. Tawgon tika og %1$s. Dinhi ra kini sa phone.</string>
+    <string name="mem_saved">Hinumdoman nako: %1$s. Dinhi ra kini sa phone.</string>
+    <string name="mem_empty">Wala pa koy nahinumduman bahin nimo. Isulti ang \"hinumdumi\" ug ang gusto nimo itipig.</string>
+    <string name="mem_recall_name">Ang imong ngalan: %1$s.</string>
+    <string name="mem_recall_facts">Nahinumduman nako: %1$s.</string>
+    <string name="mem_recall_hint">Aron papason, isulti ang \"kalimti\" ug unsa kini.</string>
+    <string name="mem_forget_all_ask">Kalimtan ba nako ang tanan nga nahinumduman nako bahin nimo? Dili na kini mabalik.</string>
+    <string name="mem_forgot_all">Nahuman na. Nakalimtan na nako ang tanan bahin nimo.</string>
+    <string name="mem_forgot">Nakalimtan na nako ang %1$s.</string>
+    <string name="mem_nothing_to_forget">Wala koy nahinumduman bahin sa %1$s.</string>
 </resources>

@@ -1579,4 +1579,15 @@ Het delen van dit logboek met ontwikkelaar Shinji helpt het probleem snel op te 
     <string name="care_lines_jp">In Japan zijn er gratis lijnen die 24 uur open zijn: Yorisoi Hotline, 0120-279-338, en Inochi SOS, 0120-061-338.</string>
     <string name="care_lines_us">In de VS kun je altijd gratis 988 bellen of sms\'en.</string>
     <string name="care_lines_other">Ook waar jij woont zijn er gratis hulplijnen; een arts, iemand die je vertrouwt of het alarmnummer kan je doorverbinden.</string>
+    <string name="mem_no_secrets">Ik bewaar geen wachtwoorden, codes of kaart- en rekeningnummers, dus dat heb ik niet opgeslagen.</string>
+    <string name="mem_name_saved">Begrepen. Ik noem je %1$s. Het blijft alleen op deze telefoon.</string>
+    <string name="mem_saved">Ik onthoud: %1$s. Het blijft alleen op deze telefoon.</string>
+    <string name="mem_empty">Ik onthoud nog niets over je. Zeg \"onthoud\" en wat ik moet bewaren.</string>
+    <string name="mem_recall_name">Je naam: %1$s.</string>
+    <string name="mem_recall_facts">Ik onthoud: %1$s.</string>
+    <string name="mem_recall_hint">Zeg \"vergeet\" en wat het is om iets te wissen.</string>
+    <string name="mem_forget_all_ask">Zal ik alles vergeten wat ik over je onthoud? Dit kan niet ongedaan worden gemaakt.</string>
+    <string name="mem_forgot_all">Klaar. Ik ben alles vergeten wat ik over je onthield.</string>
+    <string name="mem_forgot">Ik ben %1$s vergeten.</string>
+    <string name="mem_nothing_to_forget">Ik onthoud niets over %1$s.</string>
 </resources>
