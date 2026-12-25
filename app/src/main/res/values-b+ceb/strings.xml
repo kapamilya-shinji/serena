@@ -2086,4 +2086,5 @@ Mga na-save nga pulong (%1$d):</string>
     <string name="captcha_end">Mao na tanan ang hulagway. Basin sayop ang akong tag-an, busa ikaw ang modesisyon.</string>
     <string name="photo_check_none">Walay nakit-an nga hulagway sa screen. Ablihi una ang hulagway o ang preview niini.</string>
     <string name="photo_check_result">Pagsusi sa hulagway: %1$s Basin sayop ang akong tan-aw, busa kon importante, pangutan-a ang tawo nga imong gisaligan.</string>
+    <string name="help_whats_new">Unsa ang bag-o niini nga bersyon</string>
 </resources>

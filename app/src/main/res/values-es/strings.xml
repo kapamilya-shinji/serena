@@ -2114,4 +2114,5 @@ Palabras guardadas (%1$d):</string>
     <string name="captcha_end">Esas son todas. Mis suposiciones pueden fallar, así que decide tú.</string>
     <string name="photo_check_none">No encuentro una foto en esta pantalla. Abre primero la foto o su vista previa.</string>
     <string name="photo_check_result">Revisión de la foto: %1$s Puedo equivocarme, así que si importa, pregunta a alguien de confianza.</string>
+    <string name="help_whats_new">Novedades de esta versión</string>
 </resources>

@@ -3991,6 +3991,9 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
             serenaMenuItem("✉️", getString(R.string.service_menu_support_mail)) {
                 emailDeveloper()
             },
+            // 5.15.57: practise gestures, and hear what's new again, from the help menu.
+            serenaMenuItem("🖐️", getString(R.string.practice_button)) { dismissActiveMenu(); gesturePractice.start() },
+            serenaMenuItem("📰", getString(R.string.help_whats_new)) { dismissActiveMenu(); com.kapamilya.serena.ai.local.WhatsNewManager.show(this) },
             serenaMenuItem("📖", getString(R.string.service_menu_support_guide)) {
                 soundHelper?.playActionDone()
                 speak(getString(R.string.support_basic_guide), TextToSpeech.QUEUE_FLUSH)
