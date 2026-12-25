@@ -188,7 +188,7 @@ class KapamilyaDailyLifeIntelligenceHub(private val service: SerenaScreenReaderS
                 cachedWeather = snap
                 val sunStatus = service.colorAndLightHelper?.getSunAndDaylightStatus() ?: ""
                 val combined = if (sunStatus.isNotEmpty()) {
-                    "${snap.fullReportJa} なお、センサーによる太陽と照明の状態は、$sunStatus"
+                    service.getString(R.string.wx_with_sensors, snap.fullReportJa, sunStatus)
                 } else {
                     snap.fullReportJa
                 }
@@ -196,7 +196,7 @@ class KapamilyaDailyLifeIntelligenceHub(private val service: SerenaScreenReaderS
             } else {
                 // オフライン時は内蔵お日様＆照度センサーへフォールバック
                 val fallbackSun = service.colorAndLightHelper?.getSunAndDaylightStatus()
-                    ?: "現在インターネットに接続できないため、天気予報を取得できませんでした。"
+                    ?: service.getString(R.string.wx_offline)
                 service.speak(service.getString(R.string.hub_weather_offline, fallbackSun), TextToSpeech.QUEUE_FLUSH)
             }
         }
@@ -235,37 +235,33 @@ class KapamilyaDailyLifeIntelligenceHub(private val service: SerenaScreenReaderS
             val minRound = minTempC.roundToInt()
             val pressureRound = pressureHpa.roundToInt()
 
-            // 服装アドバイス
+            // 5.15.44: the report in the phone's language.
+            val g = { id: Int, a: Any -> service.getString(id, a) }
+            val desc = service.getString(wmoDescRes(weatherCode))
+            val feels = String.format(Locale.US, "%.1f", apparentRound)
             val clothingAdvice = when {
-                apparentC < 7.0 -> "体感温度が${apparentRound}度とかなり寒いため、厚手のコートや防寒着が必要です。"
-                apparentC < 13.0 -> "体感温度は${apparentRound}度で肌寒いため、ジャケットやセーターの上着を着てお出かけください。"
-                apparentC < 19.0 -> "体感温度は${apparentRound}度です。長袖シャツや薄手の羽織るものがあると快適です。"
-                apparentC < 25.0 -> "体感温度は${apparentRound}度で過ごしやすい陽気です。"
-                apparentC < 30.0 -> "体感温度は${apparentRound}度で少し暑いため、半袖や風通しの良い服装がおすすめです。"
-                else -> "体感温度が${apparentRound}度と非常に暑いため、こまめな水分補給と熱中症対策を行ってください。"
+                apparentC < 7.0 -> g(R.string.wx_feel_very_cold, feels)
+                apparentC < 13.0 -> g(R.string.wx_feel_chilly, feels)
+                apparentC < 19.0 -> g(R.string.wx_feel_cool, feels)
+                apparentC < 25.0 -> g(R.string.wx_feel_nice, feels)
+                apparentC < 30.0 -> g(R.string.wx_feel_warm, feels)
+                else -> g(R.string.wx_feel_hot, feels)
             }
-
-            // 傘アドバイス
             val umbrellaAdvice = when {
-                weatherCode in 51..99 || precipProb >= 60 -> "降水確率が${precipProb}パーセントと高いため、傘を持っていくと安心です。"
-                precipProb in 30..59 -> "降水確率は${precipProb}パーセントです。折りたたみ傘があると安心です。"
-                else -> "降水確率は${precipProb}パーセントで、傘の心配はほとんどありません。"
+                weatherCode in 51..99 || precipProb >= 60 -> g(R.string.wx_rain_high, precipProb)
+                precipProb in 30..59 -> g(R.string.wx_rain_mid, precipProb)
+                else -> g(R.string.wx_rain_low, precipProb)
             }
-
-            // 気圧・頭痛（気象病）アドバイス
             val pressureAdvice = when {
-                pressureHpa < 1004.0 -> "現在の気圧は${pressureRound}ヘクトパスカルと低気圧ぎみです。頭痛や体調の変化に気をつけてゆっくりお過ごしください。"
-                pressureHpa > 1020.0 -> "気圧は${pressureRound}ヘクトパスカルと高気圧で安定しています。"
-                else -> "気圧は${pressureRound}ヘクトパスカルで安定しています。"
+                pressureHpa < 1004.0 -> g(R.string.wx_pressure_low, pressureRound)
+                pressureHpa > 1020.0 -> g(R.string.wx_pressure_high, pressureRound)
+                else -> g(R.string.wx_pressure_normal, pressureRound)
             }
-
-            // 紫外線アドバイス
-            val uvAdvice = if (uvMax >= 6.0) "紫外線指数が${uvMax.roundToInt()}と強めです。" else ""
-
-            val shortStatusJa = "現在の天気は${descJa}、気温${tempRound}度、降水確率${precipProb}パーセント"
-            val fullReportJa = "現在地の天気は${descJa}、気温は${tempRound}度、湿度${humidity}パーセントです。" +
-                    "今日の最高気温は${maxRound}度、最低気温は${minRound}度です。" +
-                    "$umbrellaAdvice $clothingAdvice $pressureAdvice $uvAdvice"
+            val uvAdvice = if (uvMax >= 6.0) g(R.string.wx_uv_strong, uvMax.roundToInt()) else ""
+            val temp = String.format(Locale.US, "%.1f", tempRound)
+            val shortStatusJa = service.getString(R.string.wx_short, desc, temp, precipProb)
+            val fullReportJa = service.getString(R.string.wx_report, desc, temp, humidity, maxRound, minRound) +
+                    " $umbrellaAdvice $clothingAdvice $pressureAdvice $uvAdvice"
 
             WeatherSnapshot(
                 fetchedAtMs = System.currentTimeMillis(),
@@ -331,6 +327,23 @@ class KapamilyaDailyLifeIntelligenceHub(private val service: SerenaScreenReaderS
         }
     }
 
+    private fun wmoDescRes(code: Int): Int = when (code) {
+        0 -> R.string.wx_clear
+        1 -> R.string.wx_mainly_clear
+        2 -> R.string.wx_partly_cloudy
+        3 -> R.string.wx_overcast
+        45, 48 -> R.string.wx_fog
+        51, 53, 55, 56, 57 -> R.string.wx_drizzle
+        61 -> R.string.wx_slight_rain
+        63 -> R.string.wx_rain
+        65, 66, 67 -> R.string.wx_heavy_rain
+        71, 73, 75, 77 -> R.string.wx_snow
+        80, 81, 82 -> R.string.wx_rain_showers
+        85, 86 -> R.string.wx_snow_showers
+        95, 96, 99 -> R.string.wx_thunder
+        else -> R.string.wx_sunny_cloudy
+    }
+
     private fun mapWmoWeatherCode(code: Int): Pair<String, String> = when (code) {
         0 -> "快晴" to "Clear sky"
         1 -> "晴れ" to "Mainly clear"
@@ -383,16 +396,16 @@ class KapamilyaDailyLifeIntelligenceHub(private val service: SerenaScreenReaderS
                         val shindoStr = mapP2PMaxScaleToShindo(maxScale)
                         val tsunamiCode = eq.optString("domesticTsunami", "None")
                         val tsunamiStr = when (tsunamiCode) {
-                            "None" -> "この地震による津波の心配はありません。"
-                            "Checking" -> "津波の有無については現在調査中です。"
-                            "NonEffective" -> "若干の海面変動があるかもしれませんが、津波被害の心配はありません。"
-                            "Watch" -> "津波注意報が発表されています。海岸から離れてください！"
-                            "Warning", "MajorWarning" -> "津波警報が発表されています！直ちに高台へ避難してください！"
-                            else -> "津波の心配はありません。"
+                            "None" -> service.getString(R.string.eq_tsunami_none)
+                            "Checking" -> service.getString(R.string.eq_tsunami_checking)
+                            "NonEffective" -> service.getString(R.string.eq_tsunami_slight)
+                            "Watch" -> service.getString(R.string.eq_tsunami_watch)
+                            "Warning", "MajorWarning" -> service.getString(R.string.eq_tsunami_warning)
+                            else -> service.getString(R.string.eq_tsunami_none)
                         }
-                        val magText = if (mag >= 0.0) "マグニチュード${String.format(Locale.US, "%.1f", mag)}、" else ""
-                        val depthText = if (depth > 0) "深さ約${depth}キロ、" else if (depth == 0) "深さごく浅い、" else ""
-                        reports.add("【日本国内の最新地震情報】${timeStr}ごろ、${place}を震源とする地震がありました。最大震度は${shindoStr}、${magText}${depthText}$tsunamiStr")
+                        val magText = if (mag >= 0.0) service.getString(R.string.eq_magnitude, String.format(Locale.US, "%.1f", mag)) else ""
+                        val depthText = if (depth > 0) service.getString(R.string.eq_depth, depth) else if (depth == 0) service.getString(R.string.eq_depth_shallow) else ""
+                        reports.add(service.getString(R.string.eq_japan_report, timeStr, place, shindoStr, magText, depthText, tsunamiStr))
                     }
                 }
             }
@@ -413,14 +426,14 @@ class KapamilyaDailyLifeIntelligenceHub(private val service: SerenaScreenReaderS
                         val place = props.optString("place", "")
                         val mag = props.optDouble("mag", 0.0)
                         if (place.contains("Philippines", ignoreCase = true)) {
-                            phEqReport = "なお、過去24時間以内にフィリピン周辺（$place）でマグニチュード${String.format(Locale.US, "%.1f", mag)}の地震が観測されています。"
+                            phEqReport = service.getString(R.string.eq_ph_seen, place, String.format(Locale.US, "%.1f", mag))
                             break
                         }
                     }
                     if (phEqReport != null) {
                         reports.add(phEqReport)
                     } else {
-                        reports.add("過去24時間以内、フィリピン周辺でマグニチュード4.5以上の大きな地震は観測されていません。")
+                        reports.add(service.getString(R.string.eq_ph_none))
                     }
                 }
             }
@@ -431,21 +444,21 @@ class KapamilyaDailyLifeIntelligenceHub(private val service: SerenaScreenReaderS
         return if (reports.isNotEmpty()) {
             reports.joinToString(" ")
         } else {
-            "現在、地震情報サーバーに接続できませんでした。インターネット接続をご確認ください。"
+            service.getString(R.string.eq_offline)
         }
     }
 
     private fun mapP2PMaxScaleToShindo(scale: Int): String = when (scale) {
-        10 -> "震度1"
-        20 -> "震度2"
-        30 -> "震度3"
-        40 -> "震度4"
-        45 -> "震度5弱"
-        50 -> "震度5強"
-        55 -> "震度6弱"
-        60 -> "震度6強"
-        70 -> "震度7"
-        else -> "震度1未満または調査中"
+        10 -> service.getString(R.string.eq_shindo, "1")
+        20 -> service.getString(R.string.eq_shindo, "2")
+        30 -> service.getString(R.string.eq_shindo, "3")
+        40 -> service.getString(R.string.eq_shindo, "4")
+        45 -> service.getString(R.string.eq_shindo_lower, service.getString(R.string.eq_shindo, "5"))
+        50 -> service.getString(R.string.eq_shindo_upper, service.getString(R.string.eq_shindo, "5"))
+        55 -> service.getString(R.string.eq_shindo_lower, service.getString(R.string.eq_shindo, "6"))
+        60 -> service.getString(R.string.eq_shindo_upper, service.getString(R.string.eq_shindo, "6"))
+        70 -> service.getString(R.string.eq_shindo, "7")
+        else -> service.getString(R.string.eq_shindo_unknown)
     }
 
     // =========================================================================
@@ -467,10 +480,10 @@ class KapamilyaDailyLifeIntelligenceHub(private val service: SerenaScreenReaderS
             // open.er-api.com (完全無料・APIキー不要・PHP/JPY/USD/EUR/GBP/AUD/KRW全対応)
             val jsonStr = httpGetString("https://open.er-api.com/v6/latest/USD", timeoutMs = 4500)
                 ?: httpGetString("https://api.frankfurter.dev/v1/latest?base=USD", timeoutMs = 4500)
-                ?: return "現在、為替レートサーバーに接続できませんでした。"
+                ?: return service.getString(R.string.fx_offline)
 
             val root = JSONObject(jsonStr)
-            val rates = root.optJSONObject("rates") ?: return "為替データの解析に失敗しました。"
+            val rates = root.optJSONObject("rates") ?: return service.getString(R.string.fx_bad_data)
 
             val usdToJpy = rates.optDouble("JPY", 153.0)
             val usdToPhp = rates.optDouble("PHP", 58.0)
@@ -503,23 +516,23 @@ class KapamilyaDailyLifeIntelligenceHub(private val service: SerenaScreenReaderS
                     q.contains("ペソ") || q.contains("peso") || q.contains("php") -> {
                         if (q.startsWith("円") || normalized.contains("円は何ペソ") || normalized.contains("円で何ペソ") || normalized.indexOf("円") in 0 until normalized.indexOf("ペソ").coerceAtLeast(0)) {
                             val phpResult = amount / phpToJpy
-                            return "${amount.toLong()}日本円は、現在のレートで約${String.format(Locale.US, "%.1f", phpResult)}フィリピンペソです。（1ペソあたり約${String.format(Locale.US, "%.2f", phpToJpy)}円）"
+                            return service.getString(R.string.fx_yen_to_peso, amount.toLong().toString(), String.format(Locale.US, "%.1f", phpResult), String.format(Locale.US, "%.2f", phpToJpy))
                         }
                         val jpyResult = amount * phpToJpy
-                        return "${amount.toLong()}フィリピンペソは、現在のレートで約${jpyResult.roundToInt()}円です。（1ペソあたり約${String.format(Locale.US, "%.2f", phpToJpy)}円）"
+                        return service.getString(R.string.fx_peso_to_yen, amount.toLong().toString(), jpyResult.roundToInt().toString(), String.format(Locale.US, "%.2f", phpToJpy))
                     }
                     q.contains("ドル") || q.contains("dollar") || q.contains("usd") -> {
                         val jpyResult = amount * usdToJpy
                         val phpResult = amount * usdToPhp
-                        return "${String.format(Locale.US, "%.0f", amount)}米ドルは、現在のレートで約${jpyResult.roundToInt()}円、フィリピンペソでは約${phpResult.roundToInt()}ペソです。（1ドル＝${String.format(Locale.US, "%.2f", usdToJpy)}円）"
+                        return service.getString(R.string.fx_dollar, String.format(Locale.US, "%.0f", amount), jpyResult.roundToInt().toString(), phpResult.roundToInt().toString(), String.format(Locale.US, "%.2f", usdToJpy))
                     }
                     q.contains("ユーロ") || q.contains("euro") || q.contains("eur") -> {
                         val jpyResult = amount * eurToJpy
-                        return "${String.format(Locale.US, "%.0f", amount)}ユーロは、現在のレートで約${jpyResult.roundToInt()}円です。（1ユーロ＝${String.format(Locale.US, "%.2f", eurToJpy)}円）"
+                        return service.getString(R.string.fx_euro, String.format(Locale.US, "%.0f", amount), jpyResult.roundToInt().toString(), String.format(Locale.US, "%.2f", eurToJpy))
                     }
                     q.contains("ポンド") || q.contains("gbp") -> {
                         val jpyResult = amount * gbpToJpy
-                        return "${String.format(Locale.US, "%.0f", amount)}イギリスポンドは、現在のレートで約${jpyResult.roundToInt()}円です。"
+                        return service.getString(R.string.fx_pound, String.format(Locale.US, "%.0f", amount), jpyResult.roundToInt().toString())
                     }
                 }
             }
@@ -531,13 +544,10 @@ class KapamilyaDailyLifeIntelligenceHub(private val service: SerenaScreenReaderS
             val oneUsdPhp = String.format(Locale.US, "%.2f", usdToPhp)
             val oneEurJpy = String.format(Locale.US, "%.2f", eurToJpy)
 
-            return "最新の為替レートをお知らせします。" +
-                    "1フィリピンペソは約${onePhpJpy}円、1000ペソは約${thousandPhpJpy}円です。" +
-                    "1米ドルは約${oneUsdJpy}円（フィリピンペソでは約${oneUsdPhp}ペソ）、" +
-                    "1ユーロは約${oneEurJpy}円です。"
+            return service.getString(R.string.fx_summary, onePhpJpy, thousandPhpJpy.toString(), oneUsdJpy, oneUsdPhp, oneEurJpy)
         } catch (e: Exception) {
             Log.w(TAG, "computeCurrencySpeechInternal error: ${e.message}")
-            return "為替レートの取得中にエラーが発生しました。"
+            return service.getString(R.string.fx_error)
         }
     }
 
@@ -672,16 +682,14 @@ class KapamilyaDailyLifeIntelligenceHub(private val service: SerenaScreenReaderS
         }
 
         // 都市指定がない場合は主要都市（フィリピン・アメリカ・イギリス・スペイン・日本）をまとめてアナウンス
+        val uiLoc = service.resources.configuration.locales[0]
         val fmtShort = { tzId: String ->
-            SimpleDateFormat("a h時m分", Locale.JAPAN).apply { timeZone = TimeZone.getTimeZone(tzId) }.format(now)
+            (if (uiLoc.language == "ja") SimpleDateFormat("a h時m分", Locale.JAPAN)
+             else SimpleDateFormat(android.text.format.DateFormat.getBestDateTimePattern(uiLoc, "hm"), uiLoc))
+                .apply { timeZone = TimeZone.getTimeZone(tzId) }.format(now)
         }
-        val speech = "世界の現在時刻をお知らせします。" +
-                "フィリピン・マニラは${fmtShort("Asia/Manila")}（日本との時差はマイナス1時間）、" +
-                "日本・東京は${fmtShort("Asia/Tokyo")}、" +
-                "アメリカ・ニューヨークは${fmtShort("America/New_York")}、" +
-                "ロサンゼルスは${fmtShort("America/Los_Angeles")}、" +
-                "イギリス・ロンドンは${fmtShort("Europe/London")}、" +
-                "スペイン・マドリードは${fmtShort("Europe/Madrid")}です。"
+        val speech = service.getString(R.string.clock_world, fmtShort("Asia/Manila"), fmtShort("Asia/Tokyo"),
+            fmtShort("America/New_York"), fmtShort("America/Los_Angeles"), fmtShort("Europe/London"), fmtShort("Europe/Madrid"))
         service.speak(speech, TextToSpeech.QUEUE_FLUSH)
     }
 
@@ -691,7 +699,7 @@ class KapamilyaDailyLifeIntelligenceHub(private val service: SerenaScreenReaderS
     // =========================================================================
     fun showGlobalNewsSourceMenu() {
         val items = listOf(
-            serenaMenuItem("🇯🇵", "NHKニュース（日本・主要ニュース・全文読み上げ対応）") {
+            serenaMenuItem("🇯🇵", service.getString(R.string.news_src_nhk)) {
                 fetchAndShowChannelHeadlines(
                     sourceName = "NHKニュース",
                     rssUrls = listOf(
@@ -701,7 +709,7 @@ class KapamilyaDailyLifeIntelligenceHub(private val service: SerenaScreenReaderS
                     localeTag = "ja-JP"
                 )
             },
-            serenaMenuItem("🇵🇭", "ABS-CBN News（フィリピン最新ニュース・全文読み上げ対応）") {
+            serenaMenuItem("🇵🇭", service.getString(R.string.news_src_abs)) {
                 fetchAndShowChannelHeadlines(
                     sourceName = "ABS-CBN News",
                     rssUrls = listOf(
@@ -712,7 +720,7 @@ class KapamilyaDailyLifeIntelligenceHub(private val service: SerenaScreenReaderS
                     localeTag = "en-PH"
                 )
             },
-            serenaMenuItem("🌍", "BBC News Japan（世界ニュース日本語版・全文読み上げ対応）") {
+            serenaMenuItem("🌍", service.getString(R.string.news_src_bbc_ja)) {
                 fetchAndShowChannelHeadlines(
                     sourceName = "BBC News Japan",
                     rssUrls = listOf(
@@ -721,7 +729,7 @@ class KapamilyaDailyLifeIntelligenceHub(private val service: SerenaScreenReaderS
                     localeTag = "ja-JP"
                 )
             },
-            serenaMenuItem("🇬🇧", "BBC News World（世界ニュース英語オリジナル・全文読み上げ対応）") {
+            serenaMenuItem("🇬🇧", service.getString(R.string.news_src_bbc_world)) {
                 fetchAndShowChannelHeadlines(
                     sourceName = "BBC News World",
                     rssUrls = listOf(
@@ -847,7 +855,7 @@ class KapamilyaDailyLifeIntelligenceHub(private val service: SerenaScreenReaderS
             // 記事1〜8: ダブルタップで広告ゼロ・本文まるごと全文読み上げ！
             articles.forEachIndexed { idx, article ->
                 menuItems.add(
-                    serenaMenuItem("📰", "${idx + 1}. 【全文を読む】${article.title}") {
+                    serenaMenuItem("📰", service.getString(R.string.news_read_full, idx + 1, article.title)) {
                         readFullNewsArticleAloud(article)
                     }
                 )
@@ -855,7 +863,7 @@ class KapamilyaDailyLifeIntelligenceHub(private val service: SerenaScreenReaderS
 
             // 全見出し一括読み上げボタン
             menuItems.add(
-                serenaMenuItem("🔊", "すべての見出しと冒頭を連続で読み上げる") {
+                serenaMenuItem("🔊", service.getString(R.string.news_read_all)) {
                     val combined = articles.mapIndexed { i, a ->
                         "記事${i + 1}、${a.title}。${a.summary}"
                     }.joinToString(" 続いて、")
@@ -865,7 +873,7 @@ class KapamilyaDailyLifeIntelligenceHub(private val service: SerenaScreenReaderS
 
             // メディア切替ボタン
             menuItems.add(
-                serenaMenuItem("🔄", "別のニュースメディア（NHK / ABS-CBN / BBC）に切り替える") {
+                serenaMenuItem("🔄", service.getString(R.string.news_switch)) {
                     showGlobalNewsSourceMenu()
                 }
             )
@@ -873,7 +881,7 @@ class KapamilyaDailyLifeIntelligenceHub(private val service: SerenaScreenReaderS
             service.soundHelper?.playMenuOpen()
             val firstHeadline = articles.first().title
             service.speak(
-                "${sourceName}、最新${articles.size}件。気になる見出しをダブルタップすると、広告をカットして記事の全文を最初から最後まで読み上げます。1番、$firstHeadline",
+                service.getString(R.string.news_list_intro, sourceName, articles.size, firstHeadline),
                 TextToSpeech.QUEUE_FLUSH
             )
 
@@ -901,7 +909,7 @@ class KapamilyaDailyLifeIntelligenceHub(private val service: SerenaScreenReaderS
                 extractFullArticleBodyText(article.link, article.summary)
             }
             val cleanBody = fullBody.ifBlank { article.summary.ifBlank { article.title } }
-            val fullSpeech = "${article.sourceName}より、「${article.title}」の全文を読み上げます。 $cleanBody 以上、記事の全文でした。"
+            val fullSpeech = service.getString(R.string.news_full_story, article.sourceName, article.title, cleanBody)
             service.speak(fullSpeech, TextToSpeech.QUEUE_FLUSH)
         }
     }

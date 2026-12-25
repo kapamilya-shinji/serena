@@ -160,7 +160,7 @@ class SerenaAiChatActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
 
     private fun importModelUri(uri: Uri) {
         showStatus("モデルファイルをアプリ内へインストールしています...")
-        speakReply("選択されたモデルファイルをインストールしています。少々お待ちください。")
+        speakReply(getString(R.string.chat_installing_model))
         lifecycleScope.launch {
             val (_, msg) = gemmaEngine.importModelFromUri(uri)
             hideStatus()
