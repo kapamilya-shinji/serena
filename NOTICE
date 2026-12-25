@@ -90,6 +90,10 @@ Companion apps: Serena Maps uses map data © OpenStreetMap contributors (ODbL). 
    http://creativecommons.org/publicdomain/zero/1.0/
    Changes: trimmed, made mono, pitched lower for locking and higher for unlocking.
 
+16. Face movements model (5.15.46)
+   MediaPipe Face Landmarker model (face_landmarker.task), Google, Apache License 2.0.
+   Downloaded once on Wi-Fi from Google's MediaPipe model storage when the setting is on.
+
 ================================================================================
 Trademark & Copyright Compliance Notice
 ================================================================================

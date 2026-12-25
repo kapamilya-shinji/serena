@@ -1978,4 +1978,19 @@ Mga naka-save na salita (%1$d):</string>
     <string name="edit_menu_paste">I-paste</string>
     <string name="edit_menu_selecting_on">Simulan ang pagpili</string>
     <string name="edit_menu_selecting_off">Tapusin ang pagpili</string>
+    <string name="face_moves_setting">Galaw ng mukha sa paglalarawan ng camera (MediaPipe): %1$s</string>
+    <string name="face_moves_fmt">Mukha: %1$s.</string>
+    <string name="face_moves_sep">, </string>
+    <string name="face_eyes_closed">nakapikit</string>
+    <string name="face_wink_left">kumikindat sa kaliwang mata</string>
+    <string name="face_wink_right">kumikindat sa kanang mata</string>
+    <string name="face_eyes_wide">dilat na dilat ang mata</string>
+    <string name="face_brows_up">nakataas ang kilay</string>
+    <string name="face_brows_down">nakakunot ang noo</string>
+    <string name="face_mouth_open">nakabuka ang bibig</string>
+    <string name="face_smile">nakangiti</string>
+    <string name="face_frown">nakababa ang gilid ng bibig</string>
+    <string name="face_pucker">nakanguso</string>
+    <string name="face_cheeks_puffed">namumutok ang pisngi</string>
+    <string name="face_tongue_out">nakalabas ang dila</string>
 </resources>

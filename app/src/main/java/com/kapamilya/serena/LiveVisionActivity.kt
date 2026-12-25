@@ -455,6 +455,14 @@ class LiveVisionActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
                     }
             }
             "FACE" -> {
+                // 5.15.46: facial movements from MediaPipe (every 1.5 s at most, if on and the model is there).
+                val moves = try {
+                    val bmp = imageProxy.toBitmap()
+                    val rot = imageProxy.imageInfo.rotationDegrees
+                    val upright = if (rot != 0) android.graphics.Bitmap.createBitmap(bmp, 0, 0, bmp.width, bmp.height,
+                        android.graphics.Matrix().apply { postRotate(rot.toFloat()) }, true).also { if (it !== bmp) bmp.recycle() } else bmp
+                    com.kapamilya.serena.ai.FaceLandmarkerBridge.describe(this, upright).also { upright.recycle() }
+                } catch (_: Throwable) { "" }
                 faceDetector.process(image)
                     .addOnSuccessListener { faces ->
                         if (faces.isNotEmpty()) {
@@ -475,7 +483,8 @@ class LiveVisionActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
                                 bitmap = null,
                                 context = this
                             )
-                            val rawDesc = getString(R.string.eyes_person_desc_fmt, dirStr, attrs.estimatedDistanceMeters, attrs.clothingDescription, attrs.genderAndAge, attrs.emotion.fullDescription)
+                            val rawDesc = getString(R.string.eyes_person_desc_fmt, dirStr, attrs.estimatedDistanceMeters, attrs.clothingDescription, attrs.genderAndAge, attrs.emotion.fullDescription) +
+                                (if (moves.isNotEmpty()) " $moves" else "")
                             val desc = enrichVisionWithEmbeddingGemma2AndGemma4("FACE", "${dirStr}_${attrs.genderAndAge}", rawDesc)
                             if (desc != lastSpokenText || currentTime - lastSpokenTime > 4000) {
                                 lastSpokenText = desc

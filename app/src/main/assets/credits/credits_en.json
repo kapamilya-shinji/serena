@@ -62,5 +62,9 @@
   {
     "title": "Lock sounds (recorded)",
     "body": "\"metalClick\" and \"metalLatch\" from RPG Audio by Kenney (www.kenney.nl), CC0. Pitched lower to lock and higher to unlock."
+  },
+  {
+    "title": "Face movements model",
+    "body": "MediaPipe Face Landmarker model by Google, Apache License 2.0. Downloaded once on Wi-Fi when \"Facial movements in camera descriptions\" is on."
   }
 ]

@@ -2000,4 +2000,19 @@ AI: アシスタントのAI（Gemma）と文字の読み取り（ML Kit）は、
     <string name="edit_menu_paste">貼り付け</string>
     <string name="edit_menu_selecting_on">選択を始める</string>
     <string name="edit_menu_selecting_off">選択を終える</string>
+    <string name="face_moves_setting">カメラの人の説明に顔の動き（MediaPipe）: %1$s</string>
+    <string name="face_moves_fmt">顔の動き: %1$s。</string>
+    <string name="face_moves_sep">、</string>
+    <string name="face_eyes_closed">目を閉じています</string>
+    <string name="face_wink_left">左目でウインク</string>
+    <string name="face_wink_right">右目でウインク</string>
+    <string name="face_eyes_wide">目を見開いています</string>
+    <string name="face_brows_up">眉を上げています</string>
+    <string name="face_brows_down">眉をひそめています</string>
+    <string name="face_mouth_open">口を大きく開けています</string>
+    <string name="face_smile">笑っています</string>
+    <string name="face_frown">口角が下がっています</string>
+    <string name="face_pucker">口をすぼめています</string>
+    <string name="face_cheeks_puffed">頬をふくらませています</string>
+    <string name="face_tongue_out">舌を出しています</string>
 </resources>
