@@ -1765,4 +1765,7 @@ Sharing this log with developer Shinji helps diagnose and fix the issue quickly.
     <string name="lai_play_no_sheet">Google Play\'s purchase screen didn\'t come up, so I stopped here. Nothing was bought.</string>
     <string name="lai_purchase_ask">\"%1$s\" shows an amount. Is it a button that buys or pays for something?</string>
     <string name="lai_card_field_yours">I\'ve put the focus on the card field. Please enter the number yourself, for example with autofill. I don\'t type, read or keep card details.</string>
+    <string name="coexist_paused">%1$s is running, so I\'ve paused my touch controls to avoid clashing gestures. I\'ll take them back when it stops.</string>
+    <string name="coexist_resumed">Touch controls are back.</string>
+    <string name="battery_opt_why">So Android doesn\'t stop me in the background, I\'ll now show the question about running in the background all the time. Please choose Allow. You can also do it later in Settings, Apps, Kapamilya Serena, Battery, Unrestricted.</string>
 </resources>

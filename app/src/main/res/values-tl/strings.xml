@@ -1744,4 +1744,7 @@ Ang pagbabahagi ng log na ito sa developer na si Shinji ay makakatulong upang ma
     <string name="lai_play_no_sheet">Hindi lumabas ang purchase screen ng Google Play, kaya tumigil ako rito. Walang binili.</string>
     <string name="lai_purchase_ask">May halaga ang \"%1$s\". Button ba ito para bumili o magbayad?</string>
     <string name="lai_card_field_yours">Nasa card field na ang focus. Ikaw na ang maglagay ng numero, halimbawa gamit ang autofill. Hindi ako nagta-type, nagbabasa o nagtatago ng detalye ng card.</string>
+    <string name="coexist_paused">Tumatakbo ang %1$s, kaya pansamantala kong itinigil ang touch controls ko para hindi magbanggaan ang mga gesture. Ibabalik ko kapag tumigil na ito.</string>
+    <string name="coexist_resumed">Bumalik na ang touch controls.</string>
+    <string name="battery_opt_why">Para hindi ako ihinto ng Android sa background, ipapakita ko ngayon ang tanong tungkol sa palaging pagtakbo sa background. Piliin ang Allow. Puwede rin mamaya sa Settings, Apps, Kapamilya Serena, Battery, Unrestricted.</string>
 </resources>

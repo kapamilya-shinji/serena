@@ -634,6 +634,10 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
 
             hasSpokenShutdownGreeting = false
             speakStartupGreeting()
+            // 5.15.25 (Shinji): step back from another screen reader's touch exploration, and ask once for
+            // "run in the background all the time" if it isn't allowed yet.
+            startScreenReaderCoexistence()
+            android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({ askBatteryOptimizationOnce() }, 25_000L)
             scheduleWhatsNewCheck(12000L)
 
             // 再起動直後（Direct Boot）やサービス接続時の初期フォーカス自動捕捉＆キーガード自動突破
@@ -6422,6 +6426,50 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
     /**
      * 万が一の致命的クラッシュ発生時に SerenaApp から呼び出される緊急フェアウェル
      */
+    private var coexistence: com.kapamilya.serena.navigation.ScreenReaderCoexistence? = null
+
+    private fun startScreenReaderCoexistence() {
+        if (coexistence != null) return
+        coexistence = com.kapamilya.serena.navigation.ScreenReaderCoexistence(
+            this,
+            onPaused = { name ->
+                com.kapamilya.serena.speech.SerenaDiagnostics.record(this, "Coexist", null, "paused touch exploration for another screen reader")
+                speak(getString(R.string.coexist_paused, name), TextToSpeech.QUEUE_ADD)
+            },
+            onResumed = {
+                com.kapamilya.serena.speech.SerenaDiagnostics.record(this, "Coexist", null, "took touch exploration back")
+                speak(getString(R.string.coexist_resumed), TextToSpeech.QUEUE_ADD)
+            },
+            enabled = { prefs.getBoolean("coexist_pause_touch", true) }
+        ).also { it.start() }
+    }
+
+    /**
+     * 5.15.25 (Shinji found it while trying another screen reader): Serena had the "run in the background all
+     * the time" permission in its manifest but never asked for it. Now, only while it isn't allowed, Serena says
+     * why, then shows Android's own question, once. If he says no, it doesn't ask again; the line says where to
+     * allow it later.
+     */
+    private fun askBatteryOptimizationOnce() {
+        try {
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) return
+            val pm = getSystemService(Context.POWER_SERVICE) as android.os.PowerManager
+            if (pm.isIgnoringBatteryOptimizations(packageName)) return
+            if (prefs.getBoolean("battery_opt_asked", false)) return
+            if (isKeyguardLocked()) { android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({ askBatteryOptimizationOnce() }, 60_000L); return }
+            prefs.edit().putBoolean("battery_opt_asked", true).apply()
+            speak(getString(R.string.battery_opt_why), TextToSpeech.QUEUE_ADD)
+            android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
+                try {
+                    startActivity(Intent(android.provider.Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
+                        android.net.Uri.parse("package:$packageName")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                } catch (e: Exception) {
+                    com.kapamilya.serena.speech.SerenaDiagnostics.record(this, "Battery", e, "could not show the battery question")
+                }
+            }, 9000L)
+        } catch (_: Throwable) {}
+    }
+
     fun speakShutdownGreetingOnCrash() {
         try {
             triggerShutdownFarewellIfNeeded()
@@ -6430,6 +6478,7 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
     }
 
     override fun onUnbind(intent: Intent?): Boolean {
+        try { coexistence?.stop(); coexistence = null } catch (_: Throwable) {}
         Log.i(TAG, "Kapamilya Serena onUnbind: playing shutdown chime & Tagalog farewell.")
         triggerShutdownFarewellIfNeeded()
         return super.onUnbind(intent)

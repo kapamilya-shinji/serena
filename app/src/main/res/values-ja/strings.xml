@@ -1766,4 +1766,7 @@
     <string name="lai_play_no_sheet">Google Playの購入の確認画面が出んかったので、ここで止めました。何も買っていません。</string>
     <string name="lai_purchase_ask">「%1$s」には金額があります。これは、買い物や支払いのボタンですか？</string>
     <string name="lai_card_field_yours">カード番号の欄にフォーカスを合わせました。番号は、オートフィルなどでご自分で入れてください。カードの番号や期限は、私は入れんし、読まんし、残しません。</string>
+    <string name="coexist_paused">%1$sが動いとるので、ジェスチャーがぶつからんように、私のタッチ操作を一時停止しました。止まったら戻します。</string>
+    <string name="coexist_resumed">タッチ操作を再開しました。</string>
+    <string name="battery_opt_why">Androidに後ろで止められんように、このあと「バックグラウンドでの常時実行」を許可するかの画面を出します。「許可」を選んでください。あとからでも、設定、アプリ、カパミリャ・セレナ、バッテリーで「制限なし」にできます。</string>
 </resources>
