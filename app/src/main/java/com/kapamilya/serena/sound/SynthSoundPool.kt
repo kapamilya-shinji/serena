@@ -27,7 +27,7 @@ object SynthSoundPool {
     @Volatile private var pool: SoundPool? = null
     private val ids = ConcurrentHashMap<String, Int>()
     private val ready = ConcurrentHashMap.newKeySet<Int>()
-    private val failed = ConcurrentHashMap.newKeySet<String>()
+    private val failed = ConcurrentHashMap<String, Long>()
     @Volatile private var tracksPlaying = 0
     @Volatile private var appCtx: Context? = null
     @Volatile private var reported = 0
@@ -54,8 +54,11 @@ object SynthSoundPool {
             // 5.15.30 (Shinji's report: "synth_key4.wav ENOENT", the cache folder was missing): make the folder,
             // write to a temporary name and rename, so the pool never reads a half-written or vanished file.
             // A key that failed once is not tried again on every keystroke; the AudioTrack plays it meanwhile.
-            if (name in failed) return
-            val dir = ctx.cacheDir.also { it.mkdirs() }
+            if (failed[name]?.let { System.currentTimeMillis() - it < 60_000L } == true) return
+            // 5.15.38 (Shinji's report: after a restart no key or lock sound played; "cache ... ENOENT"): before the
+            // first unlock the normal cache folder can't be used, so the device-protected one is used, which works
+            // from start-up. A failure is tried again after a minute (for example once the phone is unlocked).
+            val dir = (if (android.os.Build.VERSION.SDK_INT >= 24) ctx.createDeviceProtectedStorageContext().cacheDir else ctx.cacheDir).also { it.mkdirs() }
             val f = File(dir, "synth_$name.wav")
             if (!f.isFile || f.length() != 44L + data.size * 2) {
                 val tmp = File(dir, "synth_$name.tmp")
@@ -63,7 +66,7 @@ object SynthSoundPool {
                 if (!tmp.renameTo(f)) { f.delete(); tmp.renameTo(f) }
             }
             ids[name] = p.load(f.absolutePath, 1)
-        } catch (t: Throwable) { failed.add(name); report("could not prepare $name", t) }
+        } catch (t: Throwable) { failed[name] = System.currentTimeMillis(); report("could not prepare $name", t) }
     }
 
     /** 5.15.36: loads a recorded sound from res/raw under [name]. Cheap to call again. */
@@ -107,8 +110,11 @@ object SynthSoundPool {
                     .setBufferSizeInBytes(maxOf(data.size * 2, 4096))
                     .build()
                 try {
-                    if (track.state != AudioTrack.STATE_INITIALIZED) { report("AudioTrack not ready for $name", null); return@Thread }
+                    // 5.15.38: a static AudioTrack is "no static data" until it is written to, so the old check
+                    // before writing always failed and the fallback never played. Check after writing.
+                    if (track.state == AudioTrack.STATE_UNINITIALIZED) { report("AudioTrack not ready for $name", null); return@Thread }
                     track.write(data, 0, data.size)
+                    if (track.state != AudioTrack.STATE_INITIALIZED) { report("AudioTrack not ready for $name", null); return@Thread }
                     track.play()
                     Thread.sleep(data.size * 1000L / rate + 200)
                 } finally { try { track.release() } catch (_: Throwable) {} }

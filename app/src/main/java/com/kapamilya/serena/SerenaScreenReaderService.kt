@@ -463,6 +463,8 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
                     }
 
                     override fun onError(utteranceId: String?) {
+                        // 5.15.38: a voice that failed is noted (once every 10 s), so a silent voice can be traced.
+                        noteSpeechError("phone TTS error ($utteranceId)")
                         if (utteranceId == "serena_startup_greeting") {
                             isStartupGreetingSpeaking = false
                             android.os.Handler(android.os.Looper.getMainLooper()).post {
@@ -4194,6 +4196,9 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
         return id.contains("systemui:id/key") || id.contains("pin_key") || id.contains("numpad") || id.contains("pin_pad")
     }
 
+    /** 5.15.38: which of Serena's own paths last moved the focus, for the bug report. */
+    @Volatile var lastSerenaFocusCaller: String = "-"
+
     @Volatile private var lastIgnoredFocusRecordMs = 0L
     private fun noteIgnoredAppFocus(event: AccessibilityEvent) {
         val n = System.currentTimeMillis()
@@ -4201,6 +4206,13 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
         lastIgnoredFocusRecordMs = n
         val kind = when (event.eventType) { AccessibilityEvent.TYPE_VIEW_FOCUSED -> "input focus"; AccessibilityEvent.TYPE_VIEW_SELECTED -> "selected"; else -> "focus burst" }
         com.kapamilya.serena.speech.SerenaDiagnostics.record(this, "Focus", null, "not read: app's own $kind event (${event.packageName}), no touch")
+    }
+    @Volatile private var lastSpeechErrorRecordMs = 0L
+    fun noteSpeechError(what: String) {
+        val n = System.currentTimeMillis()
+        if (n - lastSpeechErrorRecordMs < 10_000L) return
+        lastSpeechErrorRecordMs = n
+        try { com.kapamilya.serena.speech.SerenaDiagnostics.record(this, "Speech", null, what) } catch (_: Throwable) {}
     }
     private fun noteQuiet(what: String) {
         val n = System.currentTimeMillis()
@@ -4396,7 +4408,7 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
                 if (focusStormTimes.size >= 10 && t - lastFocusStormRecordMs > 10_000L) {
                     lastFocusStormRecordMs = t
                     com.kapamilya.serena.speech.SerenaDiagnostics.record(this, "Focus", null,
-                        "focus moved ${focusStormTimes.size} times in 1.5 s (apps: ${focusStormPkgs.joinToString()})")
+                        "focus moved ${focusStormTimes.size} times in 1.5 s (apps: ${focusStormPkgs.joinToString()}; view ${event.className}; touch ${if (userActedRecently(1500L)) "yes" else "no"}; Serena moved it last: ${lastSerenaFocusCaller})")
                     focusStormPkgs.clear()
                 }
                 if (focusStormTimes.size <= 1) focusStormPkgs.clear()
