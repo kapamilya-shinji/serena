@@ -1614,4 +1614,5 @@ Het delen van dit logboek met ontwikkelaar Shinji helpt het probleem snel op te 
     <string name="care_hotline_jp">Yorisoi Hotline</string>
     <string name="care_hotline_us">de 988 Suicide and Crisis Lifeline</string>
     <string name="call_test_start">Beltest: ik open het belscherm zonder nummer, zoek de belknop en sluit het meteen weer. Raak het scherm niet aan.</string>
+    <string name="lai_looking_up">Ik zoek het op.</string>
 </resources>

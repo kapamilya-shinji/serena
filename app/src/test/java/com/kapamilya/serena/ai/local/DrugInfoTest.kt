@@ -10,6 +10,9 @@ import org.junit.Test
 class DrugInfoTest {
     @Test fun names() {
         assertEquals("テグレトール", DrugInfo.term("テグレトールって何"))
+        // Shinji's own words in his test of 5.15.31.
+        assertEquals("テグレトール", DrugInfo.term("テグレトールってなーに？"))
+        assertTrue(DrugInfo.asksWhatIs("テグレトールってなーに？"))
         assertEquals("テグレトール", DrugInfo.term("テグレトールの副作用を細かく教えて"))
         assertEquals("carbamazepine", DrugInfo.term("what are the side effects of carbamazepine"))
         assertTrue(DrugInfo.asksSideEffects("テグレトールの副作用を細かく教えて"))

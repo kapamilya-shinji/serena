@@ -20,7 +20,7 @@ object DrugInfo {
                       val stopping: String, val sideFull: String)
 
     private val SIDE_ASK = listOf("副作用", "副反応", "side effect", "adverse effect", "efectos secundarios", "efectos adversos", "epekto", "side-effect")
-    private val WHAT_ASK = listOf("って何", "ってなに", "って何の薬", "とは", "どんな薬", "何の薬", "について教えて", "について調べて", "what is", "what's", "tell me about",
+    private val WHAT_ASK = listOf("って何", "ってなに", "ってなーに", "ってなあに", "って何なの", "ってなんなの", "って何ですか", "ってなんですか", "は何", "はなに", "って何の薬", "とは", "どんな薬", "何の薬", "について教えて", "について調べて", "what is", "what's", "tell me about",
         "ano ang", "unsa ang", "qué es", "para qué sirve", "para que sirve")
     private val MORE_ASK = listOf("もっと詳しく", "もっとくわしく", "詳しく教えて", "全部教えて", "もっと教えて", "残りの副作用", "more detail", "tell me more", "more about",
         "mas detalye", "dagdag pa", "labi pa", "más detalles", "más información", "cuéntame más")
@@ -30,7 +30,7 @@ object DrugInfo {
     fun asksMore(request: String) = request.lowercase(Locale.ROOT).replace(" ", " ").let { r -> MORE_ASK.any { r.contains(it) } }
 
     private val EXTRA_FILLER = listOf("の副作用を細かく教えて", "の副作用を詳しく教えて", "の副作用を全部教えて", "の副作用を教えて", "の副作用は", "の副作用", "副作用",
-        "を細かく", "細かく", "詳しく", "くわしく", "全部", "ってどんな薬", "どんな薬", "って何の薬", "何の薬", "の薬", "って何", "ってなに", "とは何", "とは", "って",
+        "を細かく", "細かく", "詳しく", "くわしく", "全部", "ってどんな薬", "どんな薬", "って何の薬", "何の薬", "の薬", "って何ですか", "ってなんですか", "って何なの", "ってなんなの", "ってなーに", "ってなあに", "って何", "ってなに", "とは何", "とは", "って",
         "what are the side effects of", "the side effects of", "side effects of", "side effects", "the side effects", "in detail", "all the", "what are", "medicine", "medication", "drug",
         "mga epekto ng", "epekto ng", "epekto sa", "mga epekto", "efectos secundarios del", "efectos secundarios de", "efectos secundarios", "para qué sirve", "para que sirve", "el medicamento")
 

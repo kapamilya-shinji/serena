@@ -1815,4 +1815,5 @@
     <string name="care_hotline_jp">よりそいホットライン</string>
     <string name="care_hotline_us">988の相談窓口</string>
     <string name="call_test_start">発信のテストです。番号を何も入れずに電話の画面を開いて、発信ボタンを探して、すぐに閉じます。画面には触らないでください。</string>
+    <string name="lai_looking_up">調べます。</string>
 </resources>

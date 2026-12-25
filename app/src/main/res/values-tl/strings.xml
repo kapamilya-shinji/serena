@@ -1793,4 +1793,5 @@ Ang pagbabahagi ng log na ito sa developer na si Shinji ay makakatulong upang ma
     <string name="care_hotline_jp">Yorisoi Hotline</string>
     <string name="care_hotline_us">ang 988 Suicide and Crisis Lifeline</string>
     <string name="call_test_start">Test ng tawag: bubuksan ko ang phone screen nang walang numero, hahanapin ang call button, at isasara agad. Huwag munang hawakan ang screen.</string>
+    <string name="lai_looking_up">Hahanapin ko.</string>
 </resources>

@@ -124,6 +124,29 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
     private var tts: TextToSpeech? = null
     var isTtsReady = false
     fun isSpeaking(): Boolean = try { tts?.isSpeaking == true } catch (_: Exception) { false }
+
+    // 5.15.35 (Shinji: the assistant answered nothing, "まるっきり無言"): isSpeaking() only knows the phone's own
+    // engine, so with Serena's own voices (Kokoro, Piper, Open JTalk, MMS) it said "quiet" while the answer was still
+    // being made, and the assistant opened the microphone over it. This also counts Serena's engines, and a time
+    // estimated from the text that was sent to speak (a little over the real length), so nobody starts listening
+    // before the words have been heard.
+    @Volatile private var speechBusyUntilMs = 0L
+    fun noteSpeechQueued(text: String, flush: Boolean) {
+        val now = System.currentTimeMillis()
+        val perChar = if (text.count { it.code > 0x2E80 } > text.length / 3) 140L else 75L
+        val est = 900L + text.length * perChar
+        speechBusyUntilMs = (if (flush) now else maxOf(now, speechBusyUntilMs)) + est.coerceAtMost(120_000L)
+    }
+    fun clearSpeechEstimate() { speechBusyUntilMs = 0L }
+    fun isAnySpeaking(): Boolean {
+        if (isSpeaking()) return true
+        try {
+            if (com.kapamilya.serena.speech.KapamilyaOpenJTalkSynthesizer.isPlaying()) return true
+            if (com.kapamilya.serena.speech.KapamilyaKokoroSynthesizer.isPlaying()) return true
+            if (com.kapamilya.serena.speech.KapamilyaMmsSynthesizer.isPlaying()) return true
+        } catch (_: Throwable) {}
+        return System.currentTimeMillis() < speechBusyUntilMs
+    }
     private var lastSpokenText: String? = null
     private var lastSpokenTime: Long = 0L
     var lastFocusTimeMs: Long = 0L
@@ -6225,6 +6248,7 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
         forcedLocale: Locale? = null
     ) {
         if (text.isBlank() || isMuted) return
+        if (!RAW_FORMAT_SPECIFIER.containsMatchIn(text)) noteSpeechQueued(text, queueMode == TextToSpeech.QUEUE_FLUSH)
         // 書式テンプレート生読み防止シールド: 未展開の %1$s 等が混入していたら、
         // 記号だけを取り除いて読み直し、元テキストをログに残す（発生源の特定用）。
         if (RAW_FORMAT_SPECIFIER.containsMatchIn(text)) {
@@ -6331,6 +6355,7 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
     }
 
     fun stopSpeech() {
+        clearSpeechEstimate()
         kapamilyaVoiceBridge?.stop()
         tts?.stop()
     }

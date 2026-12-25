@@ -39,7 +39,10 @@ class SerenaLocalAiFeatures(private val service: SerenaScreenReaderService) {
     // ---------- shared helpers ----------
 
     private fun speak(text: String, mode: Int = TextToSpeech.QUEUE_FLUSH) {
-        if (text.isNotBlank()) service.speak(text, mode)
+        if (text.isNotBlank()) {
+            if (isAgentRunning()) assistantLog("speaking ${text.length} chars")
+            service.speak(text, mode)
+        }
     }
 
     private fun sayNotInstalled() {
@@ -49,7 +52,8 @@ class SerenaLocalAiFeatures(private val service: SerenaScreenReaderService) {
     private suspend fun waitUntilQuiet(maxMs: Long = 8000L) {
         val start = System.currentTimeMillis()
         delay(300)
-        while (service.isSpeaking() && System.currentTimeMillis() - start < maxMs) delay(150)
+        // 5.15.35: Serena's own voices count too (see isAnySpeaking), so the microphone never opens over an answer.
+        while (service.isAnySpeaking() && System.currentTimeMillis() - start < maxMs) delay(150)
         delay(250)
     }
 
@@ -1260,6 +1264,15 @@ class SerenaLocalAiFeatures(private val service: SerenaScreenReaderService) {
         if (MedicalInfo.isLegal(request)) speak(service.getString(R.string.legal_footer), TextToSpeech.QUEUE_ADD)
     }
 
+    @Volatile private var lookingSaidAtMs = 0L
+    /** "調べます", once per question (not again when the medicine lookup hands over to the web). */
+    private fun sayLookingUp() {
+        val n = System.currentTimeMillis()
+        if (n - lookingSaidAtMs < 8000L) return
+        lookingSaidAtMs = n
+        speak(service.getString(R.string.lai_looking_up))
+    }
+
     @Volatile private var lastDrug: DrugInfo.Answer? = null
     @Volatile private var lastDrugAtMs = 0L
 
@@ -1285,6 +1298,7 @@ class SerenaLocalAiFeatures(private val service: SerenaScreenReaderService) {
         if (term.isBlank() || term.length > 40) return false
         val lang = service.resources.configuration.locales[0].language
         val wikiLang = when (lang) { "ja" -> "ja"; "es" -> "es"; else -> "en" }
+        sayLookingUp()
         val article = withContext(Dispatchers.IO) {
             DrugInfo.fetch(term, wikiLang)?.takeIf { DrugInfo.isDrug(it) }
                 ?: if (wikiLang != "en") MedicalInfo.englishName(term, wikiLang)?.let { en -> DrugInfo.fetch(en, "en") }?.takeIf { DrugInfo.isDrug(it) } else null
@@ -1317,6 +1331,8 @@ class SerenaLocalAiFeatures(private val service: SerenaScreenReaderService) {
         val hub = service.dailyLifeHub ?: return false
         val kind = AssistantWeb.kind(request) ?: return false
         assistantLog("web: $kind")
+        // 5.15.35: say first that Serena is looking it up, so the wait is never silent.
+        if (kind == "who_what" || kind == "news" || kind == "sports") sayLookingUp()
         return when (kind) {
             "weather" -> { withContext(Dispatchers.Main) { hub.announceDetailedWeatherAndAdvice() }; true }
             "earthquake" -> { withContext(Dispatchers.Main) { hub.announceLatestEarthquakeInfo() }; true }
