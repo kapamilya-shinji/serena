@@ -587,6 +587,8 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
         super.onServiceConnected()
         instance = this
         com.kapamilya.serena.progress.ProgressSounds.appContext = applicationContext
+        // 5.15.22: if the main thread ever stops answering, close Serena so the phone isn't left dead.
+        MainThreadWatchdog.start(this)
         // 5.15.22: load the key-lock and keyboard sounds early, so the first one already plays.
         try { com.kapamilya.serena.sound.LockSounds.prepare(this); com.kapamilya.serena.sound.TypingSounds.prepare(this) } catch (_: Throwable) {}
         com.kapamilya.serena.speech.EngineCrashGuard.onFallback = { e ->

@@ -110,7 +110,12 @@ class SerenaApp : Application() {
                 val isDeadObject = throwable.javaClass.name.contains("DeadObjectException") || throwable.javaClass.name.contains("RemoteException")
                 val isNonMainThread = thread != android.os.Looper.getMainLooper().thread
 
-                if (isSecurity || isConcurrent || isDeadObject || isNonMainThread) {
+                // 5.15.22 (Shinji: the phone could no longer be controlled at all): an error that reaches here on
+                // the MAIN thread has already ended its message loop. "Surviving" it left Serena alive but deaf:
+                // Android kept sending every touch to Serena, and nothing answered. So only errors on other
+                // threads are survived now; on the main thread Serena closes, Android takes the touch back and
+                // starts Serena again.
+                if (isNonMainThread) {
                     Log.w(TAG, "Critical Service Shield: Prevented fatal process death for ${throwable.javaClass.simpleName} on thread ${thread.name}. Serena accessibility service remains fully alive.")
                     survive = true
                     return@setDefaultUncaughtExceptionHandler
