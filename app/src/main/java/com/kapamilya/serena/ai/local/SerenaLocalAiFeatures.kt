@@ -245,6 +245,7 @@ class SerenaLocalAiFeatures(private val service: SerenaScreenReaderService) {
         assistantLog("assistant started (${if (answerOnly) "question" else "operate"})")
         agentJob = scope.launch {
             speak(service.getString(if (answerOnly) R.string.lai_ask_prompt else R.string.lai_assistant_prompt))
+            askNameOnce()
             var first = true
             var waitedForCalm = 0
             while (isActive && agentJob?.isActive == true) {
@@ -582,7 +583,7 @@ class SerenaLocalAiFeatures(private val service: SerenaScreenReaderService) {
                 val named = namedApp(step) ?: return false
                 speak(service.getString(R.string.lai_agent_opening_app, named.first), TextToSpeech.QUEUE_ADD)
                 lastAppLabel = named.first
-                return openApp(named.first) && waitForPackage(named.second, 5000L)
+                return this@SerenaLocalAiFeatures.openApp(named.first) && waitForPackage(named.second, 5000L)
             }
             override suspend fun markRead(step: String): Boolean {
                 if (!AssistantMarkRead.justThisOne(step) && markUnreadAsRead()) return true
@@ -590,6 +591,31 @@ class SerenaLocalAiFeatures(private val service: SerenaScreenReaderService) {
                 operating = true
                 try { runAssistantSteps(step, false) } finally { operating = false }
                 return stepDone
+            }
+            override suspend fun call(step: String): Boolean = when (handleCallRequest(step)) {
+                CALL_PLACED -> true
+                CALL_HANDLED -> false
+                else -> { runOneRequest(step, false); stepDone }
+            }
+            override suspend fun tryAnotherWay(step: String, kind: AssistantIntent.Kind, attempt: Int): Boolean = when (kind) {
+                AssistantIntent.Kind.GO_HOME -> {
+                    // Some launchers need a back first (a folder or a search is open), then home again.
+                    withContext(Dispatchers.Main) {
+                        if (attempt == 2) service.performGlobalAction(AccessibilityService.GLOBAL_ACTION_BACK)
+                        service.performGlobalAction(AccessibilityService.GLOBAL_ACTION_HOME)
+                    }
+                    delay(1500)
+                    service.rootInActiveWindow?.packageName?.toString()?.contains("launcher") == true
+                }
+                AssistantIntent.Kind.OPEN_APP -> {
+                    val named = namedApp(step)
+                    if (named == null) false else {
+                        // Second way: from the home screen, wait longer for slow apps to come up.
+                        if (attempt == 2) { withContext(Dispatchers.Main) { service.performGlobalAction(AccessibilityService.GLOBAL_ACTION_HOME) }; delay(1200) }
+                        this@SerenaLocalAiFeatures.openApp(named.first) && waitForPackage(named.second, 8000L)
+                    }
+                }
+                else -> false
             }
             override suspend fun other(step: String): Boolean { runOneRequest(step, false); return stepDone }
             override fun stillRunning() = scope.isActive && agentJob?.isActive == true
@@ -603,6 +629,21 @@ class SerenaLocalAiFeatures(private val service: SerenaScreenReaderService) {
         val root = service.rootInActiveWindow
         "${root?.packageName}|${root?.windowId}|${root?.childCount}|${(0 until minOf(3, root?.childCount ?: 0)).joinToString { root?.getChild(it)?.let { c -> (c.text ?: c.contentDescription ?: c.className).toString() } ?: "" }}"
     } catch (_: Exception) { "" }
+
+    /**
+     * 5.15.43: the first time the assistant is used and no name is kept, ask once how to call the user. Asked only
+     * once on this phone (kept in device storage); saying nothing or asking something else is fine.
+     */
+    private fun askNameOnce() {
+        try {
+            val prefs = ctx.createDeviceProtectedStorageContext().getSharedPreferences("serena_assistant_first_use", android.content.Context.MODE_PRIVATE)
+            if (prefs.getBoolean("asked_name", false)) return
+            prefs.edit().putBoolean("asked_name", true).apply()
+            if (AssistantMemory.load(ctx).name != null) return
+            assistantLog("first use: asked for the name")
+            speak(service.getString(R.string.lai_ask_name_once), TextToSpeech.QUEUE_ADD)
+        } catch (_: Exception) {}
+    }
 
     /** 5.15.42: whether the last step really got done (an answer, the job finished), not only tried. */
     @Volatile private var stepDone = true
