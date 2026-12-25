@@ -78,6 +78,18 @@ The `serena` repository powers the **Kapamilya Serena Accessible Suite**—a com
 
 ---
 
+## ⚕️ Health and medicine notice / 医療と薬についての注意
+
+**English:** Serena is not a doctor or a pharmacist. When you ask about an illness or a medicine, Serena reads what it finds in free public sources: MedlinePlus from the US National Library of Medicine, and Wikipedia. It does not diagnose, and it never decides how much medicine to take. Don't stop or change a medicine on your own because of what Serena reads; ask your doctor or pharmacist first. The sources can be out of date or wrong for you. In an emergency, call your country's emergency number right away, without waiting for Serena.
+
+**日本語:** セレナは医師でも薬剤師でもありません。病気や薬について聞かれたとき、セレナは無料の公開情報で見つけた説明を読むだけです。調べる先は、アメリカ国立医学図書館のMedlinePlusと、ウィキペディアです。診断はしません。薬の量を決めることもしません。セレナが読んだことを理由に、自分の判断で薬をやめたり変えたりしないでください。先に医師か薬剤師に聞いてください。情報は古かったり、あなたに当てはまらなかったりします。急ぎのときは、セレナを待たずに、すぐにその国の緊急番号に電話してください。日本では119番です。
+
+**Tagalog:** Hindi doktor o parmasyutiko si Serena. Kapag nagtanong ka tungkol sa sakit o gamot, binabasa lang ni Serena ang nahanap nito sa libreng pampublikong mapagkukunan: MedlinePlus mula sa US National Library of Medicine, at Wikipedia. Hindi ito nagda-diagnose at hindi kailanman nagpapasya kung gaano karaming gamot ang iinumin. Huwag ihinto o baguhin ang gamot nang mag-isa dahil sa binasa ni Serena; magtanong muna sa doktor o parmasyutiko. Maaaring luma o hindi angkop sa iyo ang impormasyon. Sa emergency, tumawag agad sa emergency number ng iyong bansa nang hindi hinihintay si Serena.
+
+**Cebuano:** Dili doktor o parmasyutiko si Serena. Kung mangutana ka bahin sa sakit o tambal, gibasa ra ni Serena ang nakit-an niini sa libreng publikong tinubdan: MedlinePlus gikan sa US National Library of Medicine, ug Wikipedia. Dili kini modiagnose ug dili gyud modesisyon kung pila ka tambal ang imnon. Ayaw hunonga o usba ang tambal nga ikaw ra tungod sa gibasa ni Serena; pangutana una sa doktor o parmasyutiko. Ang impormasyon mahimong daan na o dili angay kanimo. Sa emerhensya, tawag dayon sa emergency number sa imong nasud, ayaw na hulata si Serena.
+
+**Español:** Serena no es médico ni farmacéutico. Cuando preguntas por una enfermedad o un medicamento, Serena solo lee lo que encuentra en fuentes públicas gratuitas: MedlinePlus, de la Biblioteca Nacional de Medicina de EE. UU., y Wikipedia. No diagnostica y nunca decide cuánto medicamento tomar. No dejes ni cambies un medicamento por tu cuenta por lo que lea Serena; pregunta antes a tu médico o farmacéutico. La información puede estar desactualizada o no aplicarse a ti. En una emergencia, llama de inmediato al número de emergencias de tu país, sin esperar a Serena.
+
 ## 📜 License, Copyright, Open-Source Attribution & Trademark Notice
 
 Copyright © 2026 **Shinji Sakiyama** (`shinjisakiyama@gmail.com`). All Rights Reserved.  
