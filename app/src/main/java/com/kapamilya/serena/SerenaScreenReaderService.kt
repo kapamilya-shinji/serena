@@ -587,6 +587,8 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
         super.onServiceConnected()
         instance = this
         com.kapamilya.serena.progress.ProgressSounds.appContext = applicationContext
+        // 5.15.22: load the key-lock and keyboard sounds early, so the first one already plays.
+        try { com.kapamilya.serena.sound.LockSounds.prepare(this); com.kapamilya.serena.sound.TypingSounds.prepare(this) } catch (_: Throwable) {}
         com.kapamilya.serena.speech.EngineCrashGuard.onFallback = { e ->
             android.os.Handler(android.os.Looper.getMainLooper()).post { speak(getString(R.string.lai_engine_fallback, engineDisplayName(e)), TextToSpeech.QUEUE_ADD) }
         }
@@ -4742,7 +4744,7 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
                 // 5.15.15: a keyboard sound for every field, before the speech.
                 val typingSounds = prefs.getBoolean(KEY_TYPING_SOUNDS, true)
                 if (typingSounds && (addedCount > 0 || removedCount > 0)) {
-                    com.kapamilya.serena.sound.TypingSounds.play(isDelete = addedCount == 0)
+                    com.kapamilya.serena.sound.TypingSounds.play(isDelete = addedCount == 0, ctx = this)
                 }
                 if (isTtsReady) {
                     if (isPasswordField) {
@@ -6213,7 +6215,7 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
                         val words = "$lockTagalog ${getString(R.string.screen_locked)}"
                         // 5.15.15 (Shinji): a key locking first, then the words, so they don't cover each other.
                         if (prefs.getBoolean(KEY_LOCK_SOUNDS, true)) {
-                            com.kapamilya.serena.sound.LockSounds.playLock()
+                            com.kapamilya.serena.sound.LockSounds.playLock(this@SerenaScreenReaderService)
                             android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({ speak(words, TextToSpeech.QUEUE_FLUSH) }, 650)
                         } else speak(words, TextToSpeech.QUEUE_FLUSH)
                     }
@@ -6231,7 +6233,7 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
                         val words = "$unlockTagalog ${getString(R.string.screen_unlocked)}"
                         // 5.15.15 (Shinji): a key unlocking, only on a real unlock (not when the lock screen just lights up), then the words.
                         if (prefs.getBoolean(KEY_LOCK_SOUNDS, true)) {
-                            com.kapamilya.serena.sound.LockSounds.playUnlock()
+                            com.kapamilya.serena.sound.LockSounds.playUnlock(this@SerenaScreenReaderService)
                             android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({ speak(words, TextToSpeech.QUEUE_FLUSH) }, 550)
                         } else {
                             soundHelper?.playActionDone()

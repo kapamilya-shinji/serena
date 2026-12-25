@@ -1,10 +1,5 @@
 package com.kapamilya.serena.sound
 
-import android.media.AudioAttributes
-import android.media.AudioFormat
-import android.media.AudioTrack
-import android.os.Handler
-import android.os.HandlerThread
 import kotlin.math.PI
 import kotlin.math.exp
 import kotlin.math.sin
@@ -19,8 +14,6 @@ import kotlin.math.sin
  */
 object TypingSounds {
     private const val RATE = 44100
-    private val thread by lazy { HandlerThread("serena-typing-sound").apply { start() } }
-    private val handler by lazy { Handler(thread.looper) }
     private val rnd = java.util.Random()
     @Volatile private var lastAt = 0L
 
@@ -59,27 +52,22 @@ object TypingSounds {
         return out
     }
 
-    /** One key press, or the delete sound. Fast typing is not held back; presses closer than 25 ms merge. */
-    fun play(isDelete: Boolean) {
+    fun prepare(ctx: android.content.Context) {
+        keys.forEachIndexed { i, k -> SynthSoundPool.prepare(ctx, "key$i", k, RATE) }
+        SynthSoundPool.prepare(ctx, "key_delete", delete, RATE)
+    }
+
+    /**
+     * One key press, or the delete sound. Fast typing is not held back; presses closer than 25 ms merge.
+     * 5.15.22: plays with the accessibility usage, like Serena's speech, so silent mode no longer mutes it
+     * (Shinji's phone is on silent); the setting still turns it off.
+     */
+    fun play(isDelete: Boolean, ctx: android.content.Context? = null) {
         val now = android.os.SystemClock.uptimeMillis()
         if (now - lastAt < 25) return
         lastAt = now
-        val data = if (isDelete) delete else keys[rnd.nextInt(keys.size)]
-        handler.post {
-            try {
-                val track = AudioTrack.Builder()
-                    .setAudioAttributes(AudioAttributes.Builder()
-                        .setUsage(AudioAttributes.USAGE_ASSISTANCE_SONIFICATION)
-                        .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build())
-                    .setAudioFormat(AudioFormat.Builder().setEncoding(AudioFormat.ENCODING_PCM_16BIT)
-                        .setSampleRate(RATE).setChannelMask(AudioFormat.CHANNEL_OUT_MONO).build())
-                    .setTransferMode(AudioTrack.MODE_STATIC)
-                    .setBufferSizeInBytes(data.size * 2)
-                    .build()
-                track.write(data, 0, data.size)
-                track.play()
-                handler.postDelayed({ try { track.release() } catch (_: Throwable) {} }, 200)
-            } catch (_: Throwable) {}
-        }
+        if (isDelete) { SynthSoundPool.play(ctx, "key_delete", delete, RATE); return }
+        val i = rnd.nextInt(keys.size)
+        SynthSoundPool.play(ctx, "key$i", keys[i], RATE)
     }
 }
