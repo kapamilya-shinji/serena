@@ -3276,6 +3276,45 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
             showKokoroChooser(listOf("en"))
             return
         }
+        // 5.15.20 (Shinji: "男女選べるようにぐらいはしとこうか"): Piper's Russian is male (dmitri) or female
+        // (the phone's own engine); the phone engine's voices stay one step further in.
+        if (mode == com.kapamilya.serena.speech.KapamilyaEngineMode.PIPER_FEMALE) {
+            showPiperChooser()
+            return
+        }
+        showPhoneEngineVoiceChooser()
+    }
+
+    private fun showPiperChooser() {
+        val p = com.kapamilya.serena.speech.KapamilyaPiperSynthesizer
+        val female = p.russianFemaleChosen(this)
+        val now = "、" + getString(R.string.lai_voice_current)
+        val items = listOf(
+            serenaMenuItem("🗣️", getString(R.string.piper_ru_male) + (if (!female) now else "")) {
+                p.setRussianFemale(this, false)
+                speak(getString(R.string.piper_ru_set, getString(R.string.piper_ru_male)), TextToSpeech.QUEUE_FLUSH)
+            },
+            serenaMenuItem("🗣️", getString(R.string.piper_ru_female) + (if (female) now else "")) {
+                p.setRussianFemale(this, true)
+                speak(getString(R.string.piper_ru_set, getString(R.string.piper_ru_female)), TextToSpeech.QUEUE_FLUSH)
+            },
+            serenaMenuItem("📱", getString(R.string.piper_phone_voices)) {
+                android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({ showPhoneEngineVoiceChooser() }, 150L)
+            }
+        )
+        android.os.Handler(android.os.Looper.getMainLooper()).post {
+            try {
+                val dialog = serenaMenuDialog(this, false, items)
+                activeMenuDialog = dialog
+                dialog.show()
+                speak(getString(R.string.lai_voice_menu_opened, items.size), TextToSpeech.QUEUE_FLUSH)
+            } catch (e: Exception) {
+                Log.e(TAG, "Piper voice chooser failed: ${e.message}")
+            }
+        }
+    }
+
+    private fun showPhoneEngineVoiceChooser() {
         val engineTts = tts ?: return
         val locale = engineTts.voice?.locale ?: Locale.getDefault()
         val voices = com.kapamilya.serena.speech.SerenaVoicePicker.voicesFor(engineTts, locale)

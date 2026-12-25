@@ -1726,4 +1726,8 @@ Ang pagbabahagi ng log na ito sa developer na si Shinji ay makakatulong upang ma
     <string name="menu_fav_set">Ang paborito %1$d ay %2$s na ngayon</string>
     <string name="menu_back">Bumalik sa itaas ng menu</string>
     <string name="piper_waits_for_wifi">Wala pa sa phone ang boses na %1$s. Ida-download ko ito kapag naka-Wi-Fi, hindi sa mobile data. Hanggang doon, ibang boses muna ang magbabasa.</string>
+    <string name="piper_ru_male">Russian: boses ng lalaki (dmitri)</string>
+    <string name="piper_ru_female">Russian: boses ng babae (speech engine ng phone)</string>
+    <string name="piper_phone_voices">Pumili ng boses ng speech engine ng phone</string>
+    <string name="piper_ru_set">Itinakda sa %1$s.</string>
 </resources>

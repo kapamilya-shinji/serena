@@ -1748,4 +1748,8 @@
     <string name="menu_fav_set">%1$d番目を「%2$s」にしました</string>
     <string name="menu_back">メニューの一番上に戻る</string>
     <string name="piper_waits_for_wifi">%1$sの声はまだスマホに入っていません。モバイルデータでは落とさず、Wi-Fiのときにダウンロードします。それまでは別の声で読みます。</string>
+    <string name="piper_ru_male">ロシア語: 男性の声（dmitri）</string>
+    <string name="piper_ru_female">ロシア語: 女性の声（スマホの読み上げエンジン）</string>
+    <string name="piper_phone_voices">スマホの読み上げエンジンの声を選ぶ</string>
+    <string name="piper_ru_set">%1$sにしました。</string>
 </resources>

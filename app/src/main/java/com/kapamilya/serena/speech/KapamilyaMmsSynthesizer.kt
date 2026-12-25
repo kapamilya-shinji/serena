@@ -17,7 +17,8 @@ import java.util.concurrent.ConcurrentHashMap
  *
  * On-device speech synthesis with Meta MMS (Massively Multilingual Speech)
  * VITS models, run by the sherpa-onnx runtime (Apache-2.0). MMS covers
- * 1,100+ languages — including a native Cebuano (`ceb`) model — which makes
+ * 1,100+ languages as Meta publishes them (Serena maps 8 of them, see KapamilyaMmsModelManager.VERIFIED_CODES;
+ * Tagalog goes to Google) — including a native Cebuano (`ceb`) model — which makes
  * it the coverage layer of the hybrid engine: the Kokoro-82M studio route
  * stays the high-quality default, and MMS speaks the languages nothing else
  * on the device can.

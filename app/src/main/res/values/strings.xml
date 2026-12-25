@@ -1747,4 +1747,8 @@ Sharing this log with developer Shinji helps diagnose and fix the issue quickly.
     <string name="menu_fav_set">Favorite %1$d is now %2$s</string>
     <string name="menu_back">Back to the top of the menu</string>
     <string name="piper_waits_for_wifi">The %1$s voice is not on the phone yet. I will download it on Wi-Fi, not on mobile data. Until then another voice reads it.</string>
+    <string name="piper_ru_male">Russian: male voice (dmitri)</string>
+    <string name="piper_ru_female">Russian: female voice (the phone\'s speech engine)</string>
+    <string name="piper_phone_voices">Choose a voice of the phone\'s speech engine</string>
+    <string name="piper_ru_set">Set to %1$s.</string>
 </resources>
