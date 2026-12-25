@@ -691,8 +691,8 @@ class SerenaFocusNavigator(
         service.announceNode(targetNode)
     }
 
-    fun setFocusAndShowOnScreen(targetNode: AccessibilityNodeInfo) {
-        try {
+    fun setFocusAndShowOnScreen(targetNode: AccessibilityNodeInfo, showOnScreen: Boolean = true) {
+        if (showOnScreen) try {
             // 親ノードを遡ってSHOW_ON_SCREENを連打すると、画面外のタブバーやルート全体がスクロールして誤作動するため、
             // targetNode自身にのみSHOW_ON_SCREENを実行する！
             targetNode.performAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_SHOW_ON_SCREEN.id)

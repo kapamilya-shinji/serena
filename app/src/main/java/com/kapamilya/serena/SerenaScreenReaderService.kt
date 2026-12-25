@@ -1378,6 +1378,16 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
     private var lastScrollTime = 0L
     private var lastScrollEventTime = 0L
 
+    /** 5.15.20: the focused item is still there and on the screen. */
+    private fun focusStillOnScreen(node: AccessibilityNodeInfo): Boolean = try {
+        if (!node.refresh()) false else {
+            val r = android.graphics.Rect(); node.getBoundsInScreen(r)
+            val dm = resources.displayMetrics
+            node.isVisibleToUser && r.width() > 0 && r.height() > 0 &&
+                r.right > 0 && r.left < dm.widthPixels && r.bottom > 0 && r.top < dm.heightPixels
+        }
+    } catch (_: Exception) { false }
+
     fun findBestVisibleNodeAfterScroll(nodes: List<AccessibilityNodeInfo>, forward: Boolean, horizontal: Boolean): AccessibilityNodeInfo? {
         if (nodes.isEmpty()) return null
         val dm = resources.displayMetrics
@@ -4574,13 +4584,22 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
                     }
                 }
 
-                // スクロール後に画面内の最初の要素に自動フォーカス＆音声ガイド！
+                // スクロール後、フォーカスが画面から消えたときだけ、画面内の最初の要素へ移す。
+                // 5.15.20 (Shinji: on a home screen with many apps, focus ran away by itself and stopped partway):
+                // before, every scroll event moved focus to the first visible item, even while his focus was
+                // still on screen, and compared nodes by object identity, so it nearly always moved. Its
+                // SHOW_ON_SCREEN could scroll the page again, which sent another scroll event: a chain. Now focus
+                // moves only when it is gone or off screen, not within 1.5 s of a focus move, and without
+                // SHOW_ON_SCREEN, so it cannot start another scroll.
                 android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
+                    if (System.currentTimeMillis() - lastFocusTimeMs < 1500) return@postDelayed
+                    val current = getAccessibilityFocusedNode()
+                    if (current != null && focusStillOnScreen(current)) return@postDelayed
                     val nodes = collectAccessibleNodes()
                     val target = findBestVisibleNodeAfterScroll(nodes, forward = true, horizontal = true)
-                    if (target != null && target != getAccessibilityFocusedNode()) {
+                    if (target != null && (current == null || !isSameNode(target, current))) {
                         focusNavigator?.lastFocusedNodeIndex = focusNavigator?.findCurrentNodeIndex(nodes, target) ?: 0
-                        focusNavigator?.setFocusAndShowOnScreen(target)
+                        focusNavigator?.setFocusAndShowOnScreen(target, showOnScreen = false)
                         announceNode(target, TextToSpeech.QUEUE_ADD)
                     }
                 }, 300)
