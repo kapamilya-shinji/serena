@@ -2008,4 +2008,17 @@ Mga naka-save na salita (%1$d):</string>
         <item quantity="one">%d segundo</item>
         <item quantity="other">%d segundo</item>
     </plurals>
+    <string name="lai_calendar_need_permission">Kailangan ng pahintulot para mabasa ang kalendaryo. Buksan ang settings ng Serena at pindutin ang \"Payagan ang assistant na basahin ang kalendaryo\".</string>
+    <string name="lai_calendar_no_title">walang pamagat</string>
+    <string name="lai_calendar_all_day">buong araw</string>
+    <string name="lai_calendar_item">%1$s, %2$s.</string>
+    <string name="lai_calendar_item_place">%1$s, %2$s, sa %3$s.</string>
+    <string name="lai_calendar_failed">Hindi mabasa ang kalendaryo.</string>
+    <string name="lai_calendar_today">ngayon</string>
+    <string name="lai_calendar_tomorrow">bukas</string>
+    <string name="lai_calendar_none">Walang naka-iskedyul %1$s.</string>
+    <string name="lai_calendar_list">%1$s may %2$d ka: %3$s</string>
+    <string name="calendar_permission_button">Payagan ang assistant na basahin ang kalendaryo</string>
+    <string name="calendar_permission_granted">Mababasa na ng assistant ang kalendaryo mo.</string>
+    <string name="calendar_permission_denied">Hindi naibigay ang pahintulot sa kalendaryo.</string>
 </resources>

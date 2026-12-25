@@ -2030,4 +2030,17 @@ AI: アシスタントのAI（Gemma）と文字の読み取り（ML Kit）は、
         <item quantity="one">%d秒</item>
         <item quantity="other">%d秒</item>
     </plurals>
+    <string name="lai_calendar_need_permission">予定を読むには許可が要ります。セレナの設定画面で「アシスタントがカレンダーを読むのを許可」を押してください。</string>
+    <string name="lai_calendar_no_title">件名なしの予定</string>
+    <string name="lai_calendar_all_day">終日</string>
+    <string name="lai_calendar_item">%1$s、%2$s。</string>
+    <string name="lai_calendar_item_place">%1$s、%2$s、場所は%3$s。</string>
+    <string name="lai_calendar_failed">カレンダーを読めませんでした。</string>
+    <string name="lai_calendar_today">今日</string>
+    <string name="lai_calendar_tomorrow">明日</string>
+    <string name="lai_calendar_none">%1$sの予定はありません。</string>
+    <string name="lai_calendar_list">%1$sの予定は%2$d件です。%3$s</string>
+    <string name="calendar_permission_button">アシスタントがカレンダーを読むのを許可</string>
+    <string name="calendar_permission_granted">アシスタントがカレンダーを読めるようになりました。「今日の予定は？」と聞いてください。</string>
+    <string name="calendar_permission_denied">カレンダーの許可は出ませんでした。</string>
 </resources>

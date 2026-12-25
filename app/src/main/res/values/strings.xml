@@ -2029,4 +2029,17 @@ Saved words (%1$d):</string>
         <item quantity="one">%d second</item>
         <item quantity="other">%d seconds</item>
     </plurals>
+    <string name="lai_calendar_need_permission">To read your calendar, Serena needs permission. Open Serena\'s settings and press \"Let the assistant read the calendar\".</string>
+    <string name="lai_calendar_no_title">untitled event</string>
+    <string name="lai_calendar_all_day">all day</string>
+    <string name="lai_calendar_item">%1$s, %2$s.</string>
+    <string name="lai_calendar_item_place">%1$s, %2$s, at %3$s.</string>
+    <string name="lai_calendar_failed">Couldn\'t read the calendar.</string>
+    <string name="lai_calendar_today">today</string>
+    <string name="lai_calendar_tomorrow">tomorrow</string>
+    <string name="lai_calendar_none">Nothing on your calendar %1$s.</string>
+    <string name="lai_calendar_list">%1$s you have %2$d: %3$s</string>
+    <string name="calendar_permission_button">Let the assistant read the calendar</string>
+    <string name="calendar_permission_granted">The assistant can now read your calendar. Ask: what\'s on today?</string>
+    <string name="calendar_permission_denied">Calendar permission was not given.</string>
 </resources>

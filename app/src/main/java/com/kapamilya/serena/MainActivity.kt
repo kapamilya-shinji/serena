@@ -35,6 +35,13 @@ class MainActivity : AppCompatActivity() {
         updateServiceStatusDisplay()
     }
 
+    // 5.15.48: reading the calendar for the assistant's "今日の予定は？".
+    private val requestCalendarLauncher = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        val msg = getString(if (granted) R.string.calendar_permission_granted else R.string.calendar_permission_denied)
+        Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
+        SerenaScreenReaderService.instance?.speak(msg, TextToSpeech.QUEUE_FLUSH)
+    }
+
     private val requestAllPermissionsLauncher = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
     ) { permissions ->
@@ -731,6 +738,19 @@ class MainActivity : AppCompatActivity() {
             binding.btnCommentaryLevel.text = getString(R.string.commentary_level_setting, name)
         }
         showCommentaryLevel()
+        // 5.15.48: a button to let the assistant read the calendar.
+        try {
+            val parent = binding.btnCommentaryLevel.parent as? android.view.ViewGroup
+            if (parent != null && parent.findViewWithTag<android.widget.Button>("btn_calendar_permission") == null &&
+                ContextCompat.checkSelfPermission(this, Manifest.permission.READ_CALENDAR) != PackageManager.PERMISSION_GRANTED) {
+                val btn = android.widget.Button(this)
+                btn.tag = "btn_calendar_permission"
+                btn.isAllCaps = false
+                btn.text = getString(R.string.calendar_permission_button)
+                btn.setOnClickListener { requestCalendarLauncher.launch(Manifest.permission.READ_CALENDAR) }
+                parent.addView(btn, parent.indexOfChild(binding.btnCommentaryLevel) + 1)
+            }
+        } catch (_: Exception) {}
         // 5.15.46: facial movements (MediaPipe) in the camera's people description, on or off.
         try {
             val parent = binding.btnCommentaryLevel.parent as? android.view.ViewGroup
