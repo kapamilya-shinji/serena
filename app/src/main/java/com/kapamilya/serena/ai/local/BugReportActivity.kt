@@ -35,6 +35,10 @@ class BugReportActivity : Activity() {
 
     private lateinit var describe: EditText
     private lateinit var includeScreen: CheckBox
+    // 5.15.41 (Shinji: "厚くしちゃうか。一種のバグトラッカーみたいな感じで"; "答えたくなかったら答えたくないでいい"):
+    // three short questions, each with "I'd rather not answer", a number for every report, and the log as a file.
+    private val answers = mutableListOf<Pair<EditText, CheckBox>>()
+    private val prefs by lazy { com.kapamilya.serena.SafeContextUtils.deviceProtectedPrefs(this, "serena_bug_reports") }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -46,22 +50,36 @@ class BugReportActivity : Activity() {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) isAccessibilityHeading = true
         })
         root.addView(TextView(this).apply { text = getString(R.string.lai_report_note); textSize = 18f })
-        describe = EditText(this).apply {
-            hint = getString(R.string.lai_report_describe_hint)
-            contentDescription = getString(R.string.lai_report_describe_hint)
-            textSize = 18f
-            minLines = 3
+        for (q in intArrayOf(R.string.report_q_doing, R.string.report_q_happened, R.string.report_q_wanted)) {
+            root.addView(TextView(this).apply { setText(q); textSize = 18f; setPadding(0, dp(12), 0, 0) })
+            val field = EditText(this).apply { hint = getString(q); contentDescription = getString(q); textSize = 18f; minLines = 2 }
+            val skip = CheckBox(this).apply {
+                text = getString(R.string.report_rather_not); textSize = 16f
+                setOnCheckedChangeListener { _, on -> field.isEnabled = !on; if (on) field.setText("") }
+            }
+            root.addView(field); root.addView(skip)
+            answers += field to skip
         }
-        root.addView(describe)
+        describe = answers[0].first
         includeScreen = CheckBox(this).apply {
             text = getString(R.string.lai_report_include_screen); textSize = 18f; isChecked = false
             isEnabled = !intent.getStringExtra(EXTRA_SCREEN_TEXT).isNullOrBlank()
         }
         root.addView(includeScreen)
         root.addView(button(getString(R.string.lai_report_preview_button)) {
-            SerenaScreenReaderService.instance?.speak(buildBody(), TextToSpeech.QUEUE_FLUSH)
+            // 5.15.41: says what will be sent, not the whole log (a long log read aloud used to stall the voice).
+            SerenaScreenReaderService.instance?.speak(getString(R.string.report_what_is_sent, nextNumber(), if (includeScreen.isChecked) getString(R.string.report_with_screen) else ""), TextToSpeech.QUEUE_FLUSH)
         })
         root.addView(button(getString(R.string.lai_report_send)) { send() })
+        // 5.15.41: the reports handed to the mail app before, newest first.
+        val history = prefs.getString("history", "").orEmpty().lines().filter { it.isNotBlank() }.takeLast(10).reversed()
+        if (history.isNotEmpty()) {
+            root.addView(TextView(this).apply {
+                text = getString(R.string.report_history_title); textSize = 20f; setPadding(0, dp(16), 0, 0)
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) isAccessibilityHeading = true
+            })
+            history.forEach { h -> root.addView(TextView(this).apply { text = h; textSize = 16f; isFocusable = true }) }
+        }
         setContentView(ScrollView(this).apply { addView(root) })
     }
 
@@ -90,8 +108,6 @@ class BugReportActivity : Activity() {
     } catch (e: Exception) { "? (${e.javaClass.simpleName})" }
 
     private fun buildBody(): String = buildString {
-        val note = describe.text?.toString()?.trim().orEmpty()
-        if (note.isNotEmpty()) appendLine(note).appendLine()
         appendLine("Serena: ${versionName()}")
         appendLine("Android: ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})")
         appendLine("Device: ${Build.MANUFACTURER} ${Build.MODEL}")
@@ -118,14 +134,47 @@ class BugReportActivity : Activity() {
         }
     }
 
+    private fun nextNumber(): String = "S-%04d".format(prefs.getInt("next", 1))
+
+    /** The three answers, each or "(rather not say)", for the short mail body. */
+    private fun answersText(): String = buildString {
+        val labels = intArrayOf(R.string.report_q_doing, R.string.report_q_happened, R.string.report_q_wanted)
+        answers.forEachIndexed { i, (f, skip) ->
+            val a = if (skip.isChecked) "(rather not say)" else f.text?.toString()?.trim().orEmpty().ifBlank { "-" }
+            appendLine("${getString(labels[i])} $a")
+        }
+    }
+
     private fun send() {
-        val mail = Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:")).apply {
+        val number = nextNumber()
+        val subject = getString(R.string.lai_report_subject, versionName()) + " " + number
+        val shortBody = "Report $number\nSerena ${versionName()}\n\n" + answersText() + "\nThe log is in the attached file."
+        // 5.15.41: the long log goes as a text file, so the mail body stays short (a long body stalled the voice).
+        val file = try {
+            val dir = java.io.File(cacheDir, "reports").also { it.mkdirs() }
+            java.io.File(dir, "serena-report-$number.txt").also { it.writeText("Report $number\n\n" + answersText() + "\n" + buildBody()) }
+        } catch (_: Exception) { null }
+        val uri = file?.let { try { androidx.core.content.FileProvider.getUriForFile(this, "$packageName.fileprovider", it) } catch (_: Exception) { null } }
+        val mail = if (uri != null) Intent(Intent.ACTION_SEND).apply {
+            type = "text/plain"
             putExtra(Intent.EXTRA_EMAIL, arrayOf(REPORT_EMAIL))
-            putExtra(Intent.EXTRA_SUBJECT, getString(R.string.lai_report_subject, versionName()))
-            putExtra(Intent.EXTRA_TEXT, buildBody())
+            putExtra(Intent.EXTRA_SUBJECT, subject)
+            putExtra(Intent.EXTRA_TEXT, shortBody)
+            putExtra(Intent.EXTRA_STREAM, uri)
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            selector = Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:"))
+        } else Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:")).apply {
+            putExtra(Intent.EXTRA_EMAIL, arrayOf(REPORT_EMAIL))
+            putExtra(Intent.EXTRA_SUBJECT, subject)
+            putExtra(Intent.EXTRA_TEXT, answersText() + "\n" + buildBody().take(2000))
         }
         try {
             startActivity(mail)
+            val n = prefs.getInt("next", 1)
+            val stamp = java.text.SimpleDateFormat("MM-dd HH:mm", java.util.Locale.ROOT).format(java.util.Date())
+            prefs.edit().putInt("next", n + 1)
+                .putString("history", (prefs.getString("history", "").orEmpty() + "\n" + getString(R.string.report_history_line, number, stamp, versionName())).lines().takeLast(30).joinToString("\n"))
+                .apply()
             // 5.15.9: the mail app takes over from here, and Serena can't see whether the mail was really sent,
             // so it only says what is sure (the mail app was opened) and closes this screen, so it isn't left
             // behind when the user comes back. If no mail app opens, the screen stays with what was written.

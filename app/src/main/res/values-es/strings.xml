@@ -1839,4 +1839,12 @@ Compartir este registro con el desarrollador Shinji ayuda a diagnosticar y soluc
     <string name="lock_style_made">El sonido anterior (hecho por código)</string>
     <string name="speech_cut_rest">Me detuve aquí; quedan %1$d caracteres más.</string>
     <string name="lai_steps_partial">De %1$d pasos terminé %2$d. No pude hacer el siguiente: %3$s.</string>
+    <string name="report_q_doing">¿Qué estabas haciendo?</string>
+    <string name="report_q_happened">¿Qué pasó?</string>
+    <string name="report_q_wanted">¿Qué debería haber pasado?</string>
+    <string name="report_rather_not">Prefiero no responder</string>
+    <string name="report_what_is_sent">El informe %1$s tendrá tus tres respuestas, la versión de Serena y el modelo del teléfono, y un registro de los últimos pasos como archivo adjunto. No incluye lo que escribiste, contraseñas ni correos.%2$s Se abre la app de correo; pulsa Enviar allí.</string>
+    <string name="report_with_screen"> Se incluyen las palabras de la pantalla, porque lo marcaste.</string>
+    <string name="report_history_title">Informes pasados a la app de correo</string>
+    <string name="report_history_line">%1$s, %2$s, versión %3$s: pasado a la app de correo</string>
 </resources>

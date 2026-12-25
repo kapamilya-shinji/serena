@@ -1811,4 +1811,12 @@ Ang pagbabahagi sa log nga kini sa developer nga si Shinji kay makakatulong aron
     <string name="lock_style_made">Ang kanhing tingog (gihimo sa code)</string>
     <string name="speech_cut_rest">Diri ko mihunong; naa pay %1$d ka karakter.</string>
     <string name="lai_steps_partial">Sa %1$d ka lakang, nahuman nako ang %2$d. Wala nako mahimo ang sunod: %3$s.</string>
+    <string name="report_q_doing">Unsa ang imong gibuhat?</string>
+    <string name="report_q_happened">Unsa ang nahitabo?</string>
+    <string name="report_q_wanted">Unsa unta ang angay nahitabo?</string>
+    <string name="report_rather_not">Dili ko gusto motubag</string>
+    <string name="report_what_is_sent">Ang report %1$s adunay imong tulo ka tubag, bersyon sa Serena ug modelo sa phone, ug log sa katapusang mga lakang isip attached file. Dili apil ang gi-type, password, ug email.%2$s Maabli ang mail app; didto pindota ang Send.</string>
+    <string name="report_with_screen"> Apil ang mga pulong sa screen, kay gi-tsek nimo.</string>
+    <string name="report_history_title">Mga report nga gihatag sa mail app</string>
+    <string name="report_history_line">%1$s, %2$s, bersyon %3$s: gihatag sa mail app</string>
 </resources>
