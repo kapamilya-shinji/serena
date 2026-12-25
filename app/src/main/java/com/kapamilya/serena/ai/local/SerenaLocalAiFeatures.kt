@@ -483,6 +483,10 @@ class SerenaLocalAiFeatures(private val service: SerenaScreenReaderService) {
         // 5.15.27 (Shinji: "今日のニュース" must never get "I don't know"): news, weather, sports, earthquakes,
         // exchange rates and "who/what is" go to free sources on the web (no sign-up, nothing paid), through
         // Serena's own news, weather and Wikipedia features. Not when the request names an app to operate.
+        // 5.15.28 (Shinji: medical information, only from trustworthy free sources, never deciding a dose).
+        if (namedApp(request) == null && MedicalInfo.isMedical(request) && AssistantWeb.kind(request).let { it == null || it == "who_what" }) {
+            answerMedical(request); return
+        }
         if (namedApp(request) == null && answerFromWeb(request)) return
         val answerOnly = answerOnlyAsked || !asksForAction(request)
         assistantLog(if (answerOnly) "answer only" else "operate the phone")
@@ -1039,6 +1043,37 @@ class SerenaLocalAiFeatures(private val service: SerenaScreenReaderService) {
     private fun mentionsSerena(request: String): Boolean {
         val r = request.lowercase(Locale.ROOT)
         return listOf("セレナ", "serena", "カパミリャ", "kapamilya").any { r.contains(it) }
+    }
+
+    private suspend fun answerMedical(request: String) {
+        assistantLog("medical: ${if (MedicalInfo.isEmergency(request)) "emergency words" else if (MedicalInfo.asksDose(request)) "dose asked" else "topic"}")
+        if (MedicalInfo.isEmergency(request)) {
+            speak(service.getString(R.string.med_emergency))
+            waitUntilQuiet(15000L)
+        }
+        if (MedicalInfo.asksDose(request)) speak(service.getString(R.string.med_no_dose), TextToSpeech.QUEUE_ADD)
+        val lang = service.resources.configuration.locales[0].language
+        val term = MedicalInfo.term(request)
+        speak(service.getString(R.string.med_looking), TextToSpeech.QUEUE_ADD)
+        val summary = withContext(Dispatchers.IO) {
+            when (lang) {
+                "en" -> MedicalInfo.medlineSummary(term, "en")
+                "es" -> MedicalInfo.medlineSummary(term, "es") ?: MedicalInfo.englishName(term, "es")?.let { MedicalInfo.medlineSummary(it, "es") }
+                else -> {
+                    val wikiLang = when (lang) { "ja" -> "ja"; "tl", "fil" -> "tl"; "ceb" -> "ceb"; "nl" -> "nl"; else -> "en" }
+                    val en = MedicalInfo.englishName(term, wikiLang) ?: if (term.all { it.code < 128 }) term else null
+                    en?.let { MedicalInfo.medlineSummary(it, "en") }
+                }
+            }
+        }
+        if (summary == null) {
+            assistantLog("medical: nothing found on MedlinePlus")
+            speak(service.getString(R.string.med_not_found), TextToSpeech.QUEUE_ADD)
+        } else {
+            val intro = if (lang == "en" || lang == "es") service.getString(R.string.med_intro) else service.getString(R.string.med_intro_english)
+            speak("$intro $summary", TextToSpeech.QUEUE_ADD)
+        }
+        speak(service.getString(R.string.med_footer), TextToSpeech.QUEUE_ADD)
     }
 
     private suspend fun answerFromWeb(request: String): Boolean {

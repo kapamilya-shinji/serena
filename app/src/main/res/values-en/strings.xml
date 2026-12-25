@@ -1647,4 +1647,11 @@ Sharing this log with developer Shinji helps diagnose and fix the issue quickly.
     <string name="coexist_paused">%1$s is running, so I\'ve paused my touch controls to avoid clashing gestures. I\'ll take them back when it stops.</string>
     <string name="coexist_resumed">Touch controls are back.</string>
     <string name="battery_opt_why">So Android doesn\'t stop me in the background, I\'ll now show the question about running in the background all the time. Please choose Allow. You can also do it later in Settings, Apps, Kapamilya Serena, Battery, Unrestricted.</string>
+    <string name="med_emergency">If this is an emergency, call the emergency number now: 119 in Japan, 911 in the US and the Philippines. Ask someone nearby for help too.</string>
+    <string name="med_no_dose">I can\'t decide how much medicine to take. Please follow the label, or ask a doctor or pharmacist.</string>
+    <string name="med_looking">Looking it up on MedlinePlus, from the US National Library of Medicine.</string>
+    <string name="med_intro">MedlinePlus says:</string>
+    <string name="med_intro_english">MedlinePlus says:</string>
+    <string name="med_not_found">I couldn\'t find that on MedlinePlus.</string>
+    <string name="med_footer">This is general information, not a diagnosis. For your own health or medicine, please ask a doctor or pharmacist.</string>
 </resources>

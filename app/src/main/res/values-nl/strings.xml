@@ -1568,4 +1568,11 @@ Het delen van dit logboek met ontwikkelaar Shinji helpt het probleem snel op te 
     <string name="coexist_paused">%1$s draait, dus ik heb mijn aanraakbediening gepauzeerd zodat gebaren niet botsen. Ik neem ze terug als het stopt.</string>
     <string name="coexist_resumed">Aanraakbediening is terug.</string>
     <string name="battery_opt_why">Zodat Android me niet op de achtergrond stopt, toon ik nu de vraag over altijd op de achtergrond draaien. Kies Toestaan. Je kunt het ook later doen via Instellingen, Apps, Kapamilya Serena, Batterij, Onbeperkt.</string>
+    <string name="med_emergency">Is dit een noodgeval, bel dan nu het alarmnummer: 112 in Nederland, 119 in Japan. Vraag ook iemand in de buurt om hulp.</string>
+    <string name="med_no_dose">Ik kan niet bepalen hoeveel medicijn je moet nemen. Volg de bijsluiter, of vraag het een arts of apotheker.</string>
+    <string name="med_looking">Ik zoek het op in MedlinePlus, van de Amerikaanse National Library of Medicine.</string>
+    <string name="med_intro">MedlinePlus zegt:</string>
+    <string name="med_intro_english">MedlinePlus zegt, ik lees het in het Engels:</string>
+    <string name="med_not_found">Ik kon dat niet vinden in MedlinePlus.</string>
+    <string name="med_footer">Dit is algemene informatie, geen diagnose. Vraag voor je eigen gezondheid of medicijnen een arts of apotheker.</string>
 </resources>

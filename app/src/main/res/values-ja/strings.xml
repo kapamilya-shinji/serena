@@ -1769,4 +1769,11 @@
     <string name="coexist_paused">%1$sが動いとるので、ジェスチャーがぶつからんように、私のタッチ操作を一時停止しました。止まったら戻します。</string>
     <string name="coexist_resumed">タッチ操作を再開しました。</string>
     <string name="battery_opt_why">Androidに後ろで止められんように、このあと「バックグラウンドでの常時実行」を許可するかの画面を出します。「許可」を選んでください。あとからでも、設定、アプリ、カパミリャ・セレナ、バッテリーで「制限なし」にできます。</string>
+    <string name="med_emergency">急ぎのときは、今すぐ119番に電話してください。近くの人にも助けを呼んでください。</string>
+    <string name="med_no_dose">薬の量は、私には決められません。説明書のとおりにするか、医師か薬剤師に聞いてください。</string>
+    <string name="med_looking">アメリカ国立医学図書館のMedlinePlusで調べています。</string>
+    <string name="med_intro">MedlinePlusの説明です。</string>
+    <string name="med_intro_english">MedlinePlusの説明です。英語で読みます。</string>
+    <string name="med_not_found">MedlinePlusでは見つかりませんでした。</string>
+    <string name="med_footer">これは一般的な説明で、診断ではありません。ご自分の体や薬のことは、医師か薬剤師に聞いてください。</string>
 </resources>
