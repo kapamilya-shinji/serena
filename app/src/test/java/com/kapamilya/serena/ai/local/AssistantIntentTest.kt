@@ -93,5 +93,11 @@ class AssistantIntentTest {
         assertEquals("テグレトールの副作用は", AssistantIntent.resolve("それの副作用は", lastApp = "Gmail", lastTopic = "テグレトール"))
         assertEquals("Gmailを開いて", AssistantIntent.resolve("それを開いて", lastApp = "Gmail", lastTopic = null))
         assertEquals("今日のニュース", AssistantIntent.resolve("今日のニュース", lastApp = "Gmail", lastTopic = "テグレトール"))
+        // 5.15.42: ordinary words are never replaced.
+        assertEquals("今の天気は？", AssistantIntent.resolve("今の天気は？", lastApp = "Gmail", lastTopic = "テグレトール"))
+        assertEquals("前のメールを読んで", AssistantIntent.resolve("前のメールを読んで", lastApp = "Gmail", lastTopic = "テグレトール"))
+        assertEquals("I think that this is fine", AssistantIntent.resolve("I think that this is fine", lastApp = "Gmail", lastTopic = "carbamazepine"))
+        assertEquals("open Gmail", AssistantIntent.resolve("open it", lastApp = "Gmail", lastTopic = null))
+        assertEquals("what are carbamazepine's side effects", AssistantIntent.resolve("what are its side effects", lastApp = null, lastTopic = "carbamazepine"))
     }
 }

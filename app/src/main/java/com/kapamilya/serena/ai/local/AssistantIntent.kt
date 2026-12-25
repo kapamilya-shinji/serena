@@ -62,14 +62,22 @@ object AssistantIntent {
         return t.replace(Regex("\\s+"), " ").trim().trimEnd('を', 'の', 'は', '、').trim()
     }
 
-    private val REF = Regex("(それ|さっきの|今の|前の|そのアプリ|その薬|\\bit\\b|\\bthat\\b|\\bthat one\\b|\\biyon\\b|\\bniana\\b|\\bkana\\b|\\beso\\b|\\beso mismo\\b)", RegexOption.IGNORE_CASE)
+    // 5.15.42: only words that point back on their own: "それ", "さっきの(アプリ/薬/話)", "そのアプリ", "その薬". Not
+    // "今の" / "前の" ("今の天気", "前のメール" are ordinary words). English "it" / "that" only as the thing acted on
+    // ("open it", "what about that", "its side effects"), never inside an ordinary sentence.
+    private val REF_JA = Regex("(それ(?=(の|を|は|が|って|で|に|、|$))|さっきの(アプリ|薬|話|やつ)?|そのアプリ|その薬)")
+    private val REF_EN = Regex("(?<=\\b(open|close|about|of|read|explain|launch) )(it|that|that one)\\b|^(it|that)(?='s| is\\b)|\\bits(?= side effects)", RegexOption.IGNORE_CASE)
+    private val CONTENTFUL = Regex("(天気|ニュース|時刻|何時|今日|明日|weather|news|time|today|tomorrow|panahon|balita|tiempo|noticias)", RegexOption.IGNORE_CASE)
 
     /** "それの副作用は" after "テグレトールって何" -> "テグレトールの副作用は"; "それを開いて" after a Gmail request -> "Gmailを開いて". */
     fun resolve(request: String, lastApp: String?, lastTopic: String?): String {
-        if (!REF.containsMatchIn(request)) return request
+        if (CONTENTFUL.containsMatchIn(request)) return request
+        val ja = REF_JA.find(request)
+        val en = if (ja == null) REF_EN.find(request) else null
+        val hit = ja ?: en ?: return request
         val r = request.lowercase(Locale.ROOT)
-        val wantsApp = OPEN.any { r.contains(it) } || r.contains("アプリ") || r.contains("app")
+        val wantsApp = OPEN.any { r.contains(it) } || hit.value.contains("アプリ") || r.contains(" app")
         val fill = (if (wantsApp) lastApp ?: lastTopic else lastTopic ?: lastApp) ?: return request
-        return REF.replaceFirst(request, fill)
+        return request.replaceRange(hit.range, if (hit.value.equals("its", true)) "$fill's" else fill)
     }
 }

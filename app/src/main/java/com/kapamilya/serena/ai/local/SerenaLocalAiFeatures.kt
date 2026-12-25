@@ -566,39 +566,46 @@ class SerenaLocalAiFeatures(private val service: SerenaScreenReaderService) {
      * When a step can't be done, Serena says how far it got and stops there.
      */
     private suspend fun runSteps(steps: List<String>) {
-        assistantLog("request in ${steps.size} steps: ${steps.joinToString(" | ") { AssistantIntent.kind(it).name }}")
-        for ((i, step) in steps.withIndex()) {
-            if (!scope.isActive || agentJob?.isActive != true) return
-            val ok = when (AssistantIntent.kind(step)) {
-                AssistantIntent.Kind.GO_HOME -> {
-                    withContext(Dispatchers.Main) { service.performGlobalAction(AccessibilityService.GLOBAL_ACTION_HOME) }
-                    delay(1200); true
-                }
-                AssistantIntent.Kind.GO_BACK -> {
-                    withContext(Dispatchers.Main) { service.performGlobalAction(AccessibilityService.GLOBAL_ACTION_BACK) }
-                    delay(900); true
-                }
-                AssistantIntent.Kind.OPEN_APP -> {
-                    val named = namedApp(step)
-                    if (named == null) false else {
-                        speak(service.getString(R.string.lai_agent_opening_app, named.first), TextToSpeech.QUEUE_ADD)
-                        lastAppLabel = named.first
-                        openApp(named.first) && waitForPackage(named.second, 5000L)
-                    }
-                }
-                AssistantIntent.Kind.MARK_READ -> {
-                    if (!AssistantMarkRead.justThisOne(step) && markUnreadAsRead()) true
-                    else { operating = true; try { runAssistantSteps(step, false) } finally { operating = false }; true }
-                }
-                else -> { runOneRequest(step, false); true }
+        val r = StepRunner(object : StepRunner.Doer {
+            override suspend fun goHome(): Boolean {
+                withContext(Dispatchers.Main) { service.performGlobalAction(AccessibilityService.GLOBAL_ACTION_HOME) }
+                delay(1200)
+                return service.rootInActiveWindow?.packageName?.toString()?.contains("launcher") == true
             }
-            assistantLog("step ${i + 1} of ${steps.size}: ${if (ok) "done" else "not done"}")
-            if (!ok) {
-                speak(service.getString(R.string.lai_steps_partial, steps.size, i, step))
-                return
+            override suspend fun goBack(): Boolean {
+                val before = screenSignature()
+                withContext(Dispatchers.Main) { service.performGlobalAction(AccessibilityService.GLOBAL_ACTION_BACK) }
+                delay(900)
+                return screenSignature() != before
             }
-        }
+            override suspend fun openApp(step: String): Boolean {
+                val named = namedApp(step) ?: return false
+                speak(service.getString(R.string.lai_agent_opening_app, named.first), TextToSpeech.QUEUE_ADD)
+                lastAppLabel = named.first
+                return openApp(named.first) && waitForPackage(named.second, 5000L)
+            }
+            override suspend fun markRead(step: String): Boolean {
+                if (!AssistantMarkRead.justThisOne(step) && markUnreadAsRead()) return true
+                stepDone = false
+                operating = true
+                try { runAssistantSteps(step, false) } finally { operating = false }
+                return stepDone
+            }
+            override suspend fun other(step: String): Boolean { runOneRequest(step, false); return stepDone }
+            override fun stillRunning() = scope.isActive && agentJob?.isActive == true
+            override fun log(what: String) = assistantLog(what)
+        }).run(steps)
+        if (r.failedStep != null) speak(service.getString(R.string.lai_steps_partial, r.total, r.done, r.failedStep))
     }
+
+    /** 5.15.42: what is on screen now, roughly (app, window, first words), to tell whether a step changed it. */
+    private fun screenSignature(): String = try {
+        val root = service.rootInActiveWindow
+        "${root?.packageName}|${root?.windowId}|${root?.childCount}|${(0 until minOf(3, root?.childCount ?: 0)).joinToString { root?.getChild(it)?.let { c -> (c.text ?: c.contentDescription ?: c.className).toString() } ?: "" }}"
+    } catch (_: Exception) { "" }
+
+    /** 5.15.42: whether the last step really got done (an answer, the job finished), not only tried. */
+    @Volatile private var stepDone = true
 
     private suspend fun waitForPackage(pkg: String, maxMs: Long): Boolean {
         val start = System.currentTimeMillis()
@@ -610,6 +617,7 @@ class SerenaLocalAiFeatures(private val service: SerenaScreenReaderService) {
     }
 
     private suspend fun runOneRequest(request: String, answerOnlyAsked: Boolean) {
+        stepDone = true
         if (startSerenaFeatureByName(request)) return
         // 5.15.21 (Shinji: "足しとくか"): "ホームに戻って" / "ホームに行って" on its own goes home at once, without the AI.
         if (!answerOnlyAsked && AssistantHome.isOnlyGoHome(request)) {
@@ -638,6 +646,7 @@ class SerenaLocalAiFeatures(private val service: SerenaScreenReaderService) {
         val answerOnly = !markRead && (answerOnlyAsked || !asksForAction(request))
         assistantLog(if (answerOnly) "answer only" else "operate the phone")
         operating = !answerOnly
+        stepDone = false
         try { runAssistantSteps(request, answerOnly) } finally { operating = false }
     }
 
@@ -672,7 +681,7 @@ class SerenaLocalAiFeatures(private val service: SerenaScreenReaderService) {
         // 5.15.23 (Shinji asked to mark his unread mails as read and it didn't happen): this one job no longer
         // depends on the AI finding "Select all". Serena picks the unread rows itself, says how many, asks once,
         // and presses the app's own "mark as read". When it can't (no unread rows, no such button), the AI tries.
-        if (!answerOnly && wantsMarkRead(request) && !AssistantMarkRead.justThisOne(request) && markUnreadAsRead()) return
+        if (!answerOnly && wantsMarkRead(request) && !AssistantMarkRead.justThisOne(request) && markUnreadAsRead()) { stepDone = true; return }
         for (step in 0 until maxSteps) {
             if (!scope.isActive || agentJob?.isActive != true) return
             val root = service.rootInActiveWindow
@@ -700,6 +709,8 @@ class SerenaLocalAiFeatures(private val service: SerenaScreenReaderService) {
                     convo.forEach { (u, a) -> appendLine("User: $u"); if (a.isNotBlank()) appendLine("You: $a") }
                 }
                 appendLine("The user's request (spoken): \"$request\"")
+                // 5.15.42: wordings the word lists miss: the AI first sorts out what is wanted, then acts.
+                if (!answerOnly) appendLine("First work out the request as: goal, app, person, content. If it names an app that is not on screen, open_app it first; if a step changed nothing, choose a different way.")
                 if (MedicalInfo.isLegal(request)) appendLine("This is a legal question: give only general information, never predict whether a case will be won or lost, and never act as a lawyer.")
                 if (history.isNotEmpty()) {
                     appendLine("Steps already taken: ${history.joinToString("; ")}")
@@ -751,13 +762,13 @@ class SerenaLocalAiFeatures(private val service: SerenaScreenReaderService) {
             }
             assistantLog("answer ready after $took ms, ${raw.length} characters")
             val json = parseJson(raw)
-            if (json == null) { assistantLog("speaking the answer (plain text)"); lastAnswer = raw.take(400); speak(lastAnswer); legalFooter(request); return }
+            if (json == null) { assistantLog("speaking the answer (plain text)"); stepDone = true; lastAnswer = raw.take(400); speak(lastAnswer); legalFooter(request); return }
             val action = json.optString("action")
             val say = json.optString("say")
             val index = json.optInt("index", -1)
             val item = items.getOrNull(index)
             when (action) {
-                "answer" -> { assistantLog("speaking the answer"); lastAnswer = say.ifBlank { raw }; speak(lastAnswer); legalFooter(request); return }
+                "answer" -> { assistantLog("speaking the answer"); stepDone = true; lastAnswer = say.ifBlank { raw }; speak(lastAnswer); legalFooter(request); return }
                 "focus" -> {
                     item?.let { service.focusNavigator?.setFocusAndShowOnScreen(it.node) }
                     assistantLog("focus and speak")
@@ -767,10 +778,10 @@ class SerenaLocalAiFeatures(private val service: SerenaScreenReaderService) {
                     speak(line)
                     return
                 }
-                "done" -> { speak(say.ifBlank { service.getString(R.string.lai_agent_done) }); return }
+                "done" -> { stepDone = true; speak(say.ifBlank { service.getString(R.string.lai_agent_done) }); return }
                 "handoff" -> { speak(service.getString(R.string.lai_agent_handoff, say)); return }
             }
-            if (answerOnly) { assistantLog("speaking the answer"); lastAnswer = say.ifBlank { raw.take(300) }; speak(lastAnswer); legalFooter(request); return }
+            if (answerOnly) { assistantLog("speaking the answer"); stepDone = true; lastAnswer = say.ifBlank { raw.take(300) }; speak(lastAnswer); legalFooter(request); return }
 
             // Kapamilya Serena Shield: confirm anything that may send, delete, pay or change something.
             val label = item?.label ?: ""
