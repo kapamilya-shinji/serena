@@ -573,10 +573,10 @@ class SerenaLocalAiFeatures(private val service: SerenaScreenReaderService) {
                 return service.rootInActiveWindow?.packageName?.toString()?.contains("launcher") == true
             }
             override suspend fun goBack(): Boolean {
-                val before = screenSignature()
+                val before = stepScreenSignature()
                 withContext(Dispatchers.Main) { service.performGlobalAction(AccessibilityService.GLOBAL_ACTION_BACK) }
                 delay(900)
-                return screenSignature() != before
+                return stepScreenSignature() != before
             }
             override suspend fun openApp(step: String): Boolean {
                 val named = namedApp(step) ?: return false
@@ -599,7 +599,7 @@ class SerenaLocalAiFeatures(private val service: SerenaScreenReaderService) {
     }
 
     /** 5.15.42: what is on screen now, roughly (app, window, first words), to tell whether a step changed it. */
-    private fun screenSignature(): String = try {
+    private fun stepScreenSignature(): String = try {
         val root = service.rootInActiveWindow
         "${root?.packageName}|${root?.windowId}|${root?.childCount}|${(0 until minOf(3, root?.childCount ?: 0)).joinToString { root?.getChild(it)?.let { c -> (c.text ?: c.contentDescription ?: c.className).toString() } ?: "" }}"
     } catch (_: Exception) { "" }
