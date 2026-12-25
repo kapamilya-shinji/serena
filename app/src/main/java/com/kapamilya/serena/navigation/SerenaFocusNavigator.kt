@@ -588,6 +588,38 @@ class SerenaFocusNavigator(
         return !isHotseatNode(node)
     }
 
+    // 5.15.39: one page per flick: a second page turn within 1.2 s is refused.
+    @Volatile private var lastPageTurnAtMs = 0L
+    private fun pageTurnAllowed(): Boolean {
+        val n = System.currentTimeMillis()
+        if (n - lastPageTurnAtMs < 1200L) { noteHomePaging("second page turn refused"); return false }
+        lastPageTurnAtMs = n
+        return true
+    }
+    @Volatile private var lastPagingRecordMs = 0L
+    private fun noteHomePaging(what: String) {
+        val n = System.currentTimeMillis()
+        if (n - lastPagingRecordMs < 3000L) return
+        lastPagingRecordMs = n
+        try { com.kapamilya.serena.speech.SerenaDiagnostics.record(service, "Paging", null, what) } catch (_: Throwable) {}
+    }
+
+    /** The app icon on this home page that comes right after (or before) [cur] by position, or null. */
+    private fun nearestWorkspaceIcon(nodes: List<AccessibilityNodeInfo>, cur: AccessibilityNodeInfo, forward: Boolean): AccessibilityNodeInfo? {
+        val c = android.graphics.Rect().also { cur.getBoundsInScreen(it) }
+        val half = maxOf(c.height() / 2, 10)
+        val cand = nodes.filter { n -> isWorkspaceNode(n) && !evaluator.isSameNode(n, cur) && !isWithin(cur, n) && !isWithin(n, cur) }
+            .map { n -> n to android.graphics.Rect().also { n.getBoundsInScreen(it) } }
+            .filter { (_, r) ->
+                val sameRow = kotlin.math.abs(r.centerY() - c.centerY()) < half
+                if (forward) (sameRow && r.centerX() > c.centerX()) || r.centerY() >= c.centerY() + half
+                else (sameRow && r.centerX() < c.centerX()) || r.centerY() <= c.centerY() - half
+            }
+        val rowKey = { r: android.graphics.Rect -> r.centerY() / maxOf(half, 1) }
+        return if (forward) cand.minWithOrNull(compareBy({ rowKey(it.second) }, { it.second.centerX() }))?.first
+        else cand.maxWithOrNull(compareBy({ rowKey(it.second) }, { it.second.centerX() }))?.first
+    }
+
     /** 5.15.22: when the last flick was made, to tell whether a touch came after it. */
     var lastFlickAtMs = 0L
         private set
@@ -643,7 +675,25 @@ class SerenaFocusNavigator(
         val isCurrentInWorkspace = currentFocus != null && isWorkspaceNode(currentFocus)
         val isTargetInHotseat = targetIndex in nodes.indices && isHotseatNode(nodes[targetIndex])
 
+        // 5.15.39 (Shinji: on the home screen's 2nd page, a right flick on Teams turned to page 3, though more apps
+        // followed it up to YouTube Studio): before turning the page, look on this page for an app icon that comes
+        // after the current one by position (a lower row, or further right in the same row). If there is one, go
+        // there; the page turns only after the last app on the page. The same going back.
+        // On a home page, moving from app to app always goes by position, so the order can't skip or loop.
+        if (isCurrentInWorkspace && currentFocus != null) {
+            val next = nearestWorkspaceIcon(nodes, currentFocus, forward)
+            if (next != null) {
+                if (forward && (targetIndex >= nodes.size || isTargetInHotseat)) noteHomePaging("stayed on the page: an app after it, though the list said the page ended (${nodes.size} items)")
+                lastFocusedNodeIndex = findCurrentNodeIndex(nodes, next).coerceAtLeast(0)
+                currentFocus.performAction(AccessibilityNodeInfo.ACTION_CLEAR_ACCESSIBILITY_FOCUS)
+                setFocusAndShowOnScreen(next, showOnScreen = false)
+                return
+            }
+        }
+
         if (forward && (targetIndex >= nodes.size || (isCurrentInWorkspace && isTargetInHotseat))) {
+            if (!pageTurnAllowed()) return
+            noteHomePaging("turning forward from item ${currentIndex + 1} of ${nodes.size} (${if (targetIndex >= nodes.size) "last item" else "next is the dock"})")
             val horiz = findHorizontalScrollableNode(forward = true)
             val vert = findScrollableNode(forward = true)
             if (horiz == null && vert == null) {
@@ -674,6 +724,8 @@ class SerenaFocusNavigator(
             }
             return
         } else if (!forward && targetIndex < 0) {
+            if (!pageTurnAllowed()) return
+            noteHomePaging("turning back from the first of ${nodes.size} items")
             val horiz = findHorizontalScrollableNode(forward = false)
             val vert = findScrollableNode(forward = false)
             if (horiz == null && vert == null) {
