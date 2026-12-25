@@ -2090,4 +2090,6 @@ AI: アシスタントのAI（Gemma）と文字の読み取り（ML Kit）は、
     <string name="reply_confirm">宛先は%1$s（%2$s）、本文は「%3$s」。</string>
     <string name="reply_sent">返信を%1$sに渡しました。</string>
     <string name="reply_failed">%1$sが返信を受け付けませんでした。アプリで返信してください。</string>
+    <string name="history_empty">直前には何も読んでいません。</string>
+    <string name="history_list">直前に読んだこと、新しい順です。%1$s</string>
 </resources>
