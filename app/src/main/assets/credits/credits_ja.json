@@ -37,7 +37,7 @@
  },
  {
   "title": "Piper の声",
-  "body": "ダウンロードして使います。en_GB alba: CC BY 4.0（エディンバラ大学）。es_ES sharvard: CC BY 3.0。fr_FR siwis: CC BY 4.0。en_US amy: Mycroft mimic3-voices（条件は配布元を参照）。de_DE eva_k: M-AILABS 音声データセット（条件は配布元を参照）。ru_RU irina: RHVoice（ライセンスは確かめられていません）。"
+  "body": "ダウンロードして使います。en_GB alba: CC BY 4.0（エディンバラ大学）。es_ES sharvard: CC BY 3.0。fr_FR siwis: CC BY 4.0。en_US amy: Mycroft mimic3-voices（条件は配布元を参照）。de_DE eva_k: M-AILABS 音声データセット（条件は配布元を参照）。ru_RU dmitri: CC0（NabuCasa voice-datasets）。5.15.20 で、ライセンスが確かめられなかった irina から替えました。"
  },
  {
   "title": "Chibi の部品",

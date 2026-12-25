@@ -168,13 +168,15 @@ enum class PiperFemaleVoiceModel(
         formantScale = 1.03,
         brightness = 1.02
     ),
+    // 5.15.20 (Shinji's "いいよ", Dec 25): irina's licence could not be confirmed ("License: Unknown"), so
+    // Russian is dmitri (CC0), a male voice. The enum keeps its old name so nothing else has to change.
     RU_RU_FEMALE(
-        voiceId = "piper-ru-RU-irina-female",
+        voiceId = "piper-ru-RU-dmitri-male",
         langCode = "ru",
         iso3Lang = "rus",
         iso3Country = "RUS",
         locale = Locale.forLanguageTag("ru-RU"),
-        labelJa = "ロシア語・女性音声 (piper-ru-RU-irina-female)",
+        labelJa = "ロシア語・男性音声 (piper-ru-RU-dmitri-male)",
         basePitchHz = 228.0,
         formantScale = 1.04,
         brightness = 1.04
@@ -192,10 +194,14 @@ enum class PiperFemaleVoiceModel(
     );
 
     companion object {
+        const val OLD_RU_VOICE_ID = "piper-ru-RU-irina-female"
+
         fun forLanguageOrVoiceId(langOrVoice: String?, dialect: KapamilyaDialectMode = KapamilyaDialectMode.EN_AU): PiperFemaleVoiceModel {
             if (langOrVoice.isNullOrBlank()) return JA_JP_FEMALE
             val lc = langOrVoice.trim().lowercase(Locale.ROOT).replace('_', '-')
             entries.find { it.voiceId.lowercase(Locale.ROOT) == lc }?.let { return it }
+            // A setting saved before 5.15.20 still names irina: it now means the Russian voice, dmitri.
+            if (lc == OLD_RU_VOICE_ID.lowercase(Locale.ROOT)) return RU_RU_FEMALE
             return when {
                 lc.startsWith("fil") || lc.startsWith("tl") || lc.startsWith("tgl") -> FIL_PH_FEMALE
                 lc.startsWith("ja") || lc.startsWith("jpn") -> JA_JP_FEMALE
@@ -239,7 +245,7 @@ object KapamilyaPiperSynthesizer {
      * Voice IDs with a REAL Piper model bundled in assets under
      * `assets/piper/<voiceId>/` (sherpa-onnx vits-piper releases):
      * en-US amy-medium, en-GB jenny_dioco-medium, es-ES sharvard-medium,
-     * fr-FR siwis-low, de-DE eva_k-x_low, ru-RU irina-medium.
+     * fr-FR siwis-low, de-DE eva_k-x_low, ru-RU dmitri-medium (irina before 5.15.20).
      * Other enum voices have no published Piper model; they route to the
      * bundled MMS / Kokoro / Open JTalk engines instead of silence.
      */
@@ -249,7 +255,7 @@ object KapamilyaPiperSynthesizer {
         "piper-es-ES-elena-female",
         "piper-fr-FR-siwis-female",
         "piper-de-DE-eva-female",
-        "piper-ru-RU-irina-female"
+        "piper-ru-RU-dmitri-male"
     )
 
     private val piperEngines = ConcurrentHashMap<String, OfflineTts>()
@@ -273,8 +279,15 @@ object KapamilyaPiperSynthesizer {
         "piper-es-ES-elena-female" to PiperDownload("vits-piper-es_ES-sharvard-medium", sid = 1),
         "piper-fr-FR-siwis-female" to PiperDownload("vits-piper-fr_FR-siwis-medium"),
         "piper-de-DE-eva-female" to PiperDownload("vits-piper-de_DE-eva_k-x_low"),
-        "piper-ru-RU-irina-female" to PiperDownload("vits-piper-ru_RU-irina-medium")
+        "piper-ru-RU-dmitri-male" to PiperDownload("vits-piper-ru_RU-dmitri-medium")
     )
+
+    private val meteredToldFor = java.util.Collections.synchronizedSet(mutableSetOf<String>())
+
+    private fun onMeteredNetwork(context: Context): Boolean = try {
+        val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as android.net.ConnectivityManager
+        cm.isActiveNetworkMetered
+    } catch (_: Throwable) { false }
 
     /** True when [model] has a downloadable Piper voice. */
     fun hasDownloadableVoice(model: PiperFemaleVoiceModel): Boolean = model.voiceId in DOWNLOADS
@@ -322,6 +335,19 @@ object KapamilyaPiperSynthesizer {
             return true
         }
         val appCtx = context.applicationContext ?: context
+        // Shinji's rule: no voice download over mobile data without asking. Until a question can be shown
+        // from here, Piper voices wait for Wi-Fi (said once), and the language keeps its fallback voice.
+        if (onMeteredNetwork(appCtx)) {
+            if (meteredToldFor.add(model.voiceId)) {
+                try {
+                    com.kapamilya.serena.SerenaScreenReaderService.instance?.speak(
+                        appCtx.getString(com.kapamilya.serena.R.string.piper_waits_for_wifi, model.locale.getDisplayName(Locale.getDefault())),
+                        android.speech.tts.TextToSpeech.QUEUE_ADD)
+                } catch (_: Throwable) {}
+            }
+            onReady?.invoke(false)
+            return true
+        }
         val label = "Piper " + model.locale.getDisplayName(Locale.getDefault())
         KapamilyaVoiceDownloader.runOnce(
             context = appCtx,
@@ -333,7 +359,12 @@ object KapamilyaPiperSynthesizer {
                     voiceDir(appCtx, model.voiceId),
                     300_000_000L
                 )
-                isVoiceDownloaded(appCtx, model.voiceId)
+                val ok = isVoiceDownloaded(appCtx, model.voiceId)
+                // 5.15.20: the replaced Russian voice is no longer used; free its space once dmitri is there.
+                if (ok && model == PiperFemaleVoiceModel.RU_RU_FEMALE) {
+                    try { voiceDir(appCtx, PiperFemaleVoiceModel.OLD_RU_VOICE_ID).deleteRecursively() } catch (_: Throwable) {}
+                }
+                ok
             },
             onDone = onReady
         )

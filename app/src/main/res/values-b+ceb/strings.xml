@@ -1730,4 +1730,5 @@ Ang pagbabahagi sa log nga kini sa developer nga si Shinji kay makakatulong aron
     <string name="menu_fav_slot">Paborito %1$d: %2$s</string>
     <string name="menu_fav_set">Ang paborito %1$d kay %2$s na karon</string>
     <string name="menu_back">Balik sa ibabaw sa menu</string>
+    <string name="piper_waits_for_wifi">Wala pa sa phone ang tingog nga %1$s. I-download nako kini kung naka-Wi-Fi, dili sa mobile data. Hangtod niana, laing tingog sa ang mobasa.</string>
 </resources>
