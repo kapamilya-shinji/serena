@@ -132,7 +132,10 @@ object KapamilyaTtsDispatcher {
         // 5.14.8: Tagalog never goes to Meta MMS (it has only a male Tagalog voice); returning
         // nothing here lets the caller use the system's (Google's female) Filipino voice.
         val isTagalog = lang.lowercase().let { it.startsWith("fil") || it.startsWith("tl") || it == "tgl" }
-        val m = { if (isTagalog) null else safe("mms") { mms() } }
+        // 5.15.20: Russian with the female voice chosen goes to the phone's engine too, not to MMS.
+        val isRussianFemale = mode == KapamilyaEngineMode.PIPER_FEMALE && lang.lowercase().startsWith("ru") &&
+            KapamilyaPiperSynthesizer.russianFemaleChosen(safeCtx)
+        val m = { if (isTagalog || isRussianFemale) null else safe("mms") { mms() } }
         val j = { safe("open_jtalk") { jtalk() } }
         val pi = { safe("piper_female") { piper() } }
         val result = when (mode) {

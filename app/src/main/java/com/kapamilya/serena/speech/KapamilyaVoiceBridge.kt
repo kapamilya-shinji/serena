@@ -41,7 +41,9 @@ enum class KapamilyaEngineMode(val id: String, val labelJa: String, val enginePa
     KOKORO_STUDIO("kokoro_studio", "Kokoro-82M（日本語と英語。スペイン語・タガログ語などは標準の声。初めて選んだときに約330MBダウンロード）", null),
     OPEN_JTALK("open_jtalk", "Open JTalk エンジン（デフォルト: 東北大学最新モデル tohoku-f01-neutral / mei_normal 切替可）", null),
     PIPER_FEMALE("piper_female", "Piper 女性の声（英語・スペイン語・フランス語・ドイツ語・ロシア語。日本語とタガログ語とセブアノ語は Piper に声が無いので別の声。初めて選んだときに英語の声をダウンロード）", null),
-    MMS_MULTILINGUAL("mms", "Meta MMS 多言語オフライン（1,100言語超・言語ごとにダウンロード。日本語の声は無いので日本語は別の声、タガログ語は Google の女性の声）", null),
+    // 5.15.20 (Shinji: "ちゃんと直そっかね"): the label said 1,100+ languages, but Serena maps only the
+    // languages in KapamilyaMmsModelManager.VERIFIED_CODES, and Tagalog goes to Google. The id "mms" stays.
+    MMS_MULTILINGUAL("mms", "Meta MMS オフライン（セブアノ語、英語、スペイン語、フランス語、ドイツ語、ロシア語、ベトナム語の7言語・言語ごとにダウンロード。日本語は別の声、タガログ語は Google の女性の声）", null),
     KOKORO_EMBEDDED("kokoro_embedded", "Kokoro-82M 高音質オフライン（日本語と英語。ほかの言語は標準の声。初めて選んだときに約330MBダウンロード）", null),
     GOOGLE("google", "Google 音声サービス (多言語強制切替・女性音優先)", "com.google.android.tts"),
     ESPEAK_EN("espeak_en", "ユーザー指定の標準TTS (日本語) ＋ eSpeak-NG (英語・中国語・多言語共存)", "com.reecedunn.espeak"),

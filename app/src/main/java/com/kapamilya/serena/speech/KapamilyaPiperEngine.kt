@@ -284,6 +284,27 @@ object KapamilyaPiperSynthesizer {
 
     private val meteredToldFor = java.util.Collections.synchronizedSet(mutableSetOf<String>())
 
+    // 5.15.20: Russian can be male (dmitri, Piper) or female (the phone's own engine, as Tagalog already is).
+    private const val KEY_RU_FEMALE = "piper_ru_female"
+
+    private fun voicePrefs(context: Context): android.content.SharedPreferences {
+        val base = context.applicationContext ?: context
+        val ctx = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.N) base.createDeviceProtectedStorageContext() else base
+        return ctx.getSharedPreferences("serena_piper_voices", Context.MODE_PRIVATE)
+    }
+
+    fun russianFemaleChosen(context: Context): Boolean = try {
+        voicePrefs(context).getBoolean(KEY_RU_FEMALE, false)
+    } catch (_: Throwable) { false }
+
+    fun setRussianFemale(context: Context, female: Boolean) {
+        try { voicePrefs(context).edit().putBoolean(KEY_RU_FEMALE, female).apply() } catch (_: Throwable) {}
+    }
+
+    /** True when this voice should be left to the phone's engine. */
+    fun leftToPhone(context: Context, model: PiperFemaleVoiceModel): Boolean =
+        model == PiperFemaleVoiceModel.RU_RU_FEMALE && russianFemaleChosen(context)
+
     private fun onMeteredNetwork(context: Context): Boolean = try {
         val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as android.net.ConnectivityManager
         cm.isActiveNetworkMetered
@@ -330,6 +351,7 @@ object KapamilyaPiperSynthesizer {
         onReady: ((Boolean) -> Unit)? = null
     ): Boolean {
         val download = DOWNLOADS[model.voiceId] ?: return false
+        if (leftToPhone(context, model)) { onReady?.invoke(false); return false }
         if (assetsBundled(context, model.voiceId) || isVoiceDownloaded(context, model.voiceId)) {
             onReady?.invoke(true)
             return true
@@ -458,6 +480,7 @@ object KapamilyaPiperSynthesizer {
         speedMultiplier: Float = 1.0f,
         pitchMultiplier: Float = 1.0f
     ): KapamilyaPcmResult? {
+        if (leftToPhone(context, model)) return null
         if (text.isBlank()) return KapamilyaPcmResult(ByteArray(0), 22050)
         val tts = getOrCreatePiperEngine(context, model.voiceId) ?: return null
         return try {
@@ -570,6 +593,7 @@ object KapamilyaPiperSynthesizer {
         pitchMultiplier: Float = 1.0f,
         flush: Boolean = true
     ): Boolean {
+        if (leftToPhone(context, model)) return false
         if (flush) {
             stopAudioTrack()
         }

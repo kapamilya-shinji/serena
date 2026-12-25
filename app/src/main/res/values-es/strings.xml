@@ -1759,4 +1759,8 @@ Compartir este registro con el desarrollador Shinji ayuda a diagnosticar y soluc
     <string name="menu_fav_set">El favorito %1$d ahora es %2$s</string>
     <string name="menu_back">Volver al principio del menú</string>
     <string name="piper_waits_for_wifi">La voz de %1$s aún no está en el teléfono. La descargaré con Wi-Fi, no con datos móviles. Mientras tanto la lee otra voz.</string>
+    <string name="piper_ru_male">Ruso: voz masculina (dmitri)</string>
+    <string name="piper_ru_female">Ruso: voz femenina (el motor de voz del teléfono)</string>
+    <string name="piper_phone_voices">Elegir una voz del motor de voz del teléfono</string>
+    <string name="piper_ru_set">Cambiado a %1$s.</string>
 </resources>
