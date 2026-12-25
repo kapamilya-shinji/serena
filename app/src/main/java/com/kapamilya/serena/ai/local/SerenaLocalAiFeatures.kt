@@ -647,6 +647,41 @@ class SerenaLocalAiFeatures(private val service: SerenaScreenReaderService) {
         } catch (_: Exception) {}
     }
 
+    /** 5.15.48: reads the day's events from the phone's calendar (all calendars on the phone). */
+    private fun readCalendar(request: String): Boolean {
+        val day = AssistantCalendar.parse(request) ?: return false
+        if (androidx.core.content.ContextCompat.checkSelfPermission(ctx, android.Manifest.permission.READ_CALENDAR) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            speak(service.getString(R.string.lai_calendar_need_permission)); return true
+        }
+        val start = java.util.Calendar.getInstance().apply {
+            add(java.util.Calendar.DAY_OF_YEAR, day); set(java.util.Calendar.HOUR_OF_DAY, 0); set(java.util.Calendar.MINUTE, 0); set(java.util.Calendar.SECOND, 0); set(java.util.Calendar.MILLISECOND, 0)
+        }.timeInMillis
+        val end = start + 24L * 3600 * 1000
+        val events = mutableListOf<String>()
+        try {
+            val uri = android.provider.CalendarContract.Instances.CONTENT_URI.buildUpon().also {
+                android.content.ContentUris.appendId(it, start); android.content.ContentUris.appendId(it, end)
+            }.build()
+            val cols = arrayOf(android.provider.CalendarContract.Instances.TITLE, android.provider.CalendarContract.Instances.BEGIN,
+                android.provider.CalendarContract.Instances.ALL_DAY, android.provider.CalendarContract.Instances.EVENT_LOCATION)
+            ctx.contentResolver.query(uri, cols, null, null, android.provider.CalendarContract.Instances.BEGIN + " ASC")?.use { c ->
+                val tf = android.text.format.DateFormat.getTimeFormat(ctx)
+                while (c.moveToNext() && events.size < 10) {
+                    val title = c.getString(0)?.takeIf { it.isNotBlank() } ?: service.getString(R.string.lai_calendar_no_title)
+                    val allDay = c.getInt(2) == 1
+                    val place = c.getString(3)?.takeIf { it.isNotBlank() }
+                    val whenText = if (allDay) service.getString(R.string.lai_calendar_all_day) else tf.format(java.util.Date(c.getLong(1)))
+                    events += if (place != null) service.getString(R.string.lai_calendar_item_place, whenText, title, place) else service.getString(R.string.lai_calendar_item, whenText, title)
+                }
+            }
+        } catch (e: Exception) { assistantLog("calendar read failed: ${e.javaClass.simpleName}"); speak(service.getString(R.string.lai_calendar_failed)); stepDone = false; return true }
+        assistantLog("calendar: ${events.size} events")
+        val dayName = service.getString(if (day == 0) R.string.lai_calendar_today else R.string.lai_calendar_tomorrow)
+        speak(if (events.isEmpty()) service.getString(R.string.lai_calendar_none, dayName)
+              else service.getString(R.string.lai_calendar_list, dayName, events.size, events.joinToString(" ")))
+        return true
+    }
+
     /** 5.15.47: "5分のタイマー", "7時半に起こして": the phone's clock app sets it without showing its screen. */
     private suspend fun setAlarmOrTimer(request: String): Boolean {
         val ask = AssistantAlarm.parse(request) ?: return false
@@ -696,6 +731,8 @@ class SerenaLocalAiFeatures(private val service: SerenaScreenReaderService) {
         if (startSerenaFeatureByName(request)) return
         // 5.15.47 (Shinji's five extras: alarms and timers): set through the phone's own clock app.
         if (!answerOnlyAsked && setAlarmOrTimer(request)) return
+        // 5.15.48 (five extras: calendar): today's or tomorrow's events, read only.
+        if (readCalendar(request)) return
         // 5.15.21 (Shinji: "足しとくか"): "ホームに戻って" / "ホームに行って" on its own goes home at once, without the AI.
         if (!answerOnlyAsked && AssistantHome.isOnlyGoHome(request)) {
             assistantLog("go home")

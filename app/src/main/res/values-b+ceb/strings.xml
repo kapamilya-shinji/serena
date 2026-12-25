@@ -2013,4 +2013,17 @@ Mga na-save nga pulong (%1$d):</string>
         <item quantity="one">%d segundo</item>
         <item quantity="other">%d segundos</item>
     </plurals>
+    <string name="lai_calendar_need_permission">Kinahanglan og pagtugot aron mabasa ang kalendaryo. Ablihi ang settings sa Serena ug pindota ang \"Tugoti ang assistant nga mobasa sa kalendaryo\".</string>
+    <string name="lai_calendar_no_title">walay titulo</string>
+    <string name="lai_calendar_all_day">tibuok adlaw</string>
+    <string name="lai_calendar_item">%1$s, %2$s.</string>
+    <string name="lai_calendar_item_place">%1$s, %2$s, sa %3$s.</string>
+    <string name="lai_calendar_failed">Dili mabasa ang kalendaryo.</string>
+    <string name="lai_calendar_today">karon</string>
+    <string name="lai_calendar_tomorrow">ugma</string>
+    <string name="lai_calendar_none">Walay iskedyul %1$s.</string>
+    <string name="lai_calendar_list">%1$s aduna kay %2$d: %3$s</string>
+    <string name="calendar_permission_button">Tugoti ang assistant nga mobasa sa kalendaryo</string>
+    <string name="calendar_permission_granted">Mabasa na sa assistant ang imong kalendaryo.</string>
+    <string name="calendar_permission_denied">Wala gihatag ang pagtugot sa kalendaryo.</string>
 </resources>

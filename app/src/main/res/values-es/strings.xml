@@ -2041,4 +2041,17 @@ Palabras guardadas (%1$d):</string>
         <item quantity="one">%d segundo</item>
         <item quantity="other">%d segundos</item>
     </plurals>
+    <string name="lai_calendar_need_permission">Para leer tu calendario, Serena necesita permiso. Abre los ajustes de Serena y pulsa \"Permitir que la asistente lea el calendario\".</string>
+    <string name="lai_calendar_no_title">evento sin título</string>
+    <string name="lai_calendar_all_day">todo el día</string>
+    <string name="lai_calendar_item">%1$s, %2$s.</string>
+    <string name="lai_calendar_item_place">%1$s, %2$s, en %3$s.</string>
+    <string name="lai_calendar_failed">No se pudo leer el calendario.</string>
+    <string name="lai_calendar_today">hoy</string>
+    <string name="lai_calendar_tomorrow">mañana</string>
+    <string name="lai_calendar_none">No tienes nada en el calendario %1$s.</string>
+    <string name="lai_calendar_list">%1$s tienes %2$d: %3$s</string>
+    <string name="calendar_permission_button">Permitir que la asistente lea el calendario</string>
+    <string name="calendar_permission_granted">La asistente ya puede leer tu calendario.</string>
+    <string name="calendar_permission_denied">No se dio permiso para el calendario.</string>
 </resources>
