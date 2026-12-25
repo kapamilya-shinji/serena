@@ -2101,4 +2101,6 @@ Palabras guardadas (%1$d):</string>
     <string name="reply_confirm">Para %1$s en %2$s: \"%3$s\".</string>
     <string name="reply_sent">Respuesta entregada a %1$s.</string>
     <string name="reply_failed">%1$s no aceptó la respuesta. Responde en la app.</string>
+    <string name="history_empty">No se dijo nada justo antes.</string>
+    <string name="history_list">Justo antes, de lo más reciente: %1$s</string>
 </resources>

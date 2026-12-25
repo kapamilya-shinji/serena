@@ -6366,6 +6366,11 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
         }
         val processedText = emojiHelper?.translateEmojiAndKaomoji(customSubstituted, targetLocale) ?: customSubstituted
         lastSpokenText = processedText
+        // 5.15.52: 聞き逃し帳, in memory only; nothing from a secure field, nothing while the assistant talks.
+        try {
+            if (localAiFeatures?.isAssistantRunning() != true && !com.kapamilya.serena.security.SecureFieldGuard.isSecure(getAccessibilityFocusedNode()))
+                com.kapamilya.serena.speech.SpeechHistory.add(processedText)
+        } catch (_: Exception) {}
         lastSpokenTime = System.currentTimeMillis()
         currentSpeakingUtterance = processedText
         isSpeechPaused = false

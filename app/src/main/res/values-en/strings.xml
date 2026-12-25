@@ -1968,4 +1968,6 @@ Saved words (%1$d):</string>
     <string name="reply_confirm">To %1$s in %2$s: \"%3$s\".</string>
     <string name="reply_sent">Reply handed to %1$s.</string>
     <string name="reply_failed">%1$s didn\'t take the reply. Please reply in the app.</string>
+    <string name="history_empty">Nothing was said just before.</string>
+    <string name="history_list">Just before, newest first: %1$s</string>
 </resources>

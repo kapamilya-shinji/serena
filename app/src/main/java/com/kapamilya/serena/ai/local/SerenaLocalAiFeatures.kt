@@ -238,10 +238,16 @@ class SerenaLocalAiFeatures(private val service: SerenaScreenReaderService) {
     @Volatile private var lastAnswer = ""
     private val touchedMarker = "\u0000touched"
 
+    /** 5.15.52: true while the assistant's conversation runs (its own words are not kept in 聞き逃し帳). */
+    fun isAssistantRunning(): Boolean = agentJob?.isActive == true
+    @Volatile private var assistantStartedAt = 0L
+    @Volatile private var prevAnswer = ""
+
     fun startAssistant(answerOnly: Boolean = false) {
         if (!GemmaOnDevice.isModelInstalled(ctx)) { sayNotInstalled(); return }
         stopAgent(announce = false)
         convo.clear()
+        assistantStartedAt = System.currentTimeMillis()
         assistantLog("assistant started (${if (answerOnly) "question" else "operate"})")
         agentJob = scope.launch {
             speak(service.getString(if (answerOnly) R.string.lai_ask_prompt else R.string.lai_assistant_prompt))
@@ -268,6 +274,7 @@ class SerenaLocalAiFeatures(private val service: SerenaScreenReaderService) {
                 }
                 if (isStopWords(heard)) { assistantLog("conversation ended by the user"); speak(service.getString(R.string.lai_convo_end)); break }
                 first = false
+                prevAnswer = lastAnswer
                 lastAnswer = ""
                 when (handleCallRequest(heard)) {
                     CALL_PLACED -> break
@@ -647,6 +654,12 @@ class SerenaLocalAiFeatures(private val service: SerenaScreenReaderService) {
         } catch (_: Exception) {}
     }
 
+    private fun askedWhatWasSaid(r: String): Boolean {
+        val l = r.lowercase(java.util.Locale.ROOT)
+        return listOf("何て言った", "なんて言った", "何と言った", "聞き逃し", "もう一回言って", "もう一度言って", "what did you say", "what did serena say",
+            "say that again", "repeat that", "ano ang sinabi mo", "ulitin mo", "unsa imong giingon", "usba", "qué dijiste", "que dijiste", "repite").any { l.contains(it) }
+    }
+
     /** 5.15.51: replies by voice to the last notification with a reply box. Sends only after a clear yes. */
     private suspend fun replyToNotification(request: String): Boolean {
         var body = NotificationReply.parse(request) ?: return false
@@ -759,6 +772,14 @@ class SerenaLocalAiFeatures(private val service: SerenaScreenReaderService) {
         if (startSerenaFeatureByName(request)) return
         // 5.15.47 (Shinji's five extras: alarms and timers): set through the phone's own clock app.
         if (!answerOnlyAsked && setAlarmOrTimer(request)) return
+        // 5.15.52: 聞き逃し帳: "さっき何て言った？" reads again what Serena said before the assistant started.
+        // "もう一回言って" right after an answer repeats that answer.
+        if (askedWhatWasSaid(request) && prevAnswer.isNotBlank() && !request.contains("聞き逃し")) { lastAnswer = prevAnswer; speak(prevAnswer); return }
+        if (askedWhatWasSaid(request)) {
+            val said = com.kapamilya.serena.speech.SpeechHistory.lastBefore(assistantStartedAt, 5)
+            speak(if (said.isEmpty()) service.getString(R.string.history_empty) else service.getString(R.string.history_list, said.joinToString(" 。 ")))
+            return
+        }
         // 5.15.48 (five extras: calendar): today's or tomorrow's events, read only.
         if (readCalendar(request)) return
         // 5.15.51 (five extras: voice replies): reply to the last message notification, after a read-back and a yes.

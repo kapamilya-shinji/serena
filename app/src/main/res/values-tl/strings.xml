@@ -2068,4 +2068,6 @@ Mga naka-save na salita (%1$d):</string>
     <string name="reply_confirm">Para kay %1$s sa %2$s: \"%3$s\".</string>
     <string name="reply_sent">Naipasa ang sagot sa %1$s.</string>
     <string name="reply_failed">Hindi tinanggap ng %1$s ang sagot. Sumagot sa app.</string>
+    <string name="history_empty">Walang nasabi bago nito.</string>
+    <string name="history_list">Bago nito, pinakabago muna: %1$s</string>
 </resources>
