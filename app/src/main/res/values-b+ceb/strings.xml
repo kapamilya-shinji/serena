@@ -1749,4 +1749,7 @@ Ang pagbabahagi sa log nga kini sa developer nga si Shinji kay makakatulong aron
     <string name="lai_play_no_sheet">Wala mogawas ang purchase screen sa Google Play, busa mihunong ko diri. Walay gipalit.</string>
     <string name="lai_purchase_ask">Naay kantidad ang \"%1$s\". Button ba ni para mopalit o mobayad?</string>
     <string name="lai_card_field_yours">Naa na sa card field ang focus. Ikaw na ang mobutang sa numero, pananglitan pinaagi sa autofill. Dili ko mo-type, mobasa o motipig sa detalye sa card.</string>
+    <string name="coexist_paused">Nagdagan ang %1$s, busa giundang una nako ang akong touch controls aron dili magbangga ang mga gesture. Ibalik nako kung mohunong na kini.</string>
+    <string name="coexist_resumed">Nabalik na ang touch controls.</string>
+    <string name="battery_opt_why">Aron dili ko hunongon sa Android sa background, ipakita nako karon ang pangutana bahin sa kanunay nga pagdagan sa background. Pilia ang Allow. Mahimo usab unya sa Settings, Apps, Kapamilya Serena, Battery, Unrestricted.</string>
 </resources>

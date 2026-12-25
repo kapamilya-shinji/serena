@@ -1777,4 +1777,7 @@ Compartir este registro con el desarrollador Shinji ayuda a diagnosticar y soluc
     <string name="lai_play_no_sheet">No apareció la pantalla de compra de Google Play, así que me detuve aquí. No se compró nada.</string>
     <string name="lai_purchase_ask">\"%1$s\" muestra un importe. ¿Es un botón para comprar o pagar?</string>
     <string name="lai_card_field_yours">Puse el foco en el campo de la tarjeta. Escribe el número tú, por ejemplo con el autocompletado. No escribo, leo ni guardo los datos de la tarjeta.</string>
+    <string name="coexist_paused">%1$s está activo, así que pausé mis controles táctiles para que los gestos no choquen. Los recupero cuando se detenga.</string>
+    <string name="coexist_resumed">Volvieron los controles táctiles.</string>
+    <string name="battery_opt_why">Para que Android no me detenga en segundo plano, ahora mostraré la pregunta sobre ejecutarme siempre en segundo plano. Elige Permitir. También puedes hacerlo luego en Ajustes, Aplicaciones, Kapamilya Serena, Batería, Sin restricciones.</string>
 </resources>

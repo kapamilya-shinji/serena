@@ -1565,4 +1565,7 @@ Het delen van dit logboek met ontwikkelaar Shinji helpt het probleem snel op te 
     <string name="lai_play_no_sheet">Het aankoopscherm van Google Play verscheen niet, dus ik ben hier gestopt. Er is niets gekocht.</string>
     <string name="lai_purchase_ask">\"%1$s\" toont een bedrag. Is het een knop om iets te kopen of te betalen?</string>
     <string name="lai_card_field_yours">Ik heb de focus op het kaartveld gezet. Vul het nummer zelf in, bijvoorbeeld met automatisch invullen. Ik typ, lees of bewaar geen kaartgegevens.</string>
+    <string name="coexist_paused">%1$s draait, dus ik heb mijn aanraakbediening gepauzeerd zodat gebaren niet botsen. Ik neem ze terug als het stopt.</string>
+    <string name="coexist_resumed">Aanraakbediening is terug.</string>
+    <string name="battery_opt_why">Zodat Android me niet op de achtergrond stopt, toon ik nu de vraag over altijd op de achtergrond draaien. Kies Toestaan. Je kunt het ook later doen via Instellingen, Apps, Kapamilya Serena, Batterij, Onbeperkt.</string>
 </resources>
