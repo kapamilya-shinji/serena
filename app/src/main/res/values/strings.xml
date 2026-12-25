@@ -2100,4 +2100,6 @@ Saved words (%1$d):</string>
     <string name="captcha_unlikely">Probably not.</string>
     <string name="captcha_unsure">Can\'t tell.</string>
     <string name="captcha_end">That\'s all the pictures. My guesses can be wrong, so please decide yourself.</string>
+    <string name="photo_check_none">I can\'t find a photo on this screen. Open the photo or its preview first.</string>
+    <string name="photo_check_result">Photo check: %1$s My view can be wrong, so if it matters, ask someone you trust.</string>
 </resources>

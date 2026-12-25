@@ -2079,4 +2079,6 @@ Mga naka-save na salita (%1$d):</string>
     <string name="captcha_unlikely">Malamang hindi.</string>
     <string name="captcha_unsure">Hindi matiyak.</string>
     <string name="captcha_end">Iyan lahat ng larawan. Maaaring mali ang hula ko, kaya ikaw ang magpasya.</string>
+    <string name="photo_check_none">Walang nakitang larawan sa screen. Buksan muna ang larawan o ang preview nito.</string>
+    <string name="photo_check_result">Pagsusuri ng larawan: %1$s Maaaring mali ang tingin ko, kaya kung mahalaga, magtanong sa taong pinagkakatiwalaan mo.</string>
 </resources>
