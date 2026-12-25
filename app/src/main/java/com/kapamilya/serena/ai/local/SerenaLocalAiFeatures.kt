@@ -396,6 +396,57 @@ class SerenaLocalAiFeatures(private val service: SerenaScreenReaderService) {
         return CALL_PLACED
     }
 
+    /**
+     * 5.15.33 (Shinji: after telling the emergency number, "よろしければ発信しましょうか"): asks once, calls only on a
+     * clear yes. Android doesn't let an app call an emergency number by itself, so the phone screen opens with the
+     * number and Serena presses its call button; if it can't, it puts the focus there. No answer or an unclear
+     * one: the number once more, and nothing is called. [test] opens the screen and finds the button, never presses.
+     */
+    private suspend fun offerCall(number: String, name: String, test: Boolean = false) {
+        val spoken = if (name.isNotBlank()) "$name、${AssistantCalls.spokenDigits(number)}" else AssistantCalls.spokenDigits(number)
+        if (!test) {
+            waitUntilQuiet(30000L)
+            speak(service.getString(R.string.call_offer, spoken))
+            waitUntilQuiet(15000L)
+            val answer = VoiceInput.listenOnce(ctx)
+            if (VoiceInput.isNo(answer)) { assistantLog("call offer: declined"); speak(service.getString(R.string.lai_agent_declined)); return }
+            if (!VoiceInput.isYes(answer)) { assistantLog("call offer: no clear yes"); speak(service.getString(R.string.call_offer_repeat, spoken)); return }
+        }
+        assistantLog(if (test) "call offer: test" else "call offer: yes, opening the phone screen")
+        withContext(Dispatchers.Main) { openDialer(number) }
+        var button: android.view.accessibility.AccessibilityNodeInfo? = null
+        repeat(8) { if (button == null) { delay(500); button = findCallButton() } }
+        val b = button
+        if (test) { speak(service.getString(if (b != null) R.string.call_test_ok else R.string.call_test_missing, spoken)); return }
+        if (b == null) { assistantLog("call offer: call button not found"); speak(service.getString(R.string.call_button_missing)); return }
+        val pressed = withContext(Dispatchers.Main) { try { b.performAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_CLICK) } catch (_: Exception) { false } }
+        if (pressed) { assistantLog("call offer: call button pressed"); speak(service.getString(R.string.call_pressed)) }
+        else {
+            withContext(Dispatchers.Main) { try { b.performAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS) } catch (_: Exception) {} }
+            assistantLog("call offer: call button focused"); speak(service.getString(R.string.call_focus))
+        }
+    }
+
+    /** The phone app's call button on the screen that is open, or null. */
+    private fun findCallButton(): android.view.accessibility.AccessibilityNodeInfo? {
+        val root = service.rootInActiveWindow ?: return null
+        val ids = listOf("dialpad_floating_action_button", "dialpad_voice_call_button", "dial_button", "call_button", "btn_call", "dialButton", "voice_call")
+        val words = listOf("発信", "通話", "電話をかける", "call", "dial", "tawag", "llamar")
+        var found: android.view.accessibility.AccessibilityNodeInfo? = null
+        var seen = 0
+        fun walk(n: android.view.accessibility.AccessibilityNodeInfo, depth: Int) {
+            if (found != null || depth > 25 || seen > 800) return
+            seen++
+            val id = n.viewIdResourceName?.substringAfter(":id/") ?: ""
+            val label = ((n.contentDescription ?: "").toString() + " " + (n.text ?: "").toString()).lowercase(Locale.ROOT)
+            if (n.isClickable && (ids.any { id.equals(it, true) } || (label.isNotBlank() && words.any { label.trim().startsWith(it) || label.contains(" $it") } &&
+                    !label.contains("ビデオ") && !label.contains("video")))) { found = n; return }
+            for (i in 0 until n.childCount) n.getChild(i)?.let { walk(it, depth + 1) }
+        }
+        walk(root, 0)
+        return found
+    }
+
     private fun openDialer(number: String?) {
         try {
             val i = Intent(Intent.ACTION_DIAL).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -495,6 +546,7 @@ class SerenaLocalAiFeatures(private val service: SerenaScreenReaderService) {
         // 5.15.29 (Shinji): the assistant's own memory on the phone: remember, recall, forget.
         if (handleMemory(request)) return
         // 5.15.32 (Shinji: "テグレトールって何" got no explanation): a medicine named by itself, by brand or ingredient.
+        if (MedicalInfo.asksCallTest(request)) { offerCall(MedicalInfo.emergencyNumber(country()), "", test = true); return }
         if (MedicalInfo.asksNotice(request)) { speak(service.getString(R.string.med_notice_body)); return }
         if (namedApp(request) == null && answerDrug(request)) return
         // 5.15.28 (Shinji: medical information, only from trustworthy free sources, never deciding a dose).
@@ -1102,6 +1154,12 @@ class SerenaLocalAiFeatures(private val service: SerenaScreenReaderService) {
             else -> service.getString(R.string.care_lines_other)
         }
         speak(service.getString(R.string.care_message, MedicalInfo.emergencyNumber(c)) + " " + lines)
+        // 5.15.33: offer to call the support line (Japan, US) or the emergency number, saying where first.
+        when (c) {
+            "jp" -> offerCall("0120279338", service.getString(R.string.care_hotline_jp))
+            "us" -> offerCall("988", service.getString(R.string.care_hotline_us))
+            else -> offerCall(MedicalInfo.emergencyNumber(c), "")
+        }
     }
 
     private suspend fun handleMemory(request: String): Boolean {
@@ -1150,7 +1208,9 @@ class SerenaLocalAiFeatures(private val service: SerenaScreenReaderService) {
     private suspend fun answerMedical(request: String) {
         assistantLog("medical: ${if (MedicalInfo.isEmergency(request)) "emergency words" else if (MedicalInfo.asksDose(request)) "dose asked" else "topic"}")
         if (MedicalInfo.isEmergency(request)) {
-            speak(service.getString(R.string.med_emergency, MedicalInfo.emergencyNumber(country())))
+            val num = MedicalInfo.emergencyNumber(country())
+            speak(service.getString(R.string.med_emergency, num))
+            offerCall(num, "")
             waitUntilQuiet(15000L)
         }
         if (MedicalInfo.asksDose(request) && !MedicalInfo.isEmergency(request)) speak(service.getString(R.string.med_no_dose), TextToSpeech.QUEUE_ADD)

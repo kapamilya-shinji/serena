@@ -71,6 +71,9 @@ object MedicalInfo {
         val r = request.lowercase(Locale.ROOT)
         return MEDICAL.any { r.contains(it) } || MEDICINE_QUESTION.any { it.containsMatchIn(r) } || isEmergency(request)
     }
+    /** 5.15.33: "発信のテスト" opens the phone screen with the emergency number and finds the call button, never presses it. */
+    fun asksCallTest(request: String): Boolean { val r = request.lowercase(Locale.ROOT).replace(" ", "")
+        return listOf("発信のテスト", "発信テスト", "緊急発信のテスト", "calltest", "testthecall", "testcall", "subukanangtawag", "pruebadellamada").any { r.contains(it) } }
     /** 5.15.32: "医療の注意書きを読んで" / "medical notice": reads the health notice. */
     fun asksNotice(request: String): Boolean { val r = request.lowercase(Locale.ROOT)
         return listOf("医療の注意", "薬の注意書き", "医療についての注意", "medical notice", "health notice", "medical disclaimer", "paalala sa kalusugan", "pahinumdom sa panglawas", "aviso médico", "aviso de salud").any { r.contains(it) } }

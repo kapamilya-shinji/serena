@@ -1683,4 +1683,13 @@ Sharing this log with developer Shinji helps diagnose and fix the issue quickly.
     <string name="med_notice_title">Health, medicine and legal notice</string>
     <string name="med_notice_body">Serena is not a doctor, a pharmacist or a lawyer. When you ask about an illness or a medicine, Serena reads what it finds in free public sources: MedlinePlus from the US National Library of Medicine, and Wikipedia. It does not diagnose, it never says how much medicine to take, and it never predicts how a legal matter will turn out. Don\'t stop or change a medicine on your own because of what Serena reads. For advice about health or medicine, please ask a doctor or pharmacist. For legal advice, please ask a lawyer. The information can be out of date or not fit your case. In an emergency, please contact the emergency services in your country right away, without waiting for Serena.</string>
     <string name="legal_footer">I\'m not a lawyer. I only read out what I looked up. For advice, please ask a lawyer.</string>
+    <string name="call_offer">Shall I call %1$s for you? Say yes to call.</string>
+    <string name="call_offer_repeat">The number is %1$s. I won\'t call unless you say yes.</string>
+    <string name="call_pressed">I pressed the call button. Please listen to check that it is ringing; I can\'t tell if it connected.</string>
+    <string name="call_focus">The call button is in focus. Double tap to call.</string>
+    <string name="call_button_missing">I opened the phone screen with the number, but couldn\'t find the call button. It is usually at the bottom.</string>
+    <string name="call_test_ok">Test only: the phone screen opened with %1$s and I found the call button. I did not press it.</string>
+    <string name="call_test_missing">Test only: the phone screen opened with %1$s, but I couldn\'t find the call button. Please send a bug report from this screen.</string>
+    <string name="care_hotline_jp">Yorisoi Hotline</string>
+    <string name="care_hotline_us">the 988 Suicide and Crisis Lifeline</string>
 </resources>

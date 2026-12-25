@@ -1783,4 +1783,13 @@ Ang pagbabahagi ng log na ito sa developer na si Shinji ay makakatulong upang ma
     <string name="med_notice_title">Paalala tungkol sa kalusugan, gamot, at batas</string>
     <string name="med_notice_body">Hindi doktor, parmasyutiko, o abogado si Serena. Kapag nagtanong ka tungkol sa sakit o gamot, binabasa lang ni Serena ang nahanap nito sa libreng pampublikong mapagkukunan: MedlinePlus mula sa US National Library of Medicine, at Wikipedia. Hindi ito nagda-diagnose, hindi kailanman nagsasabi kung gaano karaming gamot ang iinumin, at hindi hinuhulaan ang kalalabasan ng usaping legal. Huwag ihinto o baguhin ang gamot nang mag-isa dahil sa binasa ni Serena. Para sa payo tungkol sa kalusugan o gamot, magtanong sa doktor o parmasyutiko. Para sa payong legal, magtanong sa abogado. Maaaring luma o hindi angkop sa iyo ang impormasyon. Kung emergency, makipag-ugnayan agad sa mga serbisyong pang-emergency ng iyong bansa nang hindi hinihintay si Serena.</string>
     <string name="legal_footer">Hindi ako abogado. Binabasa ko lang ang nahanap ko. Para sa payo, magtanong sa abogado.</string>
+    <string name="call_offer">Tatawagan ko ba ang %1$s para sa iyo? Sabihin ang oo para tumawag.</string>
+    <string name="call_offer_repeat">Ang numero ay %1$s. Hindi ako tatawag hangga\'t hindi ka nagsasabi ng oo.</string>
+    <string name="call_pressed">Pinindot ko ang call button. Pakinggan kung nagri-ring; hindi ko alam kung kumonekta.</string>
+    <string name="call_focus">Naka-focus ang call button. I-double tap para tumawag.</string>
+    <string name="call_button_missing">Binuksan ko ang phone screen na may numero, pero hindi ko nahanap ang call button. Karaniwan itong nasa ibaba.</string>
+    <string name="call_test_ok">Test lang: bumukas ang phone screen na may %1$s at nahanap ko ang call button. Hindi ko ito pinindot.</string>
+    <string name="call_test_missing">Test lang: bumukas ang phone screen na may %1$s, pero hindi ko nahanap ang call button. Magpadala ng bug report mula sa screen na ito.</string>
+    <string name="care_hotline_jp">Yorisoi Hotline</string>
+    <string name="care_hotline_us">ang 988 Suicide and Crisis Lifeline</string>
 </resources>
