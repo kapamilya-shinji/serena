@@ -660,6 +660,42 @@ class SerenaLocalAiFeatures(private val service: SerenaScreenReaderService) {
             "say that again", "repeat that", "ano ang sinabi mo", "ulitin mo", "unsa imong giingon", "usba", "qué dijiste", "que dijiste", "repite").any { l.contains(it) }
     }
 
+    private fun asksPhotoCheck(r: String): Boolean {
+        val l = r.lowercase(Locale.ROOT)
+        return listOf("写真を確認", "写真をチェック", "画像を確認", "写真を見て", "check this photo", "check the photo", "check this picture",
+            "before i send", "tingnan ang larawan", "suriin ang larawan", "susiha ang hulagway", "revisa la foto", "comprueba la foto").any { l.contains(it) }
+    }
+
+    /** 5.15.54: the biggest picture on screen (a photo about to be sent), described with what might be private. */
+    private suspend fun checkPhotoBeforeSending() {
+        if (!GemmaOnDevice.isModelInstalled(ctx)) { sayNotInstalled(); return }
+        val root = service.rootInActiveWindow
+        var best: AccessibilityNodeInfo? = null; var bestArea = 0
+        fun visit(n: AccessibilityNodeInfo?, depth: Int) {
+            if (n == null || depth > 40) return
+            if (n.isVisibleToUser && (n.className?.toString()?.contains("Image") == true)) {
+                val r = android.graphics.Rect(); n.getBoundsInScreen(r)
+                val area = r.width() * r.height()
+                if (area > bestArea) { bestArea = area; best = n }
+            }
+            for (i in 0 until n.childCount) visit(n.getChild(i), depth + 1)
+        }
+        visit(root, 0)
+        val target = best
+        if (target == null || bestArea < 200 * 200) { speak(service.getString(R.string.photo_check_none)); stepDone = false; return }
+        speak(service.getString(R.string.lai_looking))
+        val crop = ScreenCapture.captureNode(service, target)
+        if (crop == null) { speak(service.getString(if (ScreenCapture.lastFailureWasSecure) R.string.lai_secure_screen else R.string.lai_failed)); stepDone = false; return }
+        val prompt = "A blind person is about to send this photo. In two short sentences, say what it shows, and read any large text. " +
+            "Then, only if you see it, say whether it shows something private: a home address, a card or ID, a screen with personal details, a document, or someone's face. " +
+            LocalAiSettings.answerLanguageInstruction()
+        val answer = GemmaOnDevice.describeImage(ctx, crop, prompt)
+        crop.recycle()
+        if (answer == null) { speak(GemmaOnDevice.failureMessage(service)); stepDone = false; return }
+        lastAnswer = answer
+        speak(service.getString(R.string.photo_check_result, answer))
+    }
+
     /**
      * 5.15.53: reads an image CAPTCHA: the instruction, the audio or accessibility way if the page offers one,
      * then each picture in the grid with its row and column. Serena never touches the tiles or the button.
@@ -833,6 +869,8 @@ class SerenaLocalAiFeatures(private val service: SerenaScreenReaderService) {
         }
         // 5.15.53 (Shinji's yes on Dec 25: image CAPTCHAs): describe each picture; he chooses and presses.
         if (CaptchaReader.asks(request)) { readCaptcha(); return }
+        // 5.15.54 (送る前の写真チェック, picked on Dec 24): describe the photo on screen before it's sent.
+        if (asksPhotoCheck(request)) { checkPhotoBeforeSending(); return }
         // 5.15.48 (five extras: calendar): today's or tomorrow's events, read only.
         if (readCalendar(request)) return
         // 5.15.51 (five extras: voice replies): reply to the last message notification, after a read-back and a yes.

@@ -2101,4 +2101,6 @@ AI: アシスタントのAI（Gemma）と文字の読み取り（ML Kit）は、
     <string name="captcha_unlikely">当てはまらなさそうです。</string>
     <string name="captcha_unsure">わかりません。</string>
     <string name="captcha_end">画像は以上です。わたしの見立ては外れることがあるので、最後はご自分で決めてください。</string>
+    <string name="photo_check_none">この画面に写真が見つかりません。先に写真か、その送る前の画面を開いてください。</string>
+    <string name="photo_check_result">写真の確認: %1$s わたしの見立ては外れることがあるので、大事なときは信頼できる人にも確かめてください。</string>
 </resources>
