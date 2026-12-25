@@ -25,4 +25,26 @@ object ReadingOrder {
         out.addAll(row.sortedWith(compareBy<Int>({ boxes[it].left }, { boxes[it].top }, { it })))
         return out
     }
+
+    /**
+     * 5.15.39: the box that comes right after (or before) [cur] by position among [boxes]: further right in the same
+     * row, else the first of the next row (backwards the mirror). -1 when [cur] is the last (first). Pure, for tests.
+     */
+    fun nextByPosition(boxes: List<Box>, cur: Int, forward: Boolean): Int {
+        val c = boxes[cur]
+        val cy = (c.top + c.bottom) / 2; val cx = (c.left + c.right) / 2
+        val half = maxOf((c.bottom - c.top) / 2, 10)
+        var best = -1; var bestKey = Pair(0, 0)
+        for (i in boxes.indices) {
+            if (i == cur) continue
+            val b = boxes[i]
+            val y = (b.top + b.bottom) / 2; val x = (b.left + b.right) / 2
+            val sameRow = kotlin.math.abs(y - cy) < half
+            val ok = if (forward) (sameRow && x > cx) || y >= cy + half else (sameRow && x < cx) || y <= cy - half
+            if (!ok) continue
+            val key = Pair(if (sameRow) 0 else (y - cy) * (if (forward) 1 else -1), (x - cx) * (if (forward) 1 else -1))
+            if (best == -1 || key.first < bestKey.first || (key.first == bestKey.first && key.second < bestKey.second)) { best = i; bestKey = key }
+        }
+        return best
+    }
 }

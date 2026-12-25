@@ -606,18 +606,12 @@ class SerenaFocusNavigator(
 
     /** The app icon on this home page that comes right after (or before) [cur] by position, or null. */
     private fun nearestWorkspaceIcon(nodes: List<AccessibilityNodeInfo>, cur: AccessibilityNodeInfo, forward: Boolean): AccessibilityNodeInfo? {
-        val c = android.graphics.Rect().also { cur.getBoundsInScreen(it) }
-        val half = maxOf(c.height() / 2, 10)
-        val cand = nodes.filter { n -> isWorkspaceNode(n) && !evaluator.isSameNode(n, cur) && !isWithin(cur, n) && !isWithin(n, cur) }
-            .map { n -> n to android.graphics.Rect().also { n.getBoundsInScreen(it) } }
-            .filter { (_, r) ->
-                val sameRow = kotlin.math.abs(r.centerY() - c.centerY()) < half
-                if (forward) (sameRow && r.centerX() > c.centerX()) || r.centerY() >= c.centerY() + half
-                else (sameRow && r.centerX() < c.centerX()) || r.centerY() <= c.centerY() - half
-            }
-        val rowKey = { r: android.graphics.Rect -> r.centerY() / maxOf(half, 1) }
-        return if (forward) cand.minWithOrNull(compareBy({ rowKey(it.second) }, { it.second.centerX() }))?.first
-        else cand.maxWithOrNull(compareBy({ rowKey(it.second) }, { it.second.centerX() }))?.first
+        val cand = nodes.filter { n -> isWorkspaceNode(n) && !evaluator.isSameNode(n, cur) && !isWithin(cur, n) }
+        if (cand.isEmpty()) return null
+        val all = listOf(cur) + cand
+        val boxes = all.map { n -> android.graphics.Rect().also { n.getBoundsInScreen(it) }.let { r -> ReadingOrder.Box(r.left, r.top, r.right, r.bottom) } }
+        val k = ReadingOrder.nextByPosition(boxes, 0, forward)
+        return if (k > 0) all[k] else null
     }
 
     /** 5.15.22: when the last flick was made, to tell whether a touch came after it. */
