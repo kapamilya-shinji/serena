@@ -1633,4 +1633,6 @@ Sharing this log with developer Shinji helps diagnose and fix the issue quickly.
     <string name="lai_agent_opening_app">Opening %1$s first.</string>
     <string name="lai_agent_wrong_app">I won\'t press buttons on Serena\'s own screen for this. Please tell me which app to do it in.</string>
     <string name="lai_bulk_read_confirm">I\'m about to mark %1$s as read. Many change at once and it\'s hard to undo. Shall I go ahead?</string>
+    <string name="lai_went_home">Went to the home screen.</string>
+    <string name="lai_step_hold">Pressing and holding %1$s.</string>
 </resources>

@@ -1738,4 +1738,6 @@ Ang pagbabahagi sa log nga kini sa developer nga si Shinji kay makakatulong aron
     <string name="lai_agent_opening_app">Ablihan sa nako ang %1$s.</string>
     <string name="lai_agent_wrong_app">Dili nako pisliton ang mga button sa kaugalingong screen ni Serena para niini. Ingna ko kung asa nga app kini buhaton.</string>
     <string name="lai_bulk_read_confirm">Markahan nako nga nabasa na ang %1$s. Dungan kining mausab ug lisod ibalik. Padayonon ba nako?</string>
+    <string name="lai_went_home">Mibalik na sa home screen.</string>
+    <string name="lai_step_hold">Gipadugay og pislit ang %1$s.</string>
 </resources>
