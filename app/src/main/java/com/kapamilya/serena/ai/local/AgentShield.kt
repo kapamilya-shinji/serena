@@ -96,6 +96,12 @@ object AgentShield {
         return false
     }
 
+    /** 5.15.23: a store or payment app, where every price on screen stays guarded. */
+    fun isStorePackage(packageName: String?): Boolean {
+        val p = packageName?.lowercase(Locale.ROOT) ?: return false
+        return STORE_PACKAGES.any { p.startsWith(it) } || SENSITIVE_PACKAGE_HINTS.any { p.contains(it) }
+    }
+
     // 5.15.9: a send button; before it is pressed the assistant reads what is really on the screen.
     private val SEND_WORDS = listOf("送信", "送る", "返信を送信", "send", "send message", "send email", "ipadala", "ipasa", "enviar")
 

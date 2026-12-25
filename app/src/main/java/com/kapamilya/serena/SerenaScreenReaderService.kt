@@ -5281,6 +5281,18 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
         return null
     }
 
+    /**
+     * 5.15.23: true when this list row is unread, by the same rule the reading uses: the row's own state, or a
+     * whole "unread" word in the description or state of a node inside it, never in the subject or body.
+     */
+    fun isUnreadRow(node: AccessibilityNodeInfo): Boolean {
+        val own = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) node.stateDescription?.toString() else null
+        if (containsUnreadToken(own)) return true
+        val text = try { getNodeText(node) } catch (_: Exception) { "" }
+        if (containsUnreadToken(text)) return false
+        return findUnreadMarkInRow(node, 0) != null
+    }
+
     private fun buildNodeAnnouncement(node: AccessibilityNodeInfo): String {
         if (com.kapamilya.serena.security.SecureFieldGuard.isSecure(node)) return buildSecureFieldAnnouncement(node)
         var text = getNodeText(node)

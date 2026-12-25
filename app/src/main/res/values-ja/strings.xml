@@ -1757,4 +1757,8 @@
     <string name="lai_bulk_read_confirm">%1$sを既読にします。まとめて変わるので、元に戻すのは手間がかかります。いいですか？</string>
     <string name="lai_went_home">ホーム画面に戻りました。</string>
     <string name="lai_step_hold">%1$sを長押しします。</string>
+    <string name="lai_unread_mail_count">未読の%1$d件</string>
+    <string name="lai_marked_read">%1$sを既読にしました。</string>
+    <string name="lai_markread_no_button">未読を選んだけど、既読にするボタンが見つからんかったので、選ぶのをやめて何も変えていません。</string>
+    <string name="lai_markread_failed">既読にするボタンが反応しませんでした。何も変わっていません。</string>
 </resources>
