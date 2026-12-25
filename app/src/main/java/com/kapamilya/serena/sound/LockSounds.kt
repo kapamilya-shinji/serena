@@ -1,10 +1,5 @@
 package com.kapamilya.serena.sound
 
-import android.media.AudioAttributes
-import android.media.AudioFormat
-import android.media.AudioTrack
-import android.os.Handler
-import android.os.HandlerThread
 import kotlin.math.PI
 import kotlin.math.exp
 import kotlin.math.sin
@@ -19,8 +14,6 @@ import kotlin.math.sin
  */
 object LockSounds {
     private const val RATE = 44100
-    private val thread by lazy { HandlerThread("serena-lock-sound").apply { start() } }
-    private val handler by lazy { Handler(thread.looper) }
 
     private fun click(t: Double, at: Double, pitch: Double, body: Double, loud: Double, r: java.util.Random): Double {
         val d = t - at
@@ -66,25 +59,13 @@ object LockSounds {
         }
     }
 
-    fun playLock() = play(lock)
-    fun playUnlock() = play(unlock)
-
-    private fun play(data: ShortArray) {
-        handler.post {
-            try {
-                val track = AudioTrack.Builder()
-                    .setAudioAttributes(AudioAttributes.Builder()
-                        .setUsage(AudioAttributes.USAGE_ASSISTANCE_ACCESSIBILITY)
-                        .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build())
-                    .setAudioFormat(AudioFormat.Builder().setEncoding(AudioFormat.ENCODING_PCM_16BIT)
-                        .setSampleRate(RATE).setChannelMask(AudioFormat.CHANNEL_OUT_MONO).build())
-                    .setTransferMode(AudioTrack.MODE_STATIC)
-                    .setBufferSizeInBytes(data.size * 2)
-                    .build()
-                track.write(data, 0, data.size)
-                track.play()
-                handler.postDelayed({ try { track.release() } catch (_: Throwable) {} }, 800)
-            } catch (_: Throwable) {}
-        }
+    /** Loads both sounds early, so the first lock already plays from the pool. */
+    fun prepare(ctx: android.content.Context) {
+        SynthSoundPool.prepare(ctx, "lock", lock, RATE)
+        SynthSoundPool.prepare(ctx, "unlock", unlock, RATE)
     }
+
+    // 5.15.22: through SynthSoundPool (the accessibility sound path that Serena's other sounds use).
+    fun playLock(ctx: android.content.Context? = null) = SynthSoundPool.play(ctx, "lock", lock, RATE)
+    fun playUnlock(ctx: android.content.Context? = null) = SynthSoundPool.play(ctx, "unlock", unlock, RATE)
 }
