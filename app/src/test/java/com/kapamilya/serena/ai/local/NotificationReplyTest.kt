@@ -17,5 +17,7 @@ class NotificationReplyTest {
     @Test fun notReply() {
         assertEquals(null, NotificationReply.parse("今日のニュース"))
         assertEquals(null, NotificationReply.parse("Gmail を開いて既読にしてくれ"))
+        assertEquals(null, NotificationReply.parse("未読の返信を読んで"))
+        assertEquals(null, NotificationReply.parse("read the replies"))
     }
 }

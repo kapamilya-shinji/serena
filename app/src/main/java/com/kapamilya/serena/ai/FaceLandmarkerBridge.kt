@@ -79,6 +79,10 @@ object FaceLandmarkerBridge {
         }
     }
 
+    /** Whether a camera frame is wanted now (on, not broken, not too soon), so frames aren't converted for nothing. */
+    fun wantsFrame(ctx: Context): Boolean = isOn(ctx) && !broken && System.currentTimeMillis() - lastRunMs >= MIN_GAP_MS &&
+        (landmarker != null || modelFile(ctx).isFile || run { startDownload(ctx); false })
+
     /** Short phrase about the face's movements, or "" (off, not ready, nothing clear, or too soon after the last). */
     fun describe(ctx: Context, bitmap: Bitmap): String {
         if (!isOn(ctx)) return ""

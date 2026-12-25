@@ -53,6 +53,8 @@ object NotificationReply {
         val r = request.trim()
         val low = r.lowercase(Locale.ROOT)
         if (WANTS.none { low.contains(it) }) return null
+        // "返信を読んで" / "read the replies" asks to read, not to reply.
+        if (Regex("読んで|読み上げ|教えて|\\bread\\b|basahin|basaha|lee ").containsMatchIn(low) && !Regex("(?:って|と)\\s*(?:返信|返事)").containsMatchIn(r)) return null
         Regex("^[「『\"]?(.+?)[」』\"]?\\s*(?:って|と)\\s*(?:返信|返事)").find(r)?.let { return it.groupValues[1].trim() }
         Regex("(?:返信|返事)(?:して|で)?[、,]?\\s*[「『\"](.+?)[」』\"]").find(r)?.let { return it.groupValues[1].trim() }
         Regex("reply(?: to (?:it|that|them|the message))?(?: saying|:| with)\\s+(.+)$", RegexOption.IGNORE_CASE).find(r)?.let { return it.groupValues[1].trim().trim('"') }
