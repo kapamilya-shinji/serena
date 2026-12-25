@@ -1763,4 +1763,7 @@ Compartir este registro con el desarrollador Shinji ayuda a diagnosticar y soluc
     <string name="piper_ru_female">Ruso: voz femenina (el motor de voz del teléfono)</string>
     <string name="piper_phone_voices">Elegir una voz del motor de voz del teléfono</string>
     <string name="piper_ru_set">Cambiado a %1$s.</string>
+    <string name="lai_agent_opening_app">Primero abro %1$s.</string>
+    <string name="lai_agent_wrong_app">No pulsaré botones de la propia pantalla de Serena para esto. Dime en qué aplicación hacerlo.</string>
+    <string name="lai_bulk_read_confirm">Voy a marcar %1$s como leído. Cambian muchos a la vez y es difícil deshacerlo. ¿Sigo?</string>
 </resources>

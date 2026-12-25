@@ -1752,4 +1752,7 @@
     <string name="piper_ru_female">ロシア語: 女性の声（スマホの読み上げエンジン）</string>
     <string name="piper_phone_voices">スマホの読み上げエンジンの声を選ぶ</string>
     <string name="piper_ru_set">%1$sにしました。</string>
+    <string name="lai_agent_opening_app">まず%1$sを開きます。</string>
+    <string name="lai_agent_wrong_app">セレナ自身の画面のボタンは押しません。どのアプリでやるか、アプリの名前を入れてもう一度言ってください。</string>
+    <string name="lai_bulk_read_confirm">%1$sを既読にします。まとめて変わるので、元に戻すのは手間がかかります。いいですか？</string>
 </resources>

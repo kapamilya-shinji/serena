@@ -1730,4 +1730,7 @@ Ang pagbabahagi ng log na ito sa developer na si Shinji ay makakatulong upang ma
     <string name="piper_ru_female">Russian: boses ng babae (speech engine ng phone)</string>
     <string name="piper_phone_voices">Pumili ng boses ng speech engine ng phone</string>
     <string name="piper_ru_set">Itinakda sa %1$s.</string>
+    <string name="lai_agent_opening_app">Bubuksan ko muna ang %1$s.</string>
+    <string name="lai_agent_wrong_app">Hindi ko pipindutin ang mga button sa sariling screen ni Serena para dito. Sabihin mo kung saang app ito gagawin.</string>
+    <string name="lai_bulk_read_confirm">Mamarkahan ko bilang nabasa ang %1$s. Sabay-sabay itong magbabago at mahirap ibalik. Itutuloy ko ba?</string>
 </resources>

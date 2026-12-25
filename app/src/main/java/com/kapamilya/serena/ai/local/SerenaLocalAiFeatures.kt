@@ -437,10 +437,10 @@ class SerenaLocalAiFeatures(private val service: SerenaScreenReaderService) {
      */
     private fun asksForAction(request: String): Boolean {
         val r = request.lowercase(Locale.ROOT)
-        val ja = listOf("開い", "開け", "ひらい", "起動", "押し", "押せ", "押して", "タップ", "送っ", "送信", "送れ", "入力", "書いて", "打って",
+        val ja = listOf("開い", "開け", "ひらい", "起動", "既読", "未読に", "押し", "押せ", "押して", "タップ", "送っ", "送信", "送れ", "入力", "書いて", "打って",
             "消して", "削除", "戻っ", "戻して", "戻る", "スクロール", "探して", "検索", "再生", "止めて", "とめて", "閉じ", "電話", "かけて",
             "選んで", "切り替", "設定して", "オンに", "オフに", "つけて", "撮って", "撮影", "進んで", "下げて", "上げて", "見せて", "読んで")
-        val en = listOf("open", "tap", "press", "click", "send", "type", "write", "delete", "go back", "scroll", "search", "play",
+        val en = listOf("open", "mark as read", "mark read", "tap", "press", "click", "send", "type", "write", "delete", "go back", "scroll", "search", "play",
             "stop", "close", "call", "select", "switch", "turn on", "turn off", "take a photo", "take a picture", "read")
         return ja.any { r.contains(it) } || en.any { Regex("\\b" + Regex.escape(it) + "\\b").containsMatchIn(r) }
     }
@@ -481,6 +481,18 @@ class SerenaLocalAiFeatures(private val service: SerenaScreenReaderService) {
         var repeats = 0
         val history = mutableListOf<String>()
         val maxSteps = if (answerOnly) 1 else 20
+        // 5.15.21 (Shinji asked "Gmailを開いて未読を全部既読にして" while Serena's own screen was in front, and the
+        // AI pressed a button there instead of opening Gmail): when the request names an installed app that is
+        // not in front, open it first, by itself, before the AI sees any screen.
+        val named = if (answerOnly) null else namedApp(request)
+        if (named != null && service.rootInActiveWindow?.packageName?.toString() != named.second) {
+            assistantLog("opening the app named in the request")
+            speak(service.getString(R.string.lai_agent_opening_app, named.first), TextToSpeech.QUEUE_ADD)
+            if (openApp(named.first)) {
+                history.add("open_app \"${named.first}\"")
+                delay(2500)
+            }
+        }
         for (step in 0 until maxSteps) {
             if (!scope.isActive || agentJob?.isActive != true) return
             val root = service.rootInActiveWindow
@@ -512,6 +524,7 @@ class SerenaLocalAiFeatures(private val service: SerenaScreenReaderService) {
                     appendLine("If the last step failed or changed nothing, look at the screen again and try a different way (another item, scrolling, going back, or opening the app again); never repeat the same step.")
                 }
                 if (!answerOnly) appendLine("Carry the request through to the end yourself, one step at a time. Say in a few words what you are doing in \"say\".")
+                if (!answerOnly) appendLine("Work inside the app the user named. Never press items on Kapamilya Serena's own screens unless the user asked about Serena itself. If you can't find a way to do it, use handoff and say why, instead of doing something else.")
                 if (aboutScreen) {
                     appendLine("Current app: ${pkg ?: "unknown"}. The image is the current screen. The screen items are:")
                     appendLine("<screen>")
@@ -581,6 +594,31 @@ class SerenaLocalAiFeatures(private val service: SerenaScreenReaderService) {
             if (action == "open_app" && json.optString("app").lowercase(Locale.ROOT).let { it.contains("camera") || it.contains("カメラ") } && !mentionsPhoto(request)) {
                 assistantLog("blocked: camera app not asked for")
                 speak(service.getString(R.string.lai_agent_no_photo)); return
+            }
+            // 5.15.21: never press something on Serena's own screens for a request that isn't about Serena.
+            if (action == "click" && pkg == service.packageName && !mentionsSerena(request)) {
+                assistantLog("blocked: a button on Serena's own screen, not asked for")
+                speak(service.getString(R.string.lai_agent_wrong_app)); return
+            }
+            // 5.15.21: marking many mails or messages as read at once is hard to undo: say how many and ask once.
+            if (action == "click" && item != null && asksForAll(request)) {
+                val nodeText = try { service.getNodeText(item.node) } catch (_: Exception) { "" }
+                if (isMarkReadLabel(label) || isMarkReadLabel(nodeText)) {
+                    val scope = selectedCount(items) ?: label.ifBlank { nodeText }
+                    assistantLog("asking before marking many as read")
+                    speak(service.getString(R.string.lai_bulk_read_confirm, scope))
+                    waitUntilQuiet(30000L)
+                    val answer = VoiceInput.listenOnce(ctx)
+                    if (!VoiceInput.isYes(answer)) {
+                        assistantLog("mark as read declined or no clear yes")
+                        speak(service.getString(R.string.lai_agent_declined)); return
+                    }
+                    assistantLog("marking as read after yes")
+                    val ok = perform(action, item, json)
+                    history.add("mark as read${if (!ok) " (failed)" else ""}")
+                    delay(1500)
+                    continue
+                }
             }
             // 5.15.6: the same action on the same item twice in a row means the assistant is going round in circles.
             val stepKey = "$action|$index|$label|${json.optString("app")}"
@@ -660,7 +698,8 @@ class SerenaLocalAiFeatures(private val service: SerenaScreenReaderService) {
                     continue
                 }
             }
-            assistantLog("step $step: $action")
+            // 5.15.21: the kind of item too (its class, never its words), so a bug report shows what was pressed.
+            assistantLog("step $step: $action${item?.node?.className?.toString()?.substringAfterLast('.')?.let { " on a $it" } ?: ""}")
             val risky = json.optBoolean("risky", false) || AgentShield.isRiskyLabel(label) ||
                 (action == "click" && AgentShield.needsConfirmationForPackage(pkg))
             if (risky && action in setOf("click", "type", "open_app")) {
@@ -894,6 +933,39 @@ class SerenaLocalAiFeatures(private val service: SerenaScreenReaderService) {
             return null
         }
         return find(root, 0)
+    }
+
+    /** 5.15.21: the installed app whose name is in the request (the longest match), as label to package. */
+    private fun namedApp(request: String): Pair<String, String>? = try {
+        val r = request.lowercase(Locale.ROOT)
+        val pm = service.packageManager
+        val launcher = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+        pm.queryIntentActivities(launcher, PackageManager.MATCH_ALL)
+            .map { it.loadLabel(pm).toString() to it.activityInfo.packageName }
+            .filter { (label, p) -> label.length >= 3 && p != service.packageName && r.contains(label.lowercase(Locale.ROOT)) }
+            .maxByOrNull { it.first.length }
+    } catch (_: Exception) { null }
+
+    private fun mentionsSerena(request: String): Boolean {
+        val r = request.lowercase(Locale.ROOT)
+        return listOf("セレナ", "serena", "カパミリャ", "kapamilya").any { r.contains(it) }
+    }
+
+    private fun asksForAll(request: String): Boolean {
+        val r = request.lowercase(Locale.ROOT)
+        return listOf("全部", "全て", "すべて", "ぜんぶ", "まとめて", "all ", "every").any { r.contains(it) } || r.endsWith("all")
+    }
+
+    private fun isMarkReadLabel(text: String): Boolean {
+        val t = text.lowercase(Locale.ROOT)
+        return (t.contains("既読") && !t.contains("未読にする")) || t.contains("mark as read") || t.contains("mark read") ||
+            t.contains("markahan bilang nabasa") || t.contains("marcar como leído")
+    }
+
+    /** "3件選択" / "3 selected" as shown on the screen, or null. */
+    private fun selectedCount(items: List<ScreenItem>): String? {
+        val re = Regex("(\\d+)\\s*(件(を)?選択|selected|item(s)? selected)", RegexOption.IGNORE_CASE)
+        return items.firstNotNullOfOrNull { re.find(it.label)?.value }
     }
 
     private fun openApp(name: String): Boolean {

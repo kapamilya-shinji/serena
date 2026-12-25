@@ -1735,4 +1735,7 @@ Ang pagbabahagi sa log nga kini sa developer nga si Shinji kay makakatulong aron
     <string name="piper_ru_female">Russian: tingog sa babaye (speech engine sa phone)</string>
     <string name="piper_phone_voices">Pagpili og tingog sa speech engine sa phone</string>
     <string name="piper_ru_set">Gibutang sa %1$s.</string>
+    <string name="lai_agent_opening_app">Ablihan sa nako ang %1$s.</string>
+    <string name="lai_agent_wrong_app">Dili nako pisliton ang mga button sa kaugalingong screen ni Serena para niini. Ingna ko kung asa nga app kini buhaton.</string>
+    <string name="lai_bulk_read_confirm">Markahan nako nga nabasa na ang %1$s. Dungan kining mausab ug lisod ibalik. Padayonon ba nako?</string>
 </resources>
