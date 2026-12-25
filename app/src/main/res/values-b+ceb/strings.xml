@@ -1998,4 +1998,19 @@ Mga na-save nga pulong (%1$d):</string>
     <string name="face_pucker">nakanguso</string>
     <string name="face_cheeks_puffed">gibusog ang aping</string>
     <string name="face_tongue_out">nakagawas ang dila</string>
+    <string name="lai_timer_set">Na-set ang timer sulod sa %1$s.</string>
+    <string name="lai_alarm_set">Na-set ang alarm sa %1$s.</string>
+    <string name="lai_clock_failed">Wala kini gidawat sa clock app. Palihug ablihi ang clock app.</string>
+    <plurals name="lai_hours">
+        <item quantity="one">%d ka oras</item>
+        <item quantity="other">%d ka oras</item>
+    </plurals>
+    <plurals name="lai_minutes">
+        <item quantity="one">%d minuto</item>
+        <item quantity="other">%d minutos</item>
+    </plurals>
+    <plurals name="lai_seconds">
+        <item quantity="one">%d segundo</item>
+        <item quantity="other">%d segundos</item>
+    </plurals>
 </resources>

@@ -2026,4 +2026,19 @@ Palabras guardadas (%1$d):</string>
     <string name="face_pucker">labios fruncidos</string>
     <string name="face_cheeks_puffed">mejillas infladas</string>
     <string name="face_tongue_out">sacando la lengua</string>
+    <string name="lai_timer_set">Temporizador puesto: %1$s.</string>
+    <string name="lai_alarm_set">Alarma puesta a las %1$s.</string>
+    <string name="lai_clock_failed">La app de reloj no lo aceptó. Abre la app de reloj.</string>
+    <plurals name="lai_hours">
+        <item quantity="one">%d hora</item>
+        <item quantity="other">%d horas</item>
+    </plurals>
+    <plurals name="lai_minutes">
+        <item quantity="one">%d minuto</item>
+        <item quantity="other">%d minutos</item>
+    </plurals>
+    <plurals name="lai_seconds">
+        <item quantity="one">%d segundo</item>
+        <item quantity="other">%d segundos</item>
+    </plurals>
 </resources>

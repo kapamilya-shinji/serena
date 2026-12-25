@@ -647,6 +647,38 @@ class SerenaLocalAiFeatures(private val service: SerenaScreenReaderService) {
         } catch (_: Exception) {}
     }
 
+    /** 5.15.47: "5分のタイマー", "7時半に起こして": the phone's clock app sets it without showing its screen. */
+    private suspend fun setAlarmOrTimer(request: String): Boolean {
+        val ask = AssistantAlarm.parse(request) ?: return false
+        val intent = when (ask) {
+            is AssistantAlarm.Ask.Timer -> android.content.Intent(android.provider.AlarmClock.ACTION_SET_TIMER)
+                .putExtra(android.provider.AlarmClock.EXTRA_LENGTH, ask.seconds)
+                .putExtra(android.provider.AlarmClock.EXTRA_SKIP_UI, true)
+            is AssistantAlarm.Ask.Alarm -> android.content.Intent(android.provider.AlarmClock.ACTION_SET_ALARM)
+                .putExtra(android.provider.AlarmClock.EXTRA_HOUR, ask.hour)
+                .putExtra(android.provider.AlarmClock.EXTRA_MINUTES, ask.minute)
+                .putExtra(android.provider.AlarmClock.EXTRA_SKIP_UI, true)
+        }.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+        val ok = try { withContext(Dispatchers.Main) { service.startActivity(intent) }; true } catch (e: Exception) { assistantLog("clock app refused: ${e.javaClass.simpleName}"); false }
+        if (!ok) { stepDone = false; speak(service.getString(R.string.lai_clock_failed)); return true }
+        assistantLog(if (ask is AssistantAlarm.Ask.Timer) "timer set" else "alarm set")
+        speak(when (ask) {
+            is AssistantAlarm.Ask.Timer -> {
+                val h = ask.seconds / 3600; val m = ask.seconds % 3600 / 60; val sec = ask.seconds % 60
+                service.getString(R.string.lai_timer_set, listOfNotNull(
+                    h.takeIf { it > 0 }?.let { service.resources.getQuantityString(R.plurals.lai_hours, it, it) },
+                    m.takeIf { it > 0 }?.let { service.resources.getQuantityString(R.plurals.lai_minutes, it, it) },
+                    sec.takeIf { it > 0 }?.let { service.resources.getQuantityString(R.plurals.lai_seconds, it, it) }
+                ).joinToString(" "))
+            }
+            is AssistantAlarm.Ask.Alarm -> {
+                val cal = java.util.Calendar.getInstance().apply { set(java.util.Calendar.HOUR_OF_DAY, ask.hour); set(java.util.Calendar.MINUTE, ask.minute) }
+                service.getString(R.string.lai_alarm_set, android.text.format.DateFormat.getTimeFormat(service).format(cal.time))
+            }
+        })
+        return true
+    }
+
     /** 5.15.42: whether the last step really got done (an answer, the job finished), not only tried. */
     @Volatile private var stepDone = true
 
@@ -662,6 +694,8 @@ class SerenaLocalAiFeatures(private val service: SerenaScreenReaderService) {
     private suspend fun runOneRequest(request: String, answerOnlyAsked: Boolean) {
         stepDone = true
         if (startSerenaFeatureByName(request)) return
+        // 5.15.47 (Shinji's five extras: alarms and timers): set through the phone's own clock app.
+        if (!answerOnlyAsked && setAlarmOrTimer(request)) return
         // 5.15.21 (Shinji: "足しとくか"): "ホームに戻って" / "ホームに行って" on its own goes home at once, without the AI.
         if (!answerOnlyAsked && AssistantHome.isOnlyGoHome(request)) {
             assistantLog("go home")

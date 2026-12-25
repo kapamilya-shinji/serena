@@ -2015,4 +2015,19 @@ AI: アシスタントのAI（Gemma）と文字の読み取り（ML Kit）は、
     <string name="face_pucker">口をすぼめています</string>
     <string name="face_cheeks_puffed">頬をふくらませています</string>
     <string name="face_tongue_out">舌を出しています</string>
+    <string name="lai_timer_set">%1$sのタイマーをセットしました。</string>
+    <string name="lai_alarm_set">%1$sにアラームをセットしました。</string>
+    <string name="lai_clock_failed">スマホの時計アプリがセットできませんでした。時計アプリを開いてください。</string>
+    <plurals name="lai_hours">
+        <item quantity="one">%d時間</item>
+        <item quantity="other">%d時間</item>
+    </plurals>
+    <plurals name="lai_minutes">
+        <item quantity="one">%d分</item>
+        <item quantity="other">%d分</item>
+    </plurals>
+    <plurals name="lai_seconds">
+        <item quantity="one">%d秒</item>
+        <item quantity="other">%d秒</item>
+    </plurals>
 </resources>
