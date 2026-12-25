@@ -1793,8 +1793,9 @@ Ang pagbabahagi sa log nga kini sa developer nga si Shinji kay makakatulong aron
     <string name="call_pressed">Gipindot nako ang call button. Paminaw kung nag-ring; dili nako mahibal-an kung nakonektar.</string>
     <string name="call_focus">Naka-focus ang call button. I-double tap aron motawag.</string>
     <string name="call_button_missing">Giablihan nako ang phone screen nga naay numero, pero wala nako makit-i ang call button. Kasagaran naa kini sa ubos.</string>
-    <string name="call_test_ok">Test ra: naabli ang phone screen nga naay %1$s ug nakit-an nako ang call button. Wala nako kini pindota.</string>
-    <string name="call_test_missing">Test ra: naabli ang phone screen nga naay %1$s, pero wala nako makit-i ang call button. Palihug ipadala ang bug report gikan niini nga screen.</string>
+    <string name="call_test_ok">Nahuman ang test: nakit-an nako ang call button ug gisirhan ang phone screen. Walay gitawagan.</string>
+    <string name="call_test_missing">Nahuman ang test: wala nako makit-i ang call button, ug gisirhan ang phone screen. Walay gitawagan. Palihug ipadala ang bug report.</string>
     <string name="care_hotline_jp">Yorisoi Hotline</string>
     <string name="care_hotline_us">ang 988 Suicide and Crisis Lifeline</string>
+    <string name="call_test_start">Test sa tawag: ablihan nako ang phone screen nga walay numero, pangitaon ang call button, ug sirhan dayon. Ayaw sa hikapa ang screen.</string>
 </resources>
