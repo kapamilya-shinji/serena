@@ -2075,4 +2075,13 @@ Mga na-save nga pulong (%1$d):</string>
     <string name="reply_failed">Wala gidawat sa %1$s ang tubag. Tubag sa app.</string>
     <string name="history_empty">Walay nasulti sa wala pa niini.</string>
     <string name="history_list">Sa wala pa, pinakabag-o una: %1$s</string>
+    <string name="captcha_audio_first">Adunay audio challenge kini nga page. Kasagaran mas sayon kana: pangitaa ang audio button.</string>
+    <string name="captcha_hcaptcha_first">Morag hCaptcha kini. Adunay accessibility option para sa buta sa kaugalingon niini nga website.</string>
+    <string name="captcha_not_found">Walay nakit-an nga image puzzle niini nga screen.</string>
+    <string name="captcha_start">Giingon sa puzzle: %1$s. %2$d ka hulagway. Hulagwayon nako ang matag usa; ikaw ang mopili ug mopindot.</string>
+    <string name="captcha_tile">Hulagway %1$d, laray %2$d, kolum %3$d: %4$s. %5$s</string>
+    <string name="captcha_likely">Basin mohaum.</string>
+    <string name="captcha_unlikely">Basin dili.</string>
+    <string name="captcha_unsure">Dili matino.</string>
+    <string name="captcha_end">Mao na tanan ang hulagway. Basin sayop ang akong tag-an, busa ikaw ang modesisyon.</string>
 </resources>

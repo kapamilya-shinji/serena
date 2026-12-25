@@ -2092,4 +2092,13 @@ AI: アシスタントのAI（Gemma）と文字の読み取り（ML Kit）は、
     <string name="reply_failed">%1$sが返信を受け付けませんでした。アプリで返信してください。</string>
     <string name="history_empty">直前には何も読んでいません。</string>
     <string name="history_list">直前に読んだこと、新しい順です。%1$s</string>
+    <string name="captcha_audio_first">このページには音声で解く方法があります。たいていそちらが楽なので、音声のボタンを探してください。</string>
+    <string name="captcha_hcaptcha_first">これは hCaptcha のようです。hCaptcha のサイトに視覚障害者向けのアクセシビリティの登録があって、済ませると多くのパズルを飛ばせます。</string>
+    <string name="captcha_not_found">この画面に画像認証が見つかりません。</string>
+    <string name="captcha_start">画像認証の指示: %1$s。画像は%2$d枚です。1枚ずつ説明します。選ぶのと押すのは、ご自分でお願いします。</string>
+    <string name="captcha_tile">%1$d番、%2$d行目の%3$d列目: %4$s。%5$s</string>
+    <string name="captcha_likely">当てはまりそうです。</string>
+    <string name="captcha_unlikely">当てはまらなさそうです。</string>
+    <string name="captcha_unsure">わかりません。</string>
+    <string name="captcha_end">画像は以上です。わたしの見立ては外れることがあるので、最後はご自分で決めてください。</string>
 </resources>
