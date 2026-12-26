@@ -31,7 +31,7 @@ class StepRunner(private val doer: Doer) {
         const val MAX_STEPS = 6
     }
 
-    data class Result(val done: Int, val total: Int, val failedStep: String?)
+    data class Result(val done: Int, val total: Int, val failedStep: String?, val stoppedForCall: Boolean = false)
 
     private var running = false
 
@@ -66,6 +66,8 @@ class StepRunner(private val doer: Doer) {
             }
             doer.log("step ${i + 1} of ${steps.size}: ${if (ok) "done" else "not done"}")
             if (!ok) return Result(i, steps.size, step)
+            // 5.15.58: once a call is placed, the call takes over: the rest of the steps are not done.
+            if (kind == AssistantIntent.Kind.CALL && i < steps.size - 1) { doer.log("call placed: later steps left"); return Result(i + 1, steps.size, null, stoppedForCall = true) }
         }
         return Result(steps.size, steps.size, null)
     }
