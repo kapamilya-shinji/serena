@@ -5,9 +5,14 @@ import org.junit.Assert.*
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 import java.io.File
 
-/** The parts that need no phone. */
+/** The parts that need no phone. Robolectric is only here for Android's own JSON reader. */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [36])
 class CoreTest {
     @get:Rule val tmp = TemporaryFolder()
 
@@ -104,6 +109,14 @@ class CoreTest {
         f.better("http://a.example/"); f.allowPlain("a.example")
         assertNull(f.better("http://a.example/2")); assertFalse(f.wasOurs("https://a.example/"))
         assertNotNull(f.better("http://b.example/"))
+    }
+
+    @Test fun `a typed name may fall back to plain, but not past a wrong certificate`() {
+        val f = HttpsFirst()
+        f.guess("https://old.example"); assertTrue(f.wasOurs("https://old.example/")); assertFalse(f.wasPlain("https://old.example/"))
+        f.better("http://link.example/"); assertTrue(f.wasPlain("https://link.example/"))
+        f.worked("https://old.example/"); assertFalse(f.wasOurs("https://old.example/"))
+        assertFalse(f.wasOurs("https://other.example/"))
     }
 
     // ---- Adverts -----------------------------------------------------------------------------------------

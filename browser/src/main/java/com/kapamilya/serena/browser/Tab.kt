@@ -8,6 +8,8 @@ import android.net.Uri
 import android.net.http.SslError
 import android.os.Build
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.os.Message
 import android.os.SystemClock
 import android.view.View
@@ -90,6 +92,8 @@ class Tab(private val host: TabHost) {
         private set
     @Volatile private var adsOff = false
 
+    /** Not the view's own queue, which stands still while a tab is in the background. */
+    private val main = Handler(Looper.getMainLooper())
     private var saved: Bundle? = null
     private var restoreUrl = ""
     private var wanted = ""
@@ -227,8 +231,8 @@ class Tab(private val host: TabHost) {
 
     private fun arriveSoon(soft: Boolean) {
         val mine = ++turn
-        web?.postDelayed({
-            if (mine == turn && notice == null && (soft || !told)) { if (!soft) told = true; host.arrived(this, soft) }
+        main.postDelayed({
+            if (mine == turn && web != null && notice == null && (soft || !told)) { if (!soft) told = true; host.arrived(this, soft) }
         }, if (soft) 900 else 500)
     }
     /** The last page of this tab that was not Google's sign-in. */
@@ -299,6 +303,11 @@ class Tab(private val host: TabHost) {
             if (u != "about:blank") arriveSoon(soft = false)
         }
 
+        override fun onPageCommitVisible(view: WebView, u: String) {
+            // Some pages never finish loading. After a while what is there is good enough to begin with.
+            main.postDelayed({ if (web === view && startedUrl == u && loading && !told && notice == null) arriveSoon(soft = false) }, 8000)
+        }
+
         override fun doUpdateVisitedHistory(view: WebView, u: String, isReload: Boolean) {
             if (failing(u) || u == "about:blank") return
             val before = url
@@ -326,7 +335,7 @@ class Tab(private val host: TabHost) {
             // The page itself, or only a picture in it? A picture that fails stays silent, a page never does.
             val page = same(u, wanted) || (!same(startedUrl, wanted) && Address.hostOf(u) == Address.hostOf(wanted))
             if (!page) return
-            fail(Notice(Notice.cert(error), u.ifEmpty { wanted }))
+            fail(Notice(if (host.app.httpsFirst.wasPlain(u)) Notice.Kind.PLAIN_ONLY else Notice.cert(error), u.ifEmpty { wanted }))
         }
 
         @TargetApi(Build.VERSION_CODES.O_MR1) // Android 8.0 never calls this.

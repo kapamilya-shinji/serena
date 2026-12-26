@@ -7,6 +7,8 @@ package com.kapamilya.serena.browser.core
 class HttpsFirst {
     private val allowed = HashSet<String>()
     private val tried = HashSet<String>()
+    /** Sites whose address was typed without "http" or "https", so the encrypted way was our guess. */
+    private val guessed = HashSet<String>()
 
     /** The address to open instead of [url], or null when it is fine as it is. */
     fun better(url: String): String? {
@@ -20,11 +22,20 @@ class HttpsFirst {
         return Address.secure(url).replaceFirst(Regex("^(https://[^/?#:]*):80(?=[/?#]|$)"), "$1")
     }
 
-    /** True when [url] was only opened encrypted because of [better], so the plain way can be offered. */
-    fun wasOurs(url: String) = Address.hostOf(url).let { it in tried && it !in allowed } && url.startsWith("https://", true)
+    /** The person typed only a name; if nothing answers the encrypted way, the plain one may be offered. */
+    fun guess(url: String) { if (url.startsWith("https://", true)) guessed.add(Address.hostOf(url)) }
+
+    /** True when [url] was opened encrypted by our own choice, so the plain way can be offered when nothing answers. */
+    fun wasOurs(url: String) = wasPlain(url) || (url.startsWith("https://", true) && Address.hostOf(url).let { it in guessed && it !in allowed })
+
+    /**
+     * True when somebody wrote "http" and we made it better. Only then is a wrong certificate no reason to stop: many
+     * old sites have none of their own. For a typed name it is one, because it may be an attack on the way.
+     */
+    fun wasPlain(url: String) = url.startsWith("https://", true) && Address.hostOf(url).let { it in tried && it !in allowed }
 
     /** The encrypted way worked; a later plain link to the same site is made better again. */
-    fun worked(url: String) { if (url.startsWith("https://", true)) tried.remove(Address.hostOf(url)) }
+    fun worked(url: String) { if (url.startsWith("https://", true)) Address.hostOf(url).let { tried.remove(it); guessed.remove(it) } }
 
     fun allowPlain(host: String) { allowed.add(host) }
 }
