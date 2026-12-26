@@ -17,7 +17,6 @@ import android.webkit.GeolocationPermissions
 import android.webkit.JsResult
 import android.webkit.PermissionRequest
 import android.webkit.SslErrorHandler
-import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
@@ -99,7 +98,6 @@ class ScreenTest {
         override fun getMethod() = "GET"
         override fun getRequestHeaders() = emptyMap<String, String>()
     }
-    private class Failure(val c: Int, val d: String = "net::ERR") : WebResourceError() { override fun getErrorCode() = c; override fun getDescription() = d }
 
     /** The page answers what page.js would. */
     private fun answer(command: String, json: String) {
@@ -162,7 +160,7 @@ class ScreenTest {
         start(); open("https://a.example/"); load("https://a.example/")
         assertTrue(client.shouldOverrideUrlLoading(web, Ask("http://old.example/x")))
         assertEquals("https://old.example/x", shadowOf(web).lastLoadedUrl)
-        client.onReceivedError(web, Ask("https://old.example/x"), Failure(WebViewClient.ERROR_CONNECT)); idle()
+        a.tab.loadFailed("https://old.example/x", WebViewClient.ERROR_CONNECT, ""); idle()
         if (!a.online) { shadowOf(a.getSystemService(android.net.ConnectivityManager::class.java)); assertTrue(notice().isNotEmpty()); return }
         assertTrue(notice(), notice().contains("old.example") && notice().contains("暗号化"))
         press("暗号化なしで開く"); assertEquals("http://old.example/x", shadowOf(web).lastLoadedUrl)
@@ -196,7 +194,7 @@ class ScreenTest {
 
     @Test fun `a page that fails says why and can be tried again`() {
         start(); open("https://a.example/")
-        client.onReceivedError(web, Ask("https://a.example/"), Failure(WebViewClient.ERROR_REDIRECT_LOOP))
+        a.tab.loadFailed("https://a.example/", WebViewClient.ERROR_REDIRECT_LOOP, "")
         client.onPageStarted(web, "https://a.example/", null); client.onPageFinished(web, "https://a.example/"); idle(900)
         assertTrue(notice().isNotEmpty())
         press("もう一度試す"); assertEquals("", notice())
@@ -204,7 +202,7 @@ class ScreenTest {
 
     @Test fun `a crashed page does not take the browser with it`() {
         start(); open("https://a.example/"); load("https://a.example/")
-        assertTrue(client.onRenderProcessGone(web, Shadow.newInstanceOf(android.webkit.RenderProcessGoneDetail::class.java) ?: return)); idle()
+        a.tab.crashed(); idle()
         assertNull(a.tab.web); assertTrue(notice().contains("a.example"))
         press("もう一度試す"); assertEquals("https://a.example/", shadowOf(web).lastLoadedUrl)
     }
