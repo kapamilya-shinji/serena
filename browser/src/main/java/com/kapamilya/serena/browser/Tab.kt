@@ -1,10 +1,12 @@
 package com.kapamilya.serena.browser
 
 import android.annotation.SuppressLint
+import android.annotation.TargetApi
 import android.content.Context
 import android.graphics.Bitmap
 import android.net.Uri
 import android.net.http.SslError
+import android.os.Build
 import android.os.Bundle
 import android.os.Message
 import android.os.SystemClock
@@ -235,6 +237,20 @@ class Tab(private val host: TabHost) {
     /** True once after going back, so the focus returns to the link that was opened. */
     fun takeGoingBack(): Boolean = goingBack.also { goingBack = false }
 
+    internal fun loadFailed(u: String, code: Int, description: String) {
+        // Stopping a page, or a download that starts from a link, is not a failure.
+        if (description.contains("ERR_ABORTED") || (notice != null && failing(u))) return
+        val kind = Notice.load(code, host.online)
+        fail(Notice(if (kind == Notice.Kind.NO_ANSWER && host.app.httpsFirst.wasOurs(u)) Notice.Kind.PLAIN_ONLY else kind, u))
+    }
+    internal fun crashed() {
+        val u = shownUrl
+        loading = false
+        end()
+        remember(u, title)
+        fail(Notice(Notice.Kind.CRASHED, u))
+    }
+
     private inner class Client : WebViewClient() {
         override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
             val u = request.url.toString()
@@ -296,13 +312,7 @@ class Tab(private val host: TabHost) {
         }
 
         override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) {
-            if (!request.isForMainFrame) return
-            val u = request.url.toString()
-            // Stopping a page, or a download that starts from a link, is not a failure.
-            if (error.description?.contains("ERR_ABORTED") == true) return
-            if (notice != null && failing(u)) return
-            val kind = Notice.load(error.errorCode, host.online)
-            fail(Notice(if (kind == Notice.Kind.NO_ANSWER && host.app.httpsFirst.wasOurs(u)) Notice.Kind.PLAIN_ONLY else kind, u))
+            if (request.isForMainFrame) loadFailed(request.url.toString(), error.errorCode, error.description?.toString().orEmpty())
         }
 
         override fun onReceivedHttpError(view: WebView, request: WebResourceRequest, answer: WebResourceResponse) {
@@ -319,6 +329,7 @@ class Tab(private val host: TabHost) {
             fail(Notice(Notice.cert(error), u.ifEmpty { wanted }))
         }
 
+        @TargetApi(Build.VERSION_CODES.O_MR1) // Android 8.0 never calls this.
         override fun onSafeBrowsingHit(view: WebView, request: WebResourceRequest, threat: Int, answer: SafeBrowsingResponse) {
             // No report is sent: the address would tell others where the person was.
             answer.backToSafety(false)
@@ -326,12 +337,8 @@ class Tab(private val host: TabHost) {
         }
 
         override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
+            crashed()
             // Without this answer Android would stop the whole app.
-            val u = shownUrl
-            loading = false
-            end()
-            remember(u, title)
-            fail(Notice(Notice.Kind.CRASHED, u))
             return true
         }
 
