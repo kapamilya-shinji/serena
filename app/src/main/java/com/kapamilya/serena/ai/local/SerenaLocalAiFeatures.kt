@@ -631,6 +631,7 @@ class SerenaLocalAiFeatures(private val service: SerenaScreenReaderService) {
         }).run(steps)
         if (guard.refused > 0) assistantLog("step guard stopped a step calling itself (${guard.refused})")
         if (r.failedStep != null) speak(service.getString(R.string.lai_steps_partial, r.total, r.done, r.failedStep))
+        if (r.stoppedForCall) speak(service.getString(R.string.lai_steps_after_call), TextToSpeech.QUEUE_ADD)
     }
 
     /** 5.15.42: what is on screen now, roughly (app, window, first words), to tell whether a step changed it. */

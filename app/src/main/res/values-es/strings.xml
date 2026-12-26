@@ -2115,4 +2115,5 @@ Palabras guardadas (%1$d):</string>
     <string name="photo_check_none">No encuentro una foto en esta pantalla. Abre primero la foto o su vista previa.</string>
     <string name="photo_check_result">Revisión de la foto: %1$s Puedo equivocarme, así que si importa, pregunta a alguien de confianza.</string>
     <string name="help_whats_new">Novedades de esta versión</string>
+    <string name="lai_steps_after_call">La llamada va primero, así que dejé los demás pasos.</string>
 </resources>
