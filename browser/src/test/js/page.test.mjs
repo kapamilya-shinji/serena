@@ -103,6 +103,9 @@ test('finds the main part, with and without a main element', async () => {
   assert.equal((await ask('main')).n, '記事');
   await show(`<a href="/">メニュー</a><h1 id="only">ただ一つ</h1><p>${long}</p>`);
   assert.equal((await ask('main')).n, 'ただ一つ');
+  await show(`<header><h2>上</h2></header><nav><p>${long}</p></nav><div><p id="t">${long}</p></div>`);
+  await ask('main');
+  assert.equal(await active(), 't');
   await show('<p>短い</p>');
   assert.equal((await ask('main')).ok, false);
 });
@@ -135,10 +138,10 @@ test('a fixed menu bar is not a window, a real dialog is', async () => {
 
 test('names controls that have no name, and only those', async () => {
   await show(`<button class="btn btn-close"><svg width="20" height="20"></svg></button><a href="/cart"><i class="fa fa-shoppingCart">&nbsp;</i></a>
-    <a href="/about-us.html"><img src="/a8f0c1.png" width="50" height="50"></a><button>送信</button><button aria-label="設定"></button><button><span></span>&nbsp;</button><style>button,a{display:inline-block;min-width:20px;min-height:20px}</style>`);
+    <a href="/about-us.html"><img src="/a8f0c1.png" width="50" height="50"></a><a href="https://cdn.example/x/123456"><img src="/logo1.png" width="50" height="50"></a><button>送信</button><button aria-label="設定"></button><button><span></span>&nbsp;</button><style>button,a{display:inline-block;min-width:20px;min-height:20px}</style>`);
   const r = await ask('names', { words: [[['close'], '閉じる'], [['cart'], 'カート']], prefix: 'たぶん「%s」' });
   assert.equal(r.n, 3);
-  assert.deepEqual((await items()).filter((i) => i.k === 'a' || i.k === 'b').map((i) => i.n), ['たぶん「閉じる」', 'たぶん「カート」', 'たぶん「about us」', '送信', '設定', '']);
+  assert.deepEqual((await items()).filter((i) => i.k === 'a' || i.k === 'b').map((i) => i.n), ['たぶん「閉じる」', 'たぶん「カート」', 'たぶん「about us」', '', '送信', '設定', '']);
 });
 
 test('reads an article without the things around it', async () => {

@@ -223,7 +223,11 @@
       h = Array.prototype.find.call(from.querySelectorAll(q), function (e) { return shown(e) && !e.closest('[aria-hidden=true]') && nameOf(e); });
       return !!h;
     });
-    return h || m;
+    if (h || m) return h || m;
+    // Nothing on the page says where it begins: the first heading or longer text outside menus will do.
+    return Array.prototype.find.call(document.querySelectorAll('h1,h2,h3,p'), function (e) {
+      return shown(e) && !e.closest('nav,header,footer,aside,[aria-hidden=true]') && nameOf(e).length > (tag(e) === 'p' ? 60 : 0);
+    }) || null;
   }
 
   // ---- Windows that lie over the page ------------------------------------------------------------------------------
@@ -305,7 +309,7 @@
       var p = String(u || '').split(/[?#]/)[0].split('/').pop().replace(/\.[a-z0-9]{2,5}$/i, '');
       try { p = decodeURIComponent(p); } catch (e) { /* as it is */ }
       p = p.replace(/[-_+.]+/g, ' ').trim();
-      return p.length > 2 && p.length < 40 && !/\d{4,}|^(?=.*\d)[0-9a-f ]{5,}$|^(index|image|img|icon|default)\b/i.test(p) ? p : '';
+      return p.length > 2 && p.length < 40 && !/\d{4,}|^(?=.*\d)[0-9a-f ]{5,}$|^(index|image|img|icon|default|logo|banner|bnr|btn|button|thumb|spacer|blank)[ \d]*$/i.test(p) ? p : '';
     }
     if (document.body) walk(document.body, function (el) {
       var k = kindOf(el);
@@ -316,7 +320,7 @@
       });
       for (var i = 0; i < hints.length && !g; i++) g = known(String(hints[i] || ''));
       if (!g) { var im = el.querySelector('img'); g = im ? fileName(im.getAttribute('src')) : ''; }
-      if (!g && k.k === 'a' && web(String(el.href))) g = fileName(el.pathname) || (el.host !== location.host ? el.host : '');
+      if (!g && k.k === 'a' && web(String(el.href))) g = fileName(el.pathname) || (el.host !== location.host && !/^(cdn|img|image|static|assets)\d*\./i.test(el.host) ? el.host : '');
       if (!g) return;
       el.setAttribute('aria-label', prefix.split('%s').join(g));
       if (++n >= 300) return false;
