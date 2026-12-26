@@ -2104,4 +2104,5 @@ AI: アシスタントのAI（Gemma）と文字の読み取り（ML Kit）は、
     <string name="photo_check_none">この画面に写真が見つかりません。先に写真か、その送る前の画面を開いてください。</string>
     <string name="photo_check_result">写真の確認: %1$s わたしの見立ては外れることがあるので、大事なときは信頼できる人にも確かめてください。</string>
     <string name="help_whats_new">このバージョンで新しくなったこと</string>
+    <string name="lai_steps_after_call">電話を優先して、残りの手順はやめておきました。</string>
 </resources>

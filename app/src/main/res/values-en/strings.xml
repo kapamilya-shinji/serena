@@ -1982,4 +1982,5 @@ Saved words (%1$d):</string>
     <string name="photo_check_none">I can\'t find a photo on this screen. Open the photo or its preview first.</string>
     <string name="photo_check_result">Photo check: %1$s My view can be wrong, so if it matters, ask someone you trust.</string>
     <string name="help_whats_new">What\'s new in this version</string>
+    <string name="lai_steps_after_call">The call comes first, so I left the other steps.</string>
 </resources>
