@@ -1,0 +1,57 @@
+# Temporary: tests of :browser for its own thread. Never merge this branch.
+name: Serena browser tests (temporary)
+on:
+  push:
+    branches: [ci/serena-browser-tests]
+permissions:
+  contents: read
+concurrency:
+  group: serena-browser-tests
+  cancel-in-progress: true
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+      - name: Page script in a real Chrome
+        run: |
+          mkdir /tmp/pt && cd /tmp/pt && npm init -y >/dev/null && npm i --ignore-scripts puppeteer-core@24 >/dev/null 2>&1
+          CHROME=$(which google-chrome) NODE_MODULES_AT=/tmp/pt node --test --test-force-exit $GITHUB_WORKSPACE/browser/src/test/js/page.test.mjs > out.txt 2>&1; c=$?
+          echo "::notice::Page script: $($(which google-chrome) --version) $(grep -E '^(# |ℹ )(tests|pass|fail)' out.txt | tr '\n' ' ')"
+          grep -E "^(not ok|✖)" out.txt | while read -r l; do echo "::error::$l"; done; exit $c
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: "21" }
+      - uses: android-actions/setup-android@v3
+        with: { packages: platform-tools platforms;android-36 }
+      - uses: gradle/actions/setup-gradle@v4
+      - run: echo "sdk.dir=$ANDROID_HOME" > local.properties
+      - name: Compile, test, lint
+        run: |
+          set +e
+          # When the tests hang, show where.
+          ( for i in $(seq 40); do sleep 15; p=$(pgrep -f 'GradleWorkerMain' | tail -1); [ -n "$p" ] && { echo "== $i"; jstack $p | awk '/^"SDK [0-9]+ Main Thread/{f=1} f{print} /^$/{f=0}' | grep -vE 'robo|LambdaForm|Invokers|jdk.internal|DirectMethod' | sed -E 's/^\s*at (java.base@[^/]*\/)?//; s/\(.*:([0-9]+)\)/:\1/'; } > st-$i.txt 2>&1; done ) &
+          timeout 420 bash ./gradlew --console=plain :browser:testDebugUnitTest :browser:assembleDebug :browser:lintDebug --continue > out.txt 2>&1
+          code=$?
+          grep -E "^e: |^w: |error:|What went wrong" -A3 out.txt | head -30 | while read -r l; do echo "::error::$l"; done
+          cat > r.py <<'P'
+          import glob,re,xml.etree.ElementTree as E
+          for f in glob.glob('browser/build/test-results/testDebugUnitTest/*.xml'):
+              r=E.parse(f).getroot(); lines=[f"{r.get('name')} tests={r.get('tests')} failures={r.get('failures')} errors={r.get('errors')} time={r.get('time')}"]
+              for c in r.iter('testcase'):
+                  for x in c.findall('failure')+c.findall('error'):
+                      at=[l.strip() for l in (x.text or '').split('\n') if 'browser' in l][:4]
+                      lines.append(f"{c.get('name')}: {(x.get('message') or x.get('type') or '')[:420]} @ {' '.join(at)}")
+              # GitHub keeps ten annotations per kind, so many failures go into one.
+              for i in range(0,len(lines),8): print('::notice::'+'%0A'.join(l.replace('%','%25').replace('\n',' / ') for l in lines[i:i+8]))
+          lint=[]
+          for f in glob.glob('browser/build/reports/lint-results-debug.xml'):
+              for i in E.parse(f).getroot().iter('issue'):
+                  l=i.find('location'); lint.append(f"{i.get('severity')} {i.get('id')}: {i.get('message')[:160]} {l.get('file').split('/')[-1] if l is not None else ''}:{l.get('line') if l is not None else ''}")
+          if lint: print('::warning::'+'%0A'.join(x.replace('%','%25').replace('\n',' ') for x in lint[:45]))
+          P
+          python3 r.py
+          if [ $code = 124 ]; then for l in $(ls -t st-*.txt | sed -n '2p;4p;9p'); do echo "::notice::STACK $(tr '\n' '<' < $l | cut -c1-7000)"; done; fi
+          apk=browser/build/outputs/apk/debug/browser-debug.apk
+          if [ -f $apk ]; then a=$(ls $ANDROID_HOME/build-tools/*/aapt2 | sort -V | tail -1); echo "::notice::APK $(stat -c %s $apk) bytes $($a dump badging $apk | grep -E '^(package|uses-permission|targetSdk|sdkVersion|locales|application-label)' | tr '\n' ' ')"; fi
+          exit $code
