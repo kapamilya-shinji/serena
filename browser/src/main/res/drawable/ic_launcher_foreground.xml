@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A globe like a rising sun, with three waves of sound going out from it. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#FFDE73" android:pathData="M46,54 m-17,0 a17,17 0 1,1 34,0 a17,17 0 1,1 -34,0" />
+    <path android:strokeColor="#1B2C5C" android:strokeWidth="2.4" android:pathData="M29,54 H63 M46,37 V71 M46,37 C36,46 36,62 46,71 M46,37 C56,46 56,62 46,71" />
+    <path android:strokeColor="#FFF6DC" android:strokeWidth="3.6" android:strokeLineCap="round" android:pathData="M67,46 C70,51 70,57 67,62 M73,41 C78,49 78,59 73,67 M79,36 C86,47 86,61 79,72" />
+</vector>

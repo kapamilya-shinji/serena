@@ -1,0 +1,384 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Buttons -->
+    <string name="app_name">Kapamilya Serena ブラウザー</string>
+    <string name="back">戻る</string>
+    <string name="contents">中身</string>
+    <string name="read">読む</string>
+    <string name="tabs">タブ</string>
+    <string name="tabs_short">タブ %1$d</string>
+    <string name="menu">メニュー</string>
+    <string name="close">閉じる</string>
+    <string name="cancel">やめる</string>
+    <string name="ok">OK</string>
+    <string name="open">開く</string>
+    <string name="choose">選ぶ</string>
+    <string name="change">変える</string>
+    <string name="remove">消す</string>
+    <string name="not_now">今はやめておく</string>
+    <string name="separator">、</string>
+    <string name="sentence_gap">。</string>
+    <string name="percent">%1$dパーセント</string>
+    <string name="more_about_row">行ごとの操作を選べるようにする</string>
+    <string name="more_about_row_off">ふつうに開くのに戻す</string>
+    <string name="filter_hint">一覧をしぼり込む</string>
+    <string name="nothing_found">当てはまる物はありません。</string>
+    <string name="no_app">それを開けるアプリが、このスマホにありません。</string>
+
+    <!-- Address -->
+    <string name="type_address">アドレスか、調べたい言葉を入れる</string>
+    <string name="address_hint">アドレスか言葉</string>
+    <string name="address_button">%1$s。アドレスを入れる</string>
+    <string name="search_with">%1$s で調べます</string>
+    <string name="edit_address">今のアドレスを書き直す</string>
+    <string name="paste_go">コピーしたものを開く</string>
+    <string name="paste_go_text">アドレスでも、調べたい言葉でも</string>
+    <string name="nothing_copied">何もコピーされていません。</string>
+    <string name="refused_address">この種類のアドレスは、安全のため開きません。</string>
+    <string name="start_screen">最初の画面</string>
+    <string name="recent">最近開いたページ</string>
+    <string name="no_page">ページが開いていません。</string>
+
+    <!-- Loading -->
+    <string name="still_loading">まだ読み込んでいます</string>
+    <string name="no_title">題名のないページ</string>
+    <string name="plain_password">注意。このページは暗号化されていないので、パスワードを入れるとほかの人に見られるおそれがあります</string>
+    <string name="plain_page">このページは暗号化されていません</string>
+    <string name="http_gone">エラー %1$d、ページが見つかりません</string>
+    <string name="http_denied">エラー %1$d、サイトに断られました</string>
+    <string name="http_server">エラー %1$d、サイトの側で問題が起きています</string>
+    <string name="http_other">エラー %1$d</string>
+    <string name="window_over">ページの上に窓が出ています: %1$s</string>
+    <string name="window_cookies">クッキーについての窓が、ページの上に出ています</string>
+    <string name="window_go">この窓へ行く</string>
+    <string name="window_hide">この窓を隠す</string>
+    <string name="window_hide_text">隠すだけです。中のボタンは何も押さず、何にも同意しません。</string>
+    <string name="window_hidden">窓を隠しました。</string>
+    <string name="popup_stopped">ページが勝手に開こうとした窓を止めました。</string>
+    <string name="opened_new_tab">新しいタブで開きました</string>
+    <string name="opened_behind">後ろのタブで開きました</string>
+
+    <!-- Contents -->
+    <string name="contents_title">このページの中身</string>
+    <string name="to_main">本文へ飛ぶ</string>
+    <string name="no_main">このページは、どこが本文か分かりませんでした。</string>
+    <string name="jump">そこへ飛ぶ</string>
+    <string name="jump_there">ページの中の、その場所へ飛ぶ</string>
+    <string name="show_list">一覧を出す</string>
+    <string name="buttons_note">選ぶと、そのボタンへ飛ぶだけです。押すのは自分でします。</string>
+    <string name="gone">それは、もうページにありません。</string>
+    <string name="page_silent">ページから答えがありません。少し待って、もう一度試してください。</string>
+    <string name="not_whole">ページがとても長いので、ここにあるのは途中までです。</string>
+    <string name="no_name">名前なし</string>
+    <string name="guessed_name">たぶん「%1$s」</string>
+    <string name="level">レベル %1$d</string>
+    <string name="to_site">%1$s へ行きます</string>
+    <string name="part_main">本文</string>
+    <string name="part_nav">行き先の一覧</string>
+    <string name="part_top">サイトの一番上</string>
+    <string name="part_bottom">サイトの一番下</string>
+    <string name="part_side">わきの部分</string>
+    <string name="part_search">検索</string>
+    <string name="part_form">入力するところ</string>
+    <string name="part_other">区切り</string>
+    <string name="f_text">文字の入力欄</string>
+    <string name="f_password">パスワードの入力欄</string>
+    <string name="f_check">チェックボックス</string>
+    <string name="f_radio">ラジオボタン</string>
+    <string name="f_switch">スイッチ</string>
+    <string name="f_choice">選ぶ欄</string>
+    <string name="f_search">検索の入力欄</string>
+    <string name="f_email">メールアドレスの入力欄</string>
+    <string name="f_tel">電話番号の入力欄</string>
+    <string name="f_number">数字の入力欄</string>
+    <string name="f_date">日付や時刻</string>
+    <string name="f_file">ファイルを選ぶ欄</string>
+    <string name="f_slider">スライダー</string>
+    <string name="m_audio">音声</string>
+    <string name="m_video">動画</string>
+    <string name="s_required">必須</string>
+    <string name="s_invalid">入力に間違いがあります</string>
+    <string name="s_on">オン</string>
+    <string name="s_off">オフ</string>
+    <string name="s_filled">入力済み</string>
+    <string name="s_empty">空</string>
+    <string name="s_disabled">今は使えません</string>
+    <string name="s_open">開いています</string>
+    <string name="s_shut">閉じています</string>
+
+    <!-- Find and read -->
+    <string name="find">このページの中で言葉を探す</string>
+    <string name="find_hint">探す言葉</string>
+    <string name="find_go">探す</string>
+    <string name="not_on_page">「%1$s」は、このページにありません。</string>
+    <string name="read_title">ページの文章</string>
+    <string name="read_all">本文だけでなく、ページ全部を読む</string>
+    <string name="nothing_to_read">このページには、読める文章がありません。</string>
+    <string name="picture">画像</string>
+    <string name="quote">引用</string>
+    <string name="open_link">開く: %1$s</string>
+    <string name="open_the_link">リンクを開く</string>
+
+    <!-- Tabs, bookmarks, history -->
+    <string name="empty_tab">空のタブ</string>
+    <string name="this_tab">今のタブ</string>
+    <string name="new_tab">新しいタブ</string>
+    <string name="close_tab">このタブを閉じる</string>
+    <string name="tab_closed">タブを閉じました。今は %1$s</string>
+    <string name="open_new_tab">新しいタブで開く</string>
+    <string name="open_private">プライベートタブで開く</string>
+    <string name="copy_address">アドレスをコピーする</string>
+    <string name="copied">コピーしました。</string>
+    <string name="share">共有する</string>
+    <string name="bookmarks">ブックマーク</string>
+    <string name="no_bookmarks">ブックマークはまだありません。メニューからページを入れられます。</string>
+    <string name="add_mark">このページをブックマークに入れる</string>
+    <string name="marked">ブックマークに入れました。</string>
+    <string name="remove_mark">ブックマークから消す</string>
+    <string name="unmarked">ブックマークから消しました。</string>
+    <string name="rename">名前を変える</string>
+    <string name="history">履歴</string>
+    <string name="no_history">履歴はありません。</string>
+    <string name="history_is_off">設定のとおり、新しいページは履歴に残していません。</string>
+    <string name="forget_page">このページを履歴から消す</string>
+    <string name="forget_site">%1$s のページを全部、履歴から消す</string>
+    <string name="forgotten">履歴から消しました。</string>
+    <string name="clear_history">履歴を全部消す</string>
+    <string name="clear_history_text">履歴のページを全部消します。ブックマークは残ります。元には戻せません。</string>
+    <string name="downloads">ダウンロードした物</string>
+    <string name="not_private">プライベートタブでは何も残さないので、使えません。</string>
+
+    <!-- Private -->
+    <string name="new_private">新しいプライベートタブ</string>
+    <string name="private_short">スマホに何も残しません</string>
+    <string name="private_title">プライベートタブ</string>
+    <string name="private_text">ここで開いたページの履歴とログインは、閉じると消えます。ダウンロードしたファイルは残ります。開いた先は、サイトや通信会社、学校や職場のネットワークからは見えます。</string>
+    <string name="private_leave">プライベートタブを全部閉じる</string>
+    <string name="private_leave_text">履歴とログインは消えます。</string>
+    <string name="private_leave_yes">閉じる</string>
+
+    <!-- Menu -->
+    <string name="reload">もう一度読み込む</string>
+    <string name="stop">読み込みを止める</string>
+    <string name="stopped">止めました。</string>
+    <string name="forward">進む</string>
+    <string name="quiet">このページの音を止める</string>
+    <string name="quiet_done">音を止めました。</string>
+    <string name="quiet_none">止められる音は見つかりませんでした。</string>
+    <string name="about_site">このサイトについて</string>
+    <string name="other_browser">ほかのブラウザーで開く</string>
+    <string name="no_other_browser">このスマホに、ほかのブラウザーはありません。</string>
+    <string name="ads_site_off">このサイトでは広告を出す</string>
+    <string name="ads_site_on">このサイトでも広告を省く</string>
+    <string name="settings">設定</string>
+    <string name="help">使い方</string>
+
+    <!-- Site -->
+    <string name="site_owner">このサイトの持ち主の名前は %1$s</string>
+    <string name="site_owner_text">パスワードを入れる前に、思っているサイトの名前と同じか確かめてください。</string>
+    <string name="site_secure">通信は暗号化されています</string>
+    <string name="site_secure_text">途中でのぞかれる心配はありません。ただし、サイトが信用できるという意味ではありません。</string>
+    <string name="site_plain">通信は暗号化されていません</string>
+    <string name="site_plain_text">パスワードやカード番号は入れないでください。</string>
+    <string name="site_cert">証明書を出したのは %1$s</string>
+    <string name="site_cert_until">%1$s まで有効</string>
+    <string name="site_address">アドレスの全部</string>
+
+    <!-- Notices -->
+    <string name="go_back">戻る</string>
+    <string name="try_again">もう一度試す</string>
+    <string name="open_plain">暗号化なしで開く</string>
+    <string name="open_anyway">それでも開く</string>
+    <string name="n_offline">インターネットにつながっていません</string>
+    <string name="n_offline_text">スマホがネットにつながっていません。Wi-Fi かモバイルデータを確かめて、もう一度試してください。</string>
+    <string name="n_not_found">サイトが見つかりません</string>
+    <string name="n_not_found_text">%1$s というサイトは見つかりませんでした。アドレスのつづりを確かめてください。</string>
+    <string name="n_no_answer">サイトから返事がありません</string>
+    <string name="n_no_answer_text">%1$s から返事がありません。混んでいるか、止まっているのかもしれません。後でもう一度試してください。</string>
+    <string name="n_loop">サイトの中で行き先がぐるぐる回っています</string>
+    <string name="n_loop_text">%1$s が、行き先を何度も変え続けています。設定でログインの記録を消すと、直ることがあります。</string>
+    <string name="n_other">ページを開けませんでした</string>
+    <string name="n_other_text">%1$s を開く途中で、うまくいきませんでした。もう一度試してください。</string>
+    <string name="n_plain">暗号化した通信ができません</string>
+    <string name="n_plain_text">%1$s は、暗号化した通信では開けませんでした。暗号化なしだと、同じネットワークの人に、読む物や打つ物を見られたり、変えられたりするおそれがあります。開く場合も、パスワードやカード番号は入れないでください。</string>
+    <string name="n_cert">止めました。本物のサイトだと確かめられません</string>
+    <string name="n_cert_date">%1$s の証明書の期限が切れているか、スマホの日付がずれています。スマホの日付と時刻を確かめてください。合っていれば、直すのはサイトの側なので、後でまた来てください。</string>
+    <string name="n_cert_name">%1$s の証明書が、別のサイトのものでした。だれかがこのサイトのふりをしているおそれがあります。ページは開いていません。打った物も送っていません。</string>
+    <string name="n_cert_unknown">%1$s の証明書を出した相手を、このスマホは信用していません。ネットワークの途中で、だれかがのぞいているおそれがあります。ページは開いていません。街の Wi-Fi を使っているなら、モバイルデータで試してください。</string>
+    <string name="n_danger">止めました。危険なサイトです</string>
+    <string name="n_danger_trick">%1$s は、人をだましてパスワードやカード番号を盗むサイトだと、Google が報告しています。ページは開いていません。</string>
+    <string name="n_danger_software">%1$s は、悪いアプリを入れようとするサイトだと、Google が報告しています。ページは開いていません。</string>
+    <string name="n_danger_other">%1$s は害のあるサイトだと、Google が報告しています。ページは開いていません。</string>
+    <string name="n_name">止めました。サイトの名前に気をつけてください</string>
+    <string name="n_name_forged">アドレスに、英字とそっくりな別の国の文字が混ざっています。有名なサイトのふりをするときに、よく使われる手です。そのまま書くと %1$s です。知らないサイトなら、戻ってください。</string>
+    <string name="n_name_borrowed">アドレスは %2$s で始まっていますが、%2$s のサイトではありません。本当の名前は %1$s です。パスワードを盗むときに、よく使われる手です。メールやメッセージから来たなら、戻ってください。</string>
+    <string name="n_crashed">ページが止まってしまいました</string>
+    <string name="n_crashed_text">%1$s のページがスマホには重すぎたか、ページに不具合があります。ブラウザーは動いています。</string>
+    <string name="n_no_engine">「Android System WebView」がありません</string>
+    <string name="n_no_engine_text">ページを映すのは、Android System WebView という Android の部品です。今はオフになっているか、更新の途中です。何分か待ってからもう一度試すか、Play ストアで確かめてください。</string>
+
+    <!-- Questions -->
+    <string name="this_page">このページ</string>
+    <string name="js_from">%1$s からのメッセージ</string>
+    <string name="js_quiet">このページのメッセージを止める</string>
+    <string name="leave_title">このページを離れますか</string>
+    <string name="leave_text">ここに入れた物が、消えるかもしれません。</string>
+    <string name="leave_go">離れる</string>
+    <string name="leave_stay">このまま残る</string>
+    <string name="auth_title">%1$s が、名前とパスワードを求めています</string>
+    <string name="auth_name">名前</string>
+    <string name="auth_pass">パスワード</string>
+    <string name="auth_go">ログインする</string>
+    <string name="again_title">もう一度送りますか</string>
+    <string name="again_text">このページは、前に何かを送って出てきたものです。読み込み直すと、同じ物がもう一度送られます。注文なら、二重になるおそれがあります。</string>
+    <string name="again_yes">もう一度送る</string>
+    <string name="allow_title">%1$s からのお願い</string>
+    <string name="allow_text">このサイトが使いたがっている物: %1$s。許可しても、今回だけです。</string>
+    <string name="allow_once">今回だけ許可する</string>
+    <string name="allow_no">許可しない</string>
+    <string name="use_camera">カメラ</string>
+    <string name="use_microphone">マイク</string>
+    <string name="use_place">今いる場所</string>
+    <string name="use_protected">保護された動画を見るための、このスマホの番号</string>
+    <string name="android_refused">Android の許可が出なかったので、サイトにも渡していません。</string>
+    <string name="out_title">ほかのアプリを開きますか</string>
+    <string name="out_call">電話のアプリに %1$s を入れて開きます。勝手にはかけません。</string>
+    <string name="out_write">%1$s あてに書くアプリを開きます。勝手には送りません。</string>
+    <string name="out_app">%1$s が開こうとしています: %2$s。</string>
+    <string name="another_app">ほかのアプリ</string>
+    <string name="google_title">Google は、ここでのログインを断っています</string>
+    <string name="google_text">この作りのブラウザーでは、Google がログインを断ります。Google の決まりです。Chrome など、ほかのブラウザーならログインできます。</string>
+
+    <!-- Downloads -->
+    <string name="dl_title">このファイルをダウンロードしますか</string>
+    <string name="dl_name">名前: %1$s</string>
+    <string name="dl_size">大きさ: %1$s</string>
+    <string name="dl_from">どこから: %1$s</string>
+    <string name="dl_plain">通信が暗号化されていないので、途中でファイルを変えられるおそれがあります。</string>
+    <string name="dl_app">注意。これはアプリです。知らないサイトのアプリは、スマホを乗っ取ることがあります。自分で探していた物のときだけ、進んでください。</string>
+    <string name="dl_harm">この種類のファイルは、開くと悪さをすることがあります。どこの物か分かっているときだけ、進んでください。</string>
+    <string name="dl_yes">ダウンロードする</string>
+    <string name="dl_cannot">%1$s は、ページの中で作られたファイルです。このブラウザーでは、まだ保存できません。ほかのブラウザーを使ってください。</string>
+    <string name="dl_started">%1$s のダウンロードを始めました。</string>
+    <string name="dl_done">%1$s を、ダウンロードのフォルダに保存しました。</string>
+    <string name="dl_failed">%1$s をダウンロードできませんでした。</string>
+
+    <!-- Engine -->
+    <string name="engine_old">ページを映す部品が古くなっています</string>
+    <string name="engine_old_text">Android System WebView (%1$s) が、90日より長く更新されていません。更新は、悪い人に使われる穴をふさぐ物です。Play ストアで更新してください。</string>
+    <string name="engine_open_store">Play ストアを開く</string>
+
+    <!-- Settings -->
+    <string name="set_search">調べるときに使うサイト</string>
+    <string name="set_tell">ページが開いたときに言うこと</string>
+    <string name="tell_short">題名だけ</string>
+    <string name="tell_normal">題名と、見出しと入力欄の数</string>
+    <string name="tell_full">さらに、サイトの名前とリンクの数</string>
+    <string name="set_text">文字の大きさ</string>
+    <string name="set_ads">広告を省く</string>
+    <string name="set_ads_text">ほかの会社の広告と追跡を読み込みません。うまく動かないサイトは、メニューからそのサイトだけ止められます。</string>
+    <string name="set_names">名前のないボタンの名前を推測する</string>
+    <string name="set_names_text">名前のないボタンやリンクに、推測した名前を付けます。必ず「たぶん」を付けて言います。</string>
+    <string name="set_reopen">前のタブを開き直す</string>
+    <string name="set_reopen_text">ブラウザーを開いたとき、前に開いていたタブが残っています。</string>
+    <string name="set_history">履歴を残す</string>
+    <string name="keep_yes">残す。90日まで</string>
+    <string name="keep_until">次にブラウザーを開くまで</string>
+    <string name="keep_no">残さない</string>
+    <string name="clear_sites">ログインの記録と、サイトのデータを消す</string>
+    <string name="clear_sites_text">このブラウザーでのログインが、全部切れます。元には戻せません。</string>
+    <string name="sites_cleared">ログインの記録と、サイトのデータを消しました。</string>
+    <string name="set_default">いつものブラウザーにする</string>
+    <string name="set_default_text">ほかのアプリのリンクが、ここで開くようになります。Android の設定でいつでも戻せます。</string>
+    <string name="is_default">もう、いつものブラウザーになっています。</string>
+    <string name="set_engine">Android System WebView</string>
+    <string name="set_engine_text">ページを映す部品です。バージョン %1$s、更新した日 %2$s。</string>
+    <string name="about_text">バージョン %1$s。作った人 Shinji Sakiyama。「読む」には、Mozilla と Arc90 の Readability（Apache License 2.0）を使っています。</string>
+    <plurals name="tabs_open">
+        <item quantity="other">開いているタブ %1$d</item>
+    </plurals>
+    <plurals name="headings">
+        <item quantity="other">見出し %1$d</item>
+    </plurals>
+    <plurals name="links">
+        <item quantity="other">リンク %1$d</item>
+    </plurals>
+    <plurals name="fields">
+        <item quantity="other">入力欄 %1$d</item>
+    </plurals>
+    <plurals name="buttons">
+        <item quantity="other">ボタン %1$d</item>
+    </plurals>
+    <plurals name="parts">
+        <item quantity="other">ページの区切り %1$d</item>
+    </plurals>
+    <plurals name="tables">
+        <item quantity="other">表 %1$d</item>
+    </plurals>
+    <plurals name="images">
+        <item quantity="other">画像 %1$d</item>
+    </plurals>
+    <plurals name="media">
+        <item quantity="other">音声と動画 %1$d</item>
+    </plurals>
+    <plurals name="frames">
+        <item quantity="other">ほかのサイトのはめ込み %1$d</item>
+    </plurals>
+    <plurals name="rows">
+        <item quantity="other">%1$d行</item>
+    </plurals>
+    <plurals name="hits">
+        <item quantity="other">%1$dか所に見つかりました</item>
+    </plurals>
+
+    <!-- Words in the names of icons, and what they are called. -->
+    <string-array name="icon_words">
+        <item>menu,hamburger,bars=メニュー</item>
+        <item>close,times,dismiss,xmark=閉じる</item>
+        <item>search,magnify,magnifier,loupe=検索</item>
+        <item>cart,basket,bag=カート</item>
+        <item>share=共有</item>
+        <item>like,heart,favorite,favourite,fav=お気に入り</item>
+        <item>play=再生</item>
+        <item>pause=一時停止</item>
+        <item>next,forward=次へ</item>
+        <item>prev,previous=前へ</item>
+        <item>back=戻る</item>
+        <item>settings,gear,cog,config=設定</item>
+        <item>user,account,profile,login,signin=アカウント</item>
+        <item>home,logo=ホーム</item>
+        <item>mail,email,envelope,contact=メール</item>
+        <item>phone,tel=電話</item>
+        <item>notification,notifications,bell=お知らせ</item>
+        <item>edit,pencil=編集</item>
+        <item>delete,trash,remove=削除</item>
+        <item>download=ダウンロード</item>
+        <item>upload=アップロード</item>
+        <item>print=印刷</item>
+        <item>comment,comments,chat,message=コメント</item>
+        <item>more,ellipsis,overflow,dots,kebab=その他</item>
+        <item>top,totop,pagetop=ページの一番上へ</item>
+        <item>facebook=Facebook</item>
+        <item>twitter,x-twitter=X、もとの Twitter</item>
+        <item>instagram=Instagram</item>
+        <item>youtube=YouTube</item>
+        <item>line=LINE</item>
+        <item>map,location,pin,marker=地図</item>
+        <item>calendar=カレンダー</item>
+        <item>filter=しぼり込み</item>
+        <item>language,globe,lang=言語</item>
+        <item>help,question=ヘルプ</item>
+        <item>mute,volume,sound=音量</item>
+        <item>fullscreen,expand=全画面</item>
+    </string-array>
+    <string-array name="help">
+        <item>ページを開く|一番上のボタンをダブルタップして、アドレスか、調べたい言葉を入れます。コピーしたものも、そこから開けます。</item>
+        <item>中身|ページの見出し、リンク、入力欄、ボタンを一覧にします。リンクは開きます。ほかは、その場所へ飛びます。ブラウザーが代わりにボタンを押すことはありません。</item>
+        <item>読む|広告や窓を省いて、ページの文章だけを出します。足りないときは、ページ全部を選べます。</item>
+        <item>戻る|前のページに戻って、さっき開いたリンクの所へ行きます。</item>
+        <item>ページの上に出る窓|窓が出ると声で知らせて、メニューの一番上に出します。そこから、窓へ行くか、隠すかを選べます。</item>
+        <item>安全のために|本物だと確かめられないサイトや、危ないと分かっているサイトは開きません。パスワードを入れる前に、サイトの名前を聞いて確かめてください。</item>
+        <item>Google でのログイン|この作りのブラウザーでは、Google が断ります。メニューの「ほかのブラウザーで開く」を使ってください。</item>
+    </string-array>
+</resources>

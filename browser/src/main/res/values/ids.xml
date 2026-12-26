@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Actions of one row, offered to the screen reader. -->
+    <item name="row_action_1" type="id" />
+    <item name="row_action_2" type="id" />
+    <item name="row_action_3" type="id" />
+    <item name="row_action_4" type="id" />
+    <item name="row_action_5" type="id" />
+    <item name="row_action_6" type="id" />
+    <item name="notice" type="id" />
+</resources>

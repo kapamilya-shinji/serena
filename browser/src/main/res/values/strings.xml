@@ -1,0 +1,396 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Buttons -->
+    <string name="app_name">Kapamilya Serena Browser</string>
+    <string name="back">Back</string>
+    <string name="contents">Contents</string>
+    <string name="read">Read</string>
+    <string name="tabs">Tabs</string>
+    <string name="tabs_short">Tabs %1$d</string>
+    <string name="menu">Menu</string>
+    <string name="close">Close</string>
+    <string name="cancel">Cancel</string>
+    <string name="ok">OK</string>
+    <string name="open">Open</string>
+    <string name="choose">Choose</string>
+    <string name="change">Change</string>
+    <string name="remove">Delete</string>
+    <string name="not_now">Not now</string>
+    <string name="separator">", "</string>
+    <string name="sentence_gap">". "</string>
+    <string name="percent">%1$d percent</string>
+    <string name="more_about_row">More for each row</string>
+    <string name="more_about_row_off">Back to opening rows</string>
+    <string name="filter_hint">Narrow the list</string>
+    <string name="nothing_found">Nothing fits.</string>
+    <string name="no_app">There is no app on this phone for that.</string>
+
+    <!-- Address -->
+    <string name="type_address">Type an address or words to search</string>
+    <string name="address_hint">Address or words</string>
+    <string name="address_button">%1$s. Address box</string>
+    <string name="search_with">Searches with %1$s</string>
+    <string name="edit_address">Edit the current address</string>
+    <string name="paste_go">Open what was copied</string>
+    <string name="paste_go_text">An address, or words to search</string>
+    <string name="nothing_copied">Nothing is copied.</string>
+    <string name="refused_address">This kind of address is not opened, for your safety.</string>
+    <string name="start_screen">Start screen</string>
+    <string name="recent">Recently opened</string>
+    <string name="no_page">No page is open.</string>
+
+    <!-- Loading -->
+    <string name="still_loading">Still loading</string>
+    <string name="no_title">Page without a title</string>
+    <string name="plain_password">Warning. This page is not encrypted, so others could see a password typed here</string>
+    <string name="plain_page">This page is not encrypted</string>
+    <string name="http_gone">Error %1$d, the page does not exist</string>
+    <string name="http_denied">Error %1$d, the site does not let you in</string>
+    <string name="http_server">Error %1$d, the site has a problem of its own</string>
+    <string name="http_other">Error %1$d</string>
+    <string name="window_over">Window over the page: %1$s</string>
+    <string name="window_cookies">A window about cookies lies over the page</string>
+    <string name="window_go">Go to this window</string>
+    <string name="window_hide">Hide this window</string>
+    <string name="window_hide_text">Only hides it. Nothing in it is agreed to or pressed.</string>
+    <string name="window_hidden">The window is hidden.</string>
+    <string name="popup_stopped">A window that the page tried to open by itself was stopped.</string>
+    <string name="opened_new_tab">Opened in a new tab</string>
+    <string name="opened_behind">Opened in a tab behind this one</string>
+
+    <!-- Contents -->
+    <string name="contents_title">What is on this page</string>
+    <string name="to_main">Go to the main part</string>
+    <string name="no_main">This page does not say where its main part is.</string>
+    <string name="jump">Go there</string>
+    <string name="jump_there">Go to where it is on the page</string>
+    <string name="show_list">Show the list</string>
+    <string name="buttons_note">Choosing a button only goes to it. You press it yourself.</string>
+    <string name="gone">That is no longer on the page.</string>
+    <string name="page_silent">The page did not answer. Try again in a moment.</string>
+    <string name="not_whole">The page is very long, so this is not all of it.</string>
+    <string name="no_name">no name</string>
+    <string name="guessed_name">Perhaps “%1$s”</string>
+    <string name="level">level %1$d</string>
+    <string name="to_site">leads to %1$s</string>
+    <string name="part_main">main part</string>
+    <string name="part_nav">navigation</string>
+    <string name="part_top">top of the site</string>
+    <string name="part_bottom">bottom of the site</string>
+    <string name="part_side">side part</string>
+    <string name="part_search">search</string>
+    <string name="part_form">form</string>
+    <string name="part_other">part</string>
+    <string name="f_text">text field</string>
+    <string name="f_password">password field</string>
+    <string name="f_check">check box</string>
+    <string name="f_radio">radio button</string>
+    <string name="f_switch">switch</string>
+    <string name="f_choice">choice</string>
+    <string name="f_search">search field</string>
+    <string name="f_email">email field</string>
+    <string name="f_tel">phone number field</string>
+    <string name="f_number">number field</string>
+    <string name="f_date">date or time</string>
+    <string name="f_file">file to choose</string>
+    <string name="f_slider">slider</string>
+    <string name="m_audio">sound</string>
+    <string name="m_video">video</string>
+    <string name="s_required">required</string>
+    <string name="s_invalid">not accepted</string>
+    <string name="s_on">on</string>
+    <string name="s_off">off</string>
+    <string name="s_filled">filled in</string>
+    <string name="s_empty">empty</string>
+    <string name="s_disabled">cannot be used now</string>
+    <string name="s_open">expanded</string>
+    <string name="s_shut">collapsed</string>
+
+    <!-- Find and read -->
+    <string name="find">Find words on this page</string>
+    <string name="find_hint">Words to find</string>
+    <string name="find_go">Find</string>
+    <string name="not_on_page">“%1$s” is not on this page.</string>
+    <string name="read_title">Text of the page</string>
+    <string name="read_all">Read the whole page instead</string>
+    <string name="nothing_to_read">There is no text to read on this page.</string>
+    <string name="picture">picture</string>
+    <string name="quote">quotation</string>
+    <string name="open_link">Open: %1$s</string>
+    <string name="open_the_link">open the link</string>
+
+    <!-- Tabs, bookmarks, history -->
+    <string name="empty_tab">Empty tab</string>
+    <string name="this_tab">this tab</string>
+    <string name="new_tab">New tab</string>
+    <string name="close_tab">Close this tab</string>
+    <string name="tab_closed">Tab closed. Now: %1$s</string>
+    <string name="open_new_tab">Open in a new tab</string>
+    <string name="open_private">Open in a private tab</string>
+    <string name="copy_address">Copy the address</string>
+    <string name="copied">Copied.</string>
+    <string name="share">Share</string>
+    <string name="bookmarks">Bookmarks</string>
+    <string name="no_bookmarks">No bookmarks yet. Add a page from the menu.</string>
+    <string name="add_mark">Bookmark this page</string>
+    <string name="marked">Bookmarked.</string>
+    <string name="remove_mark">Remove the bookmark</string>
+    <string name="unmarked">Bookmark removed.</string>
+    <string name="rename">Change the name</string>
+    <string name="history">History</string>
+    <string name="no_history">No history.</string>
+    <string name="history_is_off">New pages are not kept, as you chose in the settings.</string>
+    <string name="forget_page">Forget this page</string>
+    <string name="forget_site">Forget everything from %1$s</string>
+    <string name="forgotten">Deleted from the history.</string>
+    <string name="clear_history">Delete the whole history</string>
+    <string name="clear_history_text">All pages in the history are deleted. Bookmarks stay. This cannot be undone.</string>
+    <string name="downloads">Downloads</string>
+    <string name="not_private">Not in private tabs, because nothing is kept here.</string>
+
+    <!-- Private -->
+    <string name="new_private">New private tab</string>
+    <string name="private_short">Leaves nothing on this phone</string>
+    <string name="private_title">Private tabs</string>
+    <string name="private_text">History and sign-ins of these tabs are deleted when you close them. Downloaded files stay. The sites, your internet company, and your school or workplace can still see what you open.</string>
+    <string name="private_leave">Close all private tabs</string>
+    <string name="private_leave_text">Their history and sign-ins are deleted.</string>
+    <string name="private_leave_yes">Close them</string>
+
+    <!-- Menu -->
+    <string name="reload">Load again</string>
+    <string name="stop">Stop loading</string>
+    <string name="stopped">Stopped.</string>
+    <string name="forward">Forward</string>
+    <string name="quiet">Stop the sound of this page</string>
+    <string name="quiet_done">The sound is stopped.</string>
+    <string name="quiet_none">No sound was found that could be stopped.</string>
+    <string name="about_site">About this site</string>
+    <string name="other_browser">Open in another browser</string>
+    <string name="no_other_browser">There is no other browser on this phone.</string>
+    <string name="ads_site_off">Show adverts on this site</string>
+    <string name="ads_site_on">Leave adverts out on this site</string>
+    <string name="settings">Settings</string>
+    <string name="help">How to use</string>
+
+    <!-- Site -->
+    <string name="site_owner">This site belongs to %1$s</string>
+    <string name="site_owner_text">Check that this is the name you expect before you type a password.</string>
+    <string name="site_secure">The connection is encrypted</string>
+    <string name="site_secure_text">Nobody on the way can read along. This does not mean that the site is honest.</string>
+    <string name="site_plain">The connection is not encrypted</string>
+    <string name="site_plain_text">Do not type a password or a card number here.</string>
+    <string name="site_cert">Certificate issued by %1$s</string>
+    <string name="site_cert_until">valid until %1$s</string>
+    <string name="site_address">Whole address</string>
+
+    <!-- Notices -->
+    <string name="go_back">Go back</string>
+    <string name="try_again">Try again</string>
+    <string name="open_plain">Open without encryption</string>
+    <string name="open_anyway">Open it anyway</string>
+    <string name="n_offline">No internet</string>
+    <string name="n_offline_text">This phone is not connected. Check Wi-Fi or mobile data, then try again.</string>
+    <string name="n_not_found">The site was not found</string>
+    <string name="n_not_found_text">There is no site called %1$s. Check the spelling of the address.</string>
+    <string name="n_no_answer">The site does not answer</string>
+    <string name="n_no_answer_text">%1$s did not answer. It may be busy or switched off. Try again later.</string>
+    <string name="n_loop">The site goes in circles</string>
+    <string name="n_loop_text">%1$s keeps sending us from one address to the next. Deleting sign-ins in the settings sometimes helps.</string>
+    <string name="n_other">The page could not be opened</string>
+    <string name="n_other_text">Something went wrong while opening %1$s. Try again.</string>
+    <string name="n_plain">No encrypted connection</string>
+    <string name="n_plain_text">%1$s could not be opened with encryption. Without it, others in the same network can see and change what you read and type. If you open it, do not type a password or a card number.</string>
+    <string name="n_cert">Stopped: this site cannot prove who it is</string>
+    <string name="n_cert_date">The certificate of %1$s is out of date, or the date of this phone is wrong. Check the date and time of the phone. If they are right, the site has to repair it, so come back later.</string>
+    <string name="n_cert_name">The certificate shown for %1$s belongs to another site. Somebody may be pretending to be this site. The page was not opened, and nothing you typed was sent.</string>
+    <string name="n_cert_unknown">The certificate of %1$s comes from nobody that this phone trusts. Somebody in the network may be listening in. The page was not opened. If you are on public Wi-Fi, try mobile data.</string>
+    <string name="n_danger">Stopped: dangerous site</string>
+    <string name="n_danger_trick">Google reports that %1$s tricks people into giving away passwords or card numbers. The page was not opened.</string>
+    <string name="n_danger_software">Google reports that %1$s tries to put harmful apps on phones. The page was not opened.</string>
+    <string name="n_danger_other">Google reports that %1$s is harmful. The page was not opened.</string>
+    <string name="n_name">Stopped: look at the name of this site</string>
+    <string name="n_name_forged">The address contains letters of another alphabet that look like ordinary ones. That is often done to imitate a well-known site. Written out, it is %1$s. If you do not know this site, go back.</string>
+    <string name="n_name_borrowed">The address begins with %2$s, but the site is not from %2$s. It really belongs to someone else: %1$s. That is often done to steal passwords. If a message sent you here, go back.</string>
+    <string name="n_crashed">The page stopped working</string>
+    <string name="n_crashed_text">The page of %1$s was too much for the phone, or it has a fault. The browser itself is fine.</string>
+    <string name="n_no_engine">Android System WebView is missing</string>
+    <string name="n_no_engine_text">Pages are drawn by a part of Android called Android System WebView. It is switched off or being updated right now. Try again in a few minutes, or look for it in the Play Store.</string>
+
+    <!-- Questions -->
+    <string name="this_page">this page</string>
+    <string name="js_from">Message from %1$s</string>
+    <string name="js_quiet">No more messages from this page</string>
+    <string name="leave_title">Leave this page?</string>
+    <string name="leave_text">What you typed here may be lost.</string>
+    <string name="leave_go">Leave</string>
+    <string name="leave_stay">Stay</string>
+    <string name="auth_title">%1$s asks for a name and password</string>
+    <string name="auth_name">Name</string>
+    <string name="auth_pass">Password</string>
+    <string name="auth_go">Sign in</string>
+    <string name="again_title">Send again?</string>
+    <string name="again_text">This page came from something that you sent. Loading it again sends the same thing again, for example an order.</string>
+    <string name="again_yes">Send again</string>
+    <string name="allow_title">%1$s asks for something</string>
+    <string name="allow_text">This site wants to use: %1$s. If you allow it, that is only for this time.</string>
+    <string name="allow_once">Allow this time</string>
+    <string name="allow_no">Do not allow</string>
+    <string name="use_camera">the camera</string>
+    <string name="use_microphone">the microphone</string>
+    <string name="use_place">where you are</string>
+    <string name="use_protected">an identifier of this phone, to play protected videos</string>
+    <string name="android_refused">Android did not give the permission, so the site did not get it either.</string>
+    <string name="out_title">Leave the browser?</string>
+    <string name="out_call">Opens the phone app with the number %1$s. It does not call by itself.</string>
+    <string name="out_write">Opens an app to write to %1$s. Nothing is sent by itself.</string>
+    <string name="out_app">%1$s wants to open: %2$s.</string>
+    <string name="another_app">another app</string>
+    <string name="google_title">Google does not allow signing in here</string>
+    <string name="google_text">Google refuses sign-ins in browsers of this kind. That is Google\'s rule. In another browser, for example Chrome, it works.</string>
+
+    <!-- Downloads -->
+    <string name="dl_title">Download this file?</string>
+    <string name="dl_name">Name: %1$s</string>
+    <string name="dl_size">Size: %1$s</string>
+    <string name="dl_from">From: %1$s</string>
+    <string name="dl_plain">The way here is not encrypted, so the file could be changed by others.</string>
+    <string name="dl_app">Warning: this is an app. An app from an unknown site can take over the phone. Only go on if you were looking for it.</string>
+    <string name="dl_harm">This kind of file can do harm when it is opened. Only go on if you know where it comes from.</string>
+    <string name="dl_yes">Download</string>
+    <string name="dl_cannot">%1$s is made inside the page itself. This browser cannot save that kind yet. Use another browser for it.</string>
+    <string name="dl_started">Downloading %1$s.</string>
+    <string name="dl_done">%1$s is saved in Downloads.</string>
+    <string name="dl_failed">%1$s could not be downloaded.</string>
+
+    <!-- Engine -->
+    <string name="engine_old">The web engine is old</string>
+    <string name="engine_old_text">Android System WebView (%1$s) has not been updated for more than 90 days. Its updates close holes that attackers use. Please update it in the Play Store.</string>
+    <string name="engine_open_store">Open the Play Store</string>
+
+    <!-- Settings -->
+    <string name="set_search">Search with</string>
+    <string name="set_tell">What to say when a page has loaded</string>
+    <string name="tell_short">Only the title</string>
+    <string name="tell_normal">Title, number of headings and fields</string>
+    <string name="tell_full">Also the site and number of links</string>
+    <string name="set_text">Size of the text</string>
+    <string name="set_ads">Leave out adverts</string>
+    <string name="set_ads_text">Adverts and tracking from other companies are not loaded. If a site does not work, it can be switched off for that site in the menu.</string>
+    <string name="set_names">Guess missing names</string>
+    <string name="set_names_text">Buttons and links without a name get a guessed one, and it is always said with “perhaps”.</string>
+    <string name="set_reopen">Open the last tabs again</string>
+    <string name="set_reopen_text">When the browser starts, the tabs from last time are there.</string>
+    <string name="set_history">Keep a history</string>
+    <string name="keep_yes">Yes, for 90 days</string>
+    <string name="keep_until">Until the browser is opened the next time</string>
+    <string name="keep_no">No</string>
+    <string name="clear_sites">Delete sign-ins and data of sites</string>
+    <string name="clear_sites_text">You will be signed out everywhere in this browser. This cannot be undone.</string>
+    <string name="sites_cleared">Sign-ins and data of sites are deleted.</string>
+    <string name="set_default">Make this the usual browser</string>
+    <string name="set_default_text">Links in other apps then open here. You can change it back in Android\'s settings.</string>
+    <string name="is_default">This is already the usual browser.</string>
+    <string name="set_engine">Android System WebView</string>
+    <string name="set_engine_text">Draws the pages. Version %1$s, updated on %2$s.</string>
+    <string name="about_text">Version %1$s. Made by Shinji Sakiyama. The reading view uses Readability by Mozilla and Arc90, Apache License 2.0.</string>
+    <plurals name="tabs_open">
+        <item quantity="one">%1$d tab open</item>
+        <item quantity="other">%1$d tabs open</item>
+    </plurals>
+    <plurals name="headings">
+        <item quantity="one">%1$d heading</item>
+        <item quantity="other">%1$d headings</item>
+    </plurals>
+    <plurals name="links">
+        <item quantity="one">%1$d link</item>
+        <item quantity="other">%1$d links</item>
+    </plurals>
+    <plurals name="fields">
+        <item quantity="one">%1$d field</item>
+        <item quantity="other">%1$d fields</item>
+    </plurals>
+    <plurals name="buttons">
+        <item quantity="one">%1$d button</item>
+        <item quantity="other">%1$d buttons</item>
+    </plurals>
+    <plurals name="parts">
+        <item quantity="one">%1$d part</item>
+        <item quantity="other">%1$d parts</item>
+    </plurals>
+    <plurals name="tables">
+        <item quantity="one">%1$d table</item>
+        <item quantity="other">%1$d tables</item>
+    </plurals>
+    <plurals name="images">
+        <item quantity="one">%1$d picture</item>
+        <item quantity="other">%1$d pictures</item>
+    </plurals>
+    <plurals name="media">
+        <item quantity="one">%1$d sound or video</item>
+        <item quantity="other">%1$d sounds and videos</item>
+    </plurals>
+    <plurals name="frames">
+        <item quantity="one">%1$d part from another site</item>
+        <item quantity="other">%1$d parts from other sites</item>
+    </plurals>
+    <plurals name="rows">
+        <item quantity="one">%1$d row</item>
+        <item quantity="other">%1$d rows</item>
+    </plurals>
+    <plurals name="hits">
+        <item quantity="one">Found in %1$d place</item>
+        <item quantity="other">Found in %1$d places</item>
+    </plurals>
+
+    <!-- Words in the names of icons, and what they are called. -->
+    <string-array name="icon_words">
+        <item>menu,hamburger,bars=menu</item>
+        <item>close,times,dismiss,xmark=close</item>
+        <item>search,magnify,magnifier,loupe=search</item>
+        <item>cart,basket,bag=cart</item>
+        <item>share=share</item>
+        <item>like,heart,favorite,favourite,fav=like</item>
+        <item>play=play</item>
+        <item>pause=pause</item>
+        <item>next,forward=next</item>
+        <item>prev,previous=previous</item>
+        <item>back=back</item>
+        <item>settings,gear,cog,config=settings</item>
+        <item>user,account,profile,login,signin=account</item>
+        <item>home,logo=home</item>
+        <item>mail,email,envelope,contact=mail</item>
+        <item>phone,tel=phone</item>
+        <item>notification,notifications,bell=notifications</item>
+        <item>edit,pencil=edit</item>
+        <item>delete,trash,remove=delete</item>
+        <item>download=download</item>
+        <item>upload=upload</item>
+        <item>print=print</item>
+        <item>comment,comments,chat,message=message</item>
+        <item>more,ellipsis,overflow,dots,kebab=more</item>
+        <item>top,totop,pagetop=to the top</item>
+        <item>facebook=Facebook</item>
+        <item>twitter,x-twitter=X, formerly Twitter</item>
+        <item>instagram=Instagram</item>
+        <item>youtube=YouTube</item>
+        <item>line=LINE</item>
+        <item>map,location,pin,marker=map</item>
+        <item>calendar=calendar</item>
+        <item>filter=filter</item>
+        <item>language,globe,lang=language</item>
+        <item>help,question=help</item>
+        <item>mute,volume,sound=sound</item>
+        <item>fullscreen,expand=full screen</item>
+    </string-array>
+    <string-array name="help">
+        <item>Open a page|Double tap the first button at the top, then type an address or words to search. What you copied can be opened from there too.</item>
+        <item>Contents|Lists headings, links, fields and buttons of the page. A link opens. Everything else takes you to its place. Nothing is ever pressed for you.</item>
+        <item>Read|Shows only the text of the page, without adverts and windows. If something is missing, choose the whole page.</item>
+        <item>Back|Goes to the page before, and to the link that you had opened there.</item>
+        <item>Windows over the page|When a window covers the page, you hear it, and it is at the top of the menu. There you can go to it or hide it.</item>
+        <item>Safety|A site that cannot prove who it is, or that is known to be dangerous, is not opened. Listen for the name of the site before you type a password.</item>
+        <item>Signing in with Google|Google does not allow it in browsers of this kind. Choose “Open in another browser” in the menu.</item>
+    </string-array>
+</resources>

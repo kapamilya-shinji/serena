@@ -94,6 +94,10 @@ Companion apps: Serena Maps uses map data © OpenStreetMap contributors (ODbL). 
    MediaPipe Face Landmarker model (face_landmarker.task), Google, Apache License 2.0.
    Downloaded once on Wi-Fi from Google's MediaPipe model storage when the setting is on.
 
+17. Readability (Kapamilya Serena Browser)
+   Readability 0.6.0 by Mozilla, based on Readability by Arc90 Inc. Licence: Apache License 2.0.
+   https://github.com/mozilla/readability  Unchanged copy in browser/src/main/assets/readability.js.
+
 ================================================================================
 Trademark & Copyright Compliance Notice
 ================================================================================

@@ -1,0 +1,408 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Buttons -->
+    <string name="app_name">Kapamilya Serena Browser</string>
+    <string name="back">Atrás</string>
+    <string name="contents">Contenido</string>
+    <string name="read">Leer</string>
+    <string name="tabs">Pestañas</string>
+    <string name="tabs_short">Pest. %1$d</string>
+    <string name="menu">Menú</string>
+    <string name="close">Cerrar</string>
+    <string name="cancel">Cancelar</string>
+    <string name="ok">Aceptar</string>
+    <string name="open">Abrir</string>
+    <string name="choose">Elegir</string>
+    <string name="change">Cambiar</string>
+    <string name="remove">Borrar</string>
+    <string name="not_now">Ahora no</string>
+    <string name="separator">", "</string>
+    <string name="sentence_gap">". "</string>
+    <string name="percent">%1$d por ciento</string>
+    <string name="more_about_row">Más opciones de cada fila</string>
+    <string name="more_about_row_off">Volver a abrir las filas</string>
+    <string name="filter_hint">Filtrar la lista</string>
+    <string name="nothing_found">No hay coincidencias.</string>
+    <string name="no_app">No hay ninguna app en este teléfono para eso.</string>
+
+    <!-- Address -->
+    <string name="type_address">Escribir una dirección o palabras para buscar</string>
+    <string name="address_hint">Dirección o palabras</string>
+    <string name="address_button">%1$s. Cuadro de dirección</string>
+    <string name="search_with">Busca con %1$s</string>
+    <string name="edit_address">Editar la dirección actual</string>
+    <string name="paste_go">Abrir lo copiado</string>
+    <string name="paste_go_text">Una dirección o palabras para buscar</string>
+    <string name="nothing_copied">No hay nada copiado.</string>
+    <string name="refused_address">Este tipo de dirección no se abre, por seguridad.</string>
+    <string name="start_screen">Pantalla de inicio</string>
+    <string name="recent">Abiertas hace poco</string>
+    <string name="no_page">No hay ninguna página abierta.</string>
+
+    <!-- Loading -->
+    <string name="still_loading">Todavía cargando</string>
+    <string name="no_title">Página sin título</string>
+    <string name="plain_password">Atención. Esta página no está cifrada y otros podrían ver una contraseña escrita aquí</string>
+    <string name="plain_page">Esta página no está cifrada</string>
+    <string name="http_gone">Error %1$d, la página no existe</string>
+    <string name="http_denied">Error %1$d, el sitio no permite entrar</string>
+    <string name="http_server">Error %1$d, el sitio tiene un problema</string>
+    <string name="http_other">Error %1$d</string>
+    <string name="window_over">Ventana sobre la página: %1$s</string>
+    <string name="window_cookies">Hay una ventana sobre cookies encima de la página</string>
+    <string name="window_go">Ir a esta ventana</string>
+    <string name="window_hide">Ocultar esta ventana</string>
+    <string name="window_hide_text">Solo la oculta. No acepta ni pulsa nada de ella.</string>
+    <string name="window_hidden">Ventana oculta.</string>
+    <string name="popup_stopped">Se ha bloqueado una ventana que la página quería abrir por su cuenta.</string>
+    <string name="opened_new_tab">Abierto en una pestaña nueva</string>
+    <string name="opened_behind">Abierto en una pestaña de fondo</string>
+
+    <!-- Contents -->
+    <string name="contents_title">Qué hay en esta página</string>
+    <string name="to_main">Ir a la parte principal</string>
+    <string name="no_main">Esta página no indica dónde está la parte principal.</string>
+    <string name="jump">Ir allí</string>
+    <string name="jump_there">Ir a su lugar en la página</string>
+    <string name="show_list">Mostrar la lista</string>
+    <string name="buttons_note">Al elegir un botón solo se va hasta él. Lo pulsa usted.</string>
+    <string name="gone">Eso ya no está en la página.</string>
+    <string name="page_silent">La página no ha respondido. Inténtelo de nuevo en un momento.</string>
+    <string name="not_whole">La página es muy larga y esto no es todo.</string>
+    <string name="no_name">sin nombre</string>
+    <string name="guessed_name">Quizá «%1$s»</string>
+    <string name="level">nivel %1$d</string>
+    <string name="to_site">lleva a %1$s</string>
+    <string name="part_main">parte principal</string>
+    <string name="part_nav">navegación</string>
+    <string name="part_top">cabecera del sitio</string>
+    <string name="part_bottom">pie del sitio</string>
+    <string name="part_side">parte lateral</string>
+    <string name="part_search">búsqueda</string>
+    <string name="part_form">formulario</string>
+    <string name="part_other">sección</string>
+    <string name="f_text">campo de texto</string>
+    <string name="f_password">campo de contraseña</string>
+    <string name="f_check">casilla</string>
+    <string name="f_radio">botón de opción</string>
+    <string name="f_switch">interruptor</string>
+    <string name="f_choice">lista de opciones</string>
+    <string name="f_search">campo de búsqueda</string>
+    <string name="f_email">campo de correo</string>
+    <string name="f_tel">campo de teléfono</string>
+    <string name="f_number">campo numérico</string>
+    <string name="f_date">fecha u hora</string>
+    <string name="f_file">archivo para elegir</string>
+    <string name="f_slider">control deslizante</string>
+    <string name="m_audio">audio</string>
+    <string name="m_video">vídeo</string>
+    <string name="s_required">obligatorio</string>
+    <string name="s_invalid">no aceptado</string>
+    <string name="s_on">activado</string>
+    <string name="s_off">desactivado</string>
+    <string name="s_filled">rellenado</string>
+    <string name="s_empty">vacío</string>
+    <string name="s_disabled">no disponible ahora</string>
+    <string name="s_open">desplegado</string>
+    <string name="s_shut">contraído</string>
+
+    <!-- Find and read -->
+    <string name="find">Buscar palabras en esta página</string>
+    <string name="find_hint">Palabras que buscar</string>
+    <string name="find_go">Buscar</string>
+    <string name="not_on_page">«%1$s» no está en esta página.</string>
+    <string name="read_title">Texto de la página</string>
+    <string name="read_all">Leer la página entera</string>
+    <string name="nothing_to_read">No hay texto que leer en esta página.</string>
+    <string name="picture">imagen</string>
+    <string name="quote">cita</string>
+    <string name="open_link">Abrir: %1$s</string>
+    <string name="open_the_link">abrir el enlace</string>
+
+    <!-- Tabs, bookmarks, history -->
+    <string name="empty_tab">Pestaña vacía</string>
+    <string name="this_tab">esta pestaña</string>
+    <string name="new_tab">Pestaña nueva</string>
+    <string name="close_tab">Cerrar esta pestaña</string>
+    <string name="tab_closed">Pestaña cerrada. Ahora: %1$s</string>
+    <string name="open_new_tab">Abrir en una pestaña nueva</string>
+    <string name="open_private">Abrir en una pestaña privada</string>
+    <string name="copy_address">Copiar la dirección</string>
+    <string name="copied">Copiado.</string>
+    <string name="share">Compartir</string>
+    <string name="bookmarks">Marcadores</string>
+    <string name="no_bookmarks">Aún no hay marcadores. Añada una página desde el menú.</string>
+    <string name="add_mark">Añadir esta página a marcadores</string>
+    <string name="marked">Marcador añadido.</string>
+    <string name="remove_mark">Quitar el marcador</string>
+    <string name="unmarked">Marcador quitado.</string>
+    <string name="rename">Cambiar el nombre</string>
+    <string name="history">Historial</string>
+    <string name="no_history">No hay historial.</string>
+    <string name="history_is_off">Las páginas nuevas no se guardan, según sus ajustes.</string>
+    <string name="forget_page">Olvidar esta página</string>
+    <string name="forget_site">Olvidar todo lo de %1$s</string>
+    <string name="forgotten">Borrado del historial.</string>
+    <string name="clear_history">Borrar todo el historial</string>
+    <string name="clear_history_text">Se borran todas las páginas del historial. Los marcadores se quedan. No se puede deshacer.</string>
+    <string name="downloads">Descargas</string>
+    <string name="not_private">No en pestañas privadas, porque aquí no se guarda nada.</string>
+
+    <!-- Private -->
+    <string name="new_private">Nueva pestaña privada</string>
+    <string name="private_short">No deja nada en este teléfono</string>
+    <string name="private_title">Pestañas privadas</string>
+    <string name="private_text">El historial y las sesiones de estas pestañas se borran al cerrarlas. Los archivos descargados se quedan. Los sitios, su compañía de internet y su escuela o trabajo aún pueden ver lo que abre.</string>
+    <string name="private_leave">Cerrar todas las pestañas privadas</string>
+    <string name="private_leave_text">Se borran su historial y sus sesiones.</string>
+    <string name="private_leave_yes">Cerrarlas</string>
+
+    <!-- Menu -->
+    <string name="reload">Volver a cargar</string>
+    <string name="stop">Detener la carga</string>
+    <string name="stopped">Detenido.</string>
+    <string name="forward">Adelante</string>
+    <string name="quiet">Detener el sonido de esta página</string>
+    <string name="quiet_done">Sonido detenido.</string>
+    <string name="quiet_none">No se ha encontrado ningún sonido que detener.</string>
+    <string name="about_site">Sobre este sitio</string>
+    <string name="other_browser">Abrir en otro navegador</string>
+    <string name="no_other_browser">No hay otro navegador en este teléfono.</string>
+    <string name="ads_site_off">Mostrar anuncios en este sitio</string>
+    <string name="ads_site_on">Quitar anuncios en este sitio</string>
+    <string name="settings">Ajustes</string>
+    <string name="help">Cómo se usa</string>
+
+    <!-- Site -->
+    <string name="site_owner">Este sitio pertenece a %1$s</string>
+    <string name="site_owner_text">Compruebe que es el nombre que espera antes de escribir una contraseña.</string>
+    <string name="site_secure">La conexión está cifrada</string>
+    <string name="site_secure_text">Nadie puede leerla por el camino. Eso no significa que el sitio sea honrado.</string>
+    <string name="site_plain">La conexión no está cifrada</string>
+    <string name="site_plain_text">No escriba aquí contraseñas ni números de tarjeta.</string>
+    <string name="site_cert">Certificado emitido por %1$s</string>
+    <string name="site_cert_until">válido hasta el %1$s</string>
+    <string name="site_address">Dirección completa</string>
+
+    <!-- Notices -->
+    <string name="go_back">Volver</string>
+    <string name="try_again">Intentar de nuevo</string>
+    <string name="open_plain">Abrir sin cifrado</string>
+    <string name="open_anyway">Abrir de todos modos</string>
+    <string name="n_offline">Sin internet</string>
+    <string name="n_offline_text">El teléfono no está conectado. Revise el wifi o los datos móviles e inténtelo de nuevo.</string>
+    <string name="n_not_found">No se ha encontrado el sitio</string>
+    <string name="n_not_found_text">No hay ningún sitio llamado %1$s. Revise cómo está escrita la dirección.</string>
+    <string name="n_no_answer">El sitio no responde</string>
+    <string name="n_no_answer_text">%1$s no ha respondido. Puede estar saturado o apagado. Inténtelo más tarde.</string>
+    <string name="n_loop">El sitio da vueltas en círculo</string>
+    <string name="n_loop_text">%1$s nos envía una y otra vez de una dirección a otra. A veces ayuda borrar las sesiones en los ajustes.</string>
+    <string name="n_other">No se ha podido abrir la página</string>
+    <string name="n_other_text">Algo ha fallado al abrir %1$s. Inténtelo de nuevo.</string>
+    <string name="n_plain">No hay conexión cifrada</string>
+    <string name="n_plain_text">No se ha podido abrir %1$s con cifrado. Sin él, otras personas de la misma red pueden ver y cambiar lo que lee y escribe. Si lo abre, no escriba contraseñas ni números de tarjeta.</string>
+    <string name="n_cert">Detenido: este sitio no puede demostrar quién es</string>
+    <string name="n_cert_date">El certificado de %1$s está caducado, o la fecha del teléfono es incorrecta. Revise la fecha y la hora. Si están bien, es el sitio quien debe arreglarlo; vuelva más tarde.</string>
+    <string name="n_cert_name">El certificado mostrado para %1$s es de otro sitio. Alguien puede estar haciéndose pasar por él. La página no se ha abierto y no se ha enviado nada de lo que escribió.</string>
+    <string name="n_cert_unknown">El certificado de %1$s no lo emite nadie en quien este teléfono confíe. Alguien puede estar escuchando en la red. La página no se ha abierto. Si usa un wifi público, pruebe con los datos móviles.</string>
+    <string name="n_danger">Detenido: sitio peligroso</string>
+    <string name="n_danger_trick">Google informa de que %1$s engaña a la gente para robar contraseñas o números de tarjeta. La página no se ha abierto.</string>
+    <string name="n_danger_software">Google informa de que %1$s intenta instalar apps dañinas. La página no se ha abierto.</string>
+    <string name="n_danger_other">Google informa de que %1$s es dañino. La página no se ha abierto.</string>
+    <string name="n_name">Detenido: fíjese en el nombre de este sitio</string>
+    <string name="n_name_forged">La dirección contiene letras de otro alfabeto que parecen normales. Se suele hacer para imitar un sitio conocido. Escrita tal cual es %1$s. Si no conoce el sitio, vuelva atrás.</string>
+    <string name="n_name_borrowed">La dirección empieza por %2$s, pero el sitio no es de %2$s. En realidad es de otro: %1$s. Se suele hacer para robar contraseñas. Si ha llegado por un mensaje, vuelva atrás.</string>
+    <string name="n_crashed">La página ha dejado de funcionar</string>
+    <string name="n_crashed_text">La página de %1$s era demasiado para el teléfono, o tiene un fallo. El navegador funciona bien.</string>
+    <string name="n_no_engine">Falta Android System WebView</string>
+    <string name="n_no_engine_text">Las páginas las muestra una parte de Android llamada Android System WebView. Está desactivada o actualizándose. Inténtelo de nuevo en unos minutos o búsquela en Play Store.</string>
+
+    <!-- Questions -->
+    <string name="this_page">esta página</string>
+    <string name="js_from">Mensaje de %1$s</string>
+    <string name="js_quiet">No más mensajes de esta página</string>
+    <string name="leave_title">¿Salir de esta página?</string>
+    <string name="leave_text">Puede perderse lo que ha escrito aquí.</string>
+    <string name="leave_go">Salir</string>
+    <string name="leave_stay">Quedarse</string>
+    <string name="auth_title">%1$s pide un nombre y una contraseña</string>
+    <string name="auth_name">Nombre</string>
+    <string name="auth_pass">Contraseña</string>
+    <string name="auth_go">Entrar</string>
+    <string name="again_title">¿Enviar otra vez?</string>
+    <string name="again_text">Esta página salió de algo que usted envió. Si la carga de nuevo, se envía lo mismo otra vez, por ejemplo un pedido.</string>
+    <string name="again_yes">Enviar otra vez</string>
+    <string name="allow_title">%1$s pide algo</string>
+    <string name="allow_text">Este sitio quiere usar: %1$s. Si lo permite, es solo por esta vez.</string>
+    <string name="allow_once">Permitir esta vez</string>
+    <string name="allow_no">No permitir</string>
+    <string name="use_camera">la cámara</string>
+    <string name="use_microphone">el micrófono</string>
+    <string name="use_place">su ubicación</string>
+    <string name="use_protected">un identificador de este teléfono, para reproducir vídeos protegidos</string>
+    <string name="android_refused">Android no ha dado el permiso, así que el sitio tampoco lo tiene.</string>
+    <string name="out_title">¿Salir del navegador?</string>
+    <string name="out_call">Abre la app de teléfono con el número %1$s. No llama por sí sola.</string>
+    <string name="out_write">Abre una app para escribir a %1$s. No se envía nada por sí solo.</string>
+    <string name="out_app">%1$s quiere abrir: %2$s.</string>
+    <string name="another_app">otra app</string>
+    <string name="google_title">Google no permite iniciar sesión aquí</string>
+    <string name="google_text">Google rechaza el inicio de sesión en navegadores de este tipo. Es una norma de Google. En otro navegador, por ejemplo Chrome, funciona.</string>
+
+    <!-- Downloads -->
+    <string name="dl_title">¿Descargar este archivo?</string>
+    <string name="dl_name">Nombre: %1$s</string>
+    <string name="dl_size">Tamaño: %1$s</string>
+    <string name="dl_from">De: %1$s</string>
+    <string name="dl_plain">La conexión no está cifrada y otros podrían cambiar el archivo.</string>
+    <string name="dl_app">Atención: es una app. Una app de un sitio desconocido puede tomar el control del teléfono. Siga solo si la estaba buscando.</string>
+    <string name="dl_harm">Este tipo de archivo puede hacer daño al abrirlo. Siga solo si sabe de dónde viene.</string>
+    <string name="dl_yes">Descargar</string>
+    <string name="dl_cannot">%1$s se crea dentro de la propia página. Este navegador aún no puede guardar ese tipo. Use otro navegador.</string>
+    <string name="dl_started">Descargando %1$s.</string>
+    <string name="dl_done">%1$s se ha guardado en Descargas.</string>
+    <string name="dl_failed">No se ha podido descargar %1$s.</string>
+
+    <!-- Engine -->
+    <string name="engine_old">El motor web está anticuado</string>
+    <string name="engine_old_text">Android System WebView (%1$s) lleva más de 90 días sin actualizarse. Sus actualizaciones cierran fallos que usan los atacantes. Actualícelo en Play Store.</string>
+    <string name="engine_open_store">Abrir Play Store</string>
+
+    <!-- Settings -->
+    <string name="set_search">Buscar con</string>
+    <string name="set_tell">Qué decir al cargar una página</string>
+    <string name="tell_short">Solo el título</string>
+    <string name="tell_normal">Título, número de encabezados y campos</string>
+    <string name="tell_full">También el sitio y el número de enlaces</string>
+    <string name="set_text">Tamaño del texto</string>
+    <string name="set_ads">Quitar anuncios</string>
+    <string name="set_ads_text">No se cargan anuncios ni rastreo de otras empresas. Si un sitio no funciona, se puede desactivar para él en el menú.</string>
+    <string name="set_names">Adivinar nombres que faltan</string>
+    <string name="set_names_text">Los botones y enlaces sin nombre reciben uno supuesto, siempre con «quizá».</string>
+    <string name="set_reopen">Abrir de nuevo las últimas pestañas</string>
+    <string name="set_reopen_text">Al abrir el navegador están las pestañas de la última vez.</string>
+    <string name="set_history">Guardar historial</string>
+    <string name="keep_yes">Sí, durante 90 días</string>
+    <string name="keep_until">Hasta la próxima vez que se abra el navegador</string>
+    <string name="keep_no">No</string>
+    <string name="clear_sites">Borrar sesiones y datos de los sitios</string>
+    <string name="clear_sites_text">Se cerrará la sesión en todos los sitios de este navegador. No se puede deshacer.</string>
+    <string name="sites_cleared">Se han borrado las sesiones y los datos de los sitios.</string>
+    <string name="set_default">Usar como navegador habitual</string>
+    <string name="set_default_text">Los enlaces de otras apps se abrirán aquí. Puede cambiarlo en los ajustes de Android.</string>
+    <string name="is_default">Ya es el navegador habitual.</string>
+    <string name="set_engine">Android System WebView</string>
+    <string name="set_engine_text">Muestra las páginas. Versión %1$s, actualizada el %2$s.</string>
+    <string name="about_text">Versión %1$s. Hecho por Shinji Sakiyama. La vista de lectura usa Readability de Mozilla y Arc90, Apache License 2.0.</string>
+    <plurals name="tabs_open">
+        <item quantity="one">%1$d pestaña abierta</item>
+        <item quantity="many">%1$d pestañas abiertas</item>
+        <item quantity="other">%1$d pestañas abiertas</item>
+    </plurals>
+    <plurals name="headings">
+        <item quantity="one">%1$d encabezado</item>
+        <item quantity="many">%1$d encabezados</item>
+        <item quantity="other">%1$d encabezados</item>
+    </plurals>
+    <plurals name="links">
+        <item quantity="one">%1$d enlace</item>
+        <item quantity="many">%1$d enlaces</item>
+        <item quantity="other">%1$d enlaces</item>
+    </plurals>
+    <plurals name="fields">
+        <item quantity="one">%1$d campo</item>
+        <item quantity="many">%1$d campos</item>
+        <item quantity="other">%1$d campos</item>
+    </plurals>
+    <plurals name="buttons">
+        <item quantity="one">%1$d botón</item>
+        <item quantity="many">%1$d botones</item>
+        <item quantity="other">%1$d botones</item>
+    </plurals>
+    <plurals name="parts">
+        <item quantity="one">%1$d sección</item>
+        <item quantity="many">%1$d secciones</item>
+        <item quantity="other">%1$d secciones</item>
+    </plurals>
+    <plurals name="tables">
+        <item quantity="one">%1$d tabla</item>
+        <item quantity="many">%1$d tablas</item>
+        <item quantity="other">%1$d tablas</item>
+    </plurals>
+    <plurals name="images">
+        <item quantity="one">%1$d imagen</item>
+        <item quantity="many">%1$d imágenes</item>
+        <item quantity="other">%1$d imágenes</item>
+    </plurals>
+    <plurals name="media">
+        <item quantity="one">%1$d audio o vídeo</item>
+        <item quantity="many">%1$d audios y vídeos</item>
+        <item quantity="other">%1$d audios y vídeos</item>
+    </plurals>
+    <plurals name="frames">
+        <item quantity="one">%1$d parte de otro sitio</item>
+        <item quantity="many">%1$d partes de otros sitios</item>
+        <item quantity="other">%1$d partes de otros sitios</item>
+    </plurals>
+    <plurals name="rows">
+        <item quantity="one">%1$d fila</item>
+        <item quantity="many">%1$d filas</item>
+        <item quantity="other">%1$d filas</item>
+    </plurals>
+    <plurals name="hits">
+        <item quantity="one">Encontrado en %1$d lugar</item>
+        <item quantity="many">Encontrado en %1$d lugares</item>
+        <item quantity="other">Encontrado en %1$d lugares</item>
+    </plurals>
+
+    <!-- Words in the names of icons, and what they are called. -->
+    <string-array name="icon_words">
+        <item>menu,hamburger,bars=menú</item>
+        <item>close,times,dismiss,xmark=cerrar</item>
+        <item>search,magnify,magnifier,loupe=buscar</item>
+        <item>cart,basket,bag=carrito</item>
+        <item>share=compartir</item>
+        <item>like,heart,favorite,favourite,fav=me gusta</item>
+        <item>play=reproducir</item>
+        <item>pause=pausa</item>
+        <item>next,forward=siguiente</item>
+        <item>prev,previous=anterior</item>
+        <item>back=atrás</item>
+        <item>settings,gear,cog,config=ajustes</item>
+        <item>user,account,profile,login,signin=cuenta</item>
+        <item>home,logo=inicio</item>
+        <item>mail,email,envelope,contact=correo</item>
+        <item>phone,tel=teléfono</item>
+        <item>notification,notifications,bell=notificaciones</item>
+        <item>edit,pencil=editar</item>
+        <item>delete,trash,remove=borrar</item>
+        <item>download=descargar</item>
+        <item>upload=subir</item>
+        <item>print=imprimir</item>
+        <item>comment,comments,chat,message=comentario</item>
+        <item>more,ellipsis,overflow,dots,kebab=más</item>
+        <item>top,totop,pagetop=arriba</item>
+        <item>facebook=Facebook</item>
+        <item>twitter,x-twitter=X, antes Twitter</item>
+        <item>instagram=Instagram</item>
+        <item>youtube=YouTube</item>
+        <item>line=LINE</item>
+        <item>map,location,pin,marker=mapa</item>
+        <item>calendar=calendario</item>
+        <item>filter=filtro</item>
+        <item>language,globe,lang=idioma</item>
+        <item>help,question=ayuda</item>
+        <item>mute,volume,sound=sonido</item>
+        <item>fullscreen,expand=pantalla completa</item>
+    </string-array>
+    <string-array name="help">
+        <item>Abrir una página|Toque dos veces el primer botón de arriba y escriba una dirección o palabras para buscar. También puede abrir lo que haya copiado.</item>
+        <item>Contenido|Lista los encabezados, enlaces, campos y botones de la página. Un enlace se abre. Lo demás le lleva a su lugar. Nunca se pulsa nada por usted.</item>
+        <item>Leer|Muestra solo el texto de la página, sin anuncios ni ventanas. Si falta algo, elija la página entera.</item>
+        <item>Atrás|Vuelve a la página anterior, al enlace que había abierto allí.</item>
+        <item>Ventanas sobre la página|Cuando una ventana tapa la página, lo oirá y estará al principio del menú. Desde ahí puede ir a ella u ocultarla.</item>
+        <item>Seguridad|No se abre un sitio que no pueda demostrar quién es o que se sepa peligroso. Escuche el nombre del sitio antes de escribir una contraseña.</item>
+        <item>Entrar con Google|Google no lo permite en navegadores de este tipo. Elija «Abrir en otro navegador» en el menú.</item>
+    </string-array>
+</resources>
