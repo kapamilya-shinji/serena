@@ -43,6 +43,8 @@ interface TabHost {
     fun changed(tab: Tab)
     /** A new page is there. [soft]: the page changed itself without loading. */
     fun arrived(tab: Tab, soft: Boolean)
+    /** After going back: the page can be seen, though it may still be loading. */
+    fun backSoon(tab: Tab)
     fun showNotice(tab: Tab, notice: Notice)
     fun openOutside(tab: Tab, url: String)
     fun newTabFor(tab: Tab, wanted: Boolean, message: Message): Boolean
@@ -99,7 +101,13 @@ class Tab(private val host: TabHost) {
     private var wanted = ""
     private var startedUrl = ""
     private var failedAt = 0L
-    private var goingBack = false
+    var goingBack = false
+        private set
+    private var backAt = 0L
+    /** Links to look for after going back; null once they were looked up in [path]. */
+    var backLinks: List<String>? = null
+    /** The focus is on the link again, so the page needs no words of its own. */
+    var landedBack = false
     private var told = false
     private var turn = 0
 
@@ -165,7 +173,7 @@ class Tab(private val host: TabHost) {
         // The page behind a notice that never opened is still there.
         if (n != null && w.url != null && w.url != n.url && url.isNotEmpty() && url != n.url) { clearNotice(); wanted = url; host.changed(this); return true }
         if (!w.canGoBack()) return false
-        clearNotice(); goingBack = true; told = false; w.goBack()
+        clearNotice(); goingBack = true; backAt = SystemClock.elapsedRealtime(); backLinks = null; landedBack = false; told = false; w.goBack()
         return true
     }
     fun canGoForward() = web?.canGoForward() == true
@@ -233,13 +241,15 @@ class Tab(private val host: TabHost) {
         val mine = ++turn
         main.postDelayed({
             if (mine == turn && web != null && notice == null && (soft || !told)) { if (!soft) told = true; host.arrived(this, soft) }
-        }, if (soft) 900 else 500)
+        }, if (goingBack) 150 else if (soft) 900 else 500)
     }
     /** The last page of this tab that was not Google's sign-in. */
     fun beforeSignIn(): String? = web?.copyBackForwardList()?.let { l -> (l.currentIndex downTo 0).map { l.getItemAtIndex(it).url }.firstOrNull { Address.isWeb(it) && Address.hostOf(it) != "accounts.google.com" } } ?: opener?.url?.takeIf { Address.isWeb(it) }
 
     /** True once after going back, so the focus returns to the link that was opened. */
     fun takeGoingBack(): Boolean = goingBack.also { goingBack = false }
+    /** Later than this the person may already be somewhere else on the page, and the focus must not jump away from there. */
+    val backIsFresh get() = SystemClock.elapsedRealtime() - backAt < 4000
 
     internal fun loadFailed(u: String, code: Int, description: String) {
         // Stopping a page, or a download that starts from a link, is not a failure.
@@ -304,6 +314,8 @@ class Tab(private val host: TabHost) {
         }
 
         override fun onPageCommitVisible(view: WebView, u: String) {
+            // Screen readers follow a move only right after what the person did, so the link is looked for at once.
+            if (goingBack && notice == null) main.postDelayed({ if (web === view && startedUrl == u && goingBack) host.backSoon(this@Tab) }, 100)
             // Some pages never finish loading. After a while what is there is good enough to begin with.
             main.postDelayed({ if (web === view && startedUrl == u && loading && !told && notice == null) arriveSoon(soft = false) }, 8000)
         }
