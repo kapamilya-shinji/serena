@@ -145,4 +145,12 @@ class StepRunnerTest {
         assertEquals(StepRunner.MAX_STEPS, r.total)
         assertEquals(StepRunner.MAX_STEPS, phone.did.count { it == "home" })
     }
+
+    @Test fun aCallEndsTheChain() = runBlocking {
+        val phone = FakePhone(userSaysYesToCall = true)
+        val r = StepRunner(phone).run(listOf("お母さんに電話して", "Gmail を開いて"))
+        assertEquals(listOf("call"), phone.did) // Gmail is not opened during the call
+        assertEquals(true, r.stoppedForCall)
+        assertEquals(1, r.done)
+    }
 }

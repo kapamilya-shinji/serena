@@ -2082,4 +2082,5 @@ Mga naka-save na salita (%1$d):</string>
     <string name="photo_check_none">Walang nakitang larawan sa screen. Buksan muna ang larawan o ang preview nito.</string>
     <string name="photo_check_result">Pagsusuri ng larawan: %1$s Maaaring mali ang tingin ko, kaya kung mahalaga, magtanong sa taong pinagkakatiwalaan mo.</string>
     <string name="help_whats_new">Ano ang bago sa bersyong ito</string>
+    <string name="lai_steps_after_call">Inuna ang tawag, kaya hindi ko na ginawa ang ibang hakbang.</string>
 </resources>
