@@ -20,6 +20,9 @@ jobs:
           CHROME=$(which google-chrome) NODE_MODULES_AT=/tmp/pt node --test --test-force-exit $GITHUB_WORKSPACE/browser/src/test/js/page.test.mjs > out.txt 2>&1; c=$?
           echo "::notice::Page script: $($(which google-chrome) --version) $(grep -E '^(# |ℹ )(tests|pass|fail)' out.txt | tr '\n' ' ')"
           grep -E "^(not ok|✖)" out.txt | while read -r l; do echo "::error::$l"; done; exit $c
+      - name: Real pages
+        continue-on-error: true
+        run: CHROME=$(which google-chrome) timeout 90 node .github/real-pages.mjs
       - uses: actions/setup-java@v5
         with: { distribution: temurin, java-version: "21" }
       - uses: android-actions/setup-android@v3
