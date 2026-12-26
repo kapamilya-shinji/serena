@@ -136,7 +136,7 @@ open class BrowserActivity : Activity(), TabHost {
 
     /** What to open for typed words, or null when there is nothing to open. */
     fun target(words: String): String? = when (val t = Address.read(words)) {
-        is Typed.Go -> t.url
+        is Typed.Go -> t.url.also { if (!words.contains("//")) app.httpsFirst.guess(it) }
         is Typed.Search -> app.prefs.search.url(t.words.take(2000), resources.configuration.locales[0].language)
         is Typed.Refused -> { talk.say(getString(R.string.refused_address)); null }
         Typed.Nothing -> null

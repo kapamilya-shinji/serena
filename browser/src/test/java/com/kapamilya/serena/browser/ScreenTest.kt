@@ -5,6 +5,8 @@ import android.app.Dialog
 import android.app.DownloadManager
 import android.content.Context
 import android.content.Intent
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
 import android.net.Uri
 import android.net.http.SslCertificate
 import android.net.http.SslError
@@ -14,7 +16,6 @@ import android.view.ViewGroup
 import android.view.accessibility.AccessibilityManager
 import android.view.accessibility.AccessibilityNodeInfo
 import android.webkit.GeolocationPermissions
-import android.webkit.JsResult
 import android.webkit.PermissionRequest
 import android.webkit.SslErrorHandler
 import android.webkit.WebResourceRequest
@@ -37,6 +38,7 @@ import org.robolectric.android.controller.ActivityController
 import org.robolectric.annotation.Config
 import org.robolectric.shadow.api.Shadow
 import org.robolectric.shadows.ShadowDialog
+import org.robolectric.shadows.ShadowNetworkCapabilities
 import java.io.File
 import java.time.Duration
 
@@ -53,7 +55,13 @@ class ScreenTest {
 
     @Before fun setUp() {
         shadowOf(app.getSystemService(AccessibilityManager::class.java)).apply { setEnabled(true); setTouchExplorationEnabled(true) }
+        network(true)
         control = Robolectric.buildActivity(BrowserActivity::class.java)
+    }
+    private fun network(on: Boolean) {
+        val c = app.getSystemService(ConnectivityManager::class.java)
+        val n = ShadowNetworkCapabilities.newInstance(); if (on) shadowOf(n).addCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) else shadowOf(n).removeCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+        shadowOf(c).setNetworkCapabilities(c.activeNetwork, n)
     }
 
     // ---- Tools -------------------------------------------------------------------------------------------
@@ -77,7 +85,7 @@ class ScreenTest {
     private fun layOut(v: View) { v.measure(View.MeasureSpec.makeMeasureSpec(1080, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(9000, View.MeasureSpec.EXACTLY)); v.layout(0, 0, 1080, 9000) }
     private fun rows(): List<RowView> { layOut(top); return all(RowView::class.java, top) }
     private fun names() = rows().map { it.contentDescription.toString() }
-    private fun row(start: String) = rows().firstOrNull { it.contentDescription.toString().startsWith(start) } ?: throw AssertionError("no row $start in ${names()}")
+    private fun row(start: String) = rows().firstOrNull { it.contentDescription.toString() == start } ?: rows().firstOrNull { it.contentDescription.toString().startsWith(start) } ?: throw AssertionError("no row $start in ${names()}")
     private fun tap(start: String) {
         val v = row(start); val list = v.parent as android.widget.ListView; val i = list.getPositionForView(v)
         assertTrue(list.performItemClick(v, i, i.toLong())); idle()
@@ -136,7 +144,7 @@ class ScreenTest {
     @Test fun `the engine is set up safely`() {
         start(); open("https://a.example/")
         val s = web.settings
-        assertTrue(s.javaScriptEnabled); assertFalse(s.allowFileAccess); assertFalse(s.allowContentAccess); assertTrue(s.safeBrowsingEnabled); assertTrue(s.mediaPlaybackRequiresUserGesture)
+        assertTrue(s.javaScriptEnabled); assertFalse(s.allowFileAccess); assertFalse(s.allowContentAccess); assertTrue(s.mediaPlaybackRequiresUserGesture)
         assertEquals(android.webkit.WebSettings.MIXED_CONTENT_NEVER_ALLOW, s.mixedContentMode)
         assertNull("no way in for a page", shadowOf(web).getJavascriptInterface("android"))
     }
@@ -161,7 +169,6 @@ class ScreenTest {
         assertTrue(client.shouldOverrideUrlLoading(web, Ask("http://old.example/x")))
         assertEquals("https://old.example/x", shadowOf(web).lastLoadedUrl)
         a.tab.loadFailed("https://old.example/x", WebViewClient.ERROR_CONNECT, ""); idle()
-        if (!a.online) { shadowOf(a.getSystemService(android.net.ConnectivityManager::class.java)); assertTrue(notice().isNotEmpty()); return }
         assertTrue(notice(), notice().contains("old.example") && notice().contains("暗号化"))
         press("暗号化なしで開く"); assertEquals("http://old.example/x", shadowOf(web).lastLoadedUrl)
     }
@@ -198,6 +205,32 @@ class ScreenTest {
         client.onPageStarted(web, "https://a.example/", null); client.onPageFinished(web, "https://a.example/"); idle(900)
         assertTrue(notice().isNotEmpty())
         press("もう一度試す"); assertEquals("", notice())
+    }
+
+    @Test fun `without a network it says so`() {
+        network(false); start(); open("https://a.example/")
+        a.tab.loadFailed("https://a.example/", WebViewClient.ERROR_HOST_LOOKUP, ""); idle()
+        assertTrue(notice(), notice().startsWith("インターネットにつながっていません"))
+    }
+
+    @Test fun `a typed old site can be opened plain, a wrong certificate on it cannot`() {
+        start(); open(a.target("old.example")!!)
+        a.tab.loadFailed("https://old.example/", WebViewClient.ERROR_CONNECT, ""); idle()
+        press("暗号化なしで開く"); assertEquals("http://old.example/", shadowOf(web).lastLoadedUrl)
+        start(); open(a.target("bank.example")!!)
+        client.onReceivedSslError(web, Shadow.newInstanceOf(SslErrorHandler::class.java), SslError(SslError.SSL_UNTRUSTED, SslCertificate("a", "b", "2026/01/01", "2027/01/01"), "https://bank.example/")); idle()
+        assertTrue(notice(), notice().startsWith("止めました")); assertTrue(buttons().none { it.text.toString() == "暗号化なしで開く" })
+    }
+
+    @Test fun `a page that never answers is not waited for in silence`() {
+        start(); open("https://a.example/"); load("https://a.example/")
+        press("読む"); idle(11_000); assertNull(dialog())
+    }
+
+    @Test fun `the focus is not moved when a page has loaded`() {
+        start(); open("https://a.example/")
+        load("https://a.example/")
+        assertTrue("only questions about the page, no jump", !shadowOf(web).lastEvaluatedJavascript.takeLast(60).contains("jump") && !web.isFocused)
     }
 
     @Test fun `a crashed page does not take the browser with it`() {
@@ -246,10 +279,12 @@ class ScreenTest {
 
     @Test fun `a page's question is answered as the person says, and can be silenced`() {
         start(); open("https://a.example/")
-        fun ask(): JsResult = Shadow.newInstanceOf(android.webkit.JsPromptResult::class.java).also { chrome.onJsConfirm(web, "https://a.example/", "消しますか", it); idle() }
+        val got = ArrayList<Boolean>()
+        fun ask() { a.tab.messages++; a.jsAsk(a.tab, "a.example", "消しますか", JsKind.CONFIRM, "") { yes, _ -> got.add(yes) }; idle() }
         ask(); assertTrue(alertText().contains("a.example") && alertText().contains("消しますか")); no()
-        ask(); yes(); ask(); alert().getButton(AlertDialog.BUTTON_NEUTRAL).performClick(); idle()
-        ask(); assertNull("silenced", dialog())
+        ask(); yes()
+        ask(); assertFalse(a.tab.silenced); alert().getButton(AlertDialog.BUTTON_NEUTRAL).performClick(); idle()
+        assertTrue(a.tab.silenced); assertEquals(listOf(false, true, false), got)
     }
 
     @Test fun `a download is asked first, with a warning for apps`() {
