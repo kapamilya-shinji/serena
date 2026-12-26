@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.KapamilyaBrowser" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/screen</item>
+        <item name="android:colorBackground">@color/screen</item>
+        <item name="android:statusBarColor">@color/screen</item>
+        <item name="android:navigationBarColor">@color/screen</item>
+        <item name="android:colorAccent">#FFDE73</item>
+        <item name="android:alertDialogTheme">@style/Dialog.KapamilyaBrowser</item>
+    </style>
+    <style name="Dialog.KapamilyaBrowser" parent="android:Theme.Material.Dialog.Alert">
+        <item name="android:colorAccent">#FFDE73</item>
+    </style>
+    <!-- The whole-screen lists. -->
+    <style name="Screen" parent="Theme.KapamilyaBrowser">
+        <item name="android:windowSoftInputMode">adjustResize</item>
+    </style>
+</resources>

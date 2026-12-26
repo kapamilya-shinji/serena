@@ -1,0 +1,396 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Buttons -->
+    <string name="app_name">Kapamilya Serena Browser</string>
+    <string name="back">Bumalik</string>
+    <string name="contents">Laman</string>
+    <string name="read">Basahin</string>
+    <string name="tabs">Mga tab</string>
+    <string name="tabs_short">Tab %1$d</string>
+    <string name="menu">Menu</string>
+    <string name="close">Isara</string>
+    <string name="cancel">Kanselahin</string>
+    <string name="ok">OK</string>
+    <string name="open">Buksan</string>
+    <string name="choose">Piliin</string>
+    <string name="change">Baguhin</string>
+    <string name="remove">Burahin</string>
+    <string name="not_now">Huwag muna</string>
+    <string name="separator">", "</string>
+    <string name="sentence_gap">". "</string>
+    <string name="percent">%1$d porsiyento</string>
+    <string name="more_about_row">Iba pang magagawa sa bawat hanay</string>
+    <string name="more_about_row_off">Ibalik sa pagbubukas ng hanay</string>
+    <string name="filter_hint">Paliitin ang listahan</string>
+    <string name="nothing_found">Walang tumutugma.</string>
+    <string name="no_app">Walang app sa teleponong ito para diyan.</string>
+
+    <!-- Address -->
+    <string name="type_address">Mag-type ng address o hahanapin</string>
+    <string name="address_hint">Address o mga salita</string>
+    <string name="address_button">%1$s. Kahon ng address</string>
+    <string name="search_with">Naghahanap gamit ang %1$s</string>
+    <string name="edit_address">I-edit ang kasalukuyang address</string>
+    <string name="paste_go">Buksan ang kinopya</string>
+    <string name="paste_go_text">Address o mga salitang hahanapin</string>
+    <string name="nothing_copied">Walang nakopya.</string>
+    <string name="refused_address">Hindi binubuksan ang ganitong uri ng address, para sa kaligtasan mo.</string>
+    <string name="start_screen">Unang screen</string>
+    <string name="recent">Mga huling binuksan</string>
+    <string name="no_page">Walang nakabukas na pahina.</string>
+
+    <!-- Loading -->
+    <string name="still_loading">Naglo-load pa</string>
+    <string name="no_title">Pahinang walang pamagat</string>
+    <string name="plain_password">Babala. Hindi naka-encrypt ang pahinang ito, kaya maaaring makita ng iba ang password na ita-type mo</string>
+    <string name="plain_page">Hindi naka-encrypt ang pahinang ito</string>
+    <string name="http_gone">Error %1$d, wala ang pahina</string>
+    <string name="http_denied">Error %1$d, hindi ka pinapasok ng site</string>
+    <string name="http_server">Error %1$d, may problema ang mismong site</string>
+    <string name="http_other">Error %1$d</string>
+    <string name="window_over">May window sa ibabaw ng pahina: %1$s</string>
+    <string name="window_cookies">May window tungkol sa cookies sa ibabaw ng pahina</string>
+    <string name="window_go">Pumunta sa window na ito</string>
+    <string name="window_hide">Itago ang window na ito</string>
+    <string name="window_hide_text">Itatago lang. Walang pipindutin o sasang-ayunan sa loob nito.</string>
+    <string name="window_hidden">Naitago na ang window.</string>
+    <string name="popup_stopped">Pinigilan ang window na kusang binuksan ng pahina.</string>
+    <string name="opened_new_tab">Binuksan sa bagong tab</string>
+    <string name="opened_behind">Binuksan sa tab sa likod nito</string>
+
+    <!-- Contents -->
+    <string name="contents_title">Ang laman ng pahinang ito</string>
+    <string name="to_main">Pumunta sa pangunahing bahagi</string>
+    <string name="no_main">Hindi sinasabi ng pahina kung nasaan ang pangunahing bahagi.</string>
+    <string name="jump">Pumunta roon</string>
+    <string name="jump_there">Pumunta sa kinalalagyan nito sa pahina</string>
+    <string name="show_list">Ipakita ang listahan</string>
+    <string name="buttons_note">Pupunta lang sa button kapag pinili. Ikaw ang pipindot.</string>
+    <string name="gone">Wala na iyon sa pahina.</string>
+    <string name="page_silent">Hindi sumagot ang pahina. Subukan ulit maya-maya.</string>
+    <string name="not_whole">Napakahaba ng pahina, kaya hindi ito ang lahat.</string>
+    <string name="no_name">walang pangalan</string>
+    <string name="guessed_name">Marahil “%1$s”</string>
+    <string name="level">antas %1$d</string>
+    <string name="to_site">papunta sa %1$s</string>
+    <string name="part_main">pangunahing bahagi</string>
+    <string name="part_nav">nabigasyon</string>
+    <string name="part_top">itaas ng site</string>
+    <string name="part_bottom">ibaba ng site</string>
+    <string name="part_side">gilid na bahagi</string>
+    <string name="part_search">paghahanap</string>
+    <string name="part_form">form</string>
+    <string name="part_other">bahagi</string>
+    <string name="f_text">kahon ng teksto</string>
+    <string name="f_password">kahon ng password</string>
+    <string name="f_check">check box</string>
+    <string name="f_radio">radio button</string>
+    <string name="f_switch">switch</string>
+    <string name="f_choice">pagpipilian</string>
+    <string name="f_search">kahon ng paghahanap</string>
+    <string name="f_email">kahon ng email</string>
+    <string name="f_tel">kahon ng numero ng telepono</string>
+    <string name="f_number">kahon ng numero</string>
+    <string name="f_date">petsa o oras</string>
+    <string name="f_file">file na pipiliin</string>
+    <string name="f_slider">slider</string>
+    <string name="m_audio">tunog</string>
+    <string name="m_video">video</string>
+    <string name="s_required">kailangan</string>
+    <string name="s_invalid">hindi tinanggap</string>
+    <string name="s_on">naka-on</string>
+    <string name="s_off">naka-off</string>
+    <string name="s_filled">may laman na</string>
+    <string name="s_empty">walang laman</string>
+    <string name="s_disabled">hindi magagamit ngayon</string>
+    <string name="s_open">nakabuka</string>
+    <string name="s_shut">nakatiklop</string>
+
+    <!-- Find and read -->
+    <string name="find">Maghanap ng salita sa pahinang ito</string>
+    <string name="find_hint">Salitang hahanapin</string>
+    <string name="find_go">Hanapin</string>
+    <string name="not_on_page">Wala sa pahinang ito ang “%1$s”.</string>
+    <string name="read_title">Teksto ng pahina</string>
+    <string name="read_all">Basahin ang buong pahina</string>
+    <string name="nothing_to_read">Walang mababasang teksto sa pahinang ito.</string>
+    <string name="picture">larawan</string>
+    <string name="quote">sipi</string>
+    <string name="open_link">Buksan: %1$s</string>
+    <string name="open_the_link">buksan ang link</string>
+
+    <!-- Tabs, bookmarks, history -->
+    <string name="empty_tab">Tab na walang laman</string>
+    <string name="this_tab">ang tab na ito</string>
+    <string name="new_tab">Bagong tab</string>
+    <string name="close_tab">Isara ang tab na ito</string>
+    <string name="tab_closed">Isinara ang tab. Ngayon: %1$s</string>
+    <string name="open_new_tab">Buksan sa bagong tab</string>
+    <string name="open_private">Buksan sa pribadong tab</string>
+    <string name="copy_address">Kopyahin ang address</string>
+    <string name="copied">Nakopya na.</string>
+    <string name="share">Ibahagi</string>
+    <string name="bookmarks">Mga bookmark</string>
+    <string name="no_bookmarks">Wala pang bookmark. Magdagdag ng pahina mula sa menu.</string>
+    <string name="add_mark">I-bookmark ang pahinang ito</string>
+    <string name="marked">Na-bookmark na.</string>
+    <string name="remove_mark">Alisin ang bookmark</string>
+    <string name="unmarked">Inalis ang bookmark.</string>
+    <string name="rename">Palitan ang pangalan</string>
+    <string name="history">Kasaysayan</string>
+    <string name="no_history">Walang kasaysayan.</string>
+    <string name="history_is_off">Hindi itinatabi ang mga bagong pahina, ayon sa pinili mo sa settings.</string>
+    <string name="forget_page">Kalimutan ang pahinang ito</string>
+    <string name="forget_site">Kalimutan ang lahat mula sa %1$s</string>
+    <string name="forgotten">Binura sa kasaysayan.</string>
+    <string name="clear_history">Burahin ang buong kasaysayan</string>
+    <string name="clear_history_text">Buburahin ang lahat ng pahina sa kasaysayan. Mananatili ang mga bookmark. Hindi na ito maibabalik.</string>
+    <string name="downloads">Mga na-download</string>
+    <string name="not_private">Hindi sa pribadong tab, dahil walang itinatabi rito.</string>
+
+    <!-- Private -->
+    <string name="new_private">Bagong pribadong tab</string>
+    <string name="private_short">Walang iniiwan sa teleponong ito</string>
+    <string name="private_title">Mga pribadong tab</string>
+    <string name="private_text">Mabubura ang kasaysayan at mga pag-sign in ng mga tab na ito kapag isinara mo. Mananatili ang mga na-download na file. Makikita pa rin ng mga site, ng kompanya ng internet, at ng paaralan o opisina mo ang binubuksan mo.</string>
+    <string name="private_leave">Isara ang lahat ng pribadong tab</string>
+    <string name="private_leave_text">Mabubura ang kasaysayan at mga pag-sign in ng mga ito.</string>
+    <string name="private_leave_yes">Isara</string>
+
+    <!-- Menu -->
+    <string name="reload">I-load ulit</string>
+    <string name="stop">Ihinto ang pag-load</string>
+    <string name="stopped">Inihinto.</string>
+    <string name="forward">Pasulong</string>
+    <string name="quiet">Ihinto ang tunog ng pahinang ito</string>
+    <string name="quiet_done">Inihinto ang tunog.</string>
+    <string name="quiet_none">Walang nakitang tunog na maihihinto.</string>
+    <string name="about_site">Tungkol sa site na ito</string>
+    <string name="other_browser">Buksan sa ibang browser</string>
+    <string name="no_other_browser">Walang ibang browser sa teleponong ito.</string>
+    <string name="ads_site_off">Ipakita ang mga patalastas sa site na ito</string>
+    <string name="ads_site_on">Alisin ang mga patalastas sa site na ito</string>
+    <string name="settings">Mga setting</string>
+    <string name="help">Paano gamitin</string>
+
+    <!-- Site -->
+    <string name="site_owner">Ang may-ari ng site na ito ay %1$s</string>
+    <string name="site_owner_text">Tiyaking ito ang pangalang inaasahan mo bago mag-type ng password.</string>
+    <string name="site_secure">Naka-encrypt ang koneksiyon</string>
+    <string name="site_secure_text">Walang makababasa sa daan. Hindi ibig sabihin nito na tapat ang site.</string>
+    <string name="site_plain">Hindi naka-encrypt ang koneksiyon</string>
+    <string name="site_plain_text">Huwag mag-type dito ng password o numero ng card.</string>
+    <string name="site_cert">Sertipikong inilabas ng %1$s</string>
+    <string name="site_cert_until">may bisa hanggang %1$s</string>
+    <string name="site_address">Buong address</string>
+
+    <!-- Notices -->
+    <string name="go_back">Bumalik</string>
+    <string name="try_again">Subukan ulit</string>
+    <string name="open_plain">Buksan nang walang encryption</string>
+    <string name="open_anyway">Buksan pa rin</string>
+    <string name="n_offline">Walang internet</string>
+    <string name="n_offline_text">Hindi nakakonekta ang teleponong ito. Tingnan ang Wi-Fi o mobile data, saka subukan ulit.</string>
+    <string name="n_not_found">Hindi nakita ang site</string>
+    <string name="n_not_found_text">Walang site na may pangalang %1$s. Tingnan ang baybay ng address.</string>
+    <string name="n_no_answer">Hindi sumasagot ang site</string>
+    <string name="n_no_answer_text">Hindi sumagot ang %1$s. Baka abala o nakapatay ito. Subukan ulit mamaya.</string>
+    <string name="n_loop">Paikot-ikot ang site</string>
+    <string name="n_loop_text">Paulit-ulit tayong ipinapasa ng %1$s sa ibang address. Minsan nakakatulong ang pagbura ng mga pag-sign in sa settings.</string>
+    <string name="n_other">Hindi mabuksan ang pahina</string>
+    <string name="n_other_text">May nangyaring mali habang binubuksan ang %1$s. Subukan ulit.</string>
+    <string name="n_plain">Walang naka-encrypt na koneksiyon</string>
+    <string name="n_plain_text">Hindi mabuksan ang %1$s nang may encryption. Kung wala ito, makikita at mababago ng iba sa parehong network ang binabasa at tina-type mo. Kung bubuksan mo, huwag mag-type ng password o numero ng card.</string>
+    <string name="n_cert">Pinigilan: hindi mapatunayan ng site kung sino ito</string>
+    <string name="n_cert_date">Lipas na ang sertipiko ng %1$s, o mali ang petsa ng teleponong ito. Tingnan ang petsa at oras ng telepono. Kung tama, ang site ang kailangang mag-ayos nito, kaya bumalik na lang mamaya.</string>
+    <string name="n_cert_name">Ang sertipikong ipinakita para sa %1$s ay sa ibang site. Baka may nagpapanggap na ito ang site. Hindi binuksan ang pahina, at walang ipinadalang tina-type mo.</string>
+    <string name="n_cert_unknown">Ang sertipiko ng %1$s ay galing sa hindi pinagkakatiwalaan ng teleponong ito. Baka may nakikinig sa network. Hindi binuksan ang pahina. Kung nasa pampublikong Wi-Fi ka, subukan ang mobile data.</string>
+    <string name="n_danger">Pinigilan: mapanganib na site</string>
+    <string name="n_danger_trick">Iniulat ng Google na nililinlang ng %1$s ang mga tao para ibigay ang password o numero ng card. Hindi binuksan ang pahina.</string>
+    <string name="n_danger_software">Iniulat ng Google na sinusubukan ng %1$s na maglagay ng mapaminsalang app sa mga telepono. Hindi binuksan ang pahina.</string>
+    <string name="n_danger_other">Iniulat ng Google na mapaminsala ang %1$s. Hindi binuksan ang pahina.</string>
+    <string name="n_name">Pinigilan: suriin ang pangalan ng site na ito</string>
+    <string name="n_name_forged">May mga letra ang address mula sa ibang alpabeto na kamukha ng karaniwan. Madalas itong gawin para gayahin ang kilalang site. Kapag isinulat nang buo, ito ay %1$s. Kung hindi mo kilala ang site, bumalik.</string>
+    <string name="n_name_borrowed">Nagsisimula ang address sa %2$s, pero hindi ito site ng %2$s. Iba ang tunay na may-ari: %1$s. Madalas itong gawin para magnakaw ng password. Kung mensahe ang nagdala sa iyo rito, bumalik.</string>
+    <string name="n_crashed">Tumigil ang pahina</string>
+    <string name="n_crashed_text">Masyadong mabigat para sa telepono ang pahina ng %1$s, o may sira ito. Maayos ang browser mismo.</string>
+    <string name="n_no_engine">Walang Android System WebView</string>
+    <string name="n_no_engine_text">Ang mga pahina ay iginuguhit ng bahagi ng Android na tinatawag na Android System WebView. Naka-off ito o ina-update ngayon. Subukan ulit pagkalipas ng ilang minuto, o hanapin ito sa Play Store.</string>
+
+    <!-- Questions -->
+    <string name="this_page">pahinang ito</string>
+    <string name="js_from">Mensahe mula sa %1$s</string>
+    <string name="js_quiet">Wala nang mensahe mula sa pahinang ito</string>
+    <string name="leave_title">Aalis sa pahinang ito?</string>
+    <string name="leave_text">Maaaring mawala ang mga tina-type mo rito.</string>
+    <string name="leave_go">Umalis</string>
+    <string name="leave_stay">Manatili</string>
+    <string name="auth_title">Humihingi ng pangalan at password ang %1$s</string>
+    <string name="auth_name">Pangalan</string>
+    <string name="auth_pass">Password</string>
+    <string name="auth_go">Mag-sign in</string>
+    <string name="again_title">Ipadala ulit?</string>
+    <string name="again_text">Lumabas ang pahinang ito mula sa bagay na ipinadala mo. Kapag ni-load ulit, ipapadala ulit ang pareho, halimbawa isang order.</string>
+    <string name="again_yes">Ipadala ulit</string>
+    <string name="allow_title">May hinihingi ang %1$s</string>
+    <string name="allow_text">Gustong gamitin ng site na ito ang: %1$s. Kung papayagan mo, ngayon lang ito.</string>
+    <string name="allow_once">Payagan ngayon</string>
+    <string name="allow_no">Huwag payagan</string>
+    <string name="use_camera">camera</string>
+    <string name="use_microphone">mikropono</string>
+    <string name="use_place">kinaroroonan mo</string>
+    <string name="use_protected">isang pagkakakilanlan ng teleponong ito, para sa protektadong video</string>
+    <string name="android_refused">Hindi nagbigay ng pahintulot ang Android, kaya wala ring nakuha ang site.</string>
+    <string name="out_title">Aalis sa browser?</string>
+    <string name="out_call">Bubuksan ang phone app na may numerong %1$s. Hindi ito kusang tatawag.</string>
+    <string name="out_write">Bubuksan ang app para sumulat kay %1$s. Walang kusang ipapadala.</string>
+    <string name="out_app">Gustong buksan ng %1$s ang: %2$s.</string>
+    <string name="another_app">ibang app</string>
+    <string name="google_title">Hindi pinapayagan ng Google ang pag-sign in dito</string>
+    <string name="google_text">Tinatanggihan ng Google ang pag-sign in sa ganitong uri ng browser. Tuntunin ito ng Google. Gagana ito sa ibang browser, halimbawa sa Chrome.</string>
+
+    <!-- Downloads -->
+    <string name="dl_title">I-download ang file na ito?</string>
+    <string name="dl_name">Pangalan: %1$s</string>
+    <string name="dl_size">Laki: %1$s</string>
+    <string name="dl_from">Mula sa: %1$s</string>
+    <string name="dl_plain">Hindi naka-encrypt ang daan, kaya maaaring mabago ng iba ang file.</string>
+    <string name="dl_app">Babala: app ito. Maaaring makontrol ng app mula sa hindi kilalang site ang telepono. Magpatuloy lang kung ito ang hinahanap mo.</string>
+    <string name="dl_harm">Maaaring makapinsala ang ganitong uri ng file kapag binuksan. Magpatuloy lang kung alam mo ang pinanggalingan.</string>
+    <string name="dl_yes">I-download</string>
+    <string name="dl_cannot">Ginawa sa loob mismo ng pahina ang %1$s. Hindi pa ito masi-save ng browser na ito. Gumamit ng ibang browser para rito.</string>
+    <string name="dl_started">Dina-download ang %1$s.</string>
+    <string name="dl_done">Na-save ang %1$s sa Downloads.</string>
+    <string name="dl_failed">Hindi na-download ang %1$s.</string>
+
+    <!-- Engine -->
+    <string name="engine_old">Luma na ang web engine</string>
+    <string name="engine_old_text">Mahigit 90 araw nang hindi na-update ang Android System WebView (%1$s). Isinasara ng mga update ang mga butas na ginagamit ng mga umaatake. Paki-update ito sa Play Store.</string>
+    <string name="engine_open_store">Buksan ang Play Store</string>
+
+    <!-- Settings -->
+    <string name="set_search">Maghanap gamit ang</string>
+    <string name="set_tell">Sasabihin kapag na-load ang pahina</string>
+    <string name="tell_short">Pamagat lang</string>
+    <string name="tell_normal">Pamagat, bilang ng heading at kahon</string>
+    <string name="tell_full">Pati ang site at bilang ng link</string>
+    <string name="set_text">Laki ng teksto</string>
+    <string name="set_ads">Alisin ang mga patalastas</string>
+    <string name="set_ads_text">Hindi nilo-load ang mga patalastas at pagsubaybay ng ibang kompanya. Kung hindi gumagana ang isang site, maaari itong patayin para sa site na iyon sa menu.</string>
+    <string name="set_names">Hulaan ang mga nawawalang pangalan</string>
+    <string name="set_names_text">Binibigyan ng hulang pangalan ang mga button at link na walang pangalan, at laging may “marahil”.</string>
+    <string name="set_reopen">Buksan ulit ang mga huling tab</string>
+    <string name="set_reopen_text">Kapag binuksan ang browser, naroon ang mga tab mula noong huli.</string>
+    <string name="set_history">Magtabi ng kasaysayan</string>
+    <string name="keep_yes">Oo, sa loob ng 90 araw</string>
+    <string name="keep_until">Hanggang sa susunod na pagbukas ng browser</string>
+    <string name="keep_no">Hindi</string>
+    <string name="clear_sites">Burahin ang mga pag-sign in at data ng mga site</string>
+    <string name="clear_sites_text">Masa-sign out ka sa lahat sa browser na ito. Hindi na ito maibabalik.</string>
+    <string name="sites_cleared">Nabura na ang mga pag-sign in at data ng mga site.</string>
+    <string name="set_default">Gawing karaniwang browser</string>
+    <string name="set_default_text">Dito na bubukas ang mga link sa ibang app. Maibabalik mo ito sa settings ng Android.</string>
+    <string name="is_default">Ito na ang karaniwang browser.</string>
+    <string name="set_engine">Android System WebView</string>
+    <string name="set_engine_text">Gumuguhit ng mga pahina. Bersiyon %1$s, na-update noong %2$s.</string>
+    <string name="about_text">Bersiyon %1$s. Gawa ni Shinji Sakiyama. Gumagamit ang pagbasa ng Readability ng Mozilla at Arc90, Apache License 2.0.</string>
+    <plurals name="tabs_open">
+        <item quantity="one">%1$d tab na nakabukas</item>
+        <item quantity="other">%1$d tab na nakabukas</item>
+    </plurals>
+    <plurals name="headings">
+        <item quantity="one">%1$d heading</item>
+        <item quantity="other">%1$d heading</item>
+    </plurals>
+    <plurals name="links">
+        <item quantity="one">%1$d link</item>
+        <item quantity="other">%1$d link</item>
+    </plurals>
+    <plurals name="fields">
+        <item quantity="one">%1$d kahon</item>
+        <item quantity="other">%1$d kahon</item>
+    </plurals>
+    <plurals name="buttons">
+        <item quantity="one">%1$d button</item>
+        <item quantity="other">%1$d button</item>
+    </plurals>
+    <plurals name="parts">
+        <item quantity="one">%1$d bahagi</item>
+        <item quantity="other">%1$d bahagi</item>
+    </plurals>
+    <plurals name="tables">
+        <item quantity="one">%1$d talahanayan</item>
+        <item quantity="other">%1$d talahanayan</item>
+    </plurals>
+    <plurals name="images">
+        <item quantity="one">%1$d larawan</item>
+        <item quantity="other">%1$d larawan</item>
+    </plurals>
+    <plurals name="media">
+        <item quantity="one">%1$d tunog o video</item>
+        <item quantity="other">%1$d tunog at video</item>
+    </plurals>
+    <plurals name="frames">
+        <item quantity="one">%1$d bahagi mula sa ibang site</item>
+        <item quantity="other">%1$d bahagi mula sa ibang site</item>
+    </plurals>
+    <plurals name="rows">
+        <item quantity="one">%1$d hanay</item>
+        <item quantity="other">%1$d hanay</item>
+    </plurals>
+    <plurals name="hits">
+        <item quantity="one">Nakita sa %1$d lugar</item>
+        <item quantity="other">Nakita sa %1$d lugar</item>
+    </plurals>
+
+    <!-- Words in the names of icons, and what they are called. -->
+    <string-array name="icon_words">
+        <item>menu,hamburger,bars=menu</item>
+        <item>close,times,dismiss,xmark=isara</item>
+        <item>search,magnify,magnifier,loupe=maghanap</item>
+        <item>cart,basket,bag=cart</item>
+        <item>share=ibahagi</item>
+        <item>like,heart,favorite,favourite,fav=gusto</item>
+        <item>play=i-play</item>
+        <item>pause=i-pause</item>
+        <item>next,forward=susunod</item>
+        <item>prev,previous=nauna</item>
+        <item>back=bumalik</item>
+        <item>settings,gear,cog,config=mga setting</item>
+        <item>user,account,profile,login,signin=account</item>
+        <item>home,logo=home</item>
+        <item>mail,email,envelope,contact=mail</item>
+        <item>phone,tel=telepono</item>
+        <item>notification,notifications,bell=mga abiso</item>
+        <item>edit,pencil=i-edit</item>
+        <item>delete,trash,remove=burahin</item>
+        <item>download=i-download</item>
+        <item>upload=i-upload</item>
+        <item>print=i-print</item>
+        <item>comment,comments,chat,message=komento</item>
+        <item>more,ellipsis,overflow,dots,kebab=iba pa</item>
+        <item>top,totop,pagetop=pumunta sa itaas</item>
+        <item>facebook=Facebook</item>
+        <item>twitter,x-twitter=X, dating Twitter</item>
+        <item>instagram=Instagram</item>
+        <item>youtube=YouTube</item>
+        <item>line=LINE</item>
+        <item>map,location,pin,marker=mapa</item>
+        <item>calendar=kalendaryo</item>
+        <item>filter=filter</item>
+        <item>language,globe,lang=wika</item>
+        <item>help,question=tulong</item>
+        <item>mute,volume,sound=tunog</item>
+        <item>fullscreen,expand=buong screen</item>
+    </string-array>
+    <string-array name="help">
+        <item>Magbukas ng pahina|I-double tap ang unang button sa itaas, saka mag-type ng address o hahanapin. Mabubuksan din doon ang kinopya mo.</item>
+        <item>Laman|Inililista ang mga heading, link, kahon at button ng pahina. Bumubukas ang link. Ang iba ay dadalhin ka sa lugar nito. Walang pipindutin para sa iyo.</item>
+        <item>Basahin|Teksto lang ng pahina ang ipinapakita, walang patalastas at window. Kung may kulang, piliin ang buong pahina.</item>
+        <item>Bumalik|Babalik sa naunang pahina, sa link na binuksan mo roon.</item>
+        <item>Mga window sa ibabaw ng pahina|Kapag may window na nakatakip, maririnig mo ito, at nasa itaas ito ng menu. Doon mo ito mapupuntahan o maitatago.</item>
+        <item>Kaligtasan|Hindi binubuksan ang site na hindi mapatunayan kung sino ito o kilalang mapanganib. Pakinggan ang pangalan ng site bago mag-type ng password.</item>
+        <item>Pag-sign in gamit ang Google|Hindi ito pinapayagan ng Google sa ganitong uri ng browser. Piliin ang “Buksan sa ibang browser” sa menu.</item>
+    </string-array>
+</resources>

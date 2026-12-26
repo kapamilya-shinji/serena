@@ -4247,6 +4247,8 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
     }
     /** 5.15.26: the last tap or double tap (any click), so a page opened by it is still treated as a new screen. */
     @Volatile private var lastActivateAtMs = 0L
+    /** 5.15.60: the action of his that Serena Browser's focus was last followed for. */
+    @Volatile private var lastBrowserSyncActionAtMs = 0L
 
     private fun isImeWindowShowing(): Boolean = try {
         windows?.any { it.type == android.view.accessibility.AccessibilityWindowInfo.TYPE_INPUT_METHOD } == true
@@ -4796,6 +4798,16 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
                 if (event.eventType == AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUSED && focusStormTimes.size >= 5 && !userActedRecently(1500L)) {
                     noteIgnoredAppFocus(event)
                     return
+                }
+                // 5.15.60: Serena Browser moved its input focus right after his own action (a jump to a heading):
+                // the reading focus follows once, so the next flick goes on from there. Never on its own.
+                if (event.eventType == AccessibilityEvent.TYPE_VIEW_FOCUSED) {
+                    val actionAt = maxOf(lastTouchAtMs, lastActivateAtMs, focusNavigator?.lastFlickAtMs ?: 0L)
+                    if (com.kapamilya.serena.navigation.BrowserFocusSync.shouldFollow(event.packageName, true, actionAt, System.currentTimeMillis(), lastBrowserSyncActionAtMs)) {
+                        lastBrowserSyncActionAtMs = actionAt
+                        lastSerenaFocusCaller = "browser focus sync"
+                        try { node.performAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS) } catch (_: Exception) {}
+                    }
                 }
                 selectedCustomActionIndex = 0
                 val now = System.currentTimeMillis()

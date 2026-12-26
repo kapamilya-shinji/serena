@@ -1,0 +1,396 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Buttons -->
+    <string name="app_name">Kapamilya Serena Browser</string>
+    <string name="back">Balik</string>
+    <string name="contents">Sulod</string>
+    <string name="read">Basaha</string>
+    <string name="tabs">Mga tab</string>
+    <string name="tabs_short">Tab %1$d</string>
+    <string name="menu">Menu</string>
+    <string name="close">Sirad-i</string>
+    <string name="cancel">Kanselaha</string>
+    <string name="ok">OK</string>
+    <string name="open">Ablihi</string>
+    <string name="choose">Pilia</string>
+    <string name="change">Usba</string>
+    <string name="remove">Papasa</string>
+    <string name="not_now">Dili lang sa karon</string>
+    <string name="separator">", "</string>
+    <string name="sentence_gap">". "</string>
+    <string name="percent">%1$d porsiyento</string>
+    <string name="more_about_row">Uban pang mahimo sa matag laray</string>
+    <string name="more_about_row_off">Ibalik sa pag-abli sa laray</string>
+    <string name="filter_hint">Pagamya ang listahan</string>
+    <string name="nothing_found">Walay mohaom.</string>
+    <string name="no_app">Walay app niining telepono para ana.</string>
+
+    <!-- Address -->
+    <string name="type_address">I-type ang address o pangitaon</string>
+    <string name="address_hint">Address o mga pulong</string>
+    <string name="address_button">%1$s. Kahon sa address</string>
+    <string name="search_with">Mangita gamit ang %1$s</string>
+    <string name="edit_address">Usba ang karon nga address</string>
+    <string name="paste_go">Ablihi ang gikopya</string>
+    <string name="paste_go_text">Address o mga pulong nga pangitaon</string>
+    <string name="nothing_copied">Walay nakopya.</string>
+    <string name="refused_address">Dili ablihan ang ingon niini nga address, alang sa imong kaluwasan.</string>
+    <string name="start_screen">Unang screen</string>
+    <string name="recent">Mga bag-ong giablihan</string>
+    <string name="no_page">Walay nakaabli nga panid.</string>
+
+    <!-- Loading -->
+    <string name="still_loading">Nag-load pa</string>
+    <string name="no_title">Panid nga walay titulo</string>
+    <string name="plain_password">Pasidaan. Wala ma-encrypt kining panid, busa makita sa uban ang password nga imong i-type</string>
+    <string name="plain_page">Wala ma-encrypt kining panid</string>
+    <string name="http_gone">Error %1$d, wala ang panid</string>
+    <string name="http_denied">Error %1$d, wala ka pasudla sa site</string>
+    <string name="http_server">Error %1$d, naay problema ang site mismo</string>
+    <string name="http_other">Error %1$d</string>
+    <string name="window_over">Naay window sa ibabaw sa panid: %1$s</string>
+    <string name="window_cookies">Naay window bahin sa cookies sa ibabaw sa panid</string>
+    <string name="window_go">Adto niining window</string>
+    <string name="window_hide">Tagoa kining window</string>
+    <string name="window_hide_text">Tagoan lang. Walay pisliton o uyonan sa sulod niini.</string>
+    <string name="window_hidden">Natago na ang window.</string>
+    <string name="popup_stopped">Gipugngan ang window nga kalit giablihan sa panid.</string>
+    <string name="opened_new_tab">Giablihan sa bag-ong tab</string>
+    <string name="opened_behind">Giablihan sa tab sa luyo niini</string>
+
+    <!-- Contents -->
+    <string name="contents_title">Ang sulod niining panid</string>
+    <string name="to_main">Adto sa pangunang bahin</string>
+    <string name="no_main">Wala isulti sa panid kon asa ang pangunang bahin.</string>
+    <string name="jump">Adto didto</string>
+    <string name="jump_there">Adto sa nahimutangan niini sa panid</string>
+    <string name="show_list">Ipakita ang listahan</string>
+    <string name="buttons_note">Moadto lang sa button kon pilion. Ikaw ang mopislit.</string>
+    <string name="gone">Wala na kana sa panid.</string>
+    <string name="page_silent">Wala motubag ang panid. Sulayi pag-usab unya.</string>
+    <string name="not_whole">Taas kaayo ang panid, busa dili kini tanan.</string>
+    <string name="no_name">walay ngalan</string>
+    <string name="guessed_name">Tingali “%1$s”</string>
+    <string name="level">ang-ang %1$d</string>
+    <string name="to_site">padulong sa %1$s</string>
+    <string name="part_main">pangunang bahin</string>
+    <string name="part_nav">nabigasyon</string>
+    <string name="part_top">ibabaw sa site</string>
+    <string name="part_bottom">ubos sa site</string>
+    <string name="part_side">kilid nga bahin</string>
+    <string name="part_search">pagpangita</string>
+    <string name="part_form">form</string>
+    <string name="part_other">bahin</string>
+    <string name="f_text">kahon sa teksto</string>
+    <string name="f_password">kahon sa password</string>
+    <string name="f_check">check box</string>
+    <string name="f_radio">radio button</string>
+    <string name="f_switch">switch</string>
+    <string name="f_choice">kapilian</string>
+    <string name="f_search">kahon sa pagpangita</string>
+    <string name="f_email">kahon sa email</string>
+    <string name="f_tel">kahon sa numero sa telepono</string>
+    <string name="f_number">kahon sa numero</string>
+    <string name="f_date">petsa o oras</string>
+    <string name="f_file">file nga pilion</string>
+    <string name="f_slider">slider</string>
+    <string name="m_audio">tingog</string>
+    <string name="m_video">video</string>
+    <string name="s_required">gikinahanglan</string>
+    <string name="s_invalid">wala dawata</string>
+    <string name="s_on">naka-on</string>
+    <string name="s_off">naka-off</string>
+    <string name="s_filled">naa nay sulod</string>
+    <string name="s_empty">walay sulod</string>
+    <string name="s_disabled">dili magamit karon</string>
+    <string name="s_open">nakabukad</string>
+    <string name="s_shut">nakapilo</string>
+
+    <!-- Find and read -->
+    <string name="find">Pangita og pulong niining panid</string>
+    <string name="find_hint">Pulong nga pangitaon</string>
+    <string name="find_go">Pangitaa</string>
+    <string name="not_on_page">Wala niining panid ang “%1$s”.</string>
+    <string name="read_title">Teksto sa panid</string>
+    <string name="read_all">Basaha ang tibuok panid</string>
+    <string name="nothing_to_read">Walay mabasa nga teksto niining panid.</string>
+    <string name="picture">hulagway</string>
+    <string name="quote">kinutlo</string>
+    <string name="open_link">Ablihi: %1$s</string>
+    <string name="open_the_link">ablihi ang link</string>
+
+    <!-- Tabs, bookmarks, history -->
+    <string name="empty_tab">Tab nga walay sulod</string>
+    <string name="this_tab">kining tab</string>
+    <string name="new_tab">Bag-ong tab</string>
+    <string name="close_tab">Sirad-i kining tab</string>
+    <string name="tab_closed">Gisirado ang tab. Karon: %1$s</string>
+    <string name="open_new_tab">Ablihi sa bag-ong tab</string>
+    <string name="open_private">Ablihi sa pribadong tab</string>
+    <string name="copy_address">Kopyaha ang address</string>
+    <string name="copied">Nakopya na.</string>
+    <string name="share">Ipaambit</string>
+    <string name="bookmarks">Mga bookmark</string>
+    <string name="no_bookmarks">Wala pay bookmark. Pagdugang og panid gikan sa menu.</string>
+    <string name="add_mark">I-bookmark kining panid</string>
+    <string name="marked">Na-bookmark na.</string>
+    <string name="remove_mark">Kuhaa ang bookmark</string>
+    <string name="unmarked">Gikuha ang bookmark.</string>
+    <string name="rename">Usba ang ngalan</string>
+    <string name="history">Kasaysayan</string>
+    <string name="no_history">Walay kasaysayan.</string>
+    <string name="history_is_off">Dili tipigan ang bag-ong mga panid, sumala sa imong gipili sa settings.</string>
+    <string name="forget_page">Kalimti kining panid</string>
+    <string name="forget_site">Kalimti ang tanan gikan sa %1$s</string>
+    <string name="forgotten">Gipapas sa kasaysayan.</string>
+    <string name="clear_history">Papasa ang tibuok kasaysayan</string>
+    <string name="clear_history_text">Papason ang tanang panid sa kasaysayan. Magpabilin ang mga bookmark. Dili na kini mabalik.</string>
+    <string name="downloads">Mga na-download</string>
+    <string name="not_private">Dili sa pribadong tab, kay walay tipigan dinhi.</string>
+
+    <!-- Private -->
+    <string name="new_private">Bag-ong pribadong tab</string>
+    <string name="private_short">Walay ibilin niining telepono</string>
+    <string name="private_title">Mga pribadong tab</string>
+    <string name="private_text">Mapapas ang kasaysayan ug mga pag-sign in niining mga tab kon imong sirad-an. Magpabilin ang mga na-download nga file. Makita gihapon sa mga site, sa kompanya sa internet, ug sa imong eskwelahan o trabahoan ang imong giablihan.</string>
+    <string name="private_leave">Sirad-i ang tanang pribadong tab</string>
+    <string name="private_leave_text">Mapapas ang ilang kasaysayan ug mga pag-sign in.</string>
+    <string name="private_leave_yes">Sirad-i</string>
+
+    <!-- Menu -->
+    <string name="reload">I-load pag-usab</string>
+    <string name="stop">Hunonga ang pag-load</string>
+    <string name="stopped">Gihunong.</string>
+    <string name="forward">Paabante</string>
+    <string name="quiet">Hunonga ang tingog niining panid</string>
+    <string name="quiet_done">Gihunong ang tingog.</string>
+    <string name="quiet_none">Walay nakit-an nga tingog nga mahunong.</string>
+    <string name="about_site">Bahin niining site</string>
+    <string name="other_browser">Ablihi sa laing browser</string>
+    <string name="no_other_browser">Walay laing browser niining telepono.</string>
+    <string name="ads_site_off">Ipakita ang mga anunsyo niining site</string>
+    <string name="ads_site_on">Kuhaa ang mga anunsyo niining site</string>
+    <string name="settings">Mga setting</string>
+    <string name="help">Unsaon paggamit</string>
+
+    <!-- Site -->
+    <string name="site_owner">Ang tag-iya niining site mao ang %1$s</string>
+    <string name="site_owner_text">Siguroha nga mao kini ang ngalan nga imong gidahom sa dili pa mag-type og password.</string>
+    <string name="site_secure">Naka-encrypt ang koneksyon</string>
+    <string name="site_secure_text">Walay makabasa sa dalan. Dili kini pasabot nga matinud-anon ang site.</string>
+    <string name="site_plain">Wala ma-encrypt ang koneksyon</string>
+    <string name="site_plain_text">Ayaw pag-type dinhi og password o numero sa card.</string>
+    <string name="site_cert">Sertipiko nga gihatag sa %1$s</string>
+    <string name="site_cert_until">balido hangtod %1$s</string>
+    <string name="site_address">Tibuok address</string>
+
+    <!-- Notices -->
+    <string name="go_back">Balik</string>
+    <string name="try_again">Sulayi pag-usab</string>
+    <string name="open_plain">Ablihi nga walay encryption</string>
+    <string name="open_anyway">Ablihi gihapon</string>
+    <string name="n_offline">Walay internet</string>
+    <string name="n_offline_text">Wala makakonek kining telepono. Susiha ang Wi-Fi o mobile data, dayon sulayi pag-usab.</string>
+    <string name="n_not_found">Wala makita ang site</string>
+    <string name="n_not_found_text">Walay site nga ginganlan og %1$s. Susiha ang spelling sa address.</string>
+    <string name="n_no_answer">Wala motubag ang site</string>
+    <string name="n_no_answer_text">Wala motubag ang %1$s. Basin busy o napalong kini. Sulayi pag-usab unya.</string>
+    <string name="n_loop">Nagtuyoktuyok ang site</string>
+    <string name="n_loop_text">Sige ta og ipasa sa %1$s sa laing address. Usahay makatabang ang pagpapas sa mga pag-sign in sa settings.</string>
+    <string name="n_other">Dili maablihan ang panid</string>
+    <string name="n_other_text">Naay sayop samtang giablihan ang %1$s. Sulayi pag-usab.</string>
+    <string name="n_plain">Walay naka-encrypt nga koneksyon</string>
+    <string name="n_plain_text">Dili maablihan ang %1$s nga naay encryption. Kon wala kini, makita ug mausab sa uban sa samang network ang imong gibasa ug gi-type. Kon imong ablihan, ayaw pag-type og password o numero sa card.</string>
+    <string name="n_cert">Gipugngan: dili mapamatud-an sa site kon kinsa kini</string>
+    <string name="n_cert_date">Lapas na ang sertipiko sa %1$s, o sayop ang petsa niining telepono. Susiha ang petsa ug oras sa telepono. Kon husto, ang site ang kinahanglang moayo niini, busa balik lang unya.</string>
+    <string name="n_cert_name">Ang sertipiko nga gipakita para sa %1$s iya sa laing site. Basin naay nagpakaaron-ingnon nga mao kini ang site. Wala ablihi ang panid, ug walay gipadala nga imong gi-type.</string>
+    <string name="n_cert_unknown">Ang sertipiko sa %1$s gikan sa wala saligi niining telepono. Basin naay naminaw sa network. Wala ablihi ang panid. Kon naa ka sa pampublikong Wi-Fi, sulayi ang mobile data.</string>
+    <string name="n_danger">Gipugngan: peligroso nga site</string>
+    <string name="n_danger_trick">Gitaho sa Google nga ang %1$s nagalimbong sa mga tawo aron ihatag ang password o numero sa card. Wala ablihi ang panid.</string>
+    <string name="n_danger_software">Gitaho sa Google nga ang %1$s mosulay pagbutang og makadaot nga app sa mga telepono. Wala ablihi ang panid.</string>
+    <string name="n_danger_other">Gitaho sa Google nga makadaot ang %1$s. Wala ablihi ang panid.</string>
+    <string name="n_name">Gipugngan: susiha ang ngalan niining site</string>
+    <string name="n_name_forged">Ang address naay mga letra gikan sa laing alpabeto nga susama sa ordinaryo. Sagad kini buhaton aron sundogon ang ilado nga site. Kon isulat og tibuok, kini mao ang %1$s. Kon wala ka kaila niining site, balik.</string>
+    <string name="n_name_borrowed">Nagsugod ang address sa %2$s, apan dili kini site sa %2$s. Lain ang tinuod nga tag-iya: %1$s. Sagad kini buhaton aron mangawat og password. Kon mensahe ang nagdala nimo dinhi, balik.</string>
+    <string name="n_crashed">Mihunong ang panid</string>
+    <string name="n_crashed_text">Bug-at ra kaayo para sa telepono ang panid sa %1$s, o naay depekto kini. Maayo ra ang browser mismo.</string>
+    <string name="n_no_engine">Walay Android System WebView</string>
+    <string name="n_no_engine_text">Ang mga panid gidrowing sa bahin sa Android nga gitawag og Android System WebView. Napalong kini o gi-update karon. Sulayi pag-usab human sa pipila ka minuto, o pangitaa kini sa Play Store.</string>
+
+    <!-- Questions -->
+    <string name="this_page">kining panid</string>
+    <string name="js_from">Mensahe gikan sa %1$s</string>
+    <string name="js_quiet">Wala nay mensahe gikan niining panid</string>
+    <string name="leave_title">Mobiya niining panid?</string>
+    <string name="leave_text">Basin mawala ang imong gi-type dinhi.</string>
+    <string name="leave_go">Biya</string>
+    <string name="leave_stay">Pabilin</string>
+    <string name="auth_title">Nangayo og ngalan ug password ang %1$s</string>
+    <string name="auth_name">Ngalan</string>
+    <string name="auth_pass">Password</string>
+    <string name="auth_go">Mag-sign in</string>
+    <string name="again_title">Ipadala pag-usab?</string>
+    <string name="again_text">Migawas kining panid gikan sa butang nga imong gipadala. Kon i-load pag-usab, ipadala pag-usab ang pareho, sama sa usa ka order.</string>
+    <string name="again_yes">Ipadala pag-usab</string>
+    <string name="allow_title">Naay gipangayo ang %1$s</string>
+    <string name="allow_text">Gusto gamiton niining site ang: %1$s. Kon imong tugotan, karon lang kini.</string>
+    <string name="allow_once">Tugoti karon</string>
+    <string name="allow_no">Ayaw tugoti</string>
+    <string name="use_camera">camera</string>
+    <string name="use_microphone">mikropono</string>
+    <string name="use_place">imong nahimutangan</string>
+    <string name="use_protected">usa ka ilhanan niining telepono, para sa protektadong video</string>
+    <string name="android_refused">Wala mohatag og pagtugot ang Android, busa wala usab makakuha ang site.</string>
+    <string name="out_title">Mobiya sa browser?</string>
+    <string name="out_call">Ablihan ang phone app nga naay numerong %1$s. Dili kini motawag nga kaugalingon.</string>
+    <string name="out_write">Ablihan ang app aron mosulat ngadto sa %1$s. Walay ipadala nga kaugalingon.</string>
+    <string name="out_app">Gusto ablihan sa %1$s ang: %2$s.</string>
+    <string name="another_app">laing app</string>
+    <string name="google_title">Dili tugotan sa Google ang pag-sign in dinhi</string>
+    <string name="google_text">Gibalibaran sa Google ang pag-sign in sa ingon niini nga browser. Lagda kini sa Google. Mogana kini sa laing browser, pananglitan sa Chrome.</string>
+
+    <!-- Downloads -->
+    <string name="dl_title">I-download kining file?</string>
+    <string name="dl_name">Ngalan: %1$s</string>
+    <string name="dl_size">Gidak-on: %1$s</string>
+    <string name="dl_from">Gikan sa: %1$s</string>
+    <string name="dl_plain">Wala ma-encrypt ang dalan, busa mausab sa uban ang file.</string>
+    <string name="dl_app">Pasidaan: app kini. Ang app gikan sa wala mailhi nga site makakontrol sa telepono. Padayon lang kon mao kini ang imong gipangita.</string>
+    <string name="dl_harm">Makadaot ang ingon niini nga file kon ablihan. Padayon lang kon kahibalo ka asa kini gikan.</string>
+    <string name="dl_yes">I-download</string>
+    <string name="dl_cannot">Gihimo sa sulod mismo sa panid ang %1$s. Dili pa kini ma-save niining browser. Gamit og laing browser para niini.</string>
+    <string name="dl_started">Gi-download ang %1$s.</string>
+    <string name="dl_done">Na-save ang %1$s sa Downloads.</string>
+    <string name="dl_failed">Wala ma-download ang %1$s.</string>
+
+    <!-- Engine -->
+    <string name="engine_old">Karaan na ang web engine</string>
+    <string name="engine_old_text">Sobra na sa 90 ka adlaw nga wala ma-update ang Android System WebView (%1$s). Ang mga update mosira sa mga buslot nga gigamit sa mga tig-atake. Palihog i-update kini sa Play Store.</string>
+    <string name="engine_open_store">Ablihi ang Play Store</string>
+
+    <!-- Settings -->
+    <string name="set_search">Mangita gamit ang</string>
+    <string name="set_tell">Isulti kon ma-load ang panid</string>
+    <string name="tell_short">Titulo lang</string>
+    <string name="tell_normal">Titulo, gidaghanon sa heading ug kahon</string>
+    <string name="tell_full">Apil ang site ug gidaghanon sa link</string>
+    <string name="set_text">Gidak-on sa teksto</string>
+    <string name="set_ads">Kuhaa ang mga anunsyo</string>
+    <string name="set_ads_text">Dili i-load ang mga anunsyo ug pagsubay sa ubang kompanya. Kon dili mogana ang usa ka site, mapalong kini para sa maong site sa menu.</string>
+    <string name="set_names">Tagna-a ang nawala nga mga ngalan</string>
+    <string name="set_names_text">Hatagan og gitag-an nga ngalan ang mga button ug link nga walay ngalan, ug kanunay kini naay “tingali”.</string>
+    <string name="set_reopen">Ablihi pag-usab ang katapusang mga tab</string>
+    <string name="set_reopen_text">Kon ablihan ang browser, naa ang mga tab gikan sa miagi.</string>
+    <string name="set_history">Tipigi ang kasaysayan</string>
+    <string name="keep_yes">Oo, sulod sa 90 ka adlaw</string>
+    <string name="keep_until">Hangtod sa sunod nga pag-abli sa browser</string>
+    <string name="keep_no">Dili</string>
+    <string name="clear_sites">Papasa ang mga pag-sign in ug data sa mga site</string>
+    <string name="clear_sites_text">Ma-sign out ka sa tanan niining browser. Dili na kini mabalik.</string>
+    <string name="sites_cleared">Napapas na ang mga pag-sign in ug data sa mga site.</string>
+    <string name="set_default">Himoang naandan nga browser</string>
+    <string name="set_default_text">Dinhi na moabli ang mga link sa ubang app. Mabalik nimo kini sa settings sa Android.</string>
+    <string name="is_default">Mao na kini ang naandan nga browser.</string>
+    <string name="set_engine">Android System WebView</string>
+    <string name="set_engine_text">Modrowing sa mga panid. Bersyon %1$s, na-update niadtong %2$s.</string>
+    <string name="about_text">Bersyon %1$s. Gihimo ni Shinji Sakiyama. Ang pagbasa naggamit sa Readability sa Mozilla ug Arc90, Apache License 2.0.</string>
+    <plurals name="tabs_open">
+        <item quantity="one">%1$d ka tab nga nakaabli</item>
+        <item quantity="other">%1$d ka tab nga nakaabli</item>
+    </plurals>
+    <plurals name="headings">
+        <item quantity="one">%1$d ka heading</item>
+        <item quantity="other">%1$d ka heading</item>
+    </plurals>
+    <plurals name="links">
+        <item quantity="one">%1$d ka link</item>
+        <item quantity="other">%1$d ka link</item>
+    </plurals>
+    <plurals name="fields">
+        <item quantity="one">%1$d ka kahon</item>
+        <item quantity="other">%1$d ka kahon</item>
+    </plurals>
+    <plurals name="buttons">
+        <item quantity="one">%1$d ka button</item>
+        <item quantity="other">%1$d ka button</item>
+    </plurals>
+    <plurals name="parts">
+        <item quantity="one">%1$d ka bahin</item>
+        <item quantity="other">%1$d ka bahin</item>
+    </plurals>
+    <plurals name="tables">
+        <item quantity="one">%1$d ka talaan</item>
+        <item quantity="other">%1$d ka talaan</item>
+    </plurals>
+    <plurals name="images">
+        <item quantity="one">%1$d ka hulagway</item>
+        <item quantity="other">%1$d ka hulagway</item>
+    </plurals>
+    <plurals name="media">
+        <item quantity="one">%1$d ka tingog o video</item>
+        <item quantity="other">%1$d ka tingog ug video</item>
+    </plurals>
+    <plurals name="frames">
+        <item quantity="one">%1$d ka bahin gikan sa laing site</item>
+        <item quantity="other">%1$d ka bahin gikan sa laing site</item>
+    </plurals>
+    <plurals name="rows">
+        <item quantity="one">%1$d ka laray</item>
+        <item quantity="other">%1$d ka laray</item>
+    </plurals>
+    <plurals name="hits">
+        <item quantity="one">Nakit-an sa %1$d ka dapit</item>
+        <item quantity="other">Nakit-an sa %1$d ka dapit</item>
+    </plurals>
+
+    <!-- Words in the names of icons, and what they are called. -->
+    <string-array name="icon_words">
+        <item>menu,hamburger,bars=menu</item>
+        <item>close,times,dismiss,xmark=sirad-i</item>
+        <item>search,magnify,magnifier,loupe=pangita</item>
+        <item>cart,basket,bag=cart</item>
+        <item>share=ipaambit</item>
+        <item>like,heart,favorite,favourite,fav=ganahan</item>
+        <item>play=i-play</item>
+        <item>pause=i-pause</item>
+        <item>next,forward=sunod</item>
+        <item>prev,previous=miagi</item>
+        <item>back=balik</item>
+        <item>settings,gear,cog,config=mga setting</item>
+        <item>user,account,profile,login,signin=account</item>
+        <item>home,logo=home</item>
+        <item>mail,email,envelope,contact=mail</item>
+        <item>phone,tel=telepono</item>
+        <item>notification,notifications,bell=mga pahibalo</item>
+        <item>edit,pencil=usba</item>
+        <item>delete,trash,remove=papasa</item>
+        <item>download=i-download</item>
+        <item>upload=i-upload</item>
+        <item>print=i-print</item>
+        <item>comment,comments,chat,message=komento</item>
+        <item>more,ellipsis,overflow,dots,kebab=uban pa</item>
+        <item>top,totop,pagetop=adto sa ibabaw</item>
+        <item>facebook=Facebook</item>
+        <item>twitter,x-twitter=X, kaniadto Twitter</item>
+        <item>instagram=Instagram</item>
+        <item>youtube=YouTube</item>
+        <item>line=LINE</item>
+        <item>map,location,pin,marker=mapa</item>
+        <item>calendar=kalendaryo</item>
+        <item>filter=filter</item>
+        <item>language,globe,lang=pinulongan</item>
+        <item>help,question=tabang</item>
+        <item>mute,volume,sound=tingog</item>
+        <item>fullscreen,expand=tibuok screen</item>
+    </string-array>
+    <string-array name="help">
+        <item>Ablihi ang panid|I-double tap ang unang button sa ibabaw, dayon i-type ang address o pangitaon. Maablihan usab didto ang imong gikopya.</item>
+        <item>Sulod|Gilista ang mga heading, link, kahon ug button sa panid. Moabli ang link. Ang uban dad-on ka sa ilang dapit. Walay pisliton para nimo.</item>
+        <item>Basaha|Teksto lang sa panid ang ipakita, walay anunsyo ug window. Kon naay kulang, pilia ang tibuok panid.</item>
+        <item>Balik|Mobalik sa miaging panid, sa link nga imong giablihan didto.</item>
+        <item>Mga window sa ibabaw sa panid|Kon naay window nga nagtabon, madungog nimo, ug naa kini sa ibabaw sa menu. Didto nimo kini maadto o matago.</item>
+        <item>Kaluwasan|Dili ablihan ang site nga dili makapamatuod kon kinsa kini o nailhan nga peligroso. Paminawa ang ngalan sa site sa dili pa mag-type og password.</item>
+        <item>Pag-sign in gamit ang Google|Dili kini tugotan sa Google sa ingon niini nga browser. Pilia ang “Ablihi sa laing browser” sa menu.</item>
+    </string-array>
+</resources>
