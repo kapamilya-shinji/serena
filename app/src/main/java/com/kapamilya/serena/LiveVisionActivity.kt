@@ -240,6 +240,7 @@ class LiveVisionActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
 
     private val geminiNanoEngine by lazy { com.kapamilya.serena.ai.GeminiNanoEngine(this) }
 
+    private val fastSight by lazy { LiveFastSight(this) }
     @Volatile private var gemmaBusy = false
     private var lastGemmaTime = 0L
     private var gemmaFailSpoken = false
@@ -391,7 +392,22 @@ class LiveVisionActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         val gemmaModes = mode !in setOf("OCR", "WALK_TRANSIT", "SONAR", "BARCODE_DOC")
         if (gemmaModes) {
             if (com.kapamilya.serena.ai.local.GemmaOnDevice.isModelInstalled(this)) {
-                if (gemmaBusy || currentTime - lastGemmaTime < 6000L) { imageProxy.close(); return }
+                if (gemmaBusy || currentTime - lastGemmaTime < 6000L) {
+                    // 5.15.59: between Gemma's descriptions, levels 大事なもんだけ and 全部 hear the Guide's fast detector.
+                    val level = SerenaScreenReaderService.commentaryLevel(this)
+                    if (mode == "LIVE" && fastSight.wantsFrame(level, currentTime) && SerenaScreenReaderService.instance?.isAnySpeaking() != true) {
+                        try {
+                            val rot = imageProxy.imageInfo.rotationDegrees
+                            val b = imageProxy.toBitmap()
+                            val up = if (rot != 0) android.graphics.Bitmap.createBitmap(b, 0, 0, b.width, b.height,
+                                android.graphics.Matrix().apply { postRotate(rot.toFloat()) }, true).also { if (it !== b) b.recycle() } else b
+                            val line = fastSight.look(up, level, currentTime)
+                            up.recycle()
+                            if (!line.isNullOrBlank()) { runOnUiThread { tvStatus.text = line }; speak(line, TextToSpeech.QUEUE_ADD) }
+                        } catch (_: Throwable) {}
+                    }
+                    imageProxy.close(); return
+                }
                 val rotation = imageProxy.imageInfo.rotationDegrees
                 val bmp = try { imageProxy.toBitmap() } catch (_: Throwable) { null }
                 imageProxy.close()
@@ -400,6 +416,9 @@ class LiveVisionActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
                     val m = android.graphics.Matrix().apply { postRotate(rotation.toFloat()) }
                     android.graphics.Bitmap.createBitmap(bmp, 0, 0, bmp.width, bmp.height, m, true).also { if (it !== bmp) bmp.recycle() }
                 } else bmp
+                // 5.15.59: facial movements (MediaPipe) also with Gemma, in the person mode.
+                val faceMoves = if (mode == "FACE" && com.kapamilya.serena.ai.FaceLandmarkerBridge.wantsFrame(this))
+                    try { com.kapamilya.serena.ai.FaceLandmarkerBridge.describe(this, frame) } catch (_: Throwable) { "" } else ""
                 gemmaBusy = true
                 lastGemmaTime = currentTime
                 lifecycleScope.launch {
@@ -407,6 +426,7 @@ class LiveVisionActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
                     // and the time each one takes goes into the bug report.
                     val t0 = android.os.SystemClock.elapsedRealtime()
                     val answer = com.kapamilya.serena.ai.local.GemmaOnDevice.describeImage(this@LiveVisionActivity, frame, gemmaPromptFor(mode))
+                        ?.let { if (faceMoves.isNotEmpty()) "$it $faceMoves" else it }
                     lastDescribeMs = android.os.SystemClock.elapsedRealtime() - t0
                     frame.recycle()
                     gemmaBusy = false
@@ -1052,6 +1072,7 @@ class LiveVisionActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         textRecognizer.close()
         barcodeScanner.close()
         faceDetector.close()
+        try { fastSight.close() } catch (_: Throwable) {}
         objectDetector.close()
     }
 }
