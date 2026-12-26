@@ -339,15 +339,32 @@ class ScreenTest {
         tap("文です"); assertEquals("https://a.example/2", shadowOf(web).lastLoadedUrl)
     }
 
-    @Test fun `going back returns to the link`() {
+    private fun pressBack() {
         start(); open("https://a.example/"); load("https://a.example/")
         assertFalse(client.shouldOverrideUrlLoading(web, Ask("https://a.example/2"))); load("https://a.example/2", "二")
         shadowOf(web).pushEntryToHistory("https://a.example/"); shadowOf(web).pushEntryToHistory("https://a.example/2")
         press("戻る")
-        client.onPageStarted(web, "https://a.example/", null); chrome.onReceivedTitle(web, "題"); client.onPageFinished(web, "https://a.example/"); idle(700)
+        client.onPageStarted(web, "https://a.example/", null); chrome.onReceivedTitle(web, "題")
+    }
+    private fun lastAsked() = shadowOf(web).lastEvaluatedJavascript.takeLast(200).replace("\\/", "/")
+
+    @Test fun `going back returns to the link at once, before the page has finished`() {
+        pressBack(); client.onPageCommitVisible(web, "https://a.example/"); idle(150)
+        assertTrue(lastAsked().contains("https://a.example/2")); answer("back", """{"ok":true}""")
+        client.onPageFinished(web, "https://a.example/"); idle(500)
         answer("names", """{"n":0}"""); answer("summary", """{"h":1}"""); idle(1000)
-        assertTrue(shadowOf(web).lastEvaluatedJavascript.takeLast(200).contains("https://a.example/2".replace("/", "\\/")) || shadowOf(web).lastEvaluatedJavascript.takeLast(200).contains("https://a.example/2"))
-        answer("back", """{"ok":true}""")
+        assertTrue("the focus is moved once only", lastAsked().contains("summary"))
+    }
+
+    @Test fun `a link that comes late is looked for once more`() {
+        pressBack(); client.onPageCommitVisible(web, "https://a.example/"); idle(150); answer("back", """{"ok":false}""")
+        client.onPageFinished(web, "https://a.example/"); idle(200)
+        assertTrue(lastAsked().contains("https://a.example/2")); answer("back", """{"ok":true}"""); answer("names", """{"n":0}"""); answer("summary", """{"h":1}""")
+    }
+
+    @Test fun `after a slow way back the focus stays where the person is`() {
+        pressBack(); idle(5000); client.onPageCommitVisible(web, "https://a.example/"); client.onPageFinished(web, "https://a.example/"); idle(300)
+        answer("names", """{"n":0}""")
     }
 
     // ---- Tabs, bookmarks, settings -----------------------------------------------------------------------

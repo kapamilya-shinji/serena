@@ -374,31 +374,38 @@ open class BrowserActivity : Activity(), TabHost {
         if (!isPrivate && tab.httpError == 0 && app.prefs.history != Prefs.Keep.NO) app.shelf.visited(tab.url, tab.title)
         if (!here) return
         if (!soft && googleRefused(tab.url)) { asking.googleRefused(tab); return }
-        if (soft && !tab.softNews(lastTold)) { returnToLink(tab); return }
-        val back = tab.takeGoingBack()
+        if (soft && !tab.softNews(lastTold)) { if (tab.goingBack) toLink(tab) { tab.takeGoingBack() }; return }
+        if (tab.goingBack) { toLink(tab) { ok -> tab.takeGoingBack(); lookAt(tab, quiet = ok || tab.landedBack) }; return }
+        lookAt(tab, quiet = tab.landedBack)
+        tab.landedBack = false
+    }
+
+    /** Asks the page what is on it, and says so unless the screen reader is already reading the link we came back to. */
+    private fun lookAt(tab: Tab, quiet: Boolean) {
         val url = tab.url
         fun tell(s: PageAnswers.Summary?) {
             if (tabs.getOrNull(current) !== tab || tab.url != url) return
             windows = s?.windows.orEmpty()
             lastTold = tab.title
-            val links = if (back) tab.path.backOn(url) else emptyList()
-            if (links.isEmpty()) { talk.say(pageWords(tab, s)); return }
-            // One thing at a time: the title, then the link, which the screen reader says when the focus lands on it.
-            talk.say(tab.title)
-            tab.web?.requestFocus()
-            root.postDelayed({ script.ask(tab.web, "back", JSONObject().put("urls", JSONArray(links))) { } }, 700)
+            if (quiet) lastHost = SiteName.owner(Address.hostOf(url)) else talk.say(pageWords(tab, s))
         }
         val go = { script.ask(tab.web, "summary") { tell(PageAnswers.summary(it)) } }
         if (app.prefs.guessNames) script.ask(tab.web, "names", script.nameWords()) { go() } else go()
     }
+
+    override fun backSoon(tab: Tab) {
+        if (tabs.getOrNull(current) === tab) toLink(tab) { ok -> if (ok) { tab.landedBack = true; tab.takeGoingBack() } }
+    }
+
+    /** Puts the focus on the link that was opened before. Nothing moves when it is too late for that. */
+    private fun toLink(tab: Tab, done: (Boolean) -> Unit) {
+        val links = tab.backLinks ?: tab.path.backOn(tab.url).also { tab.backLinks = it }
+        if (links.isEmpty() || !tab.backIsFresh) { done(false); return }
+        tab.web?.requestFocus()
+        script.ask(tab.web, "back", JSONObject().put("urls", JSONArray(links))) { done(PageAnswers.landing(it).ok) }
+    }
     /** Google does not let people sign in inside an engine like this one. That is Google's decision, so we say it and offer another browser. */
     private fun googleRefused(u: String) = Address.hostOf(u) == "accounts.google.com" && (u.contains("disallowed_useragent") || u.contains("/rejected") || u.contains("/oauth/error"))
-
-    private fun returnToLink(tab: Tab) {
-        if (!tab.takeGoingBack()) return
-        val links = tab.path.backOn(tab.url)
-        if (links.isNotEmpty()) script.ask(tab.web, "back", JSONObject().put("urls", JSONArray(links))) { }
-    }
 
     /** The sentence after loading. Warnings always come first, whatever the person chose to hear. */
     private fun pageWords(tab: Tab, s: PageAnswers.Summary?): String {
