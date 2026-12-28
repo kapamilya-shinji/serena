@@ -712,11 +712,7 @@ class KapamilyaDailyLifeIntelligenceHub(private val service: SerenaScreenReaderS
             serenaMenuItem("🇵🇭", service.getString(R.string.news_src_abs)) {
                 fetchAndShowChannelHeadlines(
                     sourceName = "ABS-CBN News",
-                    rssUrls = listOf(
-                        "https://news.abs-cbn.com/rss",
-                        "https://news.google.com/rss/search?q=site:abs-cbn.com&hl=en-PH&gl=PH&ceid=PH:en",
-                        "https://data.gmanetwork.com/gno/rss/news/feed.xml"
-                    ),
+                    rssUrls = com.kapamilya.serena.news.NewsFeedName.ABS_CBN_FEEDS,
                     localeTag = "en-PH"
                 )
             },
@@ -737,6 +733,12 @@ class KapamilyaDailyLifeIntelligenceHub(private val service: SerenaScreenReaderS
                     ),
                     localeTag = "en-GB"
                 )
+            }            },
+            // 5.15.62 (Shinji: "もうそれつけちゃえ"): what to do when the news asked for can't be read.
+            serenaMenuItem("⚙️", service.getString(R.string.news_fallback_setting, fallbackModeName(newsFallbackMode()))) {
+                val next = com.kapamilya.serena.news.NewsFeedName.Fallback.values().let { v -> v[(newsFallbackMode().ordinal + 1) % v.size] }
+                service.getSharedPreferences(NEWS_PREFS, android.content.Context.MODE_PRIVATE).edit().putInt("fallback_mode", next.ordinal).apply()
+                service.speak(service.getString(R.string.news_fallback_set, fallbackModeName(next)), TextToSpeech.QUEUE_FLUSH)
             }
         )
 
@@ -769,11 +771,7 @@ class KapamilyaDailyLifeIntelligenceHub(private val service: SerenaScreenReaderS
             q.contains("abs") || q.contains("cbn") || q.contains("フィリピン") || q.contains("マニラ") -> {
                 fetchAndShowChannelHeadlines(
                     sourceName = "ABS-CBN News",
-                    rssUrls = listOf(
-                        "https://news.abs-cbn.com/rss",
-                        "https://news.google.com/rss/search?q=site:abs-cbn.com&hl=en-PH&gl=PH&ceid=PH:en",
-                        "https://data.gmanetwork.com/gno/rss/news/feed.xml"
-                    ),
+                    rssUrls = com.kapamilya.serena.news.NewsFeedName.ABS_CBN_FEEDS,
                     localeTag = "en-PH"
                 )
             }
@@ -827,6 +825,26 @@ class KapamilyaDailyLifeIntelligenceHub(private val service: SerenaScreenReaderS
         else -> 1
     }
 
+    private val NEWS_PREFS = "serena_news_prefs"
+
+    private fun newsFallbackMode(): com.kapamilya.serena.news.NewsFeedName.Fallback =
+        com.kapamilya.serena.news.NewsFeedName.fallbackOf(service.getSharedPreferences(NEWS_PREFS, android.content.Context.MODE_PRIVATE).getInt("fallback_mode", 0))
+
+    private fun fallbackModeName(m: com.kapamilya.serena.news.NewsFeedName.Fallback): String = service.getString(when (m) {
+        com.kapamilya.serena.news.NewsFeedName.Fallback.ASK -> R.string.news_fallback_mode_ask
+        com.kapamilya.serena.news.NewsFeedName.Fallback.ALWAYS -> R.string.news_fallback_mode_always
+        com.kapamilya.serena.news.NewsFeedName.Fallback.NEVER -> R.string.news_fallback_mode_never
+    })
+
+    private fun fetchFeeds(urls: List<String>, asked: String, localeTag: String): Pair<String, List<NewsArticleItem>> {
+        for (url in urls) {
+            val name = com.kapamilya.serena.news.NewsFeedName.forFeed(url, asked)
+            val list = fetchRssArticles(url, name, localeTag)
+            if (list.isNotEmpty()) return name to list.take(8)
+        }
+        return asked to emptyList()
+    }
+
     fun fetchAndShowChannelHeadlines(
         sourceName: String,
         rssUrls: List<String>,
@@ -834,70 +852,94 @@ class KapamilyaDailyLifeIntelligenceHub(private val service: SerenaScreenReaderS
     ) {
         service.soundHelper?.playActionDone()
         service.speak(service.getString(R.string.hub_news_loading, sourceName), TextToSpeech.QUEUE_FLUSH)
+        // 5.15.62 (Shinji): the outlet asked for comes first. Another outlet's feed (GMA in ABS-CBN's list) is used
+        // only as the setting says: ask each time (default), always, or never; and Serena always says why.
+        val (own, standIns) = com.kapamilya.serena.news.NewsFeedName.split(rssUrls, sourceName)
         scope.launch {
-            // 5.15.62: articles from a fallback feed (GMA in ABS-CBN's list) carry that outlet's own name.
-            var shownName = sourceName
-            val articles = withContext(Dispatchers.IO) {
-                var list: List<NewsArticleItem> = emptyList()
-                for (url in rssUrls) {
-                    val name = com.kapamilya.serena.news.NewsFeedName.forFeed(url, sourceName)
-                    list = fetchRssArticles(url, name, localeTag)
-                    if (list.isNotEmpty()) { shownName = name; break }
-                }
-                list.take(8)
-            }
-
-            if (articles.isEmpty()) {
+            val (_, mine) = withContext(Dispatchers.IO) { fetchFeeds(own, sourceName, localeTag) }
+            if (mine.isNotEmpty()) { showHeadlines(sourceName, sourceName, mine); return@launch }
+            if (standIns.isEmpty()) {
                 service.speak(service.getString(R.string.hub_news_failed, sourceName), TextToSpeech.QUEUE_FLUSH)
                 return@launch
             }
-
-            lastFetchedNewsList = articles
-
-            val menuItems = mutableListOf<serenaMenuItem>()
-            // 記事1〜8: ダブルタップで広告ゼロ・本文まるごと全文読み上げ！
-            articles.forEachIndexed { idx, article ->
-                menuItems.add(
-                    serenaMenuItem("📰", service.getString(R.string.news_read_full, idx + 1, article.title)) {
-                        readFullNewsArticleAloud(article)
+            val standInName = com.kapamilya.serena.news.NewsFeedName.forFeed(standIns.first(), sourceName)
+            when (newsFallbackMode()) {
+                com.kapamilya.serena.news.NewsFeedName.Fallback.NEVER ->
+                    service.speak(service.getString(R.string.news_fallback_off, sourceName), TextToSpeech.QUEUE_FLUSH)
+                com.kapamilya.serena.news.NewsFeedName.Fallback.ALWAYS -> readStandIn(sourceName, standIns, localeTag)
+                com.kapamilya.serena.news.NewsFeedName.Fallback.ASK -> {
+                    val items = listOf(
+                        serenaMenuItem("📰", service.getString(R.string.news_fallback_yes, standInName)) { readStandIn(sourceName, standIns, localeTag) },
+                        serenaMenuItem("🔄", service.getString(R.string.news_fallback_no)) { showGlobalNewsSourceMenu() }
+                    )
+                    service.soundHelper?.playMenuOpen()
+                    service.speak(service.getString(R.string.news_fallback_ask, sourceName, standInName), TextToSpeech.QUEUE_FLUSH)
+                    mainHandler.post {
+                        try { val dlg = serenaMenuDialog(service, false, items); service.activeMenuDialog = dlg; dlg.show() }
+                        catch (e: Exception) { Log.e(TAG, "news fallback ask: ${e.message}") }
                     }
-                )
+                }
             }
+        }
+    }
 
-            // 全見出し一括読み上げボタン
+    private fun readStandIn(asked: String, standIns: List<String>, localeTag: String) {
+        scope.launch {
+            val (name, list) = withContext(Dispatchers.IO) { fetchFeeds(standIns, asked, localeTag) }
+            if (list.isEmpty()) {
+                service.speak(service.getString(R.string.hub_news_failed, asked), TextToSpeech.QUEUE_FLUSH)
+                return@launch
+            }
+            showHeadlines(asked, name, list)
+        }
+    }
+
+    private fun showHeadlines(sourceName: String, shownName: String, articles: List<NewsArticleItem>) {
+        lastFetchedNewsList = articles
+
+        val menuItems = mutableListOf<serenaMenuItem>()
+        // 記事1〜8: ダブルタップで広告ゼロ・本文まるごと全文読み上げ！
+        articles.forEachIndexed { idx, article ->
             menuItems.add(
-                serenaMenuItem("🔊", service.getString(R.string.news_read_all)) {
-                    val combined = articles.mapIndexed { i, a ->
-                        "記事${i + 1}、${a.title}。${a.summary}"
-                    }.joinToString(" 続いて、")
-                    service.speak(service.getString(R.string.hub_news_top, shownName, combined), TextToSpeech.QUEUE_FLUSH)
+                serenaMenuItem("📰", service.getString(R.string.news_read_full, idx + 1, article.title)) {
+                    readFullNewsArticleAloud(article)
                 }
             )
+        }
 
-            // メディア切替ボタン
-            menuItems.add(
-                serenaMenuItem("🔄", service.getString(R.string.news_switch)) {
-                    showGlobalNewsSourceMenu()
-                }
-            )
+        // 全見出し一括読み上げボタン
+        menuItems.add(
+            serenaMenuItem("🔊", service.getString(R.string.news_read_all)) {
+                val combined = articles.mapIndexed { i, a ->
+                    "記事${i + 1}、${a.title}。${a.summary}"
+                }.joinToString(" 続いて、")
+                service.speak(service.getString(R.string.hub_news_top, shownName, combined), TextToSpeech.QUEUE_FLUSH)
+            }
+        )
 
-            service.soundHelper?.playMenuOpen()
-            val firstHeadline = articles.first().title
-            // 5.15.62 (Shinji: say why it became GMA): the outlet asked for could not be read, so another one is.
-            val intro = service.getString(R.string.news_list_intro, shownName, articles.size, firstHeadline)
-            service.speak(
-                if (shownName != sourceName) service.getString(R.string.news_fallback_used, sourceName, shownName) + " " + intro else intro,
-                TextToSpeech.QUEUE_FLUSH
-            )
+        // メディア切替ボタン
+        menuItems.add(
+            serenaMenuItem("🔄", service.getString(R.string.news_switch)) {
+                showGlobalNewsSourceMenu()
+            }
+        )
 
-            mainHandler.post {
-                try {
-                    val dlg = serenaMenuDialog(service, false, menuItems)
-                    service.activeMenuDialog = dlg
-                    dlg.show()
-                } catch (e: Exception) {
-                    Log.e(TAG, "fetchAndShowChannelHeadlines dialog error: ${e.message}")
-                }
+        service.soundHelper?.playMenuOpen()
+        val firstHeadline = articles.first().title
+        // 5.15.62 (Shinji: say why it became GMA): the outlet asked for could not be read, so another one is.
+        val intro = service.getString(R.string.news_list_intro, shownName, articles.size, firstHeadline)
+        service.speak(
+            if (shownName != sourceName) service.getString(R.string.news_fallback_used, sourceName, shownName) + " " + intro else intro,
+            TextToSpeech.QUEUE_FLUSH
+        )
+
+        mainHandler.post {
+            try {
+                val dlg = serenaMenuDialog(service, false, menuItems)
+                service.activeMenuDialog = dlg
+                dlg.show()
+            } catch (e: Exception) {
+                Log.e(TAG, "fetchAndShowChannelHeadlines dialog error: ${e.message}")
             }
         }
     }
