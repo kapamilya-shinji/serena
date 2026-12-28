@@ -1862,6 +1862,15 @@ Saved words (%1$d):</string>
     <string name="news_switch">Switch to another news source (NHK / ABS-CBN / BBC)</string>
     <string name="news_list_intro">%1$s, latest %2$d. Double-tap a headline to hear the whole story without ads. 1, %3$s</string>
     <string name="news_fallback_used">Couldn\'t get %1$s. Reading %2$s instead.</string>
+    <string name="news_fallback_setting">When the news you chose can\'t be read: %1$s. Double-tap to change.</string>
+    <string name="news_fallback_set">Set to: %1$s.</string>
+    <string name="news_fallback_mode_ask">ask each time</string>
+    <string name="news_fallback_mode_always">always read the other news</string>
+    <string name="news_fallback_mode_never">don\'t read other news</string>
+    <string name="news_fallback_off">Couldn\'t get %1$s. Other news isn\'t read, as set.</string>
+    <string name="news_fallback_yes">Read %1$s</string>
+    <string name="news_fallback_no">Choose another source</string>
+    <string name="news_fallback_ask">Couldn\'t get %1$s. Read %2$s instead?</string>
     <string name="news_full_story">From %1$s: %2$s. %3$s That\'s the whole story.</string>
     <string name="chat_installing_model">Installing the chosen model file. Please wait.</string>
     <string name="edit_nothing_selected">Nothing is selected.</string>

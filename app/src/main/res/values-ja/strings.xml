@@ -1984,6 +1984,15 @@ AI: アシスタントのAI（Gemma）と文字の読み取り（ML Kit）は、
     <string name="news_switch">別のニュースメディア（NHK / ABS-CBN / BBC）に切り替える</string>
     <string name="news_list_intro">%1$s、最新%2$d件。気になる見出しをダブルタップすると、広告をカットして記事の全文を最初から最後まで読み上げます。1番、%3$s</string>
     <string name="news_fallback_used">%1$sのニュースが取れませんでした。代わりに%2$sを読みます。</string>
+    <string name="news_fallback_setting">選んだニュースが取れんかった時: %1$s。ダブルタップで切り替えます。</string>
+    <string name="news_fallback_set">%1$s、に変えました。</string>
+    <string name="news_fallback_mode_ask">毎回聞く</string>
+    <string name="news_fallback_mode_always">いつも代わりのニュースを読む</string>
+    <string name="news_fallback_mode_never">代わりのニュースは読まない</string>
+    <string name="news_fallback_off">%1$sのニュースが取れませんでした。代わりのニュースは読まない設定です。</string>
+    <string name="news_fallback_yes">%1$sを読む</string>
+    <string name="news_fallback_no">ニュースを選び直す</string>
+    <string name="news_fallback_ask">%1$sのニュースが取れませんでした。代わりに%2$sを読みますか？</string>
     <string name="news_full_story">%1$sより、「%2$s」の全文を読み上げます。 %3$s 以上、記事の全文でした。</string>
     <string name="chat_installing_model">選択されたモデルファイルをインストールしています。少々お待ちください。</string>
     <string name="edit_nothing_selected">何も選択されていません。</string>
