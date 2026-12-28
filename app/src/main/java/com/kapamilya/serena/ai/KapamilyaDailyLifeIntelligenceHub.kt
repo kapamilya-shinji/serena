@@ -835,11 +835,14 @@ class KapamilyaDailyLifeIntelligenceHub(private val service: SerenaScreenReaderS
         service.soundHelper?.playActionDone()
         service.speak(service.getString(R.string.hub_news_loading, sourceName), TextToSpeech.QUEUE_FLUSH)
         scope.launch {
+            // 5.15.62: articles from a fallback feed (GMA in ABS-CBN's list) carry that outlet's own name.
+            var shownName = sourceName
             val articles = withContext(Dispatchers.IO) {
                 var list: List<NewsArticleItem> = emptyList()
                 for (url in rssUrls) {
-                    list = fetchRssArticles(url, sourceName, localeTag)
-                    if (list.isNotEmpty()) break
+                    val name = com.kapamilya.serena.news.NewsFeedName.forFeed(url, sourceName)
+                    list = fetchRssArticles(url, name, localeTag)
+                    if (list.isNotEmpty()) { shownName = name; break }
                 }
                 list.take(8)
             }
@@ -867,7 +870,7 @@ class KapamilyaDailyLifeIntelligenceHub(private val service: SerenaScreenReaderS
                     val combined = articles.mapIndexed { i, a ->
                         "記事${i + 1}、${a.title}。${a.summary}"
                     }.joinToString(" 続いて、")
-                    service.speak(service.getString(R.string.hub_news_top, sourceName, combined), TextToSpeech.QUEUE_FLUSH)
+                    service.speak(service.getString(R.string.hub_news_top, shownName, combined), TextToSpeech.QUEUE_FLUSH)
                 }
             )
 
@@ -880,8 +883,10 @@ class KapamilyaDailyLifeIntelligenceHub(private val service: SerenaScreenReaderS
 
             service.soundHelper?.playMenuOpen()
             val firstHeadline = articles.first().title
+            // 5.15.62 (Shinji: say why it became GMA): the outlet asked for could not be read, so another one is.
+            val intro = service.getString(R.string.news_list_intro, shownName, articles.size, firstHeadline)
             service.speak(
-                service.getString(R.string.news_list_intro, sourceName, articles.size, firstHeadline),
+                if (shownName != sourceName) service.getString(R.string.news_fallback_used, sourceName, shownName) + " " + intro else intro,
                 TextToSpeech.QUEUE_FLUSH
             )
 

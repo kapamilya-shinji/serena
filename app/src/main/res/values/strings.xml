@@ -1982,6 +1982,7 @@ Saved words (%1$d):</string>
     <string name="news_read_all">Read all headlines and openings in a row</string>
     <string name="news_switch">Switch to another news source (NHK / ABS-CBN / BBC)</string>
     <string name="news_list_intro">%1$s, latest %2$d. Double-tap a headline to hear the whole story without ads. 1, %3$s</string>
+    <string name="news_fallback_used">Couldn\'t get %1$s. Reading %2$s instead.</string>
     <string name="news_full_story">From %1$s: %2$s. %3$s That\'s the whole story.</string>
     <string name="chat_installing_model">Installing the chosen model file. Please wait.</string>
     <string name="edit_nothing_selected">Nothing is selected.</string>
