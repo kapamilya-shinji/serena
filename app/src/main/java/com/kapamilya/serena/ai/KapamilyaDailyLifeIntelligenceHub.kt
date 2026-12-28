@@ -733,7 +733,7 @@ class KapamilyaDailyLifeIntelligenceHub(private val service: SerenaScreenReaderS
                     ),
                     localeTag = "en-GB"
                 )
-            }            },
+            },
             // 5.15.62 (Shinji: "もうそれつけちゃえ"): what to do when the news asked for can't be read.
             serenaMenuItem("⚙️", service.getString(R.string.news_fallback_setting, fallbackModeName(newsFallbackMode()))) {
                 val next = com.kapamilya.serena.news.NewsFeedName.Fallback.values().let { v -> v[(newsFallbackMode().ordinal + 1) % v.size] }
