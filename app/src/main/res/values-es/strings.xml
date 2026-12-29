@@ -2126,4 +2126,10 @@ Palabras guardadas (%1$d):</string>
     <string name="photo_check_result">Revisión de la foto: %1$s Puedo equivocarme, así que si importa, pregunta a alguien de confianza.</string>
     <string name="help_whats_new">Novedades de esta versión</string>
     <string name="lai_steps_after_call">La llamada va primero, así que dejé los demás pasos.</string>
+    <string name="timer_listener_label">Temporizadores de Kapamilya Serena</string>
+    <string name="timer_one_minute_left">Temporizador, queda un minuto.</string>
+    <string name="timer_left">Temporizador: quedan %1$s.</string>
+    <string name="timer_none">No hay ningún temporizador en marcha.</string>
+    <string name="timer_needs_access">Para decir cuánto queda, activa el acceso a notificaciones de Kapamilya Serena en los ajustes de Serena.</string>
+    <string name="timer_access_button">Leer el tiempo que queda en los temporizadores (acceso a notificaciones): %1$s</string>
 </resources>

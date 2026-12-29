@@ -2093,4 +2093,10 @@ Mga naka-save na salita (%1$d):</string>
     <string name="photo_check_result">Pagsusuri ng larawan: %1$s Maaaring mali ang tingin ko, kaya kung mahalaga, magtanong sa taong pinagkakatiwalaan mo.</string>
     <string name="help_whats_new">Ano ang bago sa bersyong ito</string>
     <string name="lai_steps_after_call">Inuna ang tawag, kaya hindi ko na ginawa ang ibang hakbang.</string>
+    <string name="timer_listener_label">Mga timer ng Kapamilya Serena</string>
+    <string name="timer_one_minute_left">Timer, isang minuto na lang.</string>
+    <string name="timer_left">Timer: %1$s na lang ang natitira.</string>
+    <string name="timer_none">Walang timer na tumatakbo.</string>
+    <string name="timer_needs_access">Para masabi kung gaano katagal pa, i-on ang notification access ng Kapamilya Serena sa settings ng Serena.</string>
+    <string name="timer_access_button">Basahin ang natitirang oras ng timer (notification access): %1$s</string>
 </resources>

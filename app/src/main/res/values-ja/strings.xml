@@ -2115,4 +2115,10 @@ AI: アシスタントのAI（Gemma）と文字の読み取り（ML Kit）は、
     <string name="photo_check_result">写真の確認: %1$s わたしの見立ては外れることがあるので、大事なときは信頼できる人にも確かめてください。</string>
     <string name="help_whats_new">このバージョンで新しくなったこと</string>
     <string name="lai_steps_after_call">電話を優先して、残りの手順はやめておきました。</string>
+    <string name="timer_listener_label">カパミリャ・セレナのタイマー</string>
+    <string name="timer_one_minute_left">タイマー、残り1分です。</string>
+    <string name="timer_left">タイマーの残りは、%1$sです。</string>
+    <string name="timer_none">動いとるタイマーはありません。</string>
+    <string name="timer_needs_access">残りの時間を言うには、セレナの設定で「タイマーの残り時間を読む」をオンにしてください。</string>
+    <string name="timer_access_button">タイマーの残り時間を読む（通知へのアクセス）: %1$s</string>
 </resources>
