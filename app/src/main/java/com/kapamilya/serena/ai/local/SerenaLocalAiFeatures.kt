@@ -812,6 +812,25 @@ class SerenaLocalAiFeatures(private val service: SerenaScreenReaderService) {
     }
 
     /** 5.15.47: "5分のタイマー", "7時半に起こして": the phone's clock app sets it without showing its screen. */
+    /** 5.15.63: the time left on the clock app's running timers, from their notifications. */
+    private fun tellTimerLeft() {
+        val left = com.kapamilya.serena.timer.SerenaTimerListener.secondsLeft()
+        when {
+            left == null -> speak(service.getString(R.string.timer_needs_access))
+            left.isEmpty() -> speak(service.getString(R.string.timer_none))
+            else -> speak(left.joinToString(" ") { service.getString(R.string.timer_left, durationWords(it.toInt())) })
+        }
+    }
+
+    private fun durationWords(seconds: Int): String {
+        val h = seconds / 3600; val m = seconds % 3600 / 60; val sec = seconds % 60
+        return listOfNotNull(
+            h.takeIf { it > 0 }?.let { service.resources.getQuantityString(R.plurals.lai_hours, it, it) },
+            m.takeIf { it > 0 }?.let { service.resources.getQuantityString(R.plurals.lai_minutes, it, it) },
+            sec.takeIf { it > 0 || (h == 0 && m == 0) }?.let { service.resources.getQuantityString(R.plurals.lai_seconds, it, it) }
+        ).joinToString(" ")
+    }
+
     private suspend fun setAlarmOrTimer(request: String): Boolean {
         val ask = AssistantAlarm.parse(request) ?: return false
         val intent = when (ask) {
@@ -826,6 +845,11 @@ class SerenaLocalAiFeatures(private val service: SerenaScreenReaderService) {
         val ok = try { withContext(Dispatchers.Main) { service.startActivity(intent) }; true } catch (e: Exception) { assistantLog("clock app refused: ${e.javaClass.simpleName}"); false }
         if (!ok) { stepDone = false; speak(service.getString(R.string.lai_clock_failed)); return true }
         assistantLog(if (ask is AssistantAlarm.Ask.Timer) "timer set" else "alarm set")
+        // 5.15.63: once, say how to get 「タイマー、残り1分です」 when Serena can't see the clock app's timers yet.
+        val accessHint = if (ask is AssistantAlarm.Ask.Timer && !com.kapamilya.serena.timer.SerenaTimerListener.isEnabled(ctx)) {
+            val p = ctx.getSharedPreferences("serena_timer_prefs", android.content.Context.MODE_PRIVATE)
+            if (p.getBoolean("access_hint_said", false)) "" else { p.edit().putBoolean("access_hint_said", true).apply(); " " + service.getString(R.string.timer_needs_access) }
+        } else ""
         speak(when (ask) {
             is AssistantAlarm.Ask.Timer -> {
                 val h = ask.seconds / 3600; val m = ask.seconds % 3600 / 60; val sec = ask.seconds % 60
@@ -833,7 +857,7 @@ class SerenaLocalAiFeatures(private val service: SerenaScreenReaderService) {
                     h.takeIf { it > 0 }?.let { service.resources.getQuantityString(R.plurals.lai_hours, it, it) },
                     m.takeIf { it > 0 }?.let { service.resources.getQuantityString(R.plurals.lai_minutes, it, it) },
                     sec.takeIf { it > 0 }?.let { service.resources.getQuantityString(R.plurals.lai_seconds, it, it) }
-                ).joinToString(" "))
+                ).joinToString(" ")) + accessHint
             }
             is AssistantAlarm.Ask.Alarm -> {
                 val cal = java.util.Calendar.getInstance().apply { set(java.util.Calendar.HOUR_OF_DAY, ask.hour); set(java.util.Calendar.MINUTE, ask.minute) }
@@ -859,6 +883,8 @@ class SerenaLocalAiFeatures(private val service: SerenaScreenReaderService) {
         stepDone = true
         if (startSerenaFeatureByName(request)) return
         // 5.15.47 (Shinji's five extras: alarms and timers): set through the phone's own clock app.
+        // 5.15.63: "how long is left on the timer" before anything that would set a new one.
+        if (com.kapamilya.serena.timer.TimerAsk.asksTimeLeft(request)) { tellTimerLeft(); return }
         if (!answerOnlyAsked && setAlarmOrTimer(request)) return
         // 5.15.52: 聞き逃し帳: "さっき何て言った？" reads again what Serena said before the assistant started.
         // "もう一回言って" right after an answer repeats that answer.

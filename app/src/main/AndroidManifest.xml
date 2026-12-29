@@ -193,6 +193,16 @@
             android:label="@string/chat_title"
             android:theme="@style/Theme.Serena" />
 
+        <!-- 5.15.63: reads only the clock app's timer notifications, to say how long is left. -->
+        <service
+            android:name=".timer.SerenaTimerListener"
+            android:exported="true"
+            android:label="@string/timer_listener_label"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
         <service
             android:name=".SerenaScreenReaderService"
             android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE"

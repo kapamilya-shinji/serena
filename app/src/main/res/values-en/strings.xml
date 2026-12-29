@@ -1993,4 +1993,10 @@ Saved words (%1$d):</string>
     <string name="photo_check_result">Photo check: %1$s My view can be wrong, so if it matters, ask someone you trust.</string>
     <string name="help_whats_new">What\'s new in this version</string>
     <string name="lai_steps_after_call">The call comes first, so I left the other steps.</string>
+    <string name="timer_listener_label">Kapamilya Serena timers</string>
+    <string name="timer_one_minute_left">Timer, one minute left.</string>
+    <string name="timer_left">Timer: %1$s left.</string>
+    <string name="timer_none">No timer is running.</string>
+    <string name="timer_needs_access">To tell how long is left, turn on notification access for Kapamilya Serena in Serena\'s settings.</string>
+    <string name="timer_access_button">Read the time left on timers (notification access): %1$s</string>
 </resources>

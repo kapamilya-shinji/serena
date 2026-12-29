@@ -203,8 +203,14 @@ class MainActivity : AppCompatActivity() {
         } catch (_: Exception) {}
     }
 
+    private fun refreshTimerAccessButton(btn: android.widget.Button) {
+        btn.text = getString(R.string.timer_access_button, getString(
+            if (com.kapamilya.serena.timer.SerenaTimerListener.isEnabled(this)) R.string.state_on else R.string.state_off))
+    }
+
     override fun onResume() {
         super.onResume()
+        try { (window?.decorView?.findViewWithTag<android.widget.Button>("btn_timer_access"))?.let { refreshTimerAccessButton(it) } } catch (_: Exception) {}
         com.kapamilya.serena.update.AutoUpdateManager.setActiveActivity(this)
         if (::binding.isInitialized) {
             try {
@@ -803,6 +809,27 @@ class MainActivity : AppCompatActivity() {
                 btn.isAllCaps = false
                 btn.text = getString(R.string.calendar_permission_button)
                 btn.setOnClickListener { requestCalendarLauncher.launch(Manifest.permission.READ_CALENDAR) }
+                parent.addView(btn, parent.indexOfChild(binding.btnCommentaryLevel) + 1)
+            }
+        } catch (_: Exception) {}
+        // 5.15.63: notification access, so Serena can say how long is left on the clock app's timers.
+        try {
+            val parent = binding.btnCommentaryLevel.parent as? android.view.ViewGroup
+            if (parent != null && parent.findViewWithTag<android.widget.Button>("btn_timer_access") == null) {
+                val btn = android.widget.Button(this)
+                btn.tag = "btn_timer_access"
+                btn.isAllCaps = false
+                refreshTimerAccessButton(btn)
+                btn.setOnClickListener {
+                    val i = if (android.os.Build.VERSION.SDK_INT >= 30)
+                        android.content.Intent(android.provider.Settings.ACTION_NOTIFICATION_LISTENER_DETAIL_SETTINGS)
+                            .putExtra(android.provider.Settings.EXTRA_NOTIFICATION_LISTENER_COMPONENT_NAME,
+                                android.content.ComponentName(this, com.kapamilya.serena.timer.SerenaTimerListener::class.java).flattenToString())
+                    else android.content.Intent("android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS")
+                    try { startActivity(i) } catch (_: Exception) {
+                        try { startActivity(android.content.Intent("android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS")) } catch (_: Exception) {}
+                    }
+                }
                 parent.addView(btn, parent.indexOfChild(binding.btnCommentaryLevel) + 1)
             }
         } catch (_: Exception) {}
