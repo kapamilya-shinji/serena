@@ -2121,4 +2121,10 @@ AI: アシスタントのAI（Gemma）と文字の読み取り（ML Kit）は、
     <string name="timer_none">動いとるタイマーはありません。</string>
     <string name="timer_needs_access">残りの時間を言うには、セレナの設定で「タイマーの残り時間を読む」をオンにしてください。</string>
     <string name="timer_access_button">タイマーの残り時間を読む（通知へのアクセス）: %1$s</string>
+    <string name="sticker_desc">スタンプ、%1$s</string>
+    <string name="sticker_words_only">「%1$s」と書いてあります</string>
+    <string name="sticker_setting">スタンプの説明: %1$s</string>
+    <string name="sticker_mode_off">切る（スタンプとだけ読む）</string>
+    <string name="sticker_mode_touch">触ったとき</string>
+    <string name="sticker_mode_all">全部（届いたスタンプも）</string>
 </resources>

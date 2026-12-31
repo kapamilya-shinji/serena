@@ -2104,4 +2104,10 @@ Mga na-save nga pulong (%1$d):</string>
     <string name="timer_none">Walay timer nga nagdagan.</string>
     <string name="timer_needs_access">Aron masulti kung pila pa ka oras ang nahibilin, i-on ang notification access sa Kapamilya Serena sa settings sa Serena.</string>
     <string name="timer_access_button">Basaha ang nahibilin nga oras sa timer (notification access): %1$s</string>
+    <string name="sticker_desc">Sticker: %1$s</string>
+    <string name="sticker_words_only">nakasulat ang \"%1$s\"</string>
+    <string name="sticker_setting">Ihulagway ang mga sticker: %1$s</string>
+    <string name="sticker_mode_off">off (\"sticker\" lang ang isulti)</string>
+    <string name="sticker_mode_touch">kung hikapon</string>
+    <string name="sticker_mode_all">tanan, apil ang moabot</string>
 </resources>

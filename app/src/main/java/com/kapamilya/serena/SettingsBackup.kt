@@ -15,7 +15,7 @@ object SettingsBackup {
         "serena_prefs", "kapamilya_voice_prefs", "serena_piper_voices", "serena_menu_layout",
         "serena_notification_filter_prefs", "serena_sound_recognition_prefs", "serena_translation_prefs",
         "serena_morning_summary_prefs", "serena_progress_sounds", "serena_face_movements", "serena_local_ai",
-        "serena_custom_kanji_details", "serena_voicevox", "serena_news_prefs"
+        "serena_custom_kanji_details", "serena_voicevox", "serena_news_prefs", "serena_sticker_prefs"
     )
     /** Kept in device storage (read before the first unlock). */
     val DEVICE_FILES = listOf("serena_sound_styles")

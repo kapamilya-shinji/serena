@@ -2132,4 +2132,10 @@ Palabras guardadas (%1$d):</string>
     <string name="timer_none">No hay ningún temporizador en marcha.</string>
     <string name="timer_needs_access">Para decir cuánto queda, activa el acceso a notificaciones de Kapamilya Serena en los ajustes de Serena.</string>
     <string name="timer_access_button">Leer el tiempo que queda en los temporizadores (acceso a notificaciones): %1$s</string>
+    <string name="sticker_desc">Sticker: %1$s</string>
+    <string name="sticker_words_only">dice \"%1$s\"</string>
+    <string name="sticker_setting">Describir stickers: %1$s</string>
+    <string name="sticker_mode_off">apagado (solo dice \"sticker\")</string>
+    <string name="sticker_mode_touch">al tocarlo</string>
+    <string name="sticker_mode_all">todos, también los que llegan</string>
 </resources>
