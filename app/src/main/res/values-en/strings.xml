@@ -1999,4 +1999,10 @@ Saved words (%1$d):</string>
     <string name="timer_none">No timer is running.</string>
     <string name="timer_needs_access">To tell how long is left, turn on notification access for Kapamilya Serena in Serena\'s settings.</string>
     <string name="timer_access_button">Read the time left on timers (notification access): %1$s</string>
+    <string name="sticker_desc">Sticker: %1$s</string>
+    <string name="sticker_words_only">it says \"%1$s\"</string>
+    <string name="sticker_setting">Describe stickers: %1$s</string>
+    <string name="sticker_mode_off">off (says only \"sticker\")</string>
+    <string name="sticker_mode_touch">when touched</string>
+    <string name="sticker_mode_all">all, as they arrive</string>
 </resources>

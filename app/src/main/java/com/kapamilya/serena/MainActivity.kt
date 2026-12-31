@@ -812,6 +812,32 @@ class MainActivity : AppCompatActivity() {
                 parent.addView(btn, parent.indexOfChild(binding.btnCommentaryLevel) + 1)
             }
         } catch (_: Exception) {}
+        // 5.16.0: how chat stickers are described (Shinji, Dec 31): off, when touched (default), or all.
+        try {
+            val parent = binding.btnCommentaryLevel.parent as? android.view.ViewGroup
+            if (parent != null && parent.findViewWithTag<android.widget.Button>("btn_sticker_mode") == null) {
+                val btn = android.widget.Button(this)
+                btn.tag = "btn_sticker_mode"
+                btn.isAllCaps = false
+                val label = {
+                    val m = com.kapamilya.serena.sticker.StickerReader.modeOf(this)
+                    btn.text = getString(R.string.sticker_setting, getString(when (m) {
+                        com.kapamilya.serena.sticker.StickerRules.Mode.OFF -> R.string.sticker_mode_off
+                        com.kapamilya.serena.sticker.StickerRules.Mode.TOUCH -> R.string.sticker_mode_touch
+                        com.kapamilya.serena.sticker.StickerRules.Mode.ALL -> R.string.sticker_mode_all
+                    }))
+                }
+                label()
+                btn.setOnClickListener {
+                    val all = com.kapamilya.serena.sticker.StickerRules.Mode.values()
+                    val next = all[(com.kapamilya.serena.sticker.StickerReader.modeOf(this).ordinal + 1) % all.size]
+                    com.kapamilya.serena.sticker.StickerReader.setMode(this, next)
+                    label()
+                    btn.announceForAccessibility(btn.text)
+                }
+                parent.addView(btn, parent.indexOfChild(binding.btnCommentaryLevel) + 1)
+            }
+        } catch (_: Exception) {}
         // 5.15.63: notification access, so Serena can say how long is left on the clock app's timers.
         try {
             val parent = binding.btnCommentaryLevel.parent as? android.view.ViewGroup

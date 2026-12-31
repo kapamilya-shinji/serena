@@ -2099,4 +2099,10 @@ Mga naka-save na salita (%1$d):</string>
     <string name="timer_none">Walang timer na tumatakbo.</string>
     <string name="timer_needs_access">Para masabi kung gaano katagal pa, i-on ang notification access ng Kapamilya Serena sa settings ng Serena.</string>
     <string name="timer_access_button">Basahin ang natitirang oras ng timer (notification access): %1$s</string>
+    <string name="sticker_desc">Sticker: %1$s</string>
+    <string name="sticker_words_only">nakasulat ang \"%1$s\"</string>
+    <string name="sticker_setting">Ilarawan ang mga sticker: %1$s</string>
+    <string name="sticker_mode_off">naka-off (\"sticker\" lang ang sasabihin)</string>
+    <string name="sticker_mode_touch">kapag hinawakan</string>
+    <string name="sticker_mode_all">lahat, pati ang mga dumarating</string>
 </resources>

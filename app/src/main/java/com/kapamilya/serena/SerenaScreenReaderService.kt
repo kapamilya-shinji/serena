@@ -4247,6 +4247,8 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
     }
     /** 5.15.26: the last tap or double tap (any click), so a page opened by it is still treated as a new screen. */
     @Volatile private var lastActivateAtMs = 0L
+    /** 5.16.0: says what chat stickers show (Shinji, Dec 31). */
+    val stickerReader by lazy { com.kapamilya.serena.sticker.StickerReader(this) }
     /** 5.15.60: the action of his that Serena Browser's focus was last followed for. */
     @Volatile private var lastBrowserSyncActionAtMs = 0L
 
@@ -4654,6 +4656,8 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
                     com.kapamilya.serena.navigation.SystemDialogHelper.onPermissionContentChanged(this, event.source)
                 }
                 handleProgressBarProgressChanged(event)
+                // 5.16.0: in the "all" mode, a sticker that newly arrives in a chat is described.
+                try { stickerReader.onContentChanged(evtPkg, rootInActiveWindow, userActedRecently(2000L)) } catch (_: Throwable) {}
             }
 
             AccessibilityEvent.TYPE_TOUCH_INTERACTION_START -> {
@@ -4808,6 +4812,9 @@ class SerenaScreenReaderService : AccessibilityService(), TextToSpeech.OnInitLis
                         lastSerenaFocusCaller = "browser focus sync"
                         try { node.performAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS) } catch (_: Exception) {}
                     }
+                }
+                if (event.eventType == AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUSED) {
+                    try { stickerReader.onFocused(node) } catch (_: Throwable) {}
                 }
                 selectedCustomActionIndex = 0
                 val now = System.currentTimeMillis()
